@@ -14,3 +14,6 @@ playwright-report/
 
 # Windows shortcut
 *.lnk
+
+# Per-environment editor settings (each worktree keeps its own colors/title)
+.vscode/settings.json
