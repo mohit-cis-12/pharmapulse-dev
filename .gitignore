@@ -20,3 +20,4 @@ playwright-report/
 
 # Watchdog runtime state
 .watchdog-state
+.tunnel-url

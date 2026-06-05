@@ -23,6 +23,9 @@ $root      = $PSScriptRoot
 $composeDir = Join-Path $root 'pharma_ci'
 $envPath   = Join-Path $composeDir '.env'
 $stateFile = Join-Path $root '.watchdog-state'
+$outLog    = Join-Path $root 'cloudflared-quick.out.log'
+$errLog    = Join-Path $root 'cloudflared-quick.err.log'
+$tunnelUrlFile = Join-Path $root '.tunnel-url'
 
 function Read-DotEnv($path) {
   $h = @{}
@@ -56,6 +59,32 @@ if ($TestEmail) {
   Send-Alert "CI Scientists watchdog - TEST" "This is a test alert from Watch-Production.ps1 at $(Get-Date). If you got this, alerting works."
   return
 }
+
+# Keep the public (quick) tunnel alive, and email the current team URL whenever it
+# changes - so you always know the link to forward, even after a reboot.
+function Ensure-Tunnel {
+  $cf = Get-Process cloudflared -ErrorAction SilentlyContinue
+  if (-not $cf) {
+    $cfCmd = Get-Command cloudflared -ErrorAction SilentlyContinue
+    if ($cfCmd) {
+      foreach ($f in @($outLog, $errLog)) { if (Test-Path $f) { Remove-Item $f -Force -ErrorAction SilentlyContinue } }
+      Start-Process -FilePath $cfCmd.Source -ArgumentList @('tunnel', '--url', 'http://127.0.0.1:8000') `
+        -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
+      Start-Sleep -Seconds 8
+    }
+  }
+  $url = $null
+  if (Test-Path $errLog) {
+    $m = Select-String -Path $errLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -ErrorAction SilentlyContinue | Select-Object -Last 1
+    if ($m) { $url = $m.Matches[0].Value }
+  }
+  $last = if (Test-Path $tunnelUrlFile) { (Get-Content $tunnelUrlFile -Raw).Trim() } else { '' }
+  if ($url -and $url -ne $last) {
+    Send-Alert "CI Scientists - team URL (updated)" "The current team URL is:`n`n$url`n`nShare this with your team. (A quick-tunnel URL changes when the tunnel restarts; you'll get a fresh email each time it does.)" | Out-Null
+    Set-Content $tunnelUrlFile $url
+  }
+}
+Ensure-Tunnel
 
 # Use curl.exe (built into Windows) - reliable & fast head-less, unlike
 # Invoke-WebRequest which can stall on proxy/IPv6 detection under Task Scheduler.
