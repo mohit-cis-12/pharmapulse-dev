@@ -13,6 +13,11 @@
 # For a deliberate full rebuild (maintenance window) use Start-Public-Server.ps1.
 #
 # Run:  powershell -ExecutionPolicy Bypass -File .\Start-Production.ps1
+#
+# -Unattended is set by the "CI Scientists - Production autostart" scheduled task
+# so it runs headless after a reboot (no interactive prompts).
+
+param([switch]$Unattended)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -35,7 +40,7 @@ if ($LASTEXITCODE -ne 0) {
   Write-Host ""
 }
 if ($LASTEXITCODE -eq 0) { Write-Host "Docker is running." -ForegroundColor Green }
-else { Write-Host "Docker still not ready - open Docker Desktop, then re-run." -ForegroundColor Red; Read-Host "Press Enter to exit"; exit 1 }
+else { Write-Host "Docker still not ready - open Docker Desktop, then re-run." -ForegroundColor Red; if (-not $Unattended) { Read-Host "Press Enter to exit" }; exit 1 }
 
 # -- 2. Web build only if missing (don't rebuild a working prod needlessly) ----
 if (-not (Test-Path (Join-Path $root 'dist\index.html'))) {
@@ -54,7 +59,7 @@ Write-Host "Waiting for the API on :8000..." -NoNewline
 $ok = $false
 for ($i = 0; $i -lt 40; $i++) {
   try {
-    $r = Invoke-WebRequest 'http://localhost:8000/health' -UseBasicParsing -TimeoutSec 3
+    $r = Invoke-WebRequest 'http://127.0.0.1:8000/health' -UseBasicParsing -TimeoutSec 3
     if ($r.StatusCode -eq 200) { $ok = $true; break }
   } catch { Start-Sleep -Seconds 3; Write-Host '.' -NoNewline }
 }
