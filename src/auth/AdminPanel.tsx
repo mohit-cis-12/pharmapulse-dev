@@ -1,0 +1,482 @@
+// Admin panel — manage team accounts and per-account permissions.
+// Only rendered for admins (App gates the route, backend enforces /admin/*).
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Loader2,
+  Plus,
+  RefreshCw,
+  Shield,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
+
+import { useAuth } from './AuthContext';
+import {
+  type AdminUser,
+  type PermissionInfo,
+  createUser,
+  deleteUser,
+  listPermissions,
+  listUsers,
+  updateUser,
+} from './adminApi';
+
+export function AdminPanel() {
+  const { user: me, refresh: refreshMe } = useAuth();
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+
+  const load = async () => {
+    setError(null);
+    try {
+      const [u, p] = await Promise.all([listUsers(), listPermissions()]);
+      setUsers(u);
+      setPermissions(p);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex-1 flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-brand" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
+      <div className="max-w-5xl mx-auto w-full p-6 md:p-8">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-brand/10 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-brand" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-800">Team &amp; Access</h1>
+              <p className="text-xs text-slate-400">
+                Create accounts and choose what each person can change.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => void load()}
+              className="p-2 text-slate-400 hover:text-brand transition-colors"
+              title="Refresh"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setShowCreate((v) => !v)}
+              className="flex items-center gap-1.5 bg-brand text-white px-3 py-2 rounded-md text-sm font-semibold hover:bg-brand-dark transition-colors"
+            >
+              <Plus className="w-4 h-4" /> New user
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">
+            {error}
+          </div>
+        )}
+
+        {showCreate && (
+          <CreateUserForm
+            permissions={permissions}
+            onClose={() => setShowCreate(false)}
+            onCreated={async () => {
+              setShowCreate(false);
+              await load();
+            }}
+          />
+        )}
+
+        <div className="space-y-3">
+          {users.map((u) => (
+            <UserCard
+              key={u.id}
+              user={u}
+              permissions={permissions}
+              isSelf={u.id === me?.id}
+              onChanged={async () => {
+                await load();
+                // If the admin edited their own account, refresh own session too.
+                if (u.id === me?.id) await refreshMe();
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Create user ───────────────────────────────────────────────────────────────
+
+function CreateUserForm({
+  permissions,
+  onClose,
+  onCreated,
+}: {
+  permissions: PermissionInfo[];
+  onClose: () => void;
+  onCreated: () => void | Promise<void>;
+}) {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'admin' | 'member'>('member');
+  const [granted, setGranted] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = (key: string) =>
+    setGranted((g) => (g.includes(key) ? g.filter((k) => k !== key) : [...g, key]));
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await createUser({
+        email: email.trim(),
+        name: name.trim() || undefined,
+        password,
+        role,
+        permissions: role === 'admin' ? [] : granted,
+      });
+      await onCreated();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 mb-4">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <UserPlus className="w-4 h-4 text-brand" /> New team member
+        </h2>
+        <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {error && (
+        <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-3">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <Field label="Email">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputCls}
+            placeholder="person@example.com"
+          />
+        </Field>
+        <Field label="Name">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={inputCls}
+            placeholder="Full name"
+          />
+        </Field>
+        <Field label="Temp password (min 8)">
+          <input
+            type="text"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputCls}
+            placeholder="they change it later"
+          />
+        </Field>
+      </div>
+
+      <RoleAndPermissions
+        role={role}
+        onRole={setRole}
+        permissions={permissions}
+        granted={granted}
+        onToggle={toggle}
+      />
+
+      <div className="flex justify-end gap-2 mt-4">
+        <button
+          onClick={onClose}
+          className="px-3 py-2 text-sm font-semibold text-slate-500 hover:text-slate-700"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={() => void submit()}
+          disabled={busy}
+          className="flex items-center gap-1.5 bg-brand text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-brand-dark transition-colors disabled:opacity-60"
+        >
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Create account
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Existing user card ─────────────────────────────────────────────────────────
+
+function UserCard({
+  user,
+  permissions,
+  isSelf,
+  onChanged,
+}: {
+  user: AdminUser;
+  permissions: PermissionInfo[];
+  isSelf: boolean;
+  onChanged: () => void | Promise<void>;
+}) {
+  const [role, setRole] = useState<'admin' | 'member'>(
+    user.role === 'admin' ? 'admin' : 'member',
+  );
+  const [granted, setGranted] = useState<string[]>(user.permissions);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resetPw, setResetPw] = useState('');
+
+  const dirty =
+    role !== (user.role === 'admin' ? 'admin' : 'member') ||
+    JSON.stringify([...granted].sort()) !==
+      JSON.stringify([...user.permissions].sort());
+
+  const toggle = (key: string) =>
+    setGranted((g) => (g.includes(key) ? g.filter((k) => k !== key) : [...g, key]));
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      await onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5">
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <p className="text-sm font-bold text-slate-800 flex items-center gap-2">
+            {user.name || user.email}
+            {user.role === 'admin' && (
+              <span className="text-[10px] uppercase font-bold text-brand bg-brand/10 px-1.5 py-0.5 rounded">
+                Admin
+              </span>
+            )}
+            {!user.is_active && (
+              <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                Disabled
+              </span>
+            )}
+            {isSelf && <span className="text-[10px] text-slate-400">(you)</span>}
+          </p>
+          <p className="text-xs text-slate-400">{user.email}</p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {!isSelf && (
+            <button
+              onClick={() =>
+                void run(() => updateUser(user.id, { is_active: !user.is_active }))
+              }
+              disabled={busy}
+              className="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded border border-slate-200 disabled:opacity-50"
+            >
+              {user.is_active ? 'Disable' : 'Enable'}
+            </button>
+          )}
+          {!isSelf && (
+            <button
+              onClick={() => {
+                if (confirm(`Delete ${user.email}? This cannot be undone.`))
+                  void run(() => deleteUser(user.id));
+              }}
+              disabled={busy}
+              className="text-slate-400 hover:text-red-500 p-1.5 rounded disabled:opacity-50"
+              title="Delete user"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-3">
+          {error}
+        </div>
+      )}
+
+      <RoleAndPermissions
+        role={role}
+        onRole={setRole}
+        permissions={permissions}
+        granted={granted}
+        onToggle={toggle}
+        disabled={isSelf && user.role === 'admin'}
+        disabledNote={
+          isSelf && user.role === 'admin'
+            ? "You can't change your own admin role."
+            : undefined
+        }
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-4">
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={resetPw}
+            onChange={(e) => setResetPw(e.target.value)}
+            placeholder="New password"
+            className="p-2 text-xs border border-slate-200 rounded-md outline-none focus:ring-2 focus:ring-brand-100 w-40"
+          />
+          <button
+            onClick={() =>
+              void run(async () => {
+                await updateUser(user.id, { password: resetPw });
+                setResetPw('');
+              })
+            }
+            disabled={busy || resetPw.length < 8}
+            className="text-xs font-semibold text-slate-600 hover:text-brand px-2 py-2 rounded border border-slate-200 disabled:opacity-40"
+          >
+            Reset password
+          </button>
+        </div>
+
+        <button
+          onClick={() =>
+            void run(() =>
+              updateUser(user.id, {
+                role,
+                permissions: role === 'admin' ? [] : granted,
+              }),
+            )
+          }
+          disabled={busy || !dirty}
+          className="flex items-center gap-1.5 bg-brand text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-brand-dark transition-colors disabled:opacity-40"
+        >
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save changes
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Shared role + permission matrix ────────────────────────────────────────────
+
+function RoleAndPermissions({
+  role,
+  onRole,
+  permissions,
+  granted,
+  onToggle,
+  disabled,
+  disabledNote,
+}: {
+  role: 'admin' | 'member';
+  onRole: (r: 'admin' | 'member') => void;
+  permissions: PermissionInfo[];
+  granted: string[];
+  onToggle: (key: string) => void;
+  disabled?: boolean;
+  disabledNote?: string;
+}) {
+  return (
+    <div>
+      <div className="flex items-center gap-4 mb-3">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          Role
+        </span>
+        <label className="flex items-center gap-1.5 text-sm text-slate-700">
+          <input
+            type="radio"
+            checked={role === 'member'}
+            onChange={() => onRole('member')}
+            disabled={disabled}
+          />
+          Member
+        </label>
+        <label className="flex items-center gap-1.5 text-sm text-slate-700">
+          <input
+            type="radio"
+            checked={role === 'admin'}
+            onChange={() => onRole('admin')}
+            disabled={disabled}
+          />
+          Admin (full access)
+        </label>
+        {disabledNote && (
+          <span className="text-[11px] text-slate-400">{disabledNote}</span>
+        )}
+      </div>
+
+      {role === 'member' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 bg-slate-50 border border-slate-100 rounded-lg p-3">
+          {permissions.map((p) => (
+            <label
+              key={p.key}
+              className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                checked={granted.includes(p.key)}
+                onChange={() => onToggle(p.key)}
+                disabled={disabled}
+                className="accent-brand"
+              />
+              {p.label}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-slate-400 bg-slate-50 border border-slate-100 rounded-lg p-3">
+          Admins can change every setting and manage team members.
+        </p>
+      )}
+    </div>
+  );
+}
+
+const inputCls =
+  'w-full p-2 text-sm border border-slate-200 rounded-md outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand';
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}

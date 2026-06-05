@@ -1,0 +1,1061 @@
+# Pharma Competitive Intelligence News Monitoring System
+## Industrial-Grade Architecture & Build Plan
+
+**Document type:** Technical architecture + build roadmap
+**Audience:** Engineering + CI domain owner
+**Status:** v1.0 — single source of truth for Phase 0 alignment
+
+---
+
+## 1. What You're Actually Building
+
+Not a news scraper. Not a summarizer. **A competitive intelligence operating system.**
+
+Every article that enters this system becomes a structured intelligence object answering:
+
+- What happened?
+- Who is involved (companies, molecules, products)?
+- Which geography and regulator?
+- What is the business impact?
+- How urgent is it?
+- Who should be notified?
+- What action should be taken?
+- Can we retrieve and reason over it later?
+
+That mental model is the difference between a noisy spammer and a tool senior CI analysts will actually use. Hold this distinction in your head every time you make a design call.
+
+---
+
+## 2. System Architecture (8 Layers)
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ 1. INGESTION         APIs / RSS / Scrapy / Playwright    │
+├──────────────────────────────────────────────────────────┤
+│ 2. RAW STORAGE       S3 + Postgres (audit-grade)         │
+├──────────────────────────────────────────────────────────┤
+│ 3. DEDUPE + CLEAN    URL hash → content hash → semantic  │
+├──────────────────────────────────────────────────────────┤
+│ 4. FILTERING         Keyword → entity NER → cheap-LLM    │
+├──────────────────────────────────────────────────────────┤
+│ 5. AI ENRICHMENT     Structured JSON output (validated)  │
+├──────────────────────────────────────────────────────────┤
+│ 6. PRIORITY ENGINE   Hybrid: rules + LLM signal          │
+├──────────────────────────────────────────────────────────┤
+│ 7. ROUTING + REVIEW  Auto-send / human queue / archive   │
+├──────────────────────────────────────────────────────────┤
+│ 8. DELIVERY + UI     Email / Slack / Dashboard / RAG bot │
+└──────────────────────────────────────────────────────────┘
+```
+
+Each layer has its own failure modes, monitoring, and SLOs. Treat them as independently testable services, not one monolith.
+
+---
+
+## 3. Technology Stack — Final Picks
+
+| Layer | Tool | Why |
+|---|---|---|
+| Language | Python 3.11+ | Best ecosystem for scraping, NLP, AI |
+| Static scraping | Scrapy | Battle-tested at scale |
+| JS-rendered pages | Playwright (Python) | Use only when Scrapy can't see content |
+| Feeds & APIs | feedparser, httpx | RSS-first for regulatory sources |
+| PDF parsing | pymupdf + pdfplumber | Most regulatory docs are PDFs |
+| NLP / NER | spaCy + scispaCy | scispaCy is biomedical-trained |
+| LLM (premium) | Claude Sonnet 4.6 or GPT-4o | Best reasoning + structured outputs |
+| LLM (cheap tier) | Claude Haiku / GPT-4o mini | For relevance filtering |
+| Embeddings | Voyage-3 | Better than OpenAI for biomedical |
+| Workflow orchestration | Apache Airflow | Scheduled DAGs, retries, monitoring |
+| Async tasks | Celery + Redis | Real-time processing |
+| Primary DB | PostgreSQL 16 + pgvector + TimescaleDB | One DB, three superpowers |
+| Object storage | S3 (or MinIO self-host) | Raw HTML, PDFs, screenshots |
+| Cache / queue broker | Redis | Celery + cache |
+| API | FastAPI | Type-safe, async, Python-native |
+| Frontend | Next.js 14 + Tailwind + shadcn/ui | Modern, fast to build, professional |
+| Email delivery | SendGrid or AWS SES | With dedicated IP, SPF/DKIM/DMARC |
+| Email templates | MJML → Jinja2 | MJML compiles bulletproof HTML |
+| RAG framework | LangGraph | Production-grade agentic RAG |
+| Reranker | Cohere Rerank or BGE reranker | Critical for RAG quality |
+| Monitoring | Sentry + Prometheus + Grafana | Errors + metrics + dashboards |
+| Deployment | Docker Compose → Kubernetes | Compose for staging, K8s at scale |
+
+### Resolved disagreements (with rationale)
+
+1. **Vector DB:** **pgvector inside Postgres for v1.** One less system to operate, one less network hop, embeddings live next to the records they describe. Migrate to Qdrant only if you exceed ~10M vectors or need sub-100ms retrieval at high QPS.
+2. **Orchestration:** **Airflow for scheduled crawls + Celery for async AI/email jobs.** They solve different problems — don't pick one.
+3. **Starting sources:** **20–30, not 100.** You will spend more time fixing broken parsers than adding new ones in the first month. Quality over quantity.
+4. **Vector DB choice (again):** Don't use Pinecone unless you need it. SaaS vector DB billing surprises are real.
+
+---
+
+## 4. Module Specifications
+
+### 4.1 Source Registry
+
+Every source is a row in a database table — **never hardcoded**. Non-engineers must be able to add sources from the dashboard.
+
+Required fields:
+
+```
+source_id, name, url, source_type
+  (regulator | company | news | clinical | patent | investor),
+country, company_mapping, therapy_areas[], crawl_frequency_minutes,
+scraping_method (api | rss | scrapy | playwright), parser_class, status,
+last_checked_at, last_success_at, failure_count, trust_score (1–10)
+```
+
+### 4.2 Crawler / Scraper
+
+Responsibilities: discover new URLs, fetch, extract structured fields, store raw + cleaned, hash, compare, emit only changed content.
+
+**Discovery strategy hierarchy** (use the highest available — never skip levels):
+
+1. Official API (openFDA, ClinicalTrials.gov v2 API, SEC EDGAR)
+2. RSS / Atom feeds
+3. sitemap.xml
+4. Press release listing pages with pagination
+5. Last-Modified / ETag headers for incremental fetch
+6. Last resort: full HTML crawl + content hash comparison
+
+**Per-source parser pattern:** every source has a dedicated parser class **and** a fallback parser. When the dedicated parser fails 3x, alert + fallback engages + source goes into "degraded" status on the dashboard.
+
+### 4.3 Raw Content Store (Audit Layer)
+
+Store every fetch — raw HTML, extracted text, screenshot (optional), PDF (if any), HTTP headers, fetch timestamp, content hash. **Non-negotiable for pharma.** When AI summarizes a CRL incorrectly and someone makes a business decision off it, you need the original on hand.
+
+### 4.4 Three-Level Deduplication
+
+Pharma news appears in 5+ outlets within hours of an FDA action. Aggressive dedup is what keeps recipients subscribed.
+
+- **Level 1 — URL canonical hash:** strip UTM params, trailing slashes, fragment identifiers, common query noise.
+- **Level 2 — Content hash:** SHA-256 on cleaned text (first 2000 chars) — catches republication.
+- **Level 3 — Semantic dedup:** cosine similarity > 0.92 on embeddings — catches paraphrased rewrites.
+
+When duplicates collapse, **keep the highest-trust source as primary** and link the others as `seen_also_at[]`.
+
+**Source trust hierarchy:**
+
+```
+Regulator (FDA, EMA, PMDA, MHRA)
+  > Company official IR / press room
+    > SEC filing
+      > Major newswire (Reuters, BusinessWire, PRNewswire)
+        > Trade press (Endpoints, FiercePharma, STAT, BioPharma Dive)
+          > General media
+            > Blog / opinion
+```
+
+### 4.5 Filtering (Three Stages, Cost-Optimized)
+
+- **Stage A — Keyword/entity match (free):** drug names, company names, indications, MoA. Drop if zero matches.
+- **Stage B — Pharma NER with scispaCy:** extract drugs, diseases, trial IDs. Required input for downstream accuracy.
+- **Stage C — Cheap-LLM relevance check:** Haiku/GPT-4o-mini answers "Is this relevant to our CI scope? yes/no + reason." Saves 80%+ of premium LLM cost.
+
+This three-stage filter is the single biggest cost lever in the whole system. Get it right and your monthly LLM bill stays under $1K. Get it wrong and you'll spend $5K on garbage.
+
+### 4.6 AI Enrichment (Structured Output Contract)
+
+One LLM call per article that passes filtering. **Always use JSON mode / structured outputs.** Validate every response with pydantic before persisting.
+
+```json
+{
+  "headline": "Short business-style headline",
+  "summary": "5–7 line executive summary",
+  "key_facts": ["fact 1", "fact 2", "..."],
+  "event_type": "FDA_APPROVAL | CRL | PHASE3_READOUT | RECALL | M&A | LICENSING | LAUNCH | WARNING_LETTER | LABEL_EXPANSION | ADCOMM | ...",
+  "companies": [{"name": "Novo Nordisk", "role": "sponsor"}],
+  "products": ["Wegovy"],
+  "molecules": ["semaglutide"],
+  "therapy_areas": ["Obesity", "MASH"],
+  "indications": ["..."],
+  "geography": ["US", "EU"],
+  "regulatory_body": "FDA",
+  "trial_ids": ["NCT0XXXXXXX"],
+  "trial_phase": "Phase 3",
+  "competitive_implications": "1–2 sentence CI take",
+  "affected_assets": ["..."],
+  "priority_llm_signal": "high | medium | low",
+  "priority_reasoning": "...",
+  "confidence_score": 0.0–1.0,
+  "source_url": "...",
+  "model_version": "claude-sonnet-4.6-2025-XX",
+  "prompt_version": "v3"
+}
+```
+
+**Always store `model_version` and `prompt_version`.** When you change the prompt, you must be able to know which records used which version. This is what makes the system debuggable and improvable over time.
+
+### 4.7 Priority Engine (Hybrid Scoring)
+
+**Never let the LLM decide priority alone.** Combine deterministic rules + LLM signal + source trust weight.
+
+```
+score = source_weight + event_weight + entity_match_weight
+      + geography_weight + therapy_weight + novelty_score
+      + llm_signal_weight − dampeners
+
+Buckets:
+  High:    75–100
+  Medium:  45–74
+  Low:     20–44
+  Ignore:  <20
+```
+
+**Sample weights (tunable YAML, not code):**
+
+| Signal | Weight |
+|---|---|
+| FDA approval / CRL | +30 |
+| Warning letter / Form 483 | +30 |
+| Phase 3 success or failure | +25 |
+| Major M&A (>$1B) | +25 |
+| Tracked competitor | +20 |
+| Tracked therapy area | +20 |
+| US / EU market | +15 |
+| Official source (regulator / company IR) | +15 |
+| LLM rated high (confidence > 0.85) | +15 |
+| Biosimilar approval | +20 |
+| Patent litigation outcome | +15 |
+| Manufacturing capacity expansion | +10 |
+| Duplicate / low novelty | −20 |
+| Blog / opinion only | −10 |
+| Confidence < 0.6 | −15 |
+
+These weights live in `priority_rules.yaml`, version-controlled, hot-reloadable. Tune without redeploying.
+
+### 4.8 Human Review Workflow
+
+On day one, do **not** auto-send. Trust is earned over weeks.
+
+```
+HIGH + confidence ≥ 0.90 + trusted source  → auto-send (only after week 4+)
+HIGH + confidence 0.70–0.90                 → review queue (15-min SLA)
+HIGH + confidence < 0.70                    → review queue (manual)
+MEDIUM                                       → newsletter queue
+LOW                                          → dashboard only
+```
+
+**Reviewer actions:** approve, edit, reject, escalate. **All actions logged with user_id + timestamp.** This dataset becomes your fine-tuning gold later — don't throw it away.
+
+### 4.9 Alerts & Newsletters
+
+Two distinct outputs:
+
+**Real-time alert** (high priority + urgent event types):
+
+```
+Subject: [HIGH] Novo Nordisk receives FDA approval for [X]
+
+Body:
+  1. What happened (2–3 sentences)
+  2. Why it matters (1–2 sentences)
+  3. Business impact
+  4. Affected products / competitors
+  5. Recommended action
+  6. Source link + confidence score
+```
+
+**Daily/weekly newsletter** (medium priority + watchlist roundup):
+
+```
+Sections:
+  1. Regulatory Updates
+  2. Clinical Trial Updates
+  3. Competitor Moves
+  4. Manufacturing / CDMO
+  5. Market Access / Commercial
+  6. Watchlist Items
+```
+
+Templates authored in **MJML**, compiled to bulletproof HTML, populated by Jinja2 at send time.
+
+### 4.10 Dashboard (Searchable Intelligence Repository)
+
+Pages:
+
+1. **News Intelligence Feed** — filterable card list (priority, company, product, therapy area, event type, regulator, country, date, status)
+2. **Article Detail** — full enrichment + raw source link + edit history + raw HTML viewer
+3. **Source Manager** — add/edit/disable sources, view crawl health
+4. **Keyword & Rules Manager** — keyword groups, priority weights YAML, watchlists
+5. **Review Queue** — pending alerts with approve/edit/reject controls
+6. **Search Archive** — keyword + semantic search (powered by pgvector)
+7. **Analytics** — articles ingested, relevance rate, top entities, trend lines, source health
+8. **Chatbot** (Phase 5) — RAG Q&A with citations
+
+### 4.11 Storage Model
+
+- **PostgreSQL** — structured records, entities, enrichment, embeddings (pgvector), audit trail
+- **S3 / MinIO** — raw HTML, PDFs, screenshots
+- **Redis** — Celery broker + ephemeral cache
+
+### 4.12 RAG Chatbot (Phase 5)
+
+```
+User question
+  → embed (Voyage-3)
+    → retrieve top 50 from pgvector
+      → rerank to top 15 (Cohere Rerank)
+        → pass to Claude with CI-analyst system prompt
+          → return answer with source citations
+```
+
+Add agentic capability later (multi-step queries that hit the structured DB: "How many Phase 3 readouts in MASH this year?"). Use **LangGraph** for production-grade agent control flow.
+
+Example questions the bot should answer well:
+
+- What has Novo Nordisk announced in obesity in the last 6 months?
+- Which competitors expanded sterile injectable capacity recently?
+- Show all FDA-related risks for GLP-1 competitors.
+- What are the top 10 competitive threats in MASH this quarter?
+- Summarize all biosimilar approvals in the US and EU this year.
+
+---
+
+## 5. Database Schema (Core Tables)
+
+```sql
+sources (
+  id, name, url, source_type, crawl_method, crawl_frequency_minutes,
+  trust_score, status, last_checked_at, last_success_at, failure_count
+)
+
+source_crawl_runs (
+  id, source_id, started_at, finished_at, status,
+  urls_found, urls_new, error
+)
+
+raw_documents (
+  id, source_id, url, raw_html, fetched_at, http_status,
+  content_hash, screenshot_path, pdf_path
+)
+
+articles (
+  id, source_id, raw_doc_id, url, canonical_url, title, author,
+  published_at, scraped_at, cleaned_text, content_hash,
+  language, status, duplicate_of
+)
+
+article_entities (
+  id, article_id, entity_type, entity_value,
+  normalized_id, confidence
+)
+
+article_ai_analysis (
+  id, article_id, summary, key_facts, event_type,
+  priority, priority_score, priority_reason,
+  business_impact, recommended_action, confidence_score,
+  model_version, prompt_version, created_at
+)
+
+article_embeddings (
+  id, article_id, embedding vector(1024), model_name
+)
+
+priority_rule_weights (
+  id, rule_key, weight, is_active, version
+)
+
+alerts (
+  id, article_id, type, subject, body, status,
+  confidence_threshold_passed,
+  approved_by, approved_at, sent_at
+)
+
+newsletter_items (
+  id, newsletter_id, article_id, section, position
+)
+
+email_logs (
+  id, alert_id, recipient, status, error_message,
+  opens, clicks, sent_at
+)
+
+users (
+  id, email, role, watchlists
+)
+
+review_actions (
+  id, article_id, alert_id, user_id, action, notes, created_at
+)
+
+watchlists (
+  id, user_id, name, companies[], products[],
+  therapy_areas[], geographies[], event_types[]
+)
+
+keywords (
+  id, group_name, keyword, weight, is_active
+)
+
+entity_aliases (
+  id, canonical_name, alias, entity_type
+)
+
+chatbot_conversations (
+  id, user_id, messages, sources_cited, created_at
+)
+```
+
+---
+
+## 6. Pharma Taxonomy (Entity Normalization)
+
+This is what separates real CI tools from noise pumps. Every entity must map to a canonical form.
+
+**Drug/molecule normalization:**
+
+```
+brand_name  →  INN / molecule  →  company  →  therapy_area  →  MoA
+Wegovy      →  semaglutide     →  Novo     →  Obesity       →  GLP-1 RA
+Ozempic     →  semaglutide     →  Novo     →  T2D           →  GLP-1 RA
+Mounjaro    →  tirzepatide     →  Lilly    →  T2D/Obesity   →  GLP-1/GIP
+Rezdiffra   →  resmetirom      →  Madrigal →  MASH          →  THR-β agonist
+```
+
+**Sources for canonical IDs:**
+
+- **RxNorm** — drug names + relationships
+- **MeSH** — medical subject headings
+- **ChEMBL** — molecular targets, mechanism of action
+- **DailyMed** — FDA-labeled product database
+
+Build an `entity_aliases` table seeded from these. Every NER hit is normalized before storage.
+
+**Company alias examples:**
+
+```
+Eli Lilly | Lilly | Eli Lilly and Company | LLY
+Novo Nordisk | Novo | NVO
+Bristol-Myers Squibb | BMS | Bristol Myers | BMY
+AstraZeneca | AZ | AZN
+```
+
+Without this, "Lilly announced..." and "Eli Lilly and Company announced..." live in different worlds and your CI is incoherent.
+
+---
+
+## 7. Industrial-Grade Controls (Where Most Builds Fail)
+
+### Scraper reliability
+
+- Retry with exponential backoff (3 attempts)
+- Per-source timeout (10s default, configurable)
+- Rate limiting (respect robots.txt, conservative QPS)
+- Parser-failure detection (zero-result alert after 24h)
+- HTML structure-change detection (compare DOM signature week-over-week)
+- Source health dashboard with red/yellow/green status
+- Alert on broken sources within 1 hour of detection
+
+### AI reliability
+
+- Strict JSON schema validation with pydantic on every response
+- Confidence score required on every output
+- Source-grounded prompts (pass cleaned text only, no upstream metadata leakage)
+- Hallucination guard: extract facts in step 1, summary in step 2 can only reference extracted facts
+- Fallback model on primary failure (Claude → GPT-4o or vice versa)
+- **Eval set of 200+ labeled articles maintained from week 1.** Run on every prompt or model change. No exceptions.
+
+### Data quality
+
+- Duplicate detection at all three levels
+- Date normalization (ISO 8601, timezone-aware)
+- Source trust score
+- Language detection (skip or translate non-English)
+- Entity normalization via alias table
+- Drug/company name disambiguation
+
+### Email safety
+
+- SPF + DKIM + DMARC properly configured (this alone takes a day to get right)
+- Dedicated sending IP, warmed slowly
+- Recipient groups with role-based subscriptions
+- Bounce handling + suppression list
+- Unsubscribe + preference center
+- Rate limit (no sudden bursts, especially on a fresh IP)
+- Do-not-send rules (e.g., never email outside business hours unless URGENT flag is set)
+
+### Audit trail (pharma-critical)
+
+For every alert sent, store:
+
+- Raw article + cleaned text
+- AI output (full JSON)
+- Model version + prompt version
+- Reviewer user_id (if any)
+- Sent email body + recipient list
+- Timestamp
+
+This is not optional. Pharma CI influences real money decisions. When a CIO asks "where did this number come from," you need to answer in 30 seconds.
+
+---
+
+## 8. Roadmap
+
+### Phase 0 — Requirements Freeze (3–5 days)
+
+**The hardest phase. Skipping it kills the project.**
+
+Decide and document:
+
+- Target companies (start: 5)
+- Target therapy areas (start: 3 — for a MASH/obesity-heavy practice, that's natural)
+- Target geographies (start: US, EU)
+- Event types in scope (start: 5)
+- Source list (start: 20–30)
+- Priority definitions with concrete examples
+- Alert recipient groups
+- Email templates
+- Daily vs real-time vs weekly cadence
+- Who can approve auto-send
+
+### Phase 1 — MVP Pipeline (3 weeks)
+
+- Source registry + admin UI
+- 20 sources live (RSS + API first, then 5 scrapers)
+- PostgreSQL + pgvector setup
+- Three-level dedup
+- Keyword filter + scispaCy NER
+- AI enrichment with structured JSON
+- Priority engine (rules + LLM hybrid)
+- Email draft generation (MJML)
+- Basic dashboard (feed + article detail)
+
+### Phase 2 — Production Hardening (4 weeks)
+
+- Airflow DAGs + Celery workers
+- Source health monitoring + alerting
+- Parser failure auto-detection
+- Human review queue with SLA tracking
+- Email logs + bounce handling
+- Role-based access control
+- Full audit trail
+- PDF + screenshot pipeline
+- Backfill 6 months of historical news
+
+### Phase 3 — Intelligence Layer Upgrade (4–6 weeks)
+
+- Entity normalization with RxNorm / MeSH
+- Therapy area classifier
+- Event-type classifier
+- Trend analytics
+- Weekly newsletter generator
+- Prompt/version management UI
+- Human feedback loop → eval set growth
+
+### Phase 4 — Full Dashboard (3–5 weeks)
+
+- Saved searches
+- Watchlist management UI
+- Entity pages (e.g., "all news on resmetirom")
+- Excel/PDF export
+- Keyword & rules manager UI
+
+### Phase 5 — RAG Chatbot (6–8 weeks)
+
+- Embedding backfill across full corpus
+- Retrieval + rerank pipeline
+- Chat UI in dashboard
+- Eval set of 50+ CI questions with expected answers
+- Iterate on retrieval quality (this is where most RAG projects fail; budget time accordingly)
+
+**Realistic total to industrial-grade v1 with chatbot:**
+
+- Solo: 5–7 months
+- Team of 3–4: 3 months
+
+---
+
+## 9. Cost Estimate (Monthly, Production)
+
+| Item | Range |
+|---|---|
+| LLM API (Claude / GPT) | $300 – $1,000 |
+| Embeddings (Voyage-3) | $50 – $150 |
+| Cloud infra (VM, DB, Redis, S3) | $200 – $500 |
+| SendGrid / SES | $20 – $100 |
+| Monitoring (Sentry, Grafana Cloud) | $50 – $150 |
+| Cohere Rerank (Phase 5) | $50 – $200 |
+| **Total** | **$700 – $2,100 / month** |
+
+**Build cost (one-time, if outsourced to a serious team):** $15K – $50K depending on dashboard complexity, source count, review workflow sophistication, and chatbot scope.
+
+---
+
+## 10. Recommended Team
+
+For industrial-grade build:
+
+- 1 backend Python engineer (scrapers, pipeline)
+- 1 AI/data engineer (LLM, RAG, eval)
+- 1 frontend dev (Next.js dashboard)
+- 1 pharma CI domain reviewer — non-negotiable
+- 1 part-time DevOps
+
+Solo build is possible but extends to 5–7 months with quality compromises in 1–2 areas. Be honest with yourself about which.
+
+---
+
+## 11. Pre-Build Checklist
+
+**Business inputs needed before code:**
+
+- [ ] Target companies list
+- [ ] Target therapy areas list
+- [ ] Target geographies
+- [ ] Event types taxonomy
+- [ ] Priority definitions (with worked examples)
+- [ ] Email recipient groups + roles
+- [ ] Newsletter & alert templates
+- [ ] Review workflow approvers
+- [ ] Source URL list (20–30)
+- [ ] Keyword groups per category
+- [ ] Company + product alias mappings
+
+**Technical inputs:**
+
+- [ ] Cloud account (AWS / GCP / Azure)
+- [ ] Domain + email-sending domain (with SPF/DKIM/DMARC configured)
+- [ ] LLM API keys (Anthropic + OpenAI as fallback)
+- [ ] Voyage embedding key
+- [ ] SendGrid / SES account
+- [ ] GitHub repo with CI/CD pipeline
+- [ ] Backup + retention policy
+
+---
+
+## 12. Critical Success Factors
+
+What will make or break this — in order of importance:
+
+1. **Source quality > source quantity.** 20 well-parsed sources beat 200 broken ones every day of the week.
+2. **Deduplication.** Without it, recipients see the same FDA approval 6 times and unsubscribe.
+3. **Entity normalization.** Without RxNorm-style alias mapping, your CI is incoherent.
+4. **Audit trail.** Every alert traceable to raw source + model version + prompt version.
+5. **Eval discipline.** 200 labeled articles from week 1, run on every prompt change.
+6. **Human review on day 1.** Auto-send only after 4+ weeks of high accuracy.
+7. **Source trust hierarchy.** Regulator > company IR > SEC > newswire > trade > blog.
+8. **Pharma domain reviewer in the loop.** Engineering can't build CI quality alone.
+
+What will **not** make or break this:
+
+- Which premium LLM you pick (Claude vs GPT-4o — both are good enough)
+- pgvector vs Qdrant (pgvector is fine until 10M vectors)
+- Airflow vs Prefect (both work)
+- Frontend framework choice
+
+Don't waste cycles on low-leverage decisions.
+
+---
+
+## 13. Phase 1 First-Build Scope (Lock This)
+
+Resist scope creep ruthlessly. Ship this in 4–6 weeks, then expand.
+
+- **5 companies:** Novo Nordisk, Eli Lilly, Roche, AstraZeneca, Sanofi
+- **3 therapy areas:** MASH, Obesity / T2D, plus one of (oncology, immunology, rare disease)
+- **5 event types:** FDA/EMA approval, Phase 3 readout, recall/safety, M&A/licensing, manufacturing expansion
+- **20–30 sources:** FDA, EMA, ClinicalTrials.gov, openFDA, 5 company IR pages, 3 trade press RSS, 5 newswires, SEC EDGAR feed, WHO, MHRA, PMDA
+- **1 alert template** + **1 daily newsletter template**
+- **1 dashboard** with feed + article detail + review queue
+- **1 priority engine** with rules YAML
+- **1 reviewer** (you, until you trust the system)
+
+---
+
+## 14. The Honest Take
+
+This is a serious build. The architecture is straightforward; the *operational* parts — source reliability, dedup quality, entity normalization, eval rigor, human review discipline — are where 80% of the actual work lives and where most teams fail.
+
+**Two strategic questions to answer before you write a line of code:**
+
+1. **Is this for Anarchia (work product) or your own thing?** It changes everything — IP, infra ownership, what shortcuts are acceptable, who reviews alerts, who pays for the LLM bill.
+2. **What's the source list size you're targeting at launch?** 10 sources vs 100 sources is a 5× difference in build time.
+
+If this is for Anarchia: treat Phase 0 as the most important phase. Alignment with the team on scope, recipients, and review responsibility will determine whether this becomes an indispensable internal tool or shelfware nobody opens.
+
+If this is for you personally — a portfolio-defining build for the senior CI move toward BMS / Pfizer — narrow the scope hard, ship Phase 1 in 6 weeks, and use it as the centerpiece of your application. A working CI operating system you architected and built end-to-end is worth more than any line on a resume.
+
+Either way, the next concrete deliverable is **a Phase 0 requirements doc with the inputs from Section 11 filled in.** Without it, code is premature.
+
+---
+
+*End of v1.0 architecture spec. Update version on every material change.*
+
+
+================================================================================
+# ADDENDUM v2.0 — TIER 2: FROM MONITORING TO INTELLIGENCE
+# (Added 2026-06-04 after a full-platform CI-director review & Playwright walkthrough)
+================================================================================
+
+## A. Why this addendum exists
+
+The v1 platform is built and live: 1,276 sources → ~3,000 articles → ~650 enriched
+→ human-reviewed alerts, plus a working RAG agent, entity pages, branded-.docx
+skills, scheduled digests and RBAC. A director-level review concluded the product
+answers **"what was published about my competitors?"** very well, but does NOT yet
+answer the three questions a CI function is actually measured on:
+
+  1. WHAT CHANGED in the competitive landscape (not "what was published")?
+  2. WHAT IS COMING (catalysts we must brief leadership on before they happen)?
+  3. SO WHAT — what does it mean for OUR assets, and what should we do?
+
+Tier 2 is the jump from a **news monitor** to an **intelligence system**. It is built
+on data the platform already has (enrichment already extracts trial_phase,
+molecules, companies, event_type, competitive_implications, recommended_action) plus
+one new live feed: **ClinicalTrials.gov v2 API** (already used for ingestion; now
+also used as structured pipeline/catalyst truth).
+
+Guiding principle: **stay grounded.** Every generated artifact cites its evidence or
+declares "insufficient signal." The review caught the battlecard hallucinating a
+competitor's asset (Akero's efruxifermin/SYNCHRONY) onto the wrong company (Novo);
+Tier 2 generation must never repeat that.
+
+--------------------------------------------------------------------------------
+## B. The four Tier-2 capabilities — PAIN POINT → FUNCTIONALITY
+--------------------------------------------------------------------------------
+
+### B1. LIVING COMPETITIVE LANDSCAPE MODEL
+PAIN: The competitor list is a flat, fragmented set of cards ("Madrigal" and
+"Madrigal Pharmaceuticals, Inc." counted separately). There is no structured view
+of WHICH ASSETS are in WHICH PHASE by WHICH MECHANISM. A director cannot answer
+"show me every MASH asset in Phase 3 by mechanism" — the single most-requested CI
+artifact.
+FUNCTIONALITY: A landscape model keyed on ASSET (not article), built from
+(a) ClinicalTrials.gov structured trials (phase, status, sponsor, intervention,
+completion date) and (b) the enriched corpus (molecules/products/companies/phase).
+Each asset carries: developer(s), mechanism-of-action class, max phase, status,
+trial count, nearest readout date, and corpus mention count. Presented as an
+asset table + a PHASE × MECHANISM matrix, filterable by indication. Refreshed on a
+schedule and on-demand.
+
+### B2. CATALYST CALENDAR
+PAIN: CI is judged on ANTICIPATION, but the platform is purely retrospective. The
+corpus literally says "Madrigal to present at EASL 2026" and "primary completion
+2026-03" yet nothing surfaces these as upcoming events. Leadership gets surprised.
+FUNCTIONALITY: A forward-looking calendar of dated catalysts — trial readouts
+(from CT.gov primary/estimated completion dates), plus PDUFA dates, conference
+presentations (EASL/AASLD), and guided data drops extracted by the LLM from
+high-priority corpus articles. Grouped by month, filterable by company/type, each
+catalyst linked to its evidence. This is the "what's coming" briefing surface.
+
+### B3. SIGNAL / CHANGE DETECTION
+PAIN: The feed is VOLUME-driven and reverse-chronological — everything reads "Low",
+and a genuine inflection (an approval, a trial halt, a new entrant) is buried in a
+wall of routine items. CI must surface INFLECTIONS, not article counts.
+FUNCTIONALITY: A "What changed" engine that detects and ranks: NEW ENTRANTS (a
+company/asset appearing for the first time), VOLUME SPIKES (an entity's coverage
+jumping vs its baseline = something happened), HIGH-IMPACT EVENTS (approvals,
+readouts, M&A, safety signals at high priority), and TRIAL STATUS CHANGES
+(recruiting→completed/terminated from CT.gov). Each signal gets a score and a
+one-line "why this matters", presented as a ranked weekly digest.
+
+### B4. "SO WHAT?" SYNTHESIS (+ battlecard grounding fix)
+PAIN: The tool reports facts; it does not synthesize IMPLICATIONS or recommend
+ACTIONS. Per-article competitive_implications / recommended_action already exist but
+are never aggregated to the asset/landscape level. And the free-text battlecard
+hallucinates because its context doesn't separate the SUBJECT from rivals merely
+mentioned in the subject's articles.
+FUNCTIONALITY: A grounded synthesis that, for a chosen scope (one competitor, or a
+whole indication over N days), produces KEY DEVELOPMENTS → IMPLICATIONS FOR US →
+RECOMMENDED ACTIONS, every claim cited [n], relative to a configurable "my assets"
+watchlist. The same retrieval+citation discipline is back-ported into the battlecard
+so it can never again attribute a rival's pipeline to the wrong company.
+
+--------------------------------------------------------------------------------
+## C. Architecture (extends the existing FastAPI/Celery/Postgres stack)
+--------------------------------------------------------------------------------
+NEW DATA (app/models/intelligence.py; idempotent create-table script in the init chain):
+  * landscape_trials  — one row per tracked CT.gov study (nct_id, indication, asset,
+                        sponsor_raw/norm, moa_class, phase_rank, status, dates,
+                        enrollment, url, last_synced).
+  * catalysts         — dated forward events (date, precision, type, company, asset,
+                        title, nct_id, url, source[ct_gov|corpus_llm], confidence).
+  * signals           — detected change events (type, entity, asset, score, title,
+                        why, article_id, window, detected_at, meta).
+
+NEW LOGIC (app/):
+  * moa.py                    — curated asset/intervention → mechanism-class map
+                                (FGF21, THR-β, GLP-1, GLP-1/GIP, GLP-1/GIP/GCG,
+                                pan-PPAR, SCD1, ACC, FASN, THR, siRNA, etc.).
+  * clinicaltrials_landscape.py — CT.gov v2 client → landscape_trials + catalysts.
+  * catalyst_extract.py       — LLM extraction of dated corpus catalysts.
+  * signals.py                — the four detectors + scoring.
+  * synthesis.py              — grounded "So What?" generator (reuses app.rag retrieval).
+
+NEW APIs (registered in app/main.py, read-open to any signed-in user; sync/detect
+admin-gated):
+  * GET  /landscape/assets, /landscape/matrix ; POST /landscape/sync
+  * GET  /catalysts ; POST /catalysts/refresh
+  * GET  /signals ; POST /signals/detect
+  * POST /synthesis ; GET /entities/{type}/{name}/synthesis
+
+NEW WORKERS (workers/intelligence_tasks.py; beat): daily landscape+catalyst sync,
+6-hourly signal detection.
+
+NEW FRONTEND (src/intelligence/): a top-level "Intelligence" tab with sub-views
+Landscape | Catalysts | Signals, plus a "So What?" brief panel reused on entity
+pages. New AppMode 'intelligence' in TopNav + App.tsx.
+
+--------------------------------------------------------------------------------
+## D. Delivery discipline
+--------------------------------------------------------------------------------
+Ship each capability as a vertical slice (model → API → worker → UI), then DRIVE IT
+WITH PLAYWRIGHT before moving on (log in, open the new view, exercise the action,
+screenshot, assert real data renders). Build order: B1 Landscape → B2 Catalysts →
+B3 Signals → B4 Synthesis. Tests live in tests/*-test.mjs alongside the existing
+suite. Grounding is non-negotiable; Build 4 includes a regression that asserts the
+Novo battlecard never lists Akero's efruxifermin/SYNCHRONY.
+
+*End of v2.0 Tier-2 addendum.*
+
+
+================================================================================
+# ADDENDUM v3.0 — VISION & THE 150-STEP ROADMAP
+# (Added 2026-06-05 · product renamed "CI Scientists" · supersedes v1/v2 status)
+================================================================================
+
+## V3.0.A  WHAT'S ALREADY BUILT — do NOT rebuild (✅ as of 2026-06-05)
+The v1.0 roadmap (Phases 0–4) and the v2.0 Tier-2 B1/B2/B3 are live. Treat the
+numbered roadmap in V3.0.D as the ONLY open work; everything below is done.
+
+INGESTION & PIPELINE ✅ 1,200+ sources; RSS/API/Scrapy/Playwright; openFDA +
+  ClinicalTrials.gov v2 + SEC EDGAR; 3-level dedup (URL→content→semantic);
+  3-stage filter funnel; stealth/proxy crawl; source-health alerting (hourly).
+ENRICHMENT & PRIORITY ✅ structured-JSON LLM enrichment (model+prompt versioned,
+  tokens tracked); hybrid rules+LLM priority engine; obesity/cardiometabolic +
+  MASH/AUD/ALD relevance; DOM-change detection.
+REVIEW / RBAC / DELIVERY ✅ human review queue; JWT+bcrypt auth + per-account
+  RBAC + admin panel; Tailscale; email + Slack delivery; suppression/unsubscribe.
+SUMMARIZE / SKILLS ✅ Summarize hub; 9 templates; drug-background library;
+  Skills→branded-.docx pipeline (closed-corpus); humanization.
+FINAL-ALERT DEBRIEF ✅ paste shipped alert → per-entity Intel Log → fed back into
+  battlecard/summary/skill generation.
+COMPETITORS / ENTITIES ✅ /entities over normalized ArticleEntity; battlecards
+  (grounded); watchlists (EntityFollow) + My Watchlist feed; saved searches; CSV.
+INTELLIGENCE (Tier-2) ✅ B1 Landscape (asset×phase×MoA matrix, CT.gov sync),
+  B2 Catalysts (calendar + LLM corpus extraction + .ics export),
+  B3 Signals (new-entrant / volume-spike / high-impact / trial-status detectors).
+RAG ✅ pgvector + agentic structured-query RAG + priority rerank; chat agent.
+WORKFLOWS ✅ configurable scheduled digests (scope+schedule+delivery, review/auto).
+OPS DASHBOARDS ✅ Audit-trail viewer (provenance per article); Notification centre
+  (bell); Morning Brief landing; ⌘K command palette; LLM cost/token dashboard.
+QUALITY ✅ Eval harness (F1≈0.90–0.97) + feedback→eval harvest; leadership
+  analytics (Insights); event-triggered + watchlist-scoped digests.
+
+## V3.0.B  THE VISION — four horizons
+  H1 MONITOR (✅ done): "what was published about my competitors?"
+  H2 INTELLIGENCE (≈done): "what CHANGED, what's COMING" — landscape, catalysts,
+     signals. Remaining: B4 "so what?" synthesis + asset/MoA/deal depth.
+  H3 DECISION / AGENTIC CI OS (the frontier): the tool doesn't just report — it
+     SYNTHESISES implications, ANTICIPATES, RECOMMENDS, and DRAFTS the brief. An
+     analyst asks anything; agents answer with grounded, cited intelligence and
+     proactively escalate inflections before leadership is surprised.
+  H4 PRODUCT (optional): turn the internal CI OS into a multi-tenant SaaS other
+     CI teams pay for.
+  North star: cut "competitor did X" → "leadership briefed with a recommendation"
+  from days to minutes, with every claim traceable to a source.
+
+## V3.0.C  OPERATING PRINCIPLES (carry forward)
+  - GROUNDED OR SILENT: every generated claim cites evidence or says "insufficient
+    signal." Grounding regressions are non-negotiable.
+  - FREE-FIRST: build with the existing OpenAI key + open-source; $$ items are
+    mapped but deferred until justified (see V3.0.E).
+  - VERTICAL SLICE + PLAYWRIGHT PER STEP: model→API→worker→UI, then drive it with
+    a tests/*-test.mjs walkthrough before moving on. Definition of done = green
+    test + screenshot + this line ticked.
+  - SOURCE TRUST: regulator > company IR > SEC > newswire > trade > blog.
+  - REBUILD DISCIPLINE: backend is COPY'd → rebuild api (+celery_worker for tasks,
+    +init when the init chain changes); frontend served from ../dist → npm build.
+
+## V3.0.D  THE ROADMAP — 150 numbered steps (Phases A–I)
+Legend: [ ] open · FREE = no new paid service · $$ = needs a paid dependency.
+Build order ≈ A → C(core) → B → D → E → F → G → H → I, but pull by value.
+
+--- Phase A — FINISH TIER-2 INTELLIGENCE (close the analyst loop) ---
+[ ] 1.  "So What?" synthesis generator (app/synthesis.py, reuses app.rag): KEY
+        DEVELOPMENTS → IMPLICATIONS FOR US → RECOMMENDED ACTIONS, every claim cited. FREE
+[ ] 2.  POST /synthesis + GET /entities/{type}/{name}/synthesis. FREE
+[ ] 3.  "So What?" brief panel in Intelligence tab + reused on entity pages. FREE
+[ ] 4.  Grounding regression: Novo battlecard never lists Akero efruxifermin/SYNCHRONY. FREE
+[ ] 5.  "My Assets" watchlist that synthesis/implications are written relative to. FREE
+[ ] 6.  Entity resolution/merge — unify "Madrigal" vs "Madrigal Pharmaceuticals, Inc." FREE
+[ ] 7.  Asset/molecule profile pages (trials + label + competitive set + catalysts + card). FREE
+[ ] 8.  MoA crowding view — assets grouped by mechanism to see whitespace. FREE
+[ ] 9.  Deal & licensing tracker — structured M&A/partnership view with terms. FREE
+[ ] 10. Trial-status-history table + snapshot diffing for true status-change signals. FREE
+[ ] 11. Per-user tokenised .ics subscribe URL (calendars auto-refresh, not just download). FREE
+[ ] 12. Weekly "what changed / what's coming" digest wired into Workflows. FREE
+[ ] 13. Landscape + catalyst coverage for every configured therapy area (needs #14). FREE
+
+--- Phase B — COVERAGE & INGESTION DEPTH ---
+[ ] 14. Configurable therapeutic areas — de-hardcode MASH/AUD/ALD; admin CRUD of
+        feeds/keywords/groups/CT.gov queries/MoA map from the UI. FREE  ★ biggest unlock
+[ ] 15. EMA ingestion (medicines, referrals, news). FREE
+[ ] 16. WHO ICTRP trial registry ingestion. FREE
+[ ] 17. MHRA + Health Canada + PMDA regulatory feeds. FREE
+[ ] 18. openFDA labels + FAERS adverse-event deeper ingestion. FREE
+[ ] 19. SEC EDGAR 8-K item-level parsing (2.02 / 8.01 etc.). FREE
+[ ] 20. Patent intelligence — FDA Orange Book + Google Patents (cliff/LOE/litigation). FREE
+[ ] 21. Newswire RSS — BusinessWire/PRNewswire/GlobeNewswire public feeds. FREE
+[ ] 22. Conference abstract ingestion (EASL, AASLD, ASCO, ADA). FREE
+[ ] 23. Deep PDF extraction — CRLs, labels, FDA letters incl. tables (pymupdf+pdfplumber). FREE
+[ ] 24. Screenshot/visual-evidence pipeline (Playwright) for press pages. FREE
+[ ] 25. Incremental fetch via sitemap.xml + Last-Modified/ETag. FREE
+[ ] 26. Source-registry dashboard CRUD — add/edit/test a source + parser from UI. FREE
+[ ] 27. Per-source parser health + 3-strike auto-fallback + "degraded" status. FREE
+[ ] 28. 6-month historical backfill job. FREE
+[ ] 29. Company IR-page scrapers for the tracked competitor set. FREE
+[ ] 30. Investor-call transcript ingestion (free sources). FREE
+[ ] 31. PubMed / Europe PMC publication ingestion (KOL + science signal). FREE
+[ ] 32. Premium newswire / transcript APIs (official BW/PRN, AlphaSense-style). $$
+
+--- Phase C — AI QUALITY, NER & NORMALIZATION ---
+[ ] 33. scispaCy biomedical NER (recall beyond LLM-only extraction). FREE
+[ ] 34. RxNorm / MeSH / ChEMBL canonical entity graph. FREE
+[ ] 35. Therapy-area classifier (replaces keyword indication tagging). FREE
+[ ] 36. Event-type classifier upgrade + confidence. FREE
+[ ] 37. Prompt/version management UI (edit, diff, roll back). FREE
+[ ] 38. A/B prompt testing on the eval set. FREE
+[ ] 39. Grow eval set to 200 labeled articles. FREE
+[ ] 40. Eval dashboard + run history + CI gate on prompt/model change. FREE
+[ ] 41. Cross-model fallback (Claude↔GPT↔local) w/ per-call accounting. FREE
+[ ] 42. Local cross-encoder reranker for RAG (bge-reranker). FREE
+[ ] 43. Cohere Rerank as a premium reranker option. $$
+[ ] 44. Multilingual ingestion — translate-then-enrich (free model first). FREE
+[ ] 45. Confidence calibration + enforce "insufficient signal" everywhere. FREE
+[ ] 46. Semantic-dedup tuning + duplicate-cluster review UI. FREE
+[ ] 47. Expand key-facts schema (endpoints, $ terms, dates). FREE
+[ ] 48. Hallucination/grounding regression suite across all generators. FREE
+[ ] 49. Feedback→eval harvest UI (reviewer corrections become eval rows). FREE
+[ ] 50. Premium biomedical embeddings (Voyage-3) option. $$
+[ ] 51. Unsupervised theme/topic clustering of the corpus. FREE
+[ ] 52. Per-source trust-score learning from reviewer outcomes. FREE
+
+--- Phase D — DELIVERY, COLLABORATION & WORKFLOW ---
+[ ] 53. Event-triggered workflows (fire on new high-impact signal). FREE
+[ ] 54. action='skill' workflows — auto branded .docx via skills_runtime. FREE
+[ ] 55. Competition-Group-scoped workflows (reuse article_group_nos). FREE
+[ ] 56. Slack interactive — approve/reject an alert from Slack. FREE
+[ ] 57. Microsoft Teams connector. FREE
+[ ] 58. Comments + @mentions + assignments on articles & review queue. FREE
+[ ] 59. Tags / saved collections ("decks") + shareable read-only links. FREE
+[ ] 60. Board-ready report builder — scheduled PDF/PPTX competitive report. FREE
+[ ] 61. Finish per-recipient personalised (watchlist-scoped) digests. FREE
+[ ] 62. Alert escalation rules + review SLA tracking. FREE
+[ ] 63. Recipient-group management UI. FREE
+[ ] 64. Hosted transactional email at scale (SES/SendGrid, dedicated IP, SPF/DKIM/DMARC). $$
+[ ] 65. Digest builder UI (drag sections, live preview). FREE
+[ ] 66. "Send me this as a brief" one-click from any entity/landscape view. FREE
+[ ] 67. WhatsApp / Telegram delivery channel. $$
+
+--- Phase E — DASHBOARD & UX ---
+[ ] 68. Mobile/responsive polish (Android-first reader + tables). FREE
+[ ] 69. Onboarding tour + empty states + in-app help. FREE
+[ ] 70. Dark mode. FREE
+[ ] 71. Saved views / customisable dashboard layout. FREE
+[ ] 72. Bulk actions in review queue. FREE
+[ ] 73. Keyboard shortcuts across the app. FREE
+[ ] 74. Accessibility (a11y) pass. FREE
+[ ] 75. Article reader improvements (entity highlight, jump-to-evidence). FREE
+[ ] 76. Write filter-stage logs so the Audit-trail viewer shows real filter decisions. FREE
+[ ] 77. Semantic mode in the ⌘K command palette. FREE
+[ ] 78. "Explain this number" audit popover wherever a metric shows. FREE
+[ ] 79. Density/compact mode for power users. FREE
+[ ] 80. CI Scientists brand-system polish (tokens, logo usage, print styles). FREE
+
+--- Phase F — AGENTIC & ADVANCED INTELLIGENCE (the frontier, H3) ---
+[ ] 81. Ask-anything CI agent w/ tool use (landscape/catalysts/signals/corpus/synthesis). FREE
+[ ] 82. Autonomous morning-brief narrative (agent writes the "what changed & why"). FREE
+[ ] 83. Proactive escalation agent — decides what merits a leadership alert, drafts it. FREE
+[ ] 84. Battlecard auto-refresh when a new signal hits the subject. FREE
+[ ] 85. Scenario analysis ("if Lilly orforglipron is approved → impact on our asset"). FREE
+[ ] 86. Pipeline gap / whitespace analysis vs "my assets". FREE
+[ ] 87. KOL / investigator intelligence (CT.gov PIs + publications + influence map). FREE
+[ ] 88. Patent-cliff / LOE timeline per asset. FREE
+[ ] 89. Auto-built cross-asset comparison tables on demand. FREE
+[ ] 90. Coverage sentiment/tone analysis. FREE
+[ ] 91. "Trending mechanisms" + emerging-target detection. FREE
+[ ] 92. Win/loss & positioning memory generalised from the Debrief Intel Log. FREE
+[ ] 93. Living "themes" pages from auto-tagging + clustering. FREE
+[ ] 94. Agent eval harness (task-level correctness of agent answers). FREE
+[ ] 95. Multi-step research agent ("competitor deep-dive") → branded deck. FREE
+[ ] 96. Daily auto-generated leadership narrative (email). FREE
+[ ] 97. Recommendation engine — "you should look at X" from watchlist + signals. FREE
+
+--- Phase G — RELIABILITY, SECURITY, SCALE ---
+[ ] 98.  Observability — Sentry (errors) + Prometheus/Grafana (metrics), self-hosted. FREE
+[ ] 99.  Google OAuth / SSO login (uses user's Google creds; no $$). FREE
+[ ] 100. TOTP 2FA (stdlib, additive, off by default). FREE
+[ ] 101. Admin action audit log (who changed what). FREE
+[ ] 102. Automated backups + periodic restore drill. FREE
+[ ] 103. Alembic migration discipline — convert create-scripts to versioned migrations. FREE
+[ ] 104. API rate-limiting + dependency/CVE scanning + secret rotation. FREE
+[ ] 105. SLO dashboards — crawl SLOs, queue depth, LLM latency/cost. FREE
+[ ] 106. Horizontal scaling — worker pools + queue partitioning. FREE
+[ ] 107. Redis caching layer for hot queries. FREE
+[ ] 108. DB performance — indexes, partitioning, Timescale tuning. FREE
+[ ] 109. Load testing + capacity plan. FREE
+[ ] 110. Disaster-recovery runbook. FREE
+[ ] 111. Data-retention policy automation. FREE
+[ ] 112. CI/CD (GitHub Actions: lint, py_compile, Playwright, build, deploy). FREE
+[ ] 113. Staging environment + blue/green deploy. FREE
+[ ] 114. Managed cloud hosting (always-on, off-PC: VM/DB/Redis/S3). $$
+[ ] 115. Secrets manager (Vault / cloud KMS). $$
+[ ] 116. Penetration test + external security review. $$
+
+--- Phase H — DATA PLATFORM & ANALYTICS ---
+[ ] 117. Metrics warehouse — historical SoV, pipeline movement, catalyst hit-rate. FREE
+[ ] 118. Insights v2 — trends, momentum, share shifts over time. FREE
+[ ] 119. Competitive momentum scoring per company/asset. FREE
+[ ] 120. Live coverage-quality metrics (dedup rate, precision/recall). FREE
+[ ] 121. Self-serve pivot exploration over the intelligence DB. FREE
+[ ] 122. Data export / portability (CSV/Parquet + API). FREE
+[ ] 123. Point-in-time snapshots — landscape "as of date X". FREE
+[ ] 124. Anomaly detection on metrics (alert on unusual movement). FREE
+[ ] 125. Period-over-period benchmarking baked into every view. FREE
+
+--- Phase I — SAAS PRODUCTIZATION (H4, optional) ---
+[ ] 126. Multi-tenant isolation (org_id everywhere + row-level security). FREE
+[ ] 127. Org/team management + invites + per-org roles. FREE
+[ ] 128. Billing & subscriptions (Stripe) + plan tiers. $$
+[ ] 129. Usage metering & quotas (per-org token/article limits). FREE
+[ ] 130. Self-serve onboarding + trial flow. FREE
+[ ] 131. Public REST API + customer API keys. FREE
+[ ] 132. Per-tenant branding / white-label. FREE
+[ ] 133. Skills/template marketplace (share alert templates). FREE
+[ ] 134. SOC2 / compliance readiness (controls, logging, policies). $$
+[ ] 135. SLA + status/uptime page. FREE
+[ ] 136. Customer admin portal + support tooling. FREE
+[ ] 137. In-product usage analytics (self-host PostHog). FREE
+[ ] 138. Pricing/packaging experiments. FREE
+[ ] 139. Marketing site + docs portal. FREE
+[ ] 140. GDPR/DPA + privacy controls. FREE
+
+--- Phase J — REACH & INTEGRATIONS (cross-cutting extras) ---
+[ ] 141. Competition-group auto-suggestion (cluster companies by overlap). FREE
+[ ] 142. Cross-language dedup (same event, different source/language). FREE
+[ ] 143. CI-team "daily standup" Slack post. FREE
+[ ] 144. Two-way Outlook/Google Calendar (push catalysts as real events). $$
+[ ] 145. Mobile push notifications (PWA). FREE
+[ ] 146. Audio brief (TTS of the morning brief). $$
+[ ] 147. Browser extension — clip a page into the corpus / Debrief. FREE
+[ ] 148. Export briefs to Notion / Confluence / CRM. $$
+[ ] 149. Automated source discovery (suggest sources from outbound links). FREE
+[ ] 150. Quarterly "state of the landscape" auto-report. FREE
+
+## V3.0.E  $$ COST MAP (everything that needs a paid service)
+  Deferred until justified — all core intelligence is FREE on the existing OpenAI key.
+  #31 premium newswire/transcript APIs · #32 same · #43 Cohere Rerank ·
+  #50 Voyage-3 embeddings · #64 hosted email at scale · #67 WhatsApp/Telegram ·
+  #114 managed cloud hosting · #115 secrets manager · #116 pentest ·
+  #128 Stripe billing · #134 SOC2 audit · #144 calendar API · #146 TTS ·
+  #148 CRM/Notion export. Everything else is FREE.
+
+## V3.0.F  SEQUENCING & DEFINITION OF DONE
+  Recommended near-term order: A1–A5 (synthesis closes H2) → C39/C40 (eval gate) →
+  B14 (configurable TAs unlock) → A6–A13 → then pull D/E/F by value. G (security/
+  observability) before any external exposure; I only if productizing.
+  DoD per step: vertical slice built → tests/<name>-test.mjs green → screenshot →
+  tick the [ ] here and add a one-line note to MEMORY.md.
+
+*End of v3.0 roadmap addendum.*

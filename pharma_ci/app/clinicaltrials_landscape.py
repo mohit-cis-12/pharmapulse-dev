@@ -1,0 +1,271 @@
+"""ClinicalTrials.gov v2 → competitive landscape + catalyst ingestion.
+
+The existing ``crawler/clinicaltrials.py`` turns a bookmark search into article
+candidates. This module instead reads the SAME public v2 API as *structured
+pipeline truth*: for each tracked indication it pulls interventional studies and
+upserts one ``LandscapeTrial`` row per study (asset, sponsor, phase, status,
+dates). Future primary-completion dates also become ``trial_readout`` catalysts.
+
+No key required; the API is JSON and never bot-blocked, so it runs fine from the
+api/worker containers (same outbound path the ingestion crawler already uses).
+"""
+from __future__ import annotations
+
+import logging
+import re
+from datetime import date, datetime, timezone
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.intelligence import Catalyst, LandscapeTrial
+from app.moa import canonical_asset, classify_moa
+
+logger = logging.getLogger(__name__)
+
+_API = "https://clinicaltrials.gov/api/v2/studies"
+_TIMEOUT = 30.0
+
+# CT.gov condition query per tracked indication. Boolean OR over synonyms; the
+# API expands medical synonyms automatically but we spell the key ones out.
+INDICATION_QUERIES: dict[str, str] = {
+    "MASH": "MASH OR NASH OR \"metabolic dysfunction-associated steatohepatitis\" OR "
+            "\"nonalcoholic steatohepatitis\"",
+    "AUD": "\"alcohol use disorder\" OR \"alcohol dependence\" OR \"alcohol abuse\"",
+    "ALD": "\"alcoholic hepatitis\" OR \"alcohol-associated liver disease\" OR "
+           "\"alcoholic liver disease\"",
+}
+
+_PHASE_RANK = {
+    "EARLY_PHASE1": 1, "PHASE1": 1, "PHASE2": 2, "PHASE3": 3, "PHASE4": 4, "NA": 0,
+}
+
+# Intervention names we never treat as "the asset".
+_NOT_AN_ASSET = re.compile(
+    r"\b(placebo|control|standard of care|standard therapy|usual care|vehicle|"
+    r"diet|exercise|calorie|lifestyle|saline|sham)\b",
+    re.IGNORECASE,
+)
+
+# Dose / formulation / salt noise stripped so "Semaglutide 2.4 mg injection" and
+# "Semaglutide Treatment" collapse to one asset ("semaglutide").
+_DOSE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|ug|g|ml|iu|units?|%)\b", re.IGNORECASE)
+_FORMULATION = re.compile(
+    r"\b(tablets?|capsules?|injection|inj|granules?|patch|oral|subcutaneous|"
+    r"sc|iv|infusion|solution|pen injector|injector|treatment|film|sachet|"
+    r"suspension|gel|once[- ]weekly|once[- ]daily|daily|weekly|low[- ]dose|"
+    r"high[- ]dose|extended[- ]release|er|xr)\b",
+    re.IGNORECASE,
+)
+_SALT = re.compile(
+    r"\b(acetate|hydrochloride|hcl|sodium|sulfate|sulphate|mesylate|succinate|"
+    r"fumarate|dihydrate|hemifumarate|maleate|citrate|tartrate)\b",
+    re.IGNORECASE,
+)
+
+
+def _clean_asset(raw: str) -> tuple[str, str]:
+    """Return ``(display, norm)`` for an intervention name.
+
+    Strips dose/formulation/salt noise, then maps known code/brand names to their
+    canonical generic so one drug isn't counted as several competitors.
+    """
+    s = re.sub(r"\([^)]*\)", " ", raw or "")  # drop parentheticals
+    s = _DOSE.sub(" ", s)
+    s = _FORMULATION.sub(" ", s)
+    s = _SALT.sub(" ", s)
+    s = re.sub(r"\s{2,}", " ", s).strip(" -+,")
+    cleaned = s.strip() or (raw or "").strip()
+    display = canonical_asset(cleaned)  # collapse synonyms (MGL-3196 -> Resmetirom)
+    return display, display.lower().strip()
+
+
+def _parse_partial_date(struct: dict | None) -> tuple[date | None, str]:
+    """Parse a CT.gov date struct ('2026-03-03' | '2026-03' | '2026') -> (date, precision)."""
+    raw = (struct or {}).get("date") or ""
+    raw = raw.strip()
+    if not raw:
+        return None, "month"
+    for fmt, prec, pad in (("%Y-%m-%d", "day", raw), ("%Y-%m", "month", raw + "-01"),
+                           ("%Y", "year", raw + "-01-01")):
+        try:
+            return datetime.strptime(pad, "%Y-%m-%d").date(), prec
+        except ValueError:
+            continue
+    return None, "month"
+
+
+def _lead_asset(interventions: list[dict]) -> str | None:
+    """Pick the lead drug/biologic intervention name (skip placebo/control/SoC)."""
+    drugs = [
+        i.get("name", "").strip()
+        for i in interventions
+        if (i.get("type") or "").upper() in ("DRUG", "BIOLOGICAL", "GENETIC", "COMBINATION_PRODUCT")
+        and i.get("name") and not _NOT_AN_ASSET.search(i.get("name", ""))
+    ]
+    if drugs:
+        return drugs[0]
+    # Fall back to any non-placebo intervention name.
+    for i in interventions:
+        name = (i.get("name") or "").strip()
+        if name and not _NOT_AN_ASSET.search(name):
+            return name
+    return None
+
+
+def _parse_study(study: dict, indication: str) -> dict | None:
+    proto = study.get("protocolSection", {})
+    ident = proto.get("identificationModule", {})
+    status_mod = proto.get("statusModule", {})
+    design = proto.get("designModule", {})
+    arms = proto.get("armsInterventionsModule", {})
+    sponsor_mod = proto.get("sponsorCollaboratorsModule", {})
+    locations = proto.get("contactsLocationsModule", {}).get("locations") or []
+
+    nct = ident.get("nctId")
+    if not nct:
+        return None
+    title = ident.get("briefTitle") or ident.get("officialTitle") or nct
+    phases = design.get("phases") or []
+    phase_rank = max((_PHASE_RANK.get(p, 0) for p in phases), default=0)
+    raw_asset = _lead_asset(arms.get("interventions") or [])
+    asset, asset_norm = _clean_asset(raw_asset) if raw_asset else (None, None)
+    sponsor = (sponsor_mod.get("leadSponsor") or {}).get("name")
+    pcd, _ = _parse_partial_date(status_mod.get("primaryCompletionDateStruct"))
+    cd, _ = _parse_partial_date(status_mod.get("completionDateStruct"))
+    sd, _ = _parse_partial_date(status_mod.get("startDateStruct"))
+    enroll = (design.get("enrollmentInfo") or {}).get("count")
+
+    return {
+        "nct_id": nct,
+        "indication": indication,
+        "asset": asset,
+        "asset_norm": asset_norm or None,
+        "moa_class": classify_moa(asset, extra=title),
+        "sponsor_raw": sponsor,
+        "sponsor_norm": (sponsor or "").lower().strip() or None,
+        "phase": "/".join(phases) if phases else None,
+        "phase_rank": phase_rank,
+        "status": status_mod.get("overallStatus"),
+        "title": title,
+        "start_date": sd,
+        "primary_completion_date": pcd,
+        "completion_date": cd,
+        "enrollment": int(enroll) if isinstance(enroll, int) else None,
+        "locations_count": len(locations) if locations else None,
+        "url": f"https://clinicaltrials.gov/study/{nct}",
+    }
+
+
+def fetch_landscape_studies(indication: str, max_results: int = 200) -> list[dict]:
+    """Fetch interventional Phase 1-4 studies for an indication, parsed to dicts."""
+    query = INDICATION_QUERIES.get(indication.upper())
+    if not query:
+        return []
+    out: list[dict] = []
+    page_token: str | None = None
+    while len(out) < max_results:
+        params = {
+            "query.cond": query,
+            "filter.advanced": "AREA[StudyType]INTERVENTIONAL",
+            "sort": "LastUpdatePostDate:desc",
+            "pageSize": str(min(100, max_results - len(out))),
+            "countTotal": "false",
+        }
+        if page_token:
+            params["pageToken"] = page_token
+        resp = httpx.get(_API, params=params, timeout=_TIMEOUT,
+                         headers={"Accept": "application/json"})
+        resp.raise_for_status()
+        data = resp.json()
+        studies = data.get("studies") or []
+        for s in studies:
+            parsed = _parse_study(s, indication.upper())
+            if parsed and parsed["phase_rank"] >= 1:  # keep Phase 1-4 only
+                out.append(parsed)
+        page_token = data.get("nextPageToken")
+        if not page_token or not studies:
+            break
+    logger.info("ct.gov landscape: %s phased studies for %s", len(out), indication)
+    return out
+
+
+def _upsert_trial(db: Session, row: dict) -> LandscapeTrial:
+    existing = db.execute(
+        select(LandscapeTrial).where(LandscapeTrial.nct_id == row["nct_id"])
+    ).scalar_one_or_none()
+    now = datetime.now(timezone.utc)
+    if existing is None:
+        existing = LandscapeTrial(**row, last_synced_at=now)
+        db.add(existing)
+    else:
+        for k, v in row.items():
+            setattr(existing, k, v)
+        existing.last_synced_at = now
+    return existing
+
+
+def _readout_catalyst_from_trial(row: dict) -> dict | None:
+    """A future primary-completion date becomes a 'trial_readout' catalyst."""
+    pcd = row.get("primary_completion_date")
+    if not pcd or pcd < date.today():
+        return None
+    asset = row.get("asset") or "investigational agent"
+    sponsor = row.get("sponsor_raw") or "Unknown sponsor"
+    phase = row.get("phase") or ""
+    return {
+        "event_date": pcd,
+        "date_precision": "month",
+        "catalyst_type": "trial_readout",
+        "title": f"{asset} {phase} primary completion — {sponsor}".strip(),
+        "company": sponsor,
+        "asset": asset,
+        "indication": row.get("indication"),
+        "nct_id": row.get("nct_id"),
+        "url": row.get("url"),
+        "source": "ct_gov",
+        "confidence": 0.9,
+        "dedup_key": f"ctgov:{row['nct_id']}:pcd",
+    }
+
+
+def _upsert_catalyst(db: Session, row: dict) -> None:
+    existing = db.execute(
+        select(Catalyst).where(Catalyst.dedup_key == row["dedup_key"])
+    ).scalar_one_or_none()
+    if existing is None:
+        db.add(Catalyst(**row))
+    else:
+        for k, v in row.items():
+            if k != "dedup_key":
+                setattr(existing, k, v)
+
+
+def sync_indication(db: Session, indication: str, max_results: int = 200) -> dict:
+    """Sync one indication's landscape trials + derived readout catalysts.
+
+    Returns ``{"trials": n, "catalysts": m}``. Commits inside.
+    """
+    rows = fetch_landscape_studies(indication, max_results=max_results)
+    cat_count = 0
+    for row in rows:
+        _upsert_trial(db, row)
+        cat = _readout_catalyst_from_trial(row)
+        if cat:
+            _upsert_catalyst(db, cat)
+            cat_count += 1
+    db.commit()
+    return {"trials": len(rows), "catalysts": cat_count}
+
+
+def sync_all(db: Session, max_results: int = 200) -> dict:
+    """Sync every tracked indication. Returns per-indication counts."""
+    out: dict[str, dict] = {}
+    for ind in INDICATION_QUERIES:
+        try:
+            out[ind] = sync_indication(db, ind, max_results=max_results)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("landscape sync failed for %s: %s", ind, exc)
+            out[ind] = {"error": str(exc)}
+    return out

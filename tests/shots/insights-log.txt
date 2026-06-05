@@ -1,0 +1,3 @@
+Share of voice: true | Weekly: true | By event type: true | Novo bar: true
+shot ins-01-insights
+RESULT: sov=true weekly=true eventType=true novo=true

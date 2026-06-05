@@ -1,0 +1,270 @@
+"""Keyword-rule → Google News RSS Search URL builder.
+
+Each row of the Manage-Keywords table is one ``KeywordRule``. A row's columns
+(asset / indication / trial_acronym / company / other) are an AND combination;
+within a single cell the terms are OR'd together. The compiled string is fed
+to Google News' RSS Search endpoint, and the returned feed IS the relevance
+filter — there is no separate Stage A/B/C funnel any more.
+
+Example
+-------
+    terms = {"asset": ["Resmetirom"], "indication": ["MASH", "NASH"]}
+    build_query(terms)
+        '("Resmetirom") ("MASH" OR "NASH")'
+    google_news_rss_url(...)
+        'https://news.google.com/rss/search?q=%28...%29+when%3A14d&hl=en-US&...'
+"""
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+from typing import Iterable
+from urllib.parse import quote_plus
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.feed_config import KeywordRule
+
+# Google News RSS Search endpoint. ``hl/gl/ceid`` pin English/US results; this
+# is the form Google itself emits when you click the RSS link in a search.
+_GNEWS_BASE = "https://news.google.com/rss/search"
+_GNEWS_LOCALE = "hl=en-US&gl=US&ceid=US:en"
+
+# Default recency window — Google News' ``when:Nd`` operator caps results to
+# the last N days. 1d is the tightest practical setting (Google rejects sub-day
+# units in the RSS endpoint) and powers the "real-time monitoring" feel; the
+# fetch task additionally drops any item whose published_at is more than
+# ``FRESHNESS_HOURS`` old, so 23-hour-old leftovers don't slip through.
+DEFAULT_RECENCY_DAYS = 1
+
+
+def _clean_terms(values: Iterable[str] | None) -> list[str]:
+    """Drop empty/whitespace-only entries; quote-escape is handled downstream."""
+    if not values:
+        return []
+    out: list[str] = []
+    for v in values:
+        if not isinstance(v, str):
+            continue
+        s = v.strip()
+        if s:
+            out.append(s)
+    return out
+
+
+def build_query(terms: dict[str, list[str]]) -> str:
+    """Compile a keyword-rule row into a Google News search query string.
+
+    For each non-empty column list, emit ``("t1" OR "t2" OR …)``. Join columns
+    with a single space — Google News treats space-separated groups as AND.
+    Returns an empty string when every column is empty (the caller should skip
+    such rows).
+    """
+    if not isinstance(terms, dict):
+        return ""
+
+    groups: list[str] = []
+    for column, raw_values in terms.items():
+        values = _clean_terms(raw_values)
+        if not values:
+            continue
+        # Quote each value so multi-word names like "alcoholic hepatitis" stay
+        # together; deduplicate while preserving order.
+        seen: set[str] = set()
+        quoted: list[str] = []
+        for v in values:
+            key = v.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            quoted.append(f'"{v}"')
+        groups.append("(" + " OR ".join(quoted) + ")")
+
+    return " ".join(groups)
+
+
+def google_news_rss_url(query: str, recency_days: int | None = DEFAULT_RECENCY_DAYS) -> str:
+    """Wrap a query in the Google News RSS Search URL.
+
+    ``recency_days`` adds the ``when:Nd`` operator so we only fetch fresh items.
+    Pass ``None`` to disable. An empty query returns an empty string so callers
+    can ``continue`` on it.
+    """
+    q = (query or "").strip()
+    if not q:
+        return ""
+    if recency_days is not None and recency_days > 0:
+        q = f"{q} when:{int(recency_days)}d"
+    return f"{_GNEWS_BASE}?q={quote_plus(q)}&{_GNEWS_LOCALE}"
+
+
+@lru_cache(maxsize=2048)
+def _term_pattern(term: str) -> re.Pattern:
+    """Compile a case-insensitive word-bounded regex for ``term``.
+
+    The boundary characters are alphanumerics — so:
+
+    * ``DD-01`` matches ``"DD-01 phase 2 enrolment"`` (boundary on space)
+    * ``DD-01`` does NOT match ``"DD-01-K-1234"`` (next char is ``1``, alphanumeric)
+    * ``BMS-986263`` matches ``"BMS-986263 results"`` (start + space boundaries)
+    * ``MASH`` matches ``"MASH treatment"`` but NOT ``"GoulasMASHi"``
+
+    Hashtags / parentheses / quotes are accepted as boundaries (they're not
+    alphanumeric), so a term still matches inside ``"#MASH"`` or ``"(MASH)"``.
+    """
+    return re.compile(
+        r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])",
+        re.IGNORECASE,
+    )
+
+
+def _term_hits(text: str, terms: list[str]) -> bool:
+    """True if any of ``terms`` appears in ``text`` as a word-bounded match.
+
+    Terms shorter than 4 characters are skipped — even with word boundaries
+    they collide too often with surnames, place-name fragments, and postal
+    codes (e.g. ``"OCA"`` matches ``"Montes de Oca"``, ``"AUD"`` matches
+    ``"AUDio"``). The user can re-introduce them in the Manage Keywords UI
+    with explicit longer phrases when needed.
+    """
+    return any(len(t) >= 4 and _term_pattern(t).search(text) for t in terms)
+
+
+def match_entry_to_rules(
+    text: str, rules: list[KeywordRule]
+) -> KeywordRule | None:
+    """Return the first KeywordRule whose ``terms`` match ``text``.
+
+    Used by the FreshRSS ingest path (workers/freshrss_fetch_tasks.py) to
+    decide whether a publisher RSS entry matches any of the user's keyword
+    rules — and, if it does, which rule (so the entry inherits the rule's
+    ``priority`` and ``group_no``).
+
+    Matching semantics — chosen so RSS *snippets* (not full articles) still
+    fire reliably:
+
+    * **Asset short-circuit.** If the rule has any ``asset`` terms and the
+      text contains one of them, the rule MATCHES — without requiring the
+      other columns. Asset names (drug codes like ``BMS-986263``, generic
+      INNs like ``Resmetirom``) are unique enough that their presence is a
+      high-confidence signal on their own, and short RSS snippets rarely
+      contain the full company + mechanism + indication context that the
+      Google News search-side query was designed for.
+    * **Fallback AND-across-columns.** If the rule has no asset terms (or
+      none of them hit), every non-empty *other* column must have at least
+      one OR-hit. This preserves the old strict behaviour for rules that
+      rely purely on indication / company / mechanism.
+
+    Returns the first matching rule. The caller passes rules pre-sorted by
+    priority (high → medium → low) when it wants the highest-priority hit.
+    """
+    if not text:
+        return None
+    for rule in rules:
+        terms = rule.terms or {}
+        if not isinstance(terms, dict) or not terms:
+            continue
+
+        # Asset short-circuit — a hit on a specific drug code/INN is enough.
+        asset_terms = _clean_terms(terms.get("asset"))
+        if asset_terms and _term_hits(text, asset_terms):
+            return rule
+
+        # Fallback: AND across the remaining non-empty columns.
+        all_other_columns_match = True
+        any_other_column_nonempty = False
+        for column, raw_values in terms.items():
+            if column == "asset":
+                continue
+            values = _clean_terms(raw_values)
+            if not values:
+                continue
+            any_other_column_nonempty = True
+            if not _term_hits(text, values):
+                all_other_columns_match = False
+                break
+        # Skip rules whose only populated column was asset (we already missed
+        # it above) — without other columns to confirm, we won't match here.
+        if any_other_column_nonempty and all_other_columns_match:
+            return rule
+    return None
+
+
+def feed_queries(
+    db: Session,
+    feed_key: str,
+    *,
+    recency_days: int | None = None,
+) -> list[dict]:
+    """Return every compiled query for one feed (across all keyword tabs).
+
+    Each entry: ``{rule_id, tab, query, rss_url, priority, group_no}``. Rows
+    whose terms are all empty are skipped — they would otherwise become the
+    bare Google News homepage feed.
+
+    The feed's :class:`FeedFilterConfig` adds two things:
+      * the ``when:Nd`` recency is derived from its ``recency_hours`` (unless
+        ``recency_days`` is passed explicitly), and
+      * its ``include_keywords`` compile into one extra supplementary query
+        so the flat include list also widens Google News discovery.
+    """
+    import math
+
+    from app.models.feed_filter import FeedFilterConfig
+
+    fcfg = db.get(FeedFilterConfig, feed_key)
+
+    if recency_days is None:
+        hours = (fcfg.recency_hours if fcfg else None) or (DEFAULT_RECENCY_DAYS * 24)
+        recency_days = max(1, math.ceil(hours / 24))
+
+    rows = (
+        db.execute(
+            select(KeywordRule)
+            .where(KeywordRule.feed_key == feed_key)
+            .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc())
+        )
+        .scalars()
+        .all()
+    )
+
+    out: list[dict] = []
+    for r in rows:
+        query = build_query(r.terms or {})
+        if not query:
+            continue
+        out.append(
+            {
+                "rule_id": str(r.id),
+                "tab": r.tab,
+                "query": query,
+                "rss_url": google_news_rss_url(query, recency_days=recency_days),
+                "priority": r.priority,
+                "group_no": r.group_no,
+            }
+        )
+
+    # Supplementary query from the feed's flat include-keyword list.
+    include_kws = _clean_terms(fcfg.include_keywords if fcfg else None)
+    if include_kws:
+        seen: set[str] = set()
+        quoted: list[str] = []
+        for kw in include_kws:
+            key = kw.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            quoted.append(f'"{kw}"')
+        inc_query = "(" + " OR ".join(quoted) + ")"
+        out.append(
+            {
+                "rule_id": "include-keywords",
+                "tab": "include",
+                "query": inc_query,
+                "rss_url": google_news_rss_url(inc_query, recency_days=recency_days),
+                "priority": "medium",
+                "group_no": 1,
+            }
+        )
+    return out

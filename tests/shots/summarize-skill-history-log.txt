@@ -1,0 +1,7 @@
+generated: status=200 company=Viking Therapeutics
+run appears in Sync History: true
+shot hist-01-after-generate
+history entry survives reload: true
+reopened from history → Download .docx available: true
+shot hist-02-reopened
+RESULT: inHistory=true persistedAfterReload=true reopenedDownloadable=true

@@ -1,0 +1,5 @@
+Battlecard button visible: true
+battlecard POST status: 200
+battlecard panel visible: true | Download .docx: true
+shot bc-01-battlecard
+RESULT: button=true status=200 panel=true download=true

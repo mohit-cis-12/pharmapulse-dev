@@ -1,0 +1,132 @@
+"""Tier-2 intelligence models (Plan.txt v2.0 addendum).
+
+Three tables that lift the product from a news monitor to an intelligence system:
+
+* ``landscape_trials`` — one row per tracked ClinicalTrials.gov study, the
+  structured spine of the competitive **landscape model** (asset × phase × MoA).
+* ``catalysts``        — dated, forward-looking events for the **catalyst
+  calendar** (trial readouts from CT.gov completion dates + LLM-extracted
+  corpus catalysts: PDUFA dates, conference presentations, guided data drops).
+* ``signals``          — detected *changes* for the **"what changed" engine**
+  (new entrants, volume spikes, high-impact events, trial-status flips).
+
+All three are plain queryable tables; ``source`` / ``type`` columns are strings
+(not DB enums) so new kinds can be added without a migration. Each carries a
+``dedup_key`` so periodic re-sync/re-detection is idempotent.
+"""
+from __future__ import annotations
+
+import uuid
+
+from sqlalchemy import (
+    Column,
+    Date,
+    DateTime,
+    Float,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
+from sqlalchemy.sql import func
+
+from app.database import Base
+
+
+class LandscapeTrial(Base):
+    """A ClinicalTrials.gov study, parsed into the landscape model's spine."""
+
+    __tablename__ = "landscape_trials"
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    nct_id = Column(String(32), nullable=False, unique=True, index=True)
+    indication = Column(String(32), nullable=True, index=True)  # MASH / AUD / ALD
+    # The lead intervention name — the "asset" the landscape is keyed on.
+    asset = Column(String(512), nullable=True, index=True)
+    asset_norm = Column(String(512), nullable=True, index=True)
+    moa_class = Column(String(128), nullable=True, index=True)
+    sponsor_raw = Column(String(512), nullable=True)
+    sponsor_norm = Column(String(512), nullable=True, index=True)
+    phase = Column(String(32), nullable=True)  # e.g. "PHASE3" or "PHASE1/PHASE2"
+    phase_rank = Column(Integer, nullable=True, index=True)  # 1..4 (combos = max)
+    status = Column(String(48), nullable=True, index=True)
+    title = Column(Text, nullable=True)
+    start_date = Column(Date, nullable=True)
+    primary_completion_date = Column(Date, nullable=True, index=True)
+    completion_date = Column(Date, nullable=True)
+    enrollment = Column(Integer, nullable=True)
+    locations_count = Column(Integer, nullable=True)
+    url = Column(String(512), nullable=True)
+    last_synced_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<LandscapeTrial {self.nct_id} {self.asset!r} {self.phase}>"
+
+
+class Catalyst(Base):
+    """A dated forward-looking competitive event for the catalyst calendar."""
+
+    __tablename__ = "catalysts"
+    __table_args__ = (UniqueConstraint("dedup_key", name="uq_catalysts_dedup_key"),)
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    event_date = Column(Date, nullable=False, index=True)
+    # How precise event_date is: "day" | "month" | "quarter" | "year".
+    date_precision = Column(String(16), nullable=False, default="month")
+    # trial_readout | pdufa | conference | data_presentation | earnings | other
+    catalyst_type = Column(String(48), nullable=False, index=True)
+    title = Column(Text, nullable=False)
+    company = Column(String(512), nullable=True, index=True)
+    asset = Column(String(512), nullable=True)
+    indication = Column(String(32), nullable=True, index=True)
+    nct_id = Column(String(32), nullable=True)
+    url = Column(String(1024), nullable=True)
+    source = Column(String(32), nullable=False, default="ct_gov")  # ct_gov | corpus_llm
+    confidence = Column(Float, nullable=True)
+    # Logical reference to articles.id (no enforced FK — articles is a
+    # TimescaleDB hypertable and can't be an FK target).
+    article_id = Column(PGUUID(as_uuid=True), nullable=True, index=True)
+    # Stable identity so a re-refresh upserts instead of duplicating.
+    dedup_key = Column(String(256), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<Catalyst {self.event_date} {self.catalyst_type} {self.title!r:.40}>"
+
+
+class Signal(Base):
+    """A detected *change* in the landscape — the unit of the 'what changed' feed."""
+
+    __tablename__ = "signals"
+    __table_args__ = (UniqueConstraint("dedup_key", name="uq_signals_dedup_key"),)
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # new_entrant | volume_spike | high_impact_event | trial_status_change
+    signal_type = Column(String(48), nullable=False, index=True)
+    entity_type = Column(String(32), nullable=True)  # company / product / molecule
+    entity_value = Column(String(512), nullable=True, index=True)
+    asset = Column(String(512), nullable=True)
+    indication = Column(String(32), nullable=True, index=True)
+    score = Column(Float, nullable=False, default=0.0, index=True)
+    title = Column(Text, nullable=False)
+    why = Column(Text, nullable=True)  # one-line "why this matters"
+    # Logical reference to articles.id (no enforced FK — hypertable target).
+    article_id = Column(PGUUID(as_uuid=True), nullable=True, index=True)
+    url = Column(String(1024), nullable=True)
+    window_days = Column(Integer, nullable=True)
+    meta = Column(JSONB, nullable=True)
+    detected_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+    dedup_key = Column(String(256), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<Signal {self.signal_type} {self.entity_value!r} score={self.score}>"

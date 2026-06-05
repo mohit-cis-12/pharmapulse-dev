@@ -1,0 +1,59 @@
+# Core
+sqlalchemy==2.0.30
+alembic==1.13.1
+psycopg2-binary==2.9.9
+pgvector==0.2.5
+pydantic==2.7.1
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+
+# API
+fastapi==0.111.0
+uvicorn==0.29.0
+httpx==0.27.0
+
+# Auth — JWT sessions + bcrypt password hashing for the team login / RBAC layer.
+PyJWT==2.8.0
+bcrypt==4.1.3
+python-multipart==0.0.9
+
+# Crawling
+scrapy==2.11.1
+trafilatura==1.9.0
+# lxml 5.x moved lxml.html.clean to its own package; trafilatura/justext need it.
+lxml_html_clean
+# PDF text extraction for regulator docs / IR static-files.
+PyMuPDF
+feedparser==6.0.11
+beautifulsoup4==4.12.3
+# Decodes news.google.com/rss/articles/... redirect URLs into the real
+# publisher URL so trafilatura can extract the full article body.
+googlenewsdecoder==0.1.7
+# Stealth fetching — replaces plain httpx so requests stop getting bot-flagged.
+# [fetchers] pulls curl_cffi (real Chrome TLS fingerprint) + a stealth browser
+# (run `scrapling install` once to download the browser binaries).
+scrapling[fetchers]>=0.4.8
+# LLM-driven extraction for listing/article pages without a hand-written parser.
+scrapegraphai>=1.76.0
+
+# Task queue
+celery==5.4.0
+redis==5.0.4
+kombu==5.3.4
+flower==2.0.1
+
+# Storage
+boto3==1.34.100
+minio==7.2.7
+
+# LLM — multi-provider. openai also drives the local Ollama path (Ollama
+# exposes an OpenAI-compatible /v1 endpoint, so no separate client is needed).
+openai>=1.50,<2
+anthropic>=0.39,<1
+google-genai>=1.0,<2
+
+# Utilities
+tenacity==8.3.0
+python-slugify==8.0.4
+langdetect==1.0.9
+xxhash==3.4.1

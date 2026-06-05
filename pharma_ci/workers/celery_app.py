@@ -1,0 +1,178 @@
+"""Celery application — distributed task queue for crawl / filter / enrich work.
+
+Three logical queues with very different throughput profiles:
+
+* ``crawl``  — I/O-bound scraping. Launch its workers with ``--concurrency=16``.
+* ``filter`` — fast keyword / NER passes. Launch with ``--concurrency=32``.
+* ``enrich`` — LLM calls, bounded by API quotas. Launch with ``--concurrency=4``.
+
+Concurrency in Celery is a *per-worker-process* setting, so it is supplied at
+launch time (see docker-compose.yml) rather than here. This module owns the
+queue topology, routing, retry policy and the Beat schedule.
+"""
+from __future__ import annotations
+
+from celery import Celery
+from celery.schedules import crontab
+from kombu import Queue
+
+from app.config import settings
+
+celery_app = Celery(
+    "pharma_ci",
+    broker=settings.celery_broker_url,
+    backend=settings.celery_result_backend,
+    include=[
+        "workers.crawl_tasks",
+        "workers.feed_fetch_tasks",
+        "workers.freshrss_fetch_tasks",
+        "workers.enrich_tasks",
+        "workers.workflow_tasks",
+        "workers.health_tasks",
+        "workers.intelligence_tasks",
+    ],
+)
+
+# Recommended per-queue worker concurrency (applied via the worker CLI).
+# ``crawl_low`` runs at concurrency=2 so medium-priority full-text fetches
+# drip out slowly — that's the rate cap protecting us from publisher blocks.
+QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4}
+
+celery_app.conf.update(
+    # Serialization
+    task_serializer="json",
+    result_serializer="json",
+    accept_content=["json"],
+    timezone="UTC",
+    enable_utc=True,
+    # Results expire after 24h.
+    result_expires=60 * 60 * 24,
+    # Reliability: only ack after the task finishes; survive worker loss.
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
+    worker_prefetch_multiplier=1,
+    # Retry defaults — 3 attempts with exponential backoff.
+    task_default_retry_delay=30,
+    task_annotations={
+        "*": {
+            "max_retries": 3,
+            "retry_backoff": True,
+            "retry_backoff_max": 600,
+            "retry_jitter": True,
+        }
+    },
+    # Queue topology. ``crawl_low`` is the rate-capped overflow queue used
+    # for medium-priority fetch_full_text dispatches — concurrency=2 caps the
+    # request rate against publishers.
+    task_default_queue="filter",
+    task_queues=(
+        Queue("crawl"),
+        Queue("crawl_low"),
+        Queue("filter"),
+        Queue("enrich"),
+    ),
+    # Route each task family to its dedicated queue.
+    task_routes={
+        "workers.crawl_tasks.*": {"queue": "crawl"},
+        "workers.feed_fetch_tasks.*": {"queue": "crawl"},
+        "workers.freshrss_fetch_tasks.*": {"queue": "crawl"},
+        "workers.enrich_tasks.*": {"queue": "enrich"},
+    },
+)
+
+# Beat schedule — periodic orchestration tasks.
+#
+# PRIMARY discovery: publisher RSS via FreshRSS, every 20 minutes. FreshRSS
+# polls publishers on its own internal cron — we just consume what it has.
+# Staggered minute offsets so the three feeds never fire concurrently.
+#
+# SUPPLEMENTARY discovery: Google News RSS, every 2 hours. Off-the-clock
+# minute offsets + the 0-60 s initial jitter inside fetch_feed mean the
+# actual HTTP burst lands at a different second on every cycle. The 30-day
+# Redis decoder cache keeps repeat URL resolutions off Google entirely.
+celery_app.conf.beat_schedule = {
+    "publisher-mash-every-20-min": {
+        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+        "schedule": crontab(minute="5,25,45"),
+        "args": ("MASH",),
+    },
+    "publisher-aud-every-20-min": {
+        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+        "schedule": crontab(minute="10,30,50"),
+        "args": ("AUD",),
+    },
+    "publisher-ald-every-20-min": {
+        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+        "schedule": crontab(minute="15,35,55"),
+        "args": ("ALD",),
+    },
+    "google-mash-every-2h": {
+        "task": "workers.feed_fetch_tasks.fetch_feed",
+        "schedule": crontab(minute="17", hour="*/2"),
+        "args": ("MASH",),
+    },
+    "google-aud-every-2h": {
+        "task": "workers.feed_fetch_tasks.fetch_feed",
+        "schedule": crontab(minute="27", hour="0,2,4,6,8,10,12,14,16,18,20,22"),
+        "args": ("AUD",),
+    },
+    "google-ald-every-2h": {
+        "task": "workers.feed_fetch_tasks.fetch_feed",
+        "schedule": crontab(minute="37", hour="1,3,5,7,9,11,13,15,17,19,21,23"),
+        "args": ("ALD",),
+    },
+    # The ~1000-URL monitor: every 30 min, crawl each active company news/PR
+    # listing page (scrapy/playwright sources) via the multi-step stealth
+    # listing crawl. Offset from the RSS feeds above so the bursts don't overlap.
+    "listing-sources-every-30-min": {
+        "task": "workers.crawl_tasks.dispatch_listing_sources",
+        "schedule": crontab(minute="0,30"),
+    },
+    # Direct RSS feeds (FiercePharma, Endpoints, FDA, …) every 30 min, offset
+    # from the listing burst. dispatch_crawl_batch is not scheduled, so this is
+    # the only thing that polls active rss Source rows.
+    "rss-sources-every-30-min": {
+        "task": "workers.crawl_tasks.dispatch_rss_sources",
+        "schedule": crontab(minute="13,43"),
+    },
+    # Self-healing: hourly at :50, re-probe degraded/failed sources on a per-
+    # source backoff so a source that recovers (URL fixed, site back up) flips
+    # itself back to active instead of staying frozen out of the rotation.
+    "recovery-probes-hourly": {
+        "task": "workers.crawl_tasks.dispatch_recovery_probes",
+        "schedule": crontab(minute=50),
+    },
+    # User-configurable automation: check every 15 min for due workflows
+    # (scheduled digests). Replaces the old single hardcoded 07:00 digest —
+    # that behaviour is preserved by a seeded "Daily CI Digest" workflow.
+    "workflows-tick-every-15-min": {
+        "task": "workers.workflow_tasks.tick_workflows",
+        "schedule": crontab(minute="*/15"),
+    },
+    # Source-health monitor: hourly at :20 (offset from the crawl bursts).
+    # Alerts on transitions (new breakages + recoveries), so no hourly spam.
+    "source-health-hourly": {
+        "task": "workers.health_tasks.check_source_health",
+        "schedule": crontab(minute=20),
+    },
+    # ── Tier-2 intelligence layer ────────────────────────────────────────────
+    # Landscape: refresh the CT.gov pipeline model + readout catalysts daily at
+    # 04:40 UTC (quiet window). Catalysts: LLM-extract corpus catalysts daily at
+    # 05:10. Signals: detect change every 6 hours at :50.
+    "landscape-sync-daily": {
+        "task": "workers.intelligence_tasks.sync_landscape",
+        "schedule": crontab(minute=40, hour=4),
+    },
+    "catalysts-refresh-daily": {
+        "task": "workers.intelligence_tasks.refresh_catalysts",
+        "schedule": crontab(minute=10, hour=5),
+    },
+    "signals-detect-6h": {
+        "task": "workers.intelligence_tasks.detect_signals",
+        "schedule": crontab(minute=50, hour="*/6"),
+    },
+}
+
+
+if __name__ == "__main__":  # pragma: no cover
+    celery_app.start()

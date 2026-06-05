@@ -1,0 +1,8 @@
+Catalysts sub-nav visible: true
+catalysts GET status: 200
+catalyst rows rendered: 103
+shot cat-01-timeline
+rows after trial_readout filter: 103
+ics download filename: pharmapulse-catalysts.ics | ok: true
+shot cat-02-after-filter
+RESULT: subNav=true list=200 rows=103 filtered=103 ics=true

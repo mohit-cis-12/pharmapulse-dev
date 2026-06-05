@@ -1,0 +1,11 @@
+Debrief panel heading visible: true
+shot db-01-panel
+analyze POST status: 200
+proposed fact checkboxes: 7
+shot db-02-proposal
+save POST status: 200
+save success banner visible: true
+shot db-03-saved
+Intel log section visible on entity page: true
+shot db-04-entity-intel
+RESULT: analyze=200 proposals=7 save=200 savedMsg=true intelOnPage=true

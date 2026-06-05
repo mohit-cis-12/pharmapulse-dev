@@ -1,0 +1,543 @@
+// Typed client for the CI Scientists feed / news API.
+//
+// Reuses the backend base-URL resolution from the pipeline client so the two
+// surfaces always talk to the same backend.
+import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+
+export { getApiBase };
+
+export class NewsApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'NewsApiError';
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${getApiBase()}${path}`, {
+      ...init,
+      headers: authHeaders(init?.headers),
+    });
+  } catch {
+    throw new NewsApiError(
+      'Cannot reach the backend. Is the pharma_ci stack running?',
+      0,
+    );
+  }
+  if (!res.ok) {
+    if (res.status === 401) notifyAuthExpired();
+    let detail = `${res.status} ${res.statusText}`;
+    try {
+      const body = await res.json();
+      if (typeof body?.detail === 'string') detail = body.detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new NewsApiError(detail, res.status);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+function qs(params: Record<string, string | number | undefined | null>): string {
+  const parts = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+// ── Types (mirror app/schemas/feed.py and article schemas) ──────────────────
+
+export type Priority = 'high' | 'medium' | 'low' | 'ignore';
+
+export interface RelatedArticle {
+  article_id: string;
+  title: string;
+  source_name: string | null;
+  url: string;
+  published_at: string | null;
+  similarity_score: number | null;
+}
+
+export interface FeedNewsItem {
+  article_id: string;
+  title: string;
+  headline: string | null;
+  summary: string | null;
+  key_facts: string[] | Record<string, unknown> | null;
+  event_type: string | null;
+  priority: Priority | null;
+  priority_score: number | null;
+  indications: string[] | null;
+  companies: unknown[] | Record<string, unknown> | null;
+  products: string[] | null;
+  source_name: string | null;
+  url: string;
+  published_at: string | null;
+  scraped_at: string | null;
+  is_alert: boolean;
+  duplicates: RelatedArticle[];
+}
+
+export interface FeedSummary {
+  indication: string;
+  label: string;
+  description: string;
+  total: number;
+  alert_count: number;
+  items: FeedNewsItem[];
+}
+
+export interface FeedHome {
+  feeds: FeedSummary[];
+}
+
+export interface FeedNewsList {
+  indication: string;
+  label: string;
+  description: string;
+  total: number;
+  limit: number;
+  offset: number;
+  items: FeedNewsItem[];
+}
+
+export interface ArticleAIAnalysis {
+  headline: string | null;
+  summary: string | null;
+  key_facts: string[] | Record<string, unknown> | null;
+  event_type: string | null;
+  companies: unknown[] | Record<string, unknown> | null;
+  products: string[] | null;
+  molecules: string[] | null;
+  therapy_areas: string[] | null;
+  indications: string[] | null;
+  geography: string[] | null;
+  regulatory_body: string | null;
+  trial_ids: string[] | null;
+  trial_phase: string | null;
+  competitive_implications: string | null;
+  affected_assets: string[] | null;
+  priority: Priority | null;
+  priority_score: number | null;
+  priority_reasoning: string | null;
+  business_impact: string | null;
+  recommended_action: string | null;
+  confidence_score: number | null;
+  model_version: string | null;
+}
+
+export interface ArticleEntity {
+  id: string;
+  entity_type: string | null;
+  entity_value: string | null;
+}
+
+export interface ArticleDetail {
+  id: string;
+  source_id: string | null;
+  url: string;
+  title: string;
+  published_at: string | null;
+  scraped_at: string | null;
+  word_count: number | null;
+  status: string;
+  cleaned_text: string | null;
+  ai_analysis: ArticleAIAnalysis | null;
+  entities: ArticleEntity[];
+  // Semantic-dedup cluster.
+  duplicates: RelatedArticle[];
+  primary: RelatedArticle | null;
+}
+
+// ── Feed-config types ───────────────────────────────────────────────────────
+
+export interface Recipient {
+  id: string;
+  feed_key: string;
+  email: string;
+  role: string | null;
+  hidden: boolean;
+  created_at: string;
+}
+
+export type KeywordTab = 'asset' | 'company' | 'trial_id';
+
+export interface KeywordRule {
+  id?: string;
+  terms: Record<string, string[]>;
+  priority: string;
+  group_no: number;
+  position: number;
+}
+
+export interface KeywordRulesList {
+  feed_key: string;
+  tab: KeywordTab;
+  rules: KeywordRule[];
+}
+
+export interface AlertTopic {
+  id: string;
+  section: string;
+  label: string;
+  position: number;
+  is_custom: boolean;
+}
+
+export interface CriterionCell {
+  topic_id: string;
+  group_no: number;
+}
+
+export interface CompetitionGroup {
+  group_no: number;
+  name: string | null;
+  companies: string[];
+}
+
+export interface AlertCriteriaState {
+  topics: AlertTopic[];
+  selections: CriterionCell[];
+  filters: Record<string, string[]>;
+  groups: CompetitionGroup[];
+}
+
+// ── AI model settings ───────────────────────────────────────────────────────
+
+export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini';
+
+export interface AiProfile {
+  profile: 'collation' | 'alert' | 'scrape';
+  provider: AiProvider;
+  model: string;
+  endpoint: string;
+  has_api_key: boolean;
+}
+
+export interface AiSettings {
+  collation: AiProfile;
+  alert: AiProfile;
+  scrape: AiProfile;
+  providers: AiProvider[];
+}
+
+export interface AiProfileUpdate {
+  provider: AiProvider;
+  model: string;
+  endpoint?: string;
+  // "" leaves the stored key untouched; "__CLEAR__" wipes it.
+  api_key?: string;
+}
+
+// ── Source registry (the monitored URLs) ────────────────────────────────────
+
+export type SourceStatusT = 'active' | 'paused' | 'degraded' | 'failed';
+
+export interface Source {
+  id: string;
+  name: string;
+  url: string;
+  source_type: string;
+  scraping_method: string;
+  status: SourceStatusT;
+  trust_score: number;
+  therapy_areas: string[] | null;
+  scrapegraph_config: Record<string, unknown> | null;
+  last_success_at: string | null;
+  last_checked_at: string | null;
+  failure_count: number;
+  consecutive_failures: number;
+  crawl_batch_group: string | null;
+}
+
+export interface SourceListResp {
+  total: number;
+  limit: number;
+  offset: number;
+  items: Source[];
+}
+
+export interface SourceCreate {
+  name: string;
+  url: string;
+  source_type: string;
+  scraping_method: string;
+  trust_score: number;
+  therapy_areas?: string[] | null;
+  scrapegraph_config?: Record<string, unknown> | null;
+}
+
+export type SourceUpdate = Partial<SourceCreate> & { status?: SourceStatusT };
+
+// ── News filter (per feed) ──────────────────────────────────────────────────
+
+export interface FilterConfig {
+  feed_key: string;
+  include_keywords: string[];
+  exclude_keywords: string[];
+  blocked_publishers: string[];
+  recency_hours: number;
+  ai_relevance_enabled: boolean;
+}
+
+export type FilterConfigUpdate = Omit<FilterConfig, 'feed_key'>;
+
+// ── Trusted-source allowlist (global) ───────────────────────────────────────
+
+export interface SourceAllowlist {
+  enabled: boolean;
+  patterns: string[];
+}
+
+// ── Endpoints ───────────────────────────────────────────────────────────────
+
+export const newsApi = {
+  feedHome: () => request<FeedHome>('/feed/home'),
+
+  feed: (
+    indication: string,
+    p: { search?: string; priority?: Priority; event_type?: string;
+         limit?: number; offset?: number } = {},
+  ) => request<FeedNewsList>(`/feed/${encodeURIComponent(indication)}${qs(p)}`),
+
+  getArticle: (id: string) => request<ArticleDetail>(`/articles/${id}`),
+
+  // On-demand: fetch the whole original article body for a snippet-only item.
+  fetchArticleFulltext: (id: string) =>
+    request<ArticleDetail>(`/articles/${id}/fetch-fulltext`, { method: 'POST' }),
+
+  markIrrelevant: (id: string) =>
+    request<unknown>(`/articles/${id}/mark-irrelevant`, { method: 'POST' }),
+
+  // Recipients
+  recipients: (feedKey: string) =>
+    request<Recipient[]>(`/feeds/${feedKey}/recipients`),
+  addRecipient: (feedKey: string, body: { email: string; role?: string; hidden?: boolean }) =>
+    request<Recipient>(`/feeds/${feedKey}/recipients`, {
+      method: 'POST', body: JSON.stringify(body),
+    }),
+  deleteRecipient: (feedKey: string, id: string) =>
+    request<void>(`/feeds/${feedKey}/recipients/${id}`, { method: 'DELETE' }),
+
+  // Keyword rules
+  keywordRules: (feedKey: string, tab: KeywordTab) =>
+    request<KeywordRulesList>(`/feeds/${feedKey}/keyword-rules${qs({ tab })}`),
+  saveKeywordRules: (feedKey: string, tab: KeywordTab, rules: KeywordRule[]) =>
+    request<KeywordRulesList>(`/feeds/${feedKey}/keyword-rules${qs({ tab })}`, {
+      method: 'PUT', body: JSON.stringify({ rules }),
+    }),
+
+  // Alert criteria
+  alertCriteria: (feedKey: string) =>
+    request<AlertCriteriaState>(`/feeds/${feedKey}/alert-criteria`),
+  saveAlertCriteria: (
+    feedKey: string,
+    body: {
+      selections: CriterionCell[];
+      filters: Record<string, string[]>;
+      groups: CompetitionGroup[];
+    },
+  ) =>
+    request<AlertCriteriaState>(`/feeds/${feedKey}/alert-criteria`, {
+      method: 'PUT', body: JSON.stringify(body),
+    }),
+  addAlertTopic: (feedKey: string, body: { section: string; label: string }) =>
+    request<AlertTopic>(`/feeds/${feedKey}/alert-topics`, {
+      method: 'POST', body: JSON.stringify(body),
+    }),
+
+  // Trigger an on-demand fetch for one feed (the "Update feed" action).
+  fetchFeed: (feedKey: string) =>
+    request<{ queued: boolean; feed_key: string; task_id: string }>(
+      `/feeds/${feedKey}/fetch`,
+      { method: 'POST' },
+    ),
+
+  // Pipeline counters for one feed — fetched / kept / filtered.
+  feedStats: (feedKey: string) =>
+    request<FeedStats>(`/feeds/${feedKey}/stats`),
+
+  // ── On-demand alert generation ────────────────────────────────────────
+  alertTemplates: () => request<AlertTemplatesList>('/alert-templates'),
+
+  // Claude-style skills: each renders a branded .docx from its own corpus.
+  alertSkills: () => request<AlertSkill[]>('/alert-skills'),
+
+  // Run a skill on arbitrary pasted text (Summarize tab) → alert text +
+  // branded .docx (base64). No article needed.
+  runSkillOnText: (skillId: string, body: { text: string; title?: string }) =>
+    request<SkillRunResult>(`/skills/${skillId}/run`, {
+      method: 'POST', body: JSON.stringify(body),
+    }),
+
+  getArticleAlert: (articleId: string) =>
+    request<ArticleAlert | null>(`/articles/${articleId}/alert`),
+
+  triggerArticleAlert: (articleId: string, body: { template_id?: string } = {}) =>
+    request<ArticleAlert>(`/articles/${articleId}/alert`, {
+      method: 'POST', body: JSON.stringify(body),
+    }),
+
+  triggerArticleAlertSkill: (articleId: string, skillId: string) =>
+    request<ArticleAlert>(`/articles/${articleId}/alert/skill`, {
+      method: 'POST', body: JSON.stringify({ skill_id: skillId }),
+    }),
+
+  // Direct download URL for the branded .docx (opened in a new tab / anchor).
+  articleAlertDocxUrl: (articleId: string) =>
+    `${getApiBase()}/articles/${articleId}/alert/docx`,
+
+  humanizeArticleAlert: (articleId: string, humanizationId: string) =>
+    request<ArticleAlert>(`/articles/${articleId}/alert/humanize`, {
+      method: 'POST', body: JSON.stringify({ humanization_id: humanizationId }),
+    }),
+
+  // ── AI model settings ─────────────────────────────────────────────────
+  aiSettings: () => request<AiSettings>('/ai-settings'),
+
+  saveAiProfile: (profile: 'collation' | 'alert' | 'scrape', body: AiProfileUpdate) =>
+    request<AiProfile>(`/ai-settings/${profile}`, {
+      method: 'PUT', body: JSON.stringify(body),
+    }),
+
+  // ── Source registry (monitored URLs) ──────────────────────────────────
+  listSources: (params: {
+    status?: string; method?: string; q?: string; limit?: number; offset?: number;
+  } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set('status', params.status);
+    if (params.method) qs.set('scraping_method', params.method);
+    if (params.limit != null) qs.set('limit', String(params.limit));
+    if (params.offset != null) qs.set('offset', String(params.offset));
+    const s = qs.toString();
+    return request<SourceListResp>(`/sources${s ? `?${s}` : ''}`);
+  },
+
+  createSource: (body: SourceCreate) =>
+    request<Source>('/sources', { method: 'POST', body: JSON.stringify(body) }),
+
+  updateSource: (id: string, body: SourceUpdate) =>
+    request<Source>(`/sources/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+
+  setSourceStatus: (id: string, status: SourceStatusT) =>
+    request<Source>(`/sources/${id}/status`, {
+      method: 'PATCH', body: JSON.stringify({ status }),
+    }),
+
+  scrapeSource: (id: string) =>
+    request<{ queued: boolean; task_id: string; source_id: string }>(
+      `/sources/${id}/scrape`, { method: 'POST' },
+    ),
+
+  // ── Source health ─────────────────────────────────────────────────────
+  sourceHealth: () => request<SourceHealth>('/source-health'),
+  runSourceHealthCheck: () =>
+    request<SourceHealthRun>('/source-health/check', { method: 'POST' }),
+
+  // ── News filter (per feed) ────────────────────────────────────────────
+  filterConfig: (feedKey: string) =>
+    request<FilterConfig>(`/feeds/${feedKey}/filter`),
+
+  saveFilterConfig: (feedKey: string, body: FilterConfigUpdate) =>
+    request<FilterConfig>(`/feeds/${feedKey}/filter`, {
+      method: 'PUT', body: JSON.stringify(body),
+    }),
+
+  // ── Trusted-source allowlist (global) ─────────────────────────────────
+  sourceAllowlist: () => request<SourceAllowlist>('/source-allowlist'),
+
+  saveSourceAllowlist: (body: SourceAllowlist) =>
+    request<SourceAllowlist>('/source-allowlist', {
+      method: 'PUT', body: JSON.stringify(body),
+    }),
+};
+
+export interface SourceHealthItem {
+  id: string;
+  name: string;
+  url: string;
+  status: string;
+  health: string;
+  scraping_method: string | null;
+  consecutive_failures: number;
+  failure_count: number;
+  last_success_at: string | null;
+  last_checked_at: string | null;
+}
+
+export interface SourceHealth {
+  counts: Record<string, number>;
+  unhealthy: SourceHealthItem[];
+  checked_at: string;
+}
+
+export interface SourceHealthRun {
+  newly: number;
+  recovered: number;
+  notified: boolean;
+  delivery: string;
+  counts: Record<string, number>;
+}
+
+export interface FeedStats {
+  feed_key: string;
+  fetched: number;
+  kept: number;
+  filtered: number;
+  processing: number;
+  failed: number;
+  last_fetch_at: string | null;
+}
+
+// ── Article alert (Trigger Alert / Open Output / Humanize) ─────────────────
+
+export interface AlertTemplate {
+  id: string;
+  label: string;
+  kind: 'category' | 'humanization';
+  order: number;
+}
+
+export interface AlertTemplatesList {
+  categories: AlertTemplate[];
+  humanizations: AlertTemplate[];
+}
+
+export interface AlertSkill {
+  id: string;
+  label: string;
+  description: string;
+  indications: string[];
+}
+
+export interface SkillRunResult {
+  skill_id: string;
+  headline: string;
+  text: string;
+  matched_company: string | null;
+  docx_base64: string | null;
+  docx_filename: string | null;
+}
+
+export interface ArticleAlert {
+  article_id: string;
+  template_id: string;
+  template_label: string | null;
+  skill_id: string | null;
+  has_docx: boolean;
+  docx_filename: string | null;
+  humanization_id: string | null;
+  humanization_label: string | null;
+  content: string;
+  base_content: string | null;
+  matched_company: string | null;
+  model_version: string | null;
+  tokens_used: number | null;
+  created_at: string | null;
+  updated_at: string | null;
+}

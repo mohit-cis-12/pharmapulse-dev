@@ -1,0 +1,7 @@
+bell visible: true
+notifications GET status: 200
+header: true | badge: true | items: 16
+shot notif-01-dropdown
+jumped to pipeline (Review Queue nav visible): true
+shot notif-02-after-click
+RESULT: status=200 badge=true header=true items=16 jumped=true

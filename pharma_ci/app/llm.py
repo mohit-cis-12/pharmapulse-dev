@@ -1,0 +1,538 @@
+"""Multi-provider LLM access for relevance gating, enrichment and alerts.
+
+Two independently-configurable *profiles* exist (see ``app.models.ai_config``):
+
+* ``collation`` — drives ``relevance_gate`` + ``enrich`` (runs on every
+  article, so it defaults to a free local model).
+* ``alert``     — drives ``run_template`` + ``humanize_text`` (the
+  Trigger-Alert button; defaults to OpenAI for quality).
+
+Each profile picks one of four providers — ``openai`` / ``ollama`` (local) /
+``anthropic`` / ``gemini`` — plus a model name. The active configuration is
+read from the ``ai_model_configs`` DB table; when a profile has no row, the
+environment defaults in ``app.config`` are used.
+
+DEGRADES GRACEFULLY. If a profile resolves to a provider with no usable key
+(or the provider call fails), the original heuristic fallbacks run, so the
+pipeline keeps working un-keyed.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+
+from app.config import settings
+
+logger = logging.getLogger(__name__)
+
+# Profile names — the keys of the ai_model_configs table.
+PROFILE_COLLATION = "collation"
+PROFILE_ALERT = "alert"
+# Drives the listing monitor's LLM extraction (Scrapegraph-ai fallback) — the
+# model used when a page must be read by an LLM to find article links. Kept
+# separate so it can run on a cheap/local model independent of enrichment.
+PROFILE_SCRAPE = "scrape"
+
+# A real cloud key is far longer than this; shorter values are placeholders.
+_MIN_KEY_LEN = 20
+
+# Hard caps on characters of article body sent to a model.
+_MAX_BODY_CHARS = 8000
+_MAX_TEMPLATE_BODY_CHARS = 16000
+
+# --------------------------------------------------------------------------
+# RELEVANCE CRITERIA — the single place to swap in the detailed criteria form.
+# --------------------------------------------------------------------------
+RELEVANCE_CRITERIA = """\
+You are filtering news for a pharmaceutical COMPETITIVE INTELLIGENCE team that
+tracks these therapeutic areas:
+  - MASH  (metabolic dysfunction-associated steatohepatitis; also MASLD / NASH / NAFLD / fatty liver)
+  - AUD   (alcohol use disorder)
+  - ALD   (alcohol-associated / alcoholic liver disease, incl. alcoholic hepatitis)
+  - Obesity / cardiometabolic — GLP-1, GIP and amylin agonists and weight-management
+    drugs (e.g. semaglutide, tirzepatide, retatrutide). Tracked because these assets
+    compete directly in, and are pipeline-adjacent to, MASH.
+
+An article is RELEVANT only if its PRIMARY SUBJECT is a substantive scientific,
+clinical, regulatory, or strategic-pharma development such as:
+  - regulatory action (FDA/EMA/MHRA approval, CRL, designation, label change, warning letter)
+  - clinical trial results, readouts, starts, or stops — with mechanism / endpoint detail
+  - drug pipeline / asset updates that describe the science or the asset itself
+  - M&A, licensing, or partnership deals that change the competitive landscape
+  - commercial launches, label expansions, or market-access decisions
+  - safety signals
+AND it relates to MASH, AUD, ALD, obesity/cardiometabolic, or a company/asset
+competing in those areas.
+
+NOT relevant (set relevant=false even when the indication or a drug name appears):
+  - Stock-price / valuation / "what this means for shareholders" / target-price commentary
+  - Quarterly earnings recaps, revenue beats, sales growth analysis, analyst rating changes
+  - Generic investing or trading content; "is X stock a buy?" pieces
+  - Generic health, wellness, or lifestyle content
+  - Job postings, conference logistics, podcasts, opinion / blog pieces with no hard news
+  - Routine SEC filings with no substantive news
+  - Press-release rewrites that only restate prior-quarter financial metrics
+  - Articles whose title or framing is dominated by ticker symbols, financial ratios, or
+    Wall Street estimates — even if the drug is mentioned in passing
+
+Rule of thumb: if a CI analyst would learn nothing new about the SCIENCE, the
+DRUG, the TRIAL, or the COMPETITIVE LANDSCAPE — and would only learn something
+about the STOCK or investor sentiment — set relevant=false.
+"""
+
+
+# --------------------------------------------------------------------------
+# Profile resolution — read the active config for a process.
+# --------------------------------------------------------------------------
+def _profile_defaults(profile: str) -> dict:
+    """Environment-driven defaults used when the DB has no row for a profile."""
+    if profile == PROFILE_ALERT:
+        return {
+            "provider": settings.alert_provider,
+            "model": settings.alert_model,
+            "api_key": "",
+            "endpoint": "",
+        }
+    if profile == PROFILE_SCRAPE:
+        # Reliable out-of-the-box default for the LLM-extraction fallback;
+        # switch to a local model (ollama/gemma3:4b) or any OpenAI-compatible
+        # provider from the AI Settings page.
+        return {
+            "provider": "openai",
+            "model": settings.openai_model,
+            "api_key": "",
+            "endpoint": "",
+        }
+    return {
+        "provider": settings.collation_provider,
+        "model": settings.collation_model,
+        "api_key": "",
+        "endpoint": "",
+    }
+
+
+def resolve_profile(profile: str) -> dict:
+    """Return the active ``{provider, model, api_key, endpoint}`` for a profile.
+
+    Reads the ``ai_model_configs`` row; falls back to the env defaults. The
+    DB lookup is a tiny primary-key SELECT, so it is done per call — that way
+    a change made in the AI Settings page takes effect on the very next
+    article with no worker restart.
+    """
+    defaults = _profile_defaults(profile)
+    try:
+        from app.database import SessionLocal
+        from app.models.ai_config import AIModelConfig
+
+        with SessionLocal() as db:
+            row = db.get(AIModelConfig, profile)
+            if row is None:
+                return defaults
+            return {
+                "provider": (row.provider or defaults["provider"]).strip().lower(),
+                "model": (row.model or defaults["model"]).strip(),
+                "api_key": (row.api_key or "").strip(),
+                "endpoint": (row.endpoint or "").strip(),
+            }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("resolve_profile(%s) failed (%s) — using env defaults", profile, exc)
+        return defaults
+
+
+def _effective_key(provider: str, configured_key: str) -> str:
+    """Return the key to use — the configured one, or the env fallback."""
+    if configured_key:
+        return configured_key
+    if provider == "openai":
+        return settings.openai_api_key or ""
+    if provider == "anthropic":
+        return settings.anthropic_api_key or ""
+    if provider == "gemini":
+        return settings.gemini_api_key or ""
+    return ""  # ollama needs no key
+
+
+def _profile_enabled(cfg: dict) -> bool:
+    """True when the resolved profile can actually make a call."""
+    provider = cfg["provider"]
+    if provider == "ollama":
+        return True  # no key needed; a dead endpoint just triggers fallback
+    key = _effective_key(provider, cfg["api_key"])
+    return len(key.strip()) >= _MIN_KEY_LEN
+
+
+# --------------------------------------------------------------------------
+# Provider-agnostic chat calls.
+# --------------------------------------------------------------------------
+_openai_clients: dict[tuple, object] = {}
+
+
+def _openai_compatible_client(api_key: str, base_url: str | None):
+    """Build (and cache) an OpenAI-SDK client — used for openai AND ollama."""
+    cache_key = (api_key, base_url)
+    client = _openai_clients.get(cache_key)
+    if client is None:
+        from openai import OpenAI
+
+        client = OpenAI(api_key=api_key or "not-needed", base_url=base_url or None)
+        _openai_clients[cache_key] = client
+    return client
+
+
+def _extract_json(text: str) -> dict:
+    """Tolerantly parse a JSON object out of a model response.
+
+    Cloud JSON-mode returns clean JSON, but local models and Anthropic often
+    wrap it in prose or ```json fences. Strip fences, then fall back to the
+    first ``{`` … last ``}`` slice.
+    """
+    raw = (text or "").strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+    try:
+        return json.loads(raw)
+    except Exception:  # noqa: BLE001
+        start, end = raw.find("{"), raw.rfind("}")
+        if start != -1 and end > start:
+            try:
+                return json.loads(raw[start : end + 1])
+            except Exception:  # noqa: BLE001
+                pass
+    return {}
+
+
+def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int) -> tuple[str, int]:
+    """One chat completion against the profile's provider. Returns (text, tokens)."""
+    provider = cfg["provider"]
+    model = cfg["model"]
+
+    if provider in ("openai", "ollama"):
+        if provider == "ollama":
+            base_url = cfg["endpoint"] or settings.ollama_base_url
+            client = _openai_compatible_client("ollama", base_url)
+        else:
+            client = _openai_compatible_client(
+                _effective_key("openai", cfg["api_key"]), None
+            )
+        kwargs: dict = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        if want_json:
+            kwargs["response_format"] = {"type": "json_object"}
+        resp = client.chat.completions.create(**kwargs)
+        content = resp.choices[0].message.content or ""
+        tokens = 0
+        if getattr(resp, "usage", None) is not None:
+            tokens = getattr(resp.usage, "total_tokens", 0) or 0
+        return content, tokens
+
+    if provider == "anthropic":
+        from anthropic import Anthropic
+
+        client = Anthropic(api_key=_effective_key("anthropic", cfg["api_key"]))
+        sys_prompt = system
+        if want_json:
+            sys_prompt += "\n\nReply with a single valid JSON object and nothing else."
+        resp = client.messages.create(
+            model=model,
+            max_tokens=max_tokens,
+            system=sys_prompt,
+            messages=[{"role": "user", "content": user}],
+        )
+        content = "".join(
+            block.text for block in resp.content if getattr(block, "type", "") == "text"
+        )
+        tokens = 0
+        if getattr(resp, "usage", None) is not None:
+            tokens = (resp.usage.input_tokens or 0) + (resp.usage.output_tokens or 0)
+        return content, tokens
+
+    if provider == "gemini":
+        from google import genai
+        from google.genai import types as genai_types
+
+        client = genai.Client(api_key=_effective_key("gemini", cfg["api_key"]))
+        gen_config = genai_types.GenerateContentConfig(
+            system_instruction=system,
+            response_mime_type="application/json" if want_json else "text/plain",
+            max_output_tokens=max_tokens,
+        )
+        resp = client.models.generate_content(
+            model=model, contents=user, config=gen_config
+        )
+        content = resp.text or ""
+        tokens = 0
+        meta = getattr(resp, "usage_metadata", None)
+        if meta is not None:
+            tokens = getattr(meta, "total_token_count", 0) or 0
+        return content, tokens
+
+    raise ValueError(f"Unknown AI provider: {provider!r}")
+
+
+def _chat_json(cfg: dict, system: str, user: str, *, max_tokens: int = 4096) -> tuple[dict, int]:
+    """Run one JSON chat completion. Returns (parsed_dict, total_tokens)."""
+    content, tokens = _chat(cfg, system, user, want_json=True, max_tokens=max_tokens)
+    return _extract_json(content), tokens
+
+
+def classify_json(system: str, user: str, profile: str = PROFILE_ALERT) -> dict:
+    """Public JSON helper for agentic features (e.g. RAG query planning).
+
+    Returns the parsed object, or ``{}`` when the profile is unusable or the
+    call fails — callers should treat ``{}`` as "fall back".
+    """
+    cfg = resolve_profile(profile)
+    if not _profile_enabled(cfg):
+        return {}
+    try:
+        data, _ = _chat_json(cfg, system, user, max_tokens=512)
+        return data or {}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("classify_json failed: %s", exc)
+        return {}
+
+
+# --------------------------------------------------------------------------
+# Stage C — relevance gate (collation profile)
+# --------------------------------------------------------------------------
+def relevance_gate(title: str, body: str) -> dict:
+    """Decide whether an article is worth full enrichment.
+
+    Returns ``{"relevant": bool, "reason": str, "model": str}``.
+    """
+    cfg = resolve_profile(PROFILE_COLLATION)
+    if not _profile_enabled(cfg):
+        return _fallback_relevance(body)
+
+    try:
+        system = (
+            "You are a pharma competitive-intelligence relevance filter. "
+            "Reply with a single JSON object and nothing else."
+        )
+        user = (
+            f"{RELEVANCE_CRITERIA}\n\n"
+            'Return JSON exactly: {"relevant": <true|false>, '
+            '"reason": "<one short sentence>"}\n\n'
+            f"TITLE: {title}\n\nARTICLE:\n{(body or '')[:_MAX_BODY_CHARS]}"
+        )
+        data, _ = _chat_json(cfg, system, user)
+        return {
+            "relevant": bool(data.get("relevant")),
+            "reason": str(data.get("reason") or "")[:500],
+            "model": f"{cfg['provider']}:{cfg['model']}",
+        }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("relevance_gate call failed (%s) — using fallback", exc)
+        return _fallback_relevance(body)
+
+
+# --------------------------------------------------------------------------
+# Enrichment — structured analysis (collation profile)
+# --------------------------------------------------------------------------
+_ENRICH_KEYS = (
+    "headline", "summary", "key_facts", "event_type", "companies", "products",
+    "molecules", "therapy_areas", "indications", "geography", "regulatory_body",
+    "trial_ids", "trial_phase", "competitive_implications", "affected_assets",
+    "priority_score", "llm_signal", "priority_reasoning", "business_impact",
+    "recommended_action", "confidence_score", "relevant",
+)
+
+
+def enrich(title: str, body: str, *, feed_topic: str | None = None) -> dict:
+    """Produce the structured CI analysis for one article.
+
+    Always returns a dict carrying every key in ``_ENRICH_KEYS`` plus
+    ``tokens_used`` and ``model``, so callers can persist it without checks.
+    """
+    cfg = resolve_profile(PROFILE_COLLATION)
+    if not _profile_enabled(cfg):
+        return _fallback_enrich(title, body)
+
+    try:
+        system = (
+            "You are a senior pharmaceutical competitive-intelligence analyst. "
+            "Read the article and return one JSON object and nothing else."
+        )
+        topic_line = (
+            f"This article was surfaced for the {feed_topic} feed; "
+            "the 'relevant' field must reflect whether it is genuinely about "
+            f"the {feed_topic} therapeutic area."
+            if feed_topic
+            else "The 'relevant' field reflects whether the article is genuinely "
+            "on-topic for the surfacing feed."
+        )
+        user = f"""\
+{RELEVANCE_CRITERIA}
+
+{topic_line}
+
+Analyse the article below and return JSON with EXACTLY these keys:
+  "relevant": true|false — is this article genuinely about the feed's therapeutic
+       area (MASH / AUD / ALD), set false for unrelated lifestyle, generic
+       health, off-topic finance or other-indication content
+  "headline": concise headline, max 18 words
+  "summary": 2-4 sentence factual summary for a CI analyst
+  "key_facts": array of short factual bullet strings
+  "event_type": one of "regulatory_approval","regulatory_action","clinical_readout",
+       "trial_update","pipeline_update","ma_licensing","commercial_launch",
+       "safety_signal","other"
+  "companies": array of company names mentioned
+  "products": array of drug/brand names
+  "molecules": array of molecule/compound names
+  "therapy_areas": array of therapy areas
+  "indications": array, each one of "MASH","AUD","ALD","Other"
+  "geography": array of countries/regions
+  "regulatory_body": e.g. "FDA","EMA","MHRA" or null
+  "trial_ids": array of trial identifiers (e.g. NCT numbers)
+  "trial_phase": e.g. "Phase 2","Phase 3" or null
+  "competitive_implications": one paragraph, or null
+  "affected_assets": array of competing assets affected
+  "priority_score": integer 0-100 — how important this is to a CI team
+  "llm_signal": "high","medium" or "low" — competitive relevance
+  "priority_reasoning": one sentence explaining the score
+  "business_impact": one sentence, or null
+  "recommended_action": short suggested next step
+  "confidence_score": number 0.0-1.0 — your confidence in this analysis
+
+TITLE: {title}
+
+ARTICLE:
+{(body or '')[:_MAX_BODY_CHARS]}
+"""
+        data, tokens = _chat_json(cfg, system, user)
+        out = {k: data.get(k) for k in _ENRICH_KEYS}
+        out["tokens_used"] = tokens
+        out["model"] = f"{cfg['provider']}:{cfg['model']}"
+        # Normalise the few fields downstream code is strict about.
+        if not out.get("headline"):
+            out["headline"] = (title or "")[:200]
+        if not out.get("summary"):
+            out["summary"] = (body or "")[:500]
+        out["llm_signal"] = str(out.get("llm_signal") or "low").lower()
+        try:
+            out["priority_score"] = int(out.get("priority_score") or 0)
+        except (TypeError, ValueError):
+            out["priority_score"] = 0
+        # Default missing relevance to True — we'd rather show a borderline
+        # article than hide an on-topic one because the model forgot a field.
+        out["relevant"] = bool(data.get("relevant", True))
+        return out
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("enrich call failed (%s) — using fallback", exc)
+        return _fallback_enrich(title, body)
+
+
+# --------------------------------------------------------------------------
+# Template-driven alert generation (alert profile)
+# --------------------------------------------------------------------------
+def run_template(
+    system_prompt: str,
+    article_body: str,
+    background_intel: str | None = None,
+) -> dict:
+    """Run a template's system prompt against an article body.
+
+    When ``background_intel`` is supplied (a full company markdown profile),
+    it is appended to the system prompt exactly as the Summarize tab does on
+    the frontend. Returns ``{"content": str, "tokens_used": int, "model": str}``.
+    Falls back to a stub string when the alert profile is not usable.
+    """
+    cfg = resolve_profile(PROFILE_ALERT)
+    if not _profile_enabled(cfg):
+        return {
+            "content": _fallback_template_output(article_body),
+            "tokens_used": 0,
+            "model": "heuristic-fallback",
+        }
+
+    full_system = (
+        f"{system_prompt}\n\nBACKGROUND INTEL:\n{background_intel}"
+        if background_intel
+        else system_prompt
+    )
+    user = (article_body or "")[:_MAX_TEMPLATE_BODY_CHARS]
+    try:
+        content, tokens = _chat(
+            cfg, full_system, user, want_json=False, max_tokens=8192
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("run_template call failed: %s", exc)
+        return {
+            "content": _fallback_template_output(article_body),
+            "tokens_used": 0,
+            "model": "heuristic-fallback",
+        }
+    return {
+        "content": (content or "").strip(),
+        "tokens_used": tokens,
+        "model": f"{cfg['provider']}:{cfg['model']}",
+    }
+
+
+def humanize_text(system_prompt: str, alert_text: str) -> dict:
+    """Apply a humanization style template to an already-generated alert.
+
+    The input is the prior alert body (NOT the article). Returns the same
+    shape as ``run_template``.
+    """
+    return run_template(system_prompt, alert_text)
+
+
+# --------------------------------------------------------------------------
+# Heuristic fallbacks — used when a profile is unusable or a call fails.
+# --------------------------------------------------------------------------
+def _fallback_template_output(article_body: str) -> str:
+    """Plain text the UI can render when no alert model is available."""
+    snippet = (article_body or "").strip().splitlines()[:5]
+    preview = "\n".join(snippet)[:500]
+    return (
+        "(Alert generation unavailable — no AI model configured for the "
+        "alert profile.)\n\n"
+        f"Article preview:\n{preview}"
+    )
+
+
+def _fallback_relevance(body: str) -> dict:
+    """Length heuristic — the original Stage C stub behaviour."""
+    relevant = len(body or "") > 200
+    return {
+        "relevant": relevant,
+        "reason": "passes length heuristic" if relevant else "too short / thin",
+        "model": "heuristic-fallback",
+    }
+
+
+def _fallback_enrich(title: str, body: str) -> dict:
+    """Original enrichment stub — keeps the pipeline alive without a model."""
+    return {
+        "headline": (title or "")[:200],
+        "summary": (body or "")[:500],
+        "key_facts": [],
+        "event_type": "other",
+        "companies": [],
+        "products": [],
+        "molecules": [],
+        "therapy_areas": [],
+        "indications": [],
+        "geography": [],
+        "regulatory_body": None,
+        "trial_ids": [],
+        "trial_phase": None,
+        "competitive_implications": None,
+        "affected_assets": [],
+        "priority_score": 0,
+        "llm_signal": "low",
+        "priority_reasoning": "heuristic fallback — no LLM configured",
+        "business_impact": None,
+        "recommended_action": "review",
+        "confidence_score": 0.3,
+        "relevant": True,
+        "tokens_used": 0,
+        "model": "heuristic-fallback",
+    }

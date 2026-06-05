@@ -1,0 +1,431 @@
+"""On-demand alert generation for a single article.
+
+Powers the Trigger Alert / Open Output / Humanize buttons on the article page.
+
+Flow:
+  1. ``GET  /alert-templates``                  — list category + humanization templates
+  2. ``GET  /articles/{id}/alert``              — fetch any previously generated alert
+  3. ``POST /articles/{id}/alert``              — generate / regenerate (auto-picks
+                                                  template from event_type unless one
+                                                  is specified)
+  4. ``POST /articles/{id}/alert/humanize``     — re-apply a humanization style on
+                                                  top of the current alert body
+"""
+from __future__ import annotations
+
+import base64
+import uuid
+from datetime import date
+from typing import Optional
+
+from fastapi import APIRouter, Body, Depends, HTTPException, Response
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app import alert_templates, background_intel, entity_intel, llm, skills_runtime
+from app.database import get_db
+from app.models.alert import ArticleAlertOutput
+from app.models.article import Article
+from app.models.enrichment import ArticleAIAnalysis
+from app.skill_alerts import run_and_store
+
+router = APIRouter(tags=["article-alerts"])
+
+
+# ── Schemas ─────────────────────────────────────────────────────────────────
+
+
+class AlertTemplateRead(BaseModel):
+    id: str
+    label: str
+    kind: str  # 'category' | 'humanization'
+    order: int
+
+
+class AlertTemplatesList(BaseModel):
+    categories: list[AlertTemplateRead]
+    humanizations: list[AlertTemplateRead]
+
+
+class AlertSkillRead(BaseModel):
+    id: str
+    label: str
+    description: str
+    indications: list[str]
+
+
+class ArticleAlertRead(BaseModel):
+    article_id: uuid.UUID
+    template_id: str
+    template_label: Optional[str] = None
+    skill_id: Optional[str] = None
+    has_docx: bool = False
+    docx_filename: Optional[str] = None
+    humanization_id: Optional[str] = None
+    humanization_label: Optional[str] = None
+    content: str
+    base_content: Optional[str] = None
+    matched_company: Optional[str] = None
+    model_version: Optional[str] = None
+    tokens_used: Optional[int] = None
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
+class TriggerAlertBody(BaseModel):
+    """Body for POST /articles/{id}/alert — empty = auto-detect template."""
+
+    template_id: Optional[str] = None
+
+
+class TriggerSkillBody(BaseModel):
+    """Body for POST /articles/{id}/alert/skill — which skill to run."""
+
+    skill_id: str
+
+
+class SkillRunBody(BaseModel):
+    """Body for POST /skills/{id}/run — run a skill on arbitrary pasted text."""
+
+    text: str
+    title: Optional[str] = None
+
+
+class SkillRunResult(BaseModel):
+    """Result of running a skill on pasted text (Summarize tab).
+
+    The branded ``.docx`` is returned inline as base64 (the paste flow has no
+    article to key MinIO storage on); the client decodes it to a download.
+    """
+
+    skill_id: str
+    headline: str
+    text: str
+    matched_company: Optional[str] = None
+    docx_base64: Optional[str] = None
+    docx_filename: Optional[str] = None
+
+
+class HumanizeBody(BaseModel):
+    """Body for POST /articles/{id}/alert/humanize — humanization style id."""
+
+    humanization_id: str
+
+
+# ── Helpers ─────────────────────────────────────────────────────────────────
+
+
+def _to_read(row: ArticleAlertOutput) -> ArticleAlertRead:
+    """Convert an ORM row to the JSON-serialisable read schema."""
+    return ArticleAlertRead(
+        article_id=row.article_id,
+        template_id=row.template_id,
+        template_label=row.template_label,
+        skill_id=row.skill_id,
+        has_docx=bool(row.docx_object_key),
+        docx_filename=row.docx_filename,
+        humanization_id=row.humanization_id,
+        humanization_label=row.humanization_label,
+        content=row.content or "",
+        base_content=row.base_content,
+        matched_company=row.matched_company,
+        model_version=row.model_version,
+        tokens_used=row.tokens_used,
+        created_at=row.created_at.isoformat() if row.created_at else None,
+        updated_at=row.updated_at.isoformat() if row.updated_at else None,
+    )
+
+
+def _load_article_with_body(db: Session, article_id: uuid.UUID) -> Article:
+    """Fetch the article, 404 if missing, 422 if no body to feed the LLM."""
+    article = db.get(Article, article_id)
+    if article is None:
+        raise HTTPException(status_code=404, detail="Article not found")
+    if not (article.cleaned_text or "").strip():
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Article has no text body yet. Wait for the fetch / extract step "
+                "to finish, or run a fresh fetch on this feed."
+            ),
+        )
+    return article
+
+
+def _detect_event_type(db: Session, article_id: uuid.UUID) -> str | None:
+    """Look up the AI-classified event_type used to auto-pick a template."""
+    return db.execute(
+        select(ArticleAIAnalysis.event_type).where(
+            ArticleAIAnalysis.article_id == article_id
+        )
+    ).scalar_one_or_none()
+
+
+# ── Endpoints ───────────────────────────────────────────────────────────────
+
+
+@router.get("/alert-templates", response_model=AlertTemplatesList)
+def list_alert_templates() -> AlertTemplatesList:
+    """Return every category + humanization template the UI can offer."""
+    return AlertTemplatesList(
+        categories=[
+            AlertTemplateRead(id=t.id, label=t.label, kind=t.kind, order=t.order)
+            for t in alert_templates.list_category_templates()
+        ],
+        humanizations=[
+            AlertTemplateRead(id=t.id, label=t.label, kind=t.kind, order=t.order)
+            for t in alert_templates.list_humanization_templates()
+        ],
+    )
+
+
+@router.get("/alert-skills", response_model=list[AlertSkillRead])
+def list_alert_skills() -> list[AlertSkillRead]:
+    """Return every Claude-style skill the UI can run on an article."""
+    return [
+        AlertSkillRead(
+            id=s.id,
+            label=s.label,
+            description=s.description,
+            indications=list(s.indications),
+        )
+        for s in skills_runtime.list_skills()
+    ]
+
+
+@router.post("/skills/{skill_id}/run", response_model=SkillRunResult)
+def run_skill_on_text(
+    skill_id: str, body: SkillRunBody, db: Session = Depends(get_db)
+) -> SkillRunResult:
+    """Run a skill on pasted text (no article) → alert text + branded ``.docx``.
+
+    Powers the Summarize tab: paste an earnings/regulatory/deal release, pick
+    the matching skill, get the firm's exact branded alert. The skill matches a
+    company from its own closed corpus, asks the alert LLM for the build spec,
+    and renders the branded ``.docx`` (returned inline as base64).
+    """
+    skill = skills_runtime.get_skill(skill_id)
+    if skill is None:
+        raise HTTPException(status_code=422, detail=f"Unknown skill: {skill_id}")
+
+    text = (body.text or "").strip()
+    if len(text) < 40:
+        raise HTTPException(
+            status_code=422,
+            detail="Paste the article / press-release text (at least a paragraph).",
+        )
+
+    # Feed accumulated intel from past client alerts back into generation so
+    # each new Summarize alert is smarter about the entities it mentions.
+    extra_bg = entity_intel.intel_context_from_text(db, f"{body.title or ''}\n{text}")
+    result = skills_runtime.run_skill(
+        skill, title=(body.title or "").strip(), body=text, companies=[],
+        extra_background=extra_bg,
+    )
+    if not result.ok:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Skill '{skill.id}' could not generate an alert: {result.error}",
+        )
+
+    docx_b64 = (
+        base64.b64encode(result.docx_bytes).decode("ascii")
+        if result.docx_bytes else None
+    )
+    filename = f"{skill.id}-{date.today():%Y%m%d}.docx" if docx_b64 else None
+    return SkillRunResult(
+        skill_id=skill.id,
+        headline=result.headline,
+        text=result.text,
+        matched_company=result.company,
+        docx_base64=docx_b64,
+        docx_filename=filename,
+    )
+
+
+@router.get("/articles/{article_id}/alert", response_model=Optional[ArticleAlertRead])
+def get_article_alert(
+    article_id: uuid.UUID, db: Session = Depends(get_db),
+) -> ArticleAlertRead | None:
+    """Return the saved alert output for one article, or ``null`` if none yet."""
+    row = db.execute(
+        select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
+    ).scalar_one_or_none()
+    return _to_read(row) if row is not None else None
+
+
+@router.post("/articles/{article_id}/alert/skill", response_model=ArticleAlertRead)
+def trigger_article_alert_skill(
+    article_id: uuid.UUID,
+    body: TriggerSkillBody,
+    db: Session = Depends(get_db),
+) -> ArticleAlertRead:
+    """Run a named skill on one article → flattened text + branded ``.docx``.
+
+    This is the manual override: the reviewer picks the category skill
+    explicitly (e.g. ``mash-earnings-alert``). The skill matches a company from
+    its own closed corpus, asks the alert LLM for the build spec, and renders
+    the branded ``.docx`` (stored in MinIO; download via the ``/docx`` route).
+    """
+    article = _load_article_with_body(db, article_id)
+
+    skill = skills_runtime.get_skill(body.skill_id)
+    if skill is None:
+        raise HTTPException(
+            status_code=422, detail=f"Unknown skill: {body.skill_id}"
+        )
+
+    row, result = run_and_store(db, article, skill)
+    if row is None:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Skill '{skill.id}' could not generate an alert: {result.error}",
+        )
+    db.commit()
+    db.refresh(row)
+    return _to_read(row)
+
+
+@router.get("/articles/{article_id}/alert/docx")
+def download_article_alert_docx(
+    article_id: uuid.UUID, db: Session = Depends(get_db),
+) -> Response:
+    """Stream the branded ``.docx`` for an article's current skill alert."""
+    row = db.execute(
+        select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
+    ).scalar_one_or_none()
+    if row is None or not row.docx_object_key:
+        raise HTTPException(
+            status_code=404, detail="No branded .docx for this article yet."
+        )
+    try:
+        from storage.s3_client import S3Client
+
+        data = S3Client().download_bytes(row.docx_object_key)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=502, detail=f"Could not fetch .docx: {exc}"
+        ) from exc
+
+    filename = row.docx_filename or f"{row.skill_id or 'alert'}.docx"
+    return Response(
+        content=data,
+        media_type=(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ),
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/articles/{article_id}/alert", response_model=ArticleAlertRead)
+def trigger_article_alert(
+    article_id: uuid.UUID,
+    body: TriggerAlertBody = Body(default_factory=TriggerAlertBody),
+    db: Session = Depends(get_db),
+) -> ArticleAlertRead:
+    """Generate (or regenerate) the alert for one article and persist it.
+
+    When ``template_id`` is omitted the article's classified ``event_type`` is
+    used to auto-pick the category template. The article body — and ONLY the
+    article body — is the user-message input.
+    """
+    article = _load_article_with_body(db, article_id)
+
+    template = None
+    if body.template_id:
+        template = alert_templates.get_template(body.template_id)
+        if template is None or template.kind != "category":
+            raise HTTPException(
+                status_code=422,
+                detail=f"Unknown category template: {body.template_id}",
+            )
+    else:
+        event_type = _detect_event_type(db, article_id)
+        template = alert_templates.template_for_event_type(event_type)
+        if template is None:
+            raise HTTPException(
+                status_code=500,
+                detail="No category templates are loaded on the server.",
+            )
+
+    # Auto-match the article body against the 37 company background profiles.
+    bg_match = background_intel.find_matching_company(article.cleaned_text or "")
+    bg_content = bg_match[1] if bg_match else None
+    matched_company_name = bg_match[0] if bg_match else None
+
+    result = llm.run_template(
+        template.system_prompt,
+        article.cleaned_text or "",
+        background_intel=bg_content,
+    )
+    content = result["content"]
+
+    row = db.execute(
+        select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
+    ).scalar_one_or_none()
+    if row is None:
+        row = ArticleAlertOutput(article_id=article_id)
+        db.add(row)
+    # Re-trigger always overwrites — and clears any humanization layer.
+    row.template_id = template.id
+    row.template_label = template.label
+    row.content = content
+    row.base_content = content
+    row.humanization_id = None
+    row.humanization_label = None
+    row.matched_company = matched_company_name
+    row.model_version = result.get("model")
+    row.tokens_used = result.get("tokens_used")
+    db.commit()
+    db.refresh(row)
+    return _to_read(row)
+
+
+@router.post(
+    "/articles/{article_id}/alert/humanize", response_model=ArticleAlertRead,
+)
+def humanize_article_alert(
+    article_id: uuid.UUID,
+    body: HumanizeBody,
+    db: Session = Depends(get_db),
+) -> ArticleAlertRead:
+    """Apply a humanization style template on top of the existing alert.
+
+    Humanization always operates on ``base_content`` (the pre-humanization
+    output) so re-applying a different style doesn't double-transform.
+    """
+    row = db.execute(
+        select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
+    ).scalar_one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=409,
+            detail="No alert exists for this article yet — trigger one first.",
+        )
+
+    template = alert_templates.get_template(body.humanization_id)
+    if template is None or template.kind != "humanization":
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown humanization template: {body.humanization_id}",
+        )
+
+    base = row.base_content or row.content or ""
+    if not base.strip():
+        raise HTTPException(
+            status_code=409,
+            detail="Existing alert is empty; regenerate it before humanizing.",
+        )
+
+    result = llm.humanize_text(template.system_prompt, base)
+    row.humanization_id = template.id
+    row.humanization_label = template.label
+    row.content = result["content"]
+    row.model_version = result.get("model")
+    row.tokens_used = result.get("tokens_used")
+    db.commit()
+    db.refresh(row)
+    return _to_read(row)

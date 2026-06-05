@@ -1,0 +1,73 @@
+"""Schemas for the reader-facing news feed (Home + per-indication feed)."""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel
+
+from app.models.enrichment import Priority
+
+
+class RelatedArticle(BaseModel):
+    """A related article in a duplicate cluster — the primary, or one of its
+    "also reported by" duplicates."""
+
+    article_id: uuid.UUID
+    title: str
+    source_name: str | None = None
+    url: str
+    published_at: datetime | None = None
+    similarity_score: float | None = None
+
+
+class FeedNewsItem(BaseModel):
+    """One enriched article as shown in a feed list."""
+
+    article_id: uuid.UUID
+    title: str
+    headline: str | None = None
+    summary: str | None = None
+    key_facts: list | dict | None = None
+    event_type: str | None = None
+    priority: Priority | None = None
+    priority_score: int | None = None
+    indications: list[str] | None = None
+    companies: list | dict | None = None
+    products: list[str] | None = None
+    source_name: str | None = None
+    url: str
+    published_at: datetime | None = None
+    scraped_at: datetime | None = None
+    is_alert: bool = False
+    # Semantic-dedup cluster — the same story reported by other outlets.
+    duplicates: list[RelatedArticle] = []
+
+
+class FeedNewsList(BaseModel):
+    """A paginated per-indication feed."""
+
+    indication: str
+    label: str
+    description: str
+    total: int
+    limit: int
+    offset: int
+    items: list[FeedNewsItem]
+
+
+class FeedSummary(BaseModel):
+    """One indication's card on the Home screen."""
+
+    indication: str
+    label: str
+    description: str
+    total: int
+    alert_count: int
+    items: list[FeedNewsItem]
+
+
+class FeedHome(BaseModel):
+    """The Home screen — one card per indication feed."""
+
+    feeds: list[FeedSummary]

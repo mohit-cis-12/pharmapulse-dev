@@ -1,0 +1,12 @@
+# Keep the build context small and never bake secrets / caches into the image.
+.env
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.git/
+.venv/
+venv/

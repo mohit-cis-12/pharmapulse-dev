@@ -1,0 +1,76 @@
+"""Per-feed news Filter API.
+
+Lets the in-app Filter page read and edit each feed's filter knobs —
+include / exclude keywords, blocked publishers, recency window, and the
+AI relevance gate toggle. Changes take effect on the next ingestion cycle
+(``app.filtering.load_filter_config`` reads the row per run).
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import require_permission
+from app.filtering import load_filter_config
+from app.models.feed_filter import FeedFilterConfig
+from app.schemas.filter_config import FilterConfigRead, FilterConfigUpdate
+
+router = APIRouter(prefix="/feeds", tags=["filter"])
+
+VALID_FEEDS = {"MASH", "AUD", "ALD"}
+
+
+def _feed(feed_key: str) -> str:
+    key = feed_key.upper()
+    if key not in VALID_FEEDS:
+        raise HTTPException(status_code=404, detail=f"Unknown feed: {feed_key}")
+    return key
+
+
+def _clean_list(values: list[str]) -> list[str]:
+    """Trim, drop blanks, de-duplicate (case-insensitive) — preserve order."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for v in values or []:
+        s = str(v or "").strip()
+        if not s or s.lower() in seen:
+            continue
+        seen.add(s.lower())
+        out.append(s)
+    return out
+
+
+@router.get("/{feed_key}/filter", response_model=FilterConfigRead)
+def get_filter(feed_key: str, db: Session = Depends(get_db)) -> FilterConfigRead:
+    """Return a feed's filter configuration (seeded defaults if no row)."""
+    key = _feed(feed_key)
+    cfg = load_filter_config(db, key)
+    return FilterConfigRead(feed_key=key, **cfg)
+
+
+@router.put(
+    "/{feed_key}/filter",
+    response_model=FilterConfigRead,
+    dependencies=[Depends(require_permission("config.filters"))],
+)
+def update_filter(
+    feed_key: str,
+    payload: FilterConfigUpdate,
+    db: Session = Depends(get_db),
+) -> FilterConfigRead:
+    """Upsert a feed's filter configuration."""
+    key = _feed(feed_key)
+    row = db.get(FeedFilterConfig, key)
+    if row is None:
+        row = FeedFilterConfig(feed_key=key)
+        db.add(row)
+
+    row.include_keywords = _clean_list(payload.include_keywords)
+    row.exclude_keywords = _clean_list(payload.exclude_keywords)
+    row.blocked_publishers = _clean_list(payload.blocked_publishers)
+    row.recency_hours = payload.recency_hours
+    row.ai_relevance_enabled = payload.ai_relevance_enabled
+
+    db.commit()
+    return FilterConfigRead(feed_key=key, **load_filter_config(db, key))

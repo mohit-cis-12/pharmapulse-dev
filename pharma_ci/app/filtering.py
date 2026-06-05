@@ -1,0 +1,205 @@
+"""Central news-filter helpers — shared by both ingestion paths.
+
+Reads the per-feed :class:`FeedFilterConfig` and applies the user-tunable
+filter knobs (include / exclude keywords, blocked publishers, recency window).
+Keyword matching reuses the word-boundary regex from ``query_builder`` so the
+filter behaves consistently with the keyword-rule matcher.
+"""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
+
+from sqlalchemy.orm import Session
+
+from app.models.feed_filter import FeedFilterConfig
+from app.models.source_allowlist import SourceAllowlist
+from app.query_builder import _term_pattern
+
+logger = logging.getLogger(__name__)
+
+# Default publisher blocklist — domains that are never pharma news. Used as the
+# code default and to seed each feed's editable blocked_publishers list.
+DEFAULT_BLOCKED_PUBLISHERS: list[str] = [
+    # Social / video / community
+    "youtube.com", "youtu.be",
+    "instagram.com", "facebook.com", "fb.com",
+    "twitter.com", "x.com", "t.co",
+    "tiktok.com", "pinterest.com",
+    "reddit.com", "old.reddit.com",
+    "quora.com", "medium.com",
+    # E-commerce / marketplaces
+    "ebay.com", "ubuy.", "amazon.",
+    "etsy.com", "alibaba.com", "aliexpress.com",
+    "craigslist.org",
+    # Job boards / classifieds
+    "indeed.com", "linkedin.com/jobs",
+    "glassdoor.com", "monster.com",
+    # Document / file aggregators
+    "studocu.com", "scribd.com", "academia.edu",
+    "issuu.com", "slideshare.net",
+    # Supplement / muscle / lifestyle blogs that surface drug-code noise
+    "peptidesuppliers.org", "cyklmuscle.com", "peptides279.com",
+    "halflife-labs.com", "biaxol.com",
+    # Obituary + general-interest aggregators that incidentally match terms
+    "legacy.com", "nairaland.com", "mashable.com",
+    "thedailymash.co.uk", "dailymash.co.uk", "simota.com", "digicelgroup.com",
+    # Auto-parts / unrelated commerce pulled in by short codes
+    "sterisorder.com",
+    # Fantasy sports + property listings — collide with short asset codes
+    "fantasypros.com", "espc.com", "semaxpolska.com",
+    # Research-paper aggregators (we want news, not source PubMed entries)
+    "journals.plos.org", "ahajournals.org",
+]
+DEFAULT_RECENCY_HOURS = 24
+
+# Default trusted-source allowlist — the curated set of publishers we trust as
+# primary, original sources. When the allowlist is enabled, ingestion keeps
+# ONLY articles matching one of these (by URL host or publisher name); every
+# syndicated / reiterated copy from an untrusted aggregator is dropped before
+# AI enrichment. Patterns are lowercase substrings. This is the seed list —
+# it is fully editable from the in-app "Trusted sources" screen.
+DEFAULT_ALLOWED_PUBLISHERS: list[str] = [
+    # Newswires / press-release distributors — companies issue here first.
+    "prnewswire.com", "globenewswire.com", "businesswire.com",
+    "accesswire.com", "newsfilecorp.com", "prweb.com",
+    "pr newswire", "globe newswire", "business wire",
+    # Google Alert RSS feeds in FreshRSS — keyword-targeted alerts (e.g.
+    # "Resmetirom", "NASH OR NAFLD"). The alert query itself is the
+    # relevance signal, so we trust them through; the URL blocklist still
+    # filters out the worst aggregator outlets they pull from.
+    "google alert",
+    # Regulators.
+    "fda.gov", "ema.europa.eu", "mhra.gov.uk", "pmda.go.jp",
+    "hc-sc.gc.ca", "canada.ca", "tga.gov.au", "swissmedic.ch",
+    "nmpa.gov.cn", "cdsco.gov.in", "who.int", "ec.europa.eu",
+    # Clinical-trial registries.
+    "clinicaltrials.gov", "clinicaltrialsregister.eu", "euclinicaltrials.eu",
+    # Curated pharma trade press — outlets that do original reporting.
+    "fiercebiotech.com", "fiercepharma.com", "endpts.com",
+    "statnews.com", "biopharmadive.com", "pharmavoice.com",
+    # Company IR / newsroom sites for tracked companies (the ir./investor.
+    # subdomain heuristic in is_allowed_publisher covers the long tail).
+    "madrigalpharma.com", "novonordisk.com", "lilly.com", "gilead.com",
+    "roche.com", "boehringer-ingelheim.com", "viking-therapeutics.com",
+    "akerotx.com", "89bio.com",
+]
+
+# Host subdomain labels that indicate a company investor-relations / newsroom
+# page — auto-allowed so the allowlist doesn't need every company domain.
+_IR_SUBDOMAINS = {"ir", "investor", "investors"}
+
+
+def load_allowlist(db: Session) -> dict:
+    """Return the global trusted-source allowlist, or code defaults."""
+    row = db.get(SourceAllowlist, 1)
+    if row is None:
+        return {
+            "enabled": False,
+            "patterns": list(DEFAULT_ALLOWED_PUBLISHERS),
+        }
+    return {
+        "enabled": bool(row.enabled),
+        "patterns": list(row.patterns or []),
+    }
+
+
+def is_allowed_publisher(
+    url: str, publisher_name: str | None, patterns: list[str]
+) -> bool:
+    """True if an article should pass the trusted-source allowlist.
+
+    Matches when any pattern is a substring of the URL or the publisher
+    display name, or when the URL host's first label is an investor-relations
+    subdomain (ir./investor./investors.).
+    """
+    low_url = (url or "").lower()
+    low_pub = (publisher_name or "").lower()
+    for p in patterns:
+        p = (p or "").strip().lower()
+        if p and (p in low_url or (low_pub and p in low_pub)):
+            return True
+    # Generic company-IR catch-all.
+    host = urlparse(low_url).hostname or ""
+    first_label = host.split(".", 1)[0] if host else ""
+    return first_label in _IR_SUBDOMAINS
+
+
+def load_filter_config(db: Session, feed_key: str) -> dict:
+    """Return the active filter config for a feed, or code defaults."""
+    row = db.get(FeedFilterConfig, feed_key)
+    if row is None:
+        return {
+            "include_keywords": [],
+            "exclude_keywords": [],
+            "blocked_publishers": list(DEFAULT_BLOCKED_PUBLISHERS),
+            "recency_hours": DEFAULT_RECENCY_HOURS,
+            "ai_relevance_enabled": True,
+        }
+    return {
+        "include_keywords": list(row.include_keywords or []),
+        "exclude_keywords": list(row.exclude_keywords or []),
+        "blocked_publishers": list(row.blocked_publishers or []),
+        "recency_hours": row.recency_hours or DEFAULT_RECENCY_HOURS,
+        "ai_relevance_enabled": bool(row.ai_relevance_enabled),
+    }
+
+
+def is_blocked_publisher(url: str, blocked: list[str]) -> bool:
+    """True if ``url``'s host contains any blocked-domain substring."""
+    if not url or not blocked:
+        return False
+    low = url.lower()
+    return any(d and d.strip().lower() in low for d in blocked)
+
+
+def _keyword_hit(text: str, keywords: list[str]) -> bool:
+    """True if any keyword appears in ``text`` as a word-bounded match."""
+    if not text or not keywords:
+        return False
+    for kw in keywords:
+        kw = (kw or "").strip()
+        if kw and _term_pattern(kw).search(text):
+            return True
+    return False
+
+
+def has_excluded_keyword(text: str, exclude_kws: list[str]) -> bool:
+    """True if ``text`` contains an exclude keyword (→ drop the article)."""
+    return _keyword_hit(text, exclude_kws)
+
+
+def has_included_keyword(text: str, include_kws: list[str]) -> bool:
+    """True if ``text`` contains an include keyword (→ keep the article)."""
+    return _keyword_hit(text, include_kws)
+
+
+def record_fetch_attempt(db: Session, feed_key: str) -> None:
+    """Stamp ``feed_filter_configs.last_fetch_at`` with the current time.
+
+    Called by both ingestion tasks at completion so the UI's "Last fetch"
+    stat reflects worker activity (every cron tick), independent of whether
+    any articles were ingested on that run.
+    """
+    row = db.get(FeedFilterConfig, feed_key)
+    if row is None:
+        row = FeedFilterConfig(feed_key=feed_key)
+        db.add(row)
+    row.last_fetch_at = datetime.now(timezone.utc)
+    db.commit()
+
+
+def is_stale(published_at: datetime | None, recency_hours: int) -> bool:
+    """True if ``published_at`` is older than the recency window.
+
+    A missing date is never stale (we keep undated items — the Google News
+    ``when:Nd`` operator already filters server-side). A non-positive window
+    disables the check.
+    """
+    if published_at is None or not recency_hours or recency_hours <= 0:
+        return False
+    if published_at.tzinfo is None:
+        published_at = published_at.replace(tzinfo=timezone.utc)
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=recency_hours)
+    return published_at < cutoff

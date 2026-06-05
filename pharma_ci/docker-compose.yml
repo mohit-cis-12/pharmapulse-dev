@@ -1,0 +1,193 @@
+services:
+  postgres:
+    # timescaledb-ha bundles BOTH the timescaledb and vector (pgvector)
+    # extensions and pre-configures shared_preload_libraries — the plain
+    # pgvector image lacks timescaledb, which the Alembic migration requires.
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # No host port published — the DB is reached only over the internal Docker
+    # network (service name `postgres`). This avoids clashing with any native
+    # PostgreSQL on the host's 5432 and keeps the DB fully private. To inspect
+    # it from the host use:  docker compose exec postgres psql -U postgres pharma_ci
+    volumes:
+      # The timescaledb-ha image stores data under /home/postgres/pgdata/data.
+      - postgres_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+
+  # One-shot bootstrap: applies the schema migration and seeds reference data,
+  # then exits. The seed scripts are idempotent (ON CONFLICT DO NOTHING), so it
+  # is safe for this to re-run on every `docker compose up`.
+  init:
+    build: .
+    command: >
+      sh -c "alembic upgrade head &&
+             python scripts/add_user_login_columns.py &&
+             python scripts/setup_auth.py &&
+             python scripts/create_workflow_tables.py &&
+             python scripts/create_watchlist_tables.py &&
+             python scripts/create_email_suppression_table.py &&
+             python scripts/create_entity_intel_table.py &&
+             python scripts/create_intelligence_tables.py &&
+             python scripts/create_feed_tables.py &&
+             python scripts/setup_competition_groups.py &&
+             python scripts/create_allowlist_table.py &&
+             python scripts/add_article_columns.py &&
+             python scripts/add_alert_docx_columns.py &&
+             python scripts/add_fetch_state_column.py &&
+             python scripts/add_source_config_column.py &&
+             python scripts/add_source_health_column.py &&
+             python scripts/seed_weights.py &&
+             python scripts/seed_alert_topics.py &&
+             python scripts/seed_keyword_rules.py &&
+             python scripts/import_bookmarks.py &&
+             python scripts/import_url_list.py &&
+             python scripts/seed_official_api_sources.py &&
+             python scripts/seed_entity_aliases.py &&
+             python scripts/seed_filter_config.py &&
+             python scripts/seed_include_keywords.py"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    restart: "no"
+
+  api:
+    build: .
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # The on-demand full-text endpoint may launch the stealth browser, which
+    # crashes on Docker's default 64 MB /dev/shm.
+    shm_size: "1gb"
+    ports:
+      # Localhost-only: the team reaches this through the Tailscale proxy
+      # (`tailscale serve` → http://localhost:8000), never directly.
+      - "127.0.0.1:8000:8000"
+    # Mount the host's TEMPLATES dir read-only so alert generation picks up
+    # template edits live without a container rebuild. Path is the location
+    # `app/alert_templates.py` reads from (env-overridable).
+    # Mount the 37 company background-intel profiles for alert enrichment.
+    # ../dist is the built React SPA (run `npm run build`); the API serves it
+    # from STATIC_DIR=/app/web so the whole product is one URL.
+    volumes:
+      - ../TEMPLATES:/app/templates:ro
+      - ../skills:/app/skills:ro
+      - ../DOCS/files:/app/docs:ro
+      - ../dist:/app/web:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    env_file: .env
+
+  celery_worker:
+    build: .
+    restart: unless-stopped
+    command: >
+      celery -A workers.celery_app worker
+      --loglevel=info
+      --concurrency=8
+      --queues=crawl,crawl_low,filter,enrich
+    # The stealth browser (Chromium) crashes on Docker's default 64 MB /dev/shm.
+    shm_size: "1gb"
+    volumes:
+      - ../TEMPLATES:/app/templates:ro
+      - ../skills:/app/skills:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      init:
+        condition: service_completed_successfully
+    env_file: .env
+
+  celery_beat:
+    build: .
+    command: >
+      celery -A workers.celery_app beat
+      --loglevel=info
+      --schedule=/tmp/celerybeat-schedule
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    env_file: .env
+
+  flower:
+    build: .
+    restart: unless-stopped
+    command: celery -A workers.celery_app flower --port=5555
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+    env_file: .env
+
+  # FreshRSS — self-hosted feed aggregator. Polls publisher RSS feeds
+  # (FierceBiotech, Endpoints, FDA, ClinicalTrials.gov, etc.) every 30 min on
+  # its own internal cron. Our Celery workers consume it via the Google Reader
+  # API at /api/greader.php — see workers/freshrss_fetch_tasks.py. First-run
+  # setup: open http://localhost:8081, complete the install wizard, create a
+  # user, generate an API password under Profile -> API, then import
+  # config/publisher_feeds.opml via Subscriptions -> Import.
+  freshrss:
+    image: freshrss/freshrss:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - freshrss_data:/var/www/FreshRSS/data
+      - freshrss_extensions:/var/www/FreshRSS/extensions
+    environment:
+      TZ: UTC
+      CRON_MIN: "3,33"        # internal poll cron — twice per hour
+      FRESHRSS_ENV: production
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  freshrss_data:
+  freshrss_extensions:

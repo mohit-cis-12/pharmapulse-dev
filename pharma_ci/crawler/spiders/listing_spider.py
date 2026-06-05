@@ -1,0 +1,506 @@
+"""Multi-step listing crawl — the engine behind the ~1000-URL monitor.
+
+For every :class:`Source` whose ``scraping_method`` is ``scrapy`` / ``playwright``
+/ ``scrapegraph`` (i.e. a company news / press-release *listing page* rather than
+an RSS feed), :func:`run_listing_crawl`:
+
+1. **Stealth-fetches** the listing page via :func:`crawler.stealth_fetcher.stealth_fetch`
+   — a spoofed Chrome fingerprint (and a real JS browser when needed) so the page
+   load isn't bot-flagged.
+2. **Extracts** candidate ``{url, title, published}`` items with a HYBRID strategy
+   (cheapest that works wins):
+     * configured CSS selectors  (``source.scrapegraph_config``), else
+     * a generic anchor heuristic, else
+     * **Scrapegraph-ai** LLM extraction (zero-config fallback for any layout).
+3. Keeps only items inside the **recency window** (default 3 days) and applies the
+   user's per-feed **noise filters** — blocked publishers, trusted-source
+   allowlist, exclude keywords, and optional required (include) keywords — reusing
+   the exact same :mod:`app.filtering` helpers as the RSS path.
+4. Persists new ``RawDocument`` + ``Article`` rows and returns their ids. The
+   caller (:func:`workers.crawl_tasks.crawl_source`) chains ``fetch_full_text`` →
+   ``enrich_article`` for each, exactly as the RSS path does.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from datetime import datetime, timezone
+from urllib.parse import urljoin, urlparse
+
+from bs4 import BeautifulSoup
+
+from app.database import SessionLocal
+from app.filtering import (
+    has_excluded_keyword,
+    has_included_keyword,
+    is_allowed_publisher,
+    is_blocked_publisher,
+    is_stale,
+    load_allowlist,
+    load_filter_config,
+)
+from app.models.article import Article, ArticleStatus
+from app.models.document import ExtractionMethod, ExtractionStatus, RawDocument
+from crawler.clinicaltrials import fetch_recent_trials, is_clinicaltrials_url
+from crawler.openfda import fetch_openfda, is_openfda_url
+from crawler.sec_edgar import fetch_sec_edgar, is_sec_url
+from crawler.spiders.base_spider import content_hash, url_hash
+from crawler.stealth_fetcher import stealth_fetch
+
+logger = logging.getLogger(__name__)
+
+# Default look-back window for the listing monitor. The user wants "last 24h"
+# strictly but keeps 3 days for safety; a source can override via
+# scrapegraph_config["recency_hours"] or the feed's Filter page.
+DEFAULT_RECENCY_HOURS = 72
+# Never queue more than this many links from one listing page per run — a guard
+# against a layout that makes every nav link look like an article.
+MAX_CANDIDATES = 40
+# Known feed keys the News UI is organised around. A source's therapy area maps
+# to one of these so its articles land in the right feed.
+KNOWN_FEEDS = ("MASH", "AUD", "ALD")
+
+# Anchor text shorter than this is almost never a real headline (nav, "more",
+# social icons). Used by the generic heuristic.
+_MIN_HEADLINE_CHARS = 30
+# href path fragments that strongly suggest an article rather than a nav link.
+_ARTICLE_PATH_HINTS = (
+    "/news", "/press", "/media", "/article", "/story", "/announcement",
+    "/release", "/newsroom", "/press-release", "/insights", "/blog", "/post",
+)
+# Path / link-text fragments that are navigation or boilerplate, never articles.
+# Checked against both the URL path and the link text so "Contact us",
+# "Code of conduct", cookie/privacy/careers links don't pollute the feed.
+_BOILERPLATE = (
+    "contact", "privacy", "cookie", "/terms", "code-of-conduct", "our-purpose",
+    "community-guidelines", "disclaimer", "/legal", "career", "/about",
+    "about-us", "sitemap", "accessibility", "/login", "sign-in", "signin",
+    "subscribe", "newsletter", "modern-slavery", "data-privacy", "social-media",
+    "/search", "/esg", "sustainability", "investors-overview", "/partnering",
+    "/people", "email-alerts", "/rss", "/products", "/jobs",
+)
+# A YYYY date segment in the path is a strong "this is a dated article" signal.
+_YEAR_IN_PATH = re.compile(r"/20[12]\d[/-]")
+# href patterns that are never articles.
+_SKIP_HREF = re.compile(r"^(#|mailto:|tel:|javascript:)", re.I)
+# Date formats seen in listing rows, tried in order after ISO.
+_DATE_FORMATS = (
+    "%b %d, %Y", "%B %d, %Y", "%d %B %Y", "%d %b %Y",
+    "%Y/%m/%d", "%m/%d/%Y", "%d-%m-%Y", "%d.%m.%Y",
+)
+_ISO_DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:\d{2})?")
+_TEXT_DATE_RE = re.compile(
+    r"\b(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}"
+    r"|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}"
+    r"|\d{4}/\d{2}/\d{2}|\d{1,2}/\d{1,2}/\d{4})\b"
+)
+
+
+def _feed_key_for_source(source, cfg: dict) -> str | None:
+    """Resolve which News-UI feed (MASH/AUD/ALD) a source's articles belong to."""
+    explicit = (cfg.get("feed_key") or "").upper()
+    if explicit in KNOWN_FEEDS:
+        return explicit
+    for area in source.therapy_areas or []:
+        up = (area or "").upper()
+        if up in KNOWN_FEEDS:
+            return up
+    return None
+
+
+def _parse_date(text: str | None) -> datetime | None:
+    """Best-effort tz-aware date from a listing string (ISO, then common formats)."""
+    if not text:
+        return None
+    text = text.strip()
+    iso = _ISO_DATE_RE.search(text)
+    if iso:
+        try:
+            return datetime.fromisoformat(iso.group(1)).replace(tzinfo=timezone.utc)
+        except ValueError:
+            pass
+    m = _TEXT_DATE_RE.search(text)
+    candidate = m.group(1) if m else text[:32]
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(candidate, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def _looks_like_article(href: str, text: str) -> bool:
+    """Heuristic: is this anchor a news article rather than nav/boilerplate?"""
+    if not href or _SKIP_HREF.match(href):
+        return False
+    path = urlparse(href).path.lower()
+    if not path or path == "/":
+        return False
+    low_text = (text or "").strip().lower()
+    # Drop navigation / legal / boilerplate links outright.
+    if any(b in path or b in low_text for b in _BOILERPLATE):
+        return False
+    has_hint = any(hint in path for hint in _ARTICLE_PATH_HINTS)
+    has_year = bool(_YEAR_IN_PATH.search(path))
+    # A long, slug-style path with a headline-length link text is usually an
+    # article even without an obvious /news/ prefix or date.
+    long_slug = len(text.strip()) >= _MIN_HEADLINE_CHARS and path.count("-") >= 2
+    return has_hint or has_year or long_slug
+
+
+def _nearby_date(tag) -> datetime | None:
+    """Look for a <time> tag or date-like text near an anchor."""
+    for anc in (tag, tag.parent, getattr(tag.parent, "parent", None)):
+        if anc is None:
+            continue
+        t = anc.find("time") if hasattr(anc, "find") else None
+        if t is not None:
+            dt = _parse_date(t.get("datetime") or t.get_text(" ", strip=True))
+            if dt:
+                return dt
+        dt = _parse_date(anc.get_text(" ", strip=True))
+        if dt:
+            return dt
+    return None
+
+
+def _extract_css(soup: BeautifulSoup, base_url: str, cfg: dict) -> list[dict]:
+    """Extract candidates using per-source CSS selectors (most precise)."""
+    item_sel = cfg.get("item_selector")
+    if not item_sel:
+        return []
+    link_sel = cfg.get("link_selector", "a")
+    date_sel = cfg.get("date_selector")
+    out: list[dict] = []
+    for row in soup.select(item_sel):
+        a = row.select_one(link_sel) if link_sel else row.find("a")
+        if not a or not a.get("href"):
+            continue
+        title = a.get_text(" ", strip=True)
+        date_text = None
+        if date_sel:
+            d = row.select_one(date_sel)
+            date_text = d.get_text(" ", strip=True) if d else None
+        out.append(
+            {
+                "url": urljoin(base_url, a["href"]),
+                "title": title,
+                "published": _parse_date(date_text) or _nearby_date(a),
+            }
+        )
+    return out
+
+
+def _extract_heuristic(soup: BeautifulSoup, base_url: str) -> list[dict]:
+    """Zero-config extraction: every anchor that looks like a news article."""
+    seen: set[str] = set()
+    out: list[dict] = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        text = a.get_text(" ", strip=True)
+        if not _looks_like_article(href, text):
+            continue
+        absolute = urljoin(base_url, href)
+        key = absolute.split("#", 1)[0]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {"url": absolute, "title": text or absolute, "published": _nearby_date(a)}
+        )
+    return out
+
+
+def _extract_llm(source, html: str, base_url: str) -> list[dict]:
+    """LLM fallback — Scrapegraph-ai reads the already-fetched HTML (no refetch).
+
+    Passing the captured HTML as the source means Scrapegraph parses our
+    stealth-fetched page instead of fetching the URL itself (which would risk a
+    fresh bot-block). Returns ``[]`` on any failure so the run degrades to
+    whatever the cheaper extractors found.
+    """
+    try:
+        from scrapegraphai.graphs import SmartScraperGraph
+    except ImportError:
+        logger.warning("scrapegraphai not installed — LLM extraction unavailable")
+        return []
+
+    config = _scrapegraph_config(source)
+    prompt = (
+        "From this news/press-release listing page, extract the most recent "
+        "article links. Return a JSON object with a single key 'articles' whose "
+        "value is a list of objects, each with keys 'title', 'url', and 'date' "
+        "(the publication date as shown, or null)."
+    )
+    try:
+        graph = SmartScraperGraph(prompt=prompt, source=html, config=config)
+        result = graph.run() or {}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("scrapegraph LLM extraction failed for %s: %s", base_url, exc)
+        return []
+
+    out: list[dict] = []
+    for item in result.get("articles", []) or []:
+        url = (item.get("url") or "").strip()
+        if not url:
+            continue
+        out.append(
+            {
+                "url": urljoin(base_url, url),
+                "title": (item.get("title") or url).strip(),
+                "published": _parse_date(item.get("date")),
+            }
+        )
+    return out
+
+
+def _scrapegraph_config(source) -> dict:
+    """Build the Scrapegraph-ai LLM config for the listing-page LLM extractor.
+
+    Resolution order: a per-source override in ``scrapegraph_config``
+    (provider / model / endpoint / api_key) wins; otherwise the global **scrape**
+    AI profile — set live from the AI Settings page — is used. Switch the model
+    there between OpenAI, a local Ollama model (e.g. ``gemma3:4b``), Anthropic,
+    Gemini, or **any OpenAI-compatible** provider (DeepSeek, Kimi/Moonshot, Groq,
+    OpenRouter, a local vLLM) by choosing ``openai`` and giving its base URL as
+    the endpoint.
+    """
+    from app.config import settings
+    from app.llm import PROFILE_SCRAPE, resolve_profile
+
+    src = source.scrapegraph_config or {}
+    prof = resolve_profile(PROFILE_SCRAPE)
+    provider = (src.get("provider") or prof["provider"] or "openai").lower()
+    model = src.get("model") or prof["model"]
+    endpoint = src.get("base_url") or src.get("endpoint") or prof.get("endpoint") or ""
+    api_key = src.get("api_key") or prof.get("api_key") or ""
+
+    if provider == "ollama":
+        return {
+            "llm": {
+                "model": f"ollama/{model}",
+                "model_tokens": 8192,
+                "format": "json",
+                "base_url": endpoint or settings.ollama_base_url.replace("/v1", ""),
+            },
+            "verbose": False,
+            "headless": True,
+        }
+    if provider == "gemini":
+        return {
+            "llm": {
+                "model": f"google_genai/{model}",
+                "api_key": api_key or settings.gemini_api_key,
+            },
+            "verbose": False,
+            "headless": True,
+        }
+    if provider == "anthropic":
+        return {
+            "llm": {
+                "model": f"anthropic/{model}",
+                "api_key": api_key or settings.anthropic_api_key,
+            },
+            "verbose": False,
+            "headless": True,
+        }
+    # openai — and any OpenAI-compatible provider when an endpoint is supplied.
+    llm: dict = {
+        "model": f"openai/{model}",
+        "api_key": api_key or settings.openai_api_key,
+    }
+    if endpoint:
+        llm["base_url"] = endpoint  # DeepSeek / Kimi / Groq / OpenRouter / vLLM …
+    return {"llm": llm, "verbose": False, "headless": True}
+
+
+def _extract_cheap(html: str, base_url: str, cfg: dict, mode: str) -> list[dict]:
+    """CSS-selector then generic-heuristic extraction (no LLM) — the cheap tiers."""
+    soup = BeautifulSoup(html, "html.parser")
+    if mode == "css":
+        return _extract_css(soup, base_url, cfg)
+    items = _extract_css(soup, base_url, cfg) if cfg.get("item_selector") else []
+    if len(items) < cfg.get("min_links", 3):
+        items = _extract_heuristic(soup, base_url) or items
+    return items
+
+
+def run_listing_crawl(source) -> dict:
+    """Discover + persist recent articles from one listing-page source.
+
+    Returns the counts dict ``crawl_source`` expects, including
+    ``new_raw_doc_ids`` for the full-text → enrich chain.
+    """
+    cfg = source.scrapegraph_config or {}
+    feed_key = _feed_key_for_source(source, cfg)
+    recency_hours = cfg.get("recency_hours") or DEFAULT_RECENCY_HOURS
+
+    counts = {
+        "urls_found": 0,
+        "urls_new": 0,
+        "urls_duplicate": 0,
+        "urls_filtered_out": 0,
+        "bytes_downloaded": 0,
+        "proxy_used": False,
+        "new_raw_doc_ids": [],
+    }
+
+    mode = (cfg.get("mode") or "auto").lower()
+    min_links = cfg.get("min_links", 3)
+
+    # Official-API sources are served by their public APIs — no scraping.
+    if is_clinicaltrials_url(source.url):
+        candidates = fetch_recent_trials(source.url, recency_hours)
+        status_code, tier_name = 200, "api"
+    elif is_openfda_url(source.url):
+        candidates = fetch_openfda(source.url, recency_hours)
+        status_code, tier_name = 200, "api"
+    elif is_sec_url(source.url):
+        candidates = fetch_sec_edgar(source.url, recency_hours)
+        status_code, tier_name = 200, "api"
+    else:
+        # 1. Stealth-fetch the listing page (HTTP-first unless forced to a browser).
+        res = stealth_fetch(source.url, force_browser=cfg.get("force_browser", False))
+        if not res.ok:
+            raise RuntimeError(
+                f"listing fetch failed (status={res.status}, tier={res.tier}, "
+                f"blocked={res.blocked})"
+            )
+        base = res.final_url or source.url
+
+        # 2. Extract candidate article links — hybrid, cheapest-first.
+        if mode == "llm":
+            candidates = _extract_llm(source, res.html, base)
+        else:
+            candidates = _extract_cheap(res.html, base, cfg, mode)
+            # Too few real articles from a static fetch usually means the listing
+            # is JS-rendered — render it in a real browser and try the cheap
+            # tiers again.
+            if len(candidates) < min_links and res.tier == "http":
+                rendered = stealth_fetch(source.url, force_browser=True)
+                if rendered.ok:
+                    more = _extract_cheap(
+                        rendered.html, rendered.final_url or base, cfg, mode
+                    )
+                    if len(more) > len(candidates):
+                        candidates = more
+                        res = rendered
+                        base = rendered.final_url or base
+            # Still thin and in auto mode → let the LLM read the best HTML.
+            if mode == "auto" and len(candidates) < min_links:
+                llm = _extract_llm(source, res.html, base)
+                if llm:
+                    candidates = llm
+
+        counts["bytes_downloaded"] = len(res.html)
+        counts["proxy_used"] = res.tier == "browser_proxy"
+        status_code, tier_name = res.status, res.tier
+
+        # DOM structure fingerprint — early warning for a breaking parser.
+        from app.dom_signature import compute_signature, signatures_differ
+        new_sig = compute_signature(res.html)
+        if new_sig:
+            counts["dom_signature"] = new_sig
+            counts["dom_changed"] = signatures_differ(source.dom_signature, new_sig)
+
+    counts["urls_found"] = len(candidates)
+    if not candidates:
+        logger.info("listing crawl: no candidates from %s", source.url)
+        return counts
+
+    # 3. Apply the same user-tunable noise filters as the RSS path.
+    with SessionLocal() as db:
+        fcfg = load_filter_config(db, feed_key) if feed_key else load_filter_config(db, "")
+        allow = load_allowlist(db)
+        listing_host = urlparse(source.url).hostname or ""
+        # Query-pinned API sources (CT.gov, SEC full-text search) skip the
+        # required-topic (include) gate; openFDA enforcement is broad so it keeps
+        # the gate (only recalls naming a tracked drug/company pass).
+        apply_include_gate = not (
+            is_clinicaltrials_url(source.url) or is_sec_url(source.url)
+        )
+
+        for cand in candidates[: MAX_CANDIDATES * 2]:
+            if len(counts["new_raw_doc_ids"]) >= MAX_CANDIDATES:
+                break
+            link = cand["url"]
+            title = (cand.get("title") or "").strip() or "(untitled)"
+            # Skip self-links back to the listing index itself.
+            if urlparse(link).path.rstrip("/") == urlparse(source.url).path.rstrip("/"):
+                continue
+
+            uh = url_hash(link)
+            if db.query(RawDocument.id).filter(RawDocument.url_hash == uh).first():
+                counts["urls_duplicate"] += 1
+                continue
+
+            if is_blocked_publisher(link, fcfg["blocked_publishers"]):
+                counts["urls_filtered_out"] += 1
+                continue
+            if (
+                allow["enabled"]
+                and allow["patterns"]
+                and not is_allowed_publisher(link, source.name, allow["patterns"])
+            ):
+                counts["urls_filtered_out"] += 1
+                continue
+            if has_excluded_keyword(title, fcfg["exclude_keywords"]):
+                counts["urls_filtered_out"] += 1
+                continue
+            # Required-topic gate: when include keywords are set, the title must
+            # mention at least one to be kept (skipped for CT.gov, above).
+            if apply_include_gate and fcfg["include_keywords"] and not has_included_keyword(
+                title, fcfg["include_keywords"]
+            ):
+                counts["urls_filtered_out"] += 1
+                continue
+            if is_stale(cand.get("published"), recency_hours):
+                counts["urls_filtered_out"] += 1
+                continue
+
+            raw_doc = RawDocument(
+                source_id=source.id,
+                url=link,
+                url_hash=uh,
+                extracted_text=title,
+                fetched_at=datetime.now(timezone.utc),
+                http_status=status_code,
+                content_hash=content_hash(title),
+                extraction_method=ExtractionMethod.api,
+                word_count=len(title.split()),
+                extraction_status=ExtractionStatus.pending,
+            )
+            db.add(raw_doc)
+            db.flush()
+
+            article = Article(
+                source_id=source.id,
+                raw_doc_id=raw_doc.id,
+                url=link,
+                canonical_url=link,
+                title=title,
+                publisher=source.name,
+                published_at=cand.get("published"),
+                scraped_at=datetime.now(timezone.utc),
+                cleaned_text=title,
+                feed_key=feed_key,
+                status=ArticleStatus.processing,
+            )
+            db.add(article)
+            db.flush()
+
+            counts["new_raw_doc_ids"].append(str(raw_doc.id))
+            counts["urls_new"] += 1
+
+        db.commit()
+
+    logger.info(
+        "listing crawl %s: found=%s new=%s dup=%s filtered=%s (tier=%s)",
+        source.url,
+        counts["urls_found"],
+        counts["urls_new"],
+        counts["urls_duplicate"],
+        counts["urls_filtered_out"],
+        tier_name,
+    )
+    return counts

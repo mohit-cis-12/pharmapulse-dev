@@ -1,0 +1,6 @@
+{
+  "name": "CI Scientists",
+  "description": "AI-powered news summarization platform for Pharma Competitive Intelligence, providing structured insights from earning calls, FDA news, conference data, and readouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["AI Summarization", "Competitive Intelligence"]
+}

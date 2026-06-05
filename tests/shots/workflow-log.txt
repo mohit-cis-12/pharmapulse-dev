@@ -1,0 +1,6 @@
+seeded "Daily CI Digest" visible: true
+shot wf-01-list
+watchlist option visible: true
+review/auto-send radios visible: true/true
+shot wf-02-new-form
+RESULT: seeded=true watchlistOpt=true review=true autoSend=true

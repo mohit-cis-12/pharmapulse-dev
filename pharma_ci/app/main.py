@@ -1,0 +1,142 @@
+"""FastAPI application entrypoint for the Pharma CI operating system."""
+from __future__ import annotations
+
+import os
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from starlette.responses import FileResponse
+
+from app.config import settings
+from app.api import (
+    admin,
+    ai_settings,
+    alerts,
+    analytics,
+    article_alerts,
+    articles,
+    auth,
+    brief,
+    catalysts,
+    chat,
+    dashboard,
+    debrief,
+    entities,
+    feed,
+    feed_config,
+    filter_config,
+    generate,
+    health,
+    landscape,
+    notifications,
+    review,
+    search,
+    signals,
+    source_allowlist,
+    source_health,
+    sources,
+    unsubscribe,
+    watchlist,
+    workflows,
+)
+
+# Fail fast if the token-signing secret is missing, so JWTs can never be forged
+# with an empty key. (Only the API process imports this module; the init and
+# worker containers are unaffected.)
+if not settings.auth_secret_key:
+    raise RuntimeError(
+        "AUTH_SECRET_KEY is not set. Generate one and put it in pharma_ci/.env:\n"
+        '  python -c "import secrets; print(secrets.token_urlsafe(48))"'
+    )
+
+app = FastAPI(
+    title="Pharma CI",
+    description=(
+        "Industrial-grade pharma competitive-intelligence operating system. "
+        "Monitors ~1000 sources daily through a distributed crawl, filter and "
+        "AI-enrichment pipeline."
+    ),
+    version="0.1.0",
+)
+
+# CORS. For the team deployment the SPA is served from this same origin (so CORS
+# is moot), but the owner's Electron/dev build still calls cross-origin from
+# localhost. When WEB_ORIGINS is set we lock the allow-list to it + localhost
+# dev; left blank, CORS stays open for single-machine use.
+_DEV_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+_configured_origins = [o.strip() for o in settings.web_origins.split(",") if o.strip()]
+_allow_origins = (_configured_origins + _DEV_ORIGINS) if _configured_origins else ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allow_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health.router)
+app.include_router(auth.router)
+app.include_router(admin.router)
+app.include_router(sources.router)
+app.include_router(articles.router)
+app.include_router(alerts.router)
+app.include_router(review.router)
+app.include_router(dashboard.router)
+app.include_router(feed.router)
+app.include_router(feed_config.router)
+app.include_router(filter_config.router)
+app.include_router(source_allowlist.router)
+app.include_router(source_health.router)
+app.include_router(article_alerts.router)
+app.include_router(ai_settings.router)
+app.include_router(generate.router)
+app.include_router(workflows.router)
+app.include_router(entities.router)
+app.include_router(debrief.router)
+app.include_router(watchlist.router)
+app.include_router(search.router)
+app.include_router(analytics.router)
+app.include_router(chat.router)
+app.include_router(landscape.router)
+app.include_router(catalysts.router)
+app.include_router(signals.router)
+app.include_router(notifications.router)
+app.include_router(brief.router)
+app.include_router(unsubscribe.router)
+
+
+# ── Static web app (SPA) ─────────────────────────────────────────────────────
+# When STATIC_DIR points at a built Vite `dist/`, serve the whole UI from this
+# same origin so the product is reachable from one URL (and the team never hits
+# CORS). All API routers are registered ABOVE, so they always take precedence
+# over the SPA catch-all defined here.
+_static_dir = settings.static_dir.strip()
+_index_file = os.path.join(_static_dir, "index.html") if _static_dir else ""
+# Only mount the SPA if it's actually built (index.html present) — an empty
+# bind-mount must not turn every route into a 500.
+if _static_dir and os.path.isfile(_index_file):
+    _assets_dir = os.path.join(_static_dir, "assets")
+    if os.path.isdir(_assets_dir):
+        app.mount("/assets", StaticFiles(directory=_assets_dir), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str) -> FileResponse:
+        """Serve a real static file if it exists, else the SPA's index.html."""
+        candidate = os.path.join(_static_dir, full_path)
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        return FileResponse(_index_file)
+
+else:
+
+    @app.get("/", tags=["root"])
+    def root() -> dict:
+        """Service banner (shown when the SPA bundle isn't mounted)."""
+        return {"service": "pharma-ci", "version": app.version, "docs": "/docs"}

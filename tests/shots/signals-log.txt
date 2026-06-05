@@ -1,0 +1,8 @@
+Signals sub-nav visible: true
+signals GET status: 200
+signal cards rendered: 49
+shot sig-01-feed
+cards after trial_status filter: 10
+detect POST status: 200
+shot sig-02-after-detect
+RESULT: subNav=true list=200 rows=49 filtered=10 detect=200

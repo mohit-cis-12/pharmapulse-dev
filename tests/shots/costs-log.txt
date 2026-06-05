@@ -1,0 +1,5 @@
+costs GET status: 200
+totals card: true | by-model rows: 4
+shot costs-01-dashboard
+window switch (7d) status: 200
+RESULT: costs=200 totals=true modelRows=4 switch=200

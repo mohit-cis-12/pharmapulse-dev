@@ -1,0 +1,141 @@
+"""Centralised application configuration.
+
+All settings are loaded from environment variables (or a local .env file).
+No connection strings are ever hardcoded — see .env.example for the contract.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Typed view over the process environment."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Database
+    database_url: str = "postgresql://postgres:password@localhost:5432/pharma_ci"
+    postgres_db: str = "pharma_ci"
+    postgres_user: str = "postgres"
+    postgres_password: str = "password"
+
+    # Redis / Celery
+    redis_url: str = "redis://localhost:6379/0"
+    celery_broker_url: str = "redis://localhost:6379/1"
+    celery_result_backend: str = "redis://localhost:6379/2"
+
+    # S3 / MinIO
+    s3_endpoint_url: str = "http://localhost:9000"
+    s3_access_key: str = "minioadmin"
+    s3_secret_key: str = "minioadmin"
+    s3_bucket_raw: str = "pharma-ci-raw"
+    s3_bucket_pdfs: str = "pharma-ci-pdfs"
+    s3_bucket_screenshots: str = "pharma-ci-screenshots"
+    # Branded CI-alert .docx files produced by the skills runtime.
+    s3_bucket_alerts: str = "pharma-ci-alerts"
+
+    # LLM APIs
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    voyage_api_key: str = ""
+    # OpenAI model used for the relevance gate and article enrichment.
+    # Override in .env (OPENAI_MODEL) — never hardcoded in the workers.
+    openai_model: str = "gpt-4o-mini"
+    # Embedding model for semantic search + semantic dedup. Must be able to
+    # output 1024-dim vectors (text-embedding-3-small supports `dimensions`).
+    embedding_model: str = "text-embedding-3-small"
+
+    # Per-process AI defaults. These seed the ai_model_configs table on first
+    # run; afterwards the in-app AI Settings page is the source of truth.
+    # News collation is high-volume → defaults to the free local model.
+    # Alert generation is low-volume → defaults to OpenAI for quality.
+    ollama_base_url: str = "http://host.docker.internal:11434/v1"
+    collation_provider: str = "ollama"
+    collation_model: str = "gemma3:4b"
+    alert_provider: str = "openai"
+    alert_model: str = "gpt-4o-mini"
+
+    # Proxy pool
+    proxy_pool_enabled: bool = False
+    proxy_pool_url: str = ""
+    proxy_username: str = ""
+    proxy_password: str = ""
+
+    # Crawling
+    default_crawl_concurrency: int = 16
+    default_request_timeout: int = 15
+    default_retry_attempts: int = 3
+    respect_robots_txt: bool = True
+
+    # FreshRSS (publisher-feed aggregator)
+    freshrss_base_url: str = "http://freshrss/api/greader.php"
+    freshrss_api_user: str = ""
+    freshrss_api_password: str = ""
+
+    # Email (SMTP) — outbound alert + newsletter delivery. Defaults target
+    # Gmail; smtp_password must be a Gmail App Password, not the account
+    # password. Leave smtp_user/password blank to disable sending.
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+
+    # Slack delivery — an Incoming Webhook URL. When set, approved alerts are
+    # posted to that Slack channel in addition to email. Leave blank to disable.
+    slack_webhook_url: str = ""
+
+    # Auto-alert: when enabled, a High-priority alert-worthy event auto-creates a
+    # review-queue alert (still NEVER auto-sent — a reviewer must approve it).
+    auto_alert_enabled: bool = True
+
+    # ── Team login / RBAC ───────────────────────────────────────────────────
+    # Secret used to sign JWT session tokens. MUST be set to a long random
+    # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
+    # If left blank the API refuses to start, so tokens can never be forged with
+    # an empty key.
+    auth_secret_key: str = ""
+    # How long a login stays valid before the user must sign in again.
+    auth_token_ttl_hours: int = 720  # 30 days — convenient for a small trusted team
+
+    # First-run admin seed. The init container creates this account (role=admin)
+    # if it does not already exist. Change the password after first login.
+    admin_email: str = ""
+    admin_password: str = ""
+    admin_name: str = "Admin"
+
+    # Comma-separated list of browser origins allowed by CORS. For the team
+    # deployment set this to your Tailscale URL, e.g.
+    # "https://pharma-pc.tailNNNN.ts.net". Localhost dev origins are always
+    # allowed. Leaving it blank keeps CORS open ("*") for single-machine use.
+    web_origins: str = ""
+
+    # Absolute path to the built React SPA (the Vite `dist/` folder) mounted
+    # into the container. When set and present, the API also serves the web app
+    # so the whole product is reachable from one origin/URL. Blank = API only.
+    static_dir: str = ""
+
+    # ── Source-health alerting ──────────────────────────────────────────────
+    # Notify when monitored sources break (failed / repeatedly failing / stale).
+    # The hourly monitor alerts only on transitions (new breakages + recoveries).
+    health_alert_enabled: bool = True
+    health_alert_recipients: str = ""  # comma-separated; falls back to SMTP_FROM
+    health_stale_hours: int = 72  # active source with no success in this long = stale
+    health_failure_threshold: int = 3  # consecutive failures → degraded → alert
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a process-wide cached Settings instance."""
+    return Settings()
+
+
+settings = get_settings()

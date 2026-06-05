@@ -1,0 +1,497 @@
+"""Enrich-queue tasks — LLM enrichment, embeddings and the newsletter digest.
+
+This queue is intentionally low-concurrency (~4): every task here spends an
+LLM / embedding API call, so throughput is capped by provider quotas, not CPU.
+"""
+from __future__ import annotations
+
+import logging
+import time
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select
+
+from app.config import settings
+from app.database import SessionLocal
+from app.entities import persist_article_entities
+from app.filtering import load_filter_config
+from app.llm import enrich as llm_enrich
+from app.priority import load_weights, max_priority, score_article
+from app.models.alert import (
+    Alert,
+    AlertStatus,
+    AlertType,
+)
+from app.models.article import Article, ArticleStatus
+from app.models.enrichment import (
+    ArticleAIAnalysis,
+    ArticleEmbedding,
+    Priority,
+    PriorityLLMSignal,
+)
+from workers.celery_app import celery_app
+
+logger = logging.getLogger(__name__)
+
+PROMPT_VERSION = "v2-keyword-driven"
+# Articles scoring at or above this go straight into the review queue as alerts.
+ALERT_SCORE_THRESHOLD = 50
+
+# Map the keyword-rule priority label (set by the user in the Manage-Keywords
+# table) onto the canonical Priority enum used by the enrichment model.
+_PRIORITY_FROM_KEYWORD = {
+    "high": Priority.high,
+    "medium": Priority.medium,
+    "low": Priority.low,
+}
+
+# Numeric score we surface for each band when the LLM doesn't return its own.
+_BAND_SCORE = {
+    Priority.high: 75,
+    Priority.medium: 50,
+    Priority.low: 25,
+    Priority.ignore: 0,
+}
+
+# Newsletter digest sections — (section title, set of event_type values).
+# Anything whose event_type isn't listed falls into "Other Watchlist Items".
+_DIGEST_SECTIONS: list[tuple[str, set[str]]] = [
+    ("Regulatory Updates", {"regulatory_approval", "regulatory_action", "safety_signal"}),
+    ("Clinical Trial Updates", {"clinical_readout", "trial_update"}),
+    ("Competitor Moves", {"ma_licensing", "pipeline_update"}),
+    ("Market Access & Commercial", {"commercial_launch"}),
+]
+_DIGEST_FALLBACK_SECTION = "Other Watchlist Items"
+
+
+def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
+    """Auto-raise a pending-review real-time alert when the feed's criteria match.
+
+    The decision is delegated to :func:`app.alert_criteria.should_auto_alert`,
+    which honours the per-feed Alert-criteria selections (checked topics +
+    additional filters) and falls back to HIGH + alert-worthy event when no
+    criteria are configured. Idempotent — at most one real-time alert per
+    article. NEVER auto-sends: it lands in the review queue for a human to
+    approve, which then delivers it over email + Slack.
+    """
+    from app.alert_criteria import should_auto_alert
+
+    if not settings.auto_alert_enabled:
+        return False
+    if not should_auto_alert(db, article, analysis, priority):
+        return False
+    exists = db.execute(
+        select(Alert.id).where(
+            Alert.article_id == article.id,
+            Alert.alert_type == AlertType.real_time,
+        )
+    ).first()
+    if exists is not None:
+        return False
+
+    subject = (analysis.headline or article.title or "CI Scientists Alert")[:512]
+    body_bits = [analysis.summary, analysis.competitive_implications]
+    if analysis.recommended_action:
+        body_bits.append(f"Recommended action: {analysis.recommended_action}")
+    body_text = "\n\n".join(b for b in body_bits if b)
+
+    # Route to a category skill when one confidently matches: generate the
+    # branded .docx (stored in MinIO, downloadable from the review queue) and
+    # use the skill's house-voice text as the alert body. Best-effort — a skill
+    # problem must never block the plain alert or retry enrichment.
+    skill_id = None
+    try:
+        from app.skill_alerts import run_and_store
+        from app.skills_runtime import route_skill
+
+        # Route on the clean category signal — AI headline + summary + title +
+        # the lead paragraph (category-rich, low cross-talk); the full body
+        # drags in off-category words.
+        route_text = " ".join(
+            p for p in (
+                analysis.headline, analysis.summary, article.title,
+                (article.cleaned_text or "")[:800],
+            ) if p
+        )
+        skill = route_skill(
+            route_text,
+            event_type=analysis.event_type,
+            indications=list(analysis.indications or []),
+        )
+        if skill is not None:
+            row, result = run_and_store(db, article, skill)
+            if row is not None and result.ok:
+                skill_id = skill.id
+                subject = (result.headline or subject)[:512]
+                body_text = result.text or body_text
+    except Exception:  # noqa: BLE001
+        logger.exception("auto-alert skill routing failed for %s", article.id)
+
+    db.add(Alert(
+        article_id=article.id,
+        alert_type=AlertType.real_time,
+        subject=subject,
+        body_text=body_text,
+        status=AlertStatus.pending_review,
+        confidence_threshold_passed=bool((analysis.confidence_score or 0) >= 0.7),
+    ))
+    logger.info(
+        "auto-alert queued (%s, high%s): %s",
+        analysis.event_type, f", skill={skill_id}" if skill_id else "", subject[:60],
+    )
+    return True
+
+
+@celery_app.task(
+    name="workers.enrich_tasks.enrich_article",
+    bind=True,
+    max_retries=3,
+    retry_backoff=True,
+)
+def enrich_article(self, article_id: str) -> dict:
+    """Run structured LLM enrichment, gate on relevance, persist analysis.
+
+    The Manage-Keywords query already filtered for topic; this task asks the
+    LLM for a safety-net ``relevant`` verdict and, if false, flips the article
+    to ``filtered_out`` so it never appears in the feed. Indication and
+    priority come from the keyword row that surfaced the article, NOT the LLM.
+    """
+    started = time.perf_counter()
+    try:
+        with SessionLocal() as db:
+            article = db.get(Article, article_id)
+            if article is None:
+                return {"article_id": article_id, "status": "not_found"}
+
+            feed_key = article.feed_key
+            enrichment = llm_enrich(
+                article.title, article.cleaned_text or "", feed_topic=feed_key,
+            )
+            elapsed_ms = int((time.perf_counter() - started) * 1000)
+
+            # Relevance gate — the cheap LLM safety net for fuzzy keyword
+            # matches. Honour the feed's filter config: when the AI relevance
+            # filter is switched off, never drop an article on the LLM verdict
+            # alone (the keyword + exclude rules are then the only filter).
+            fcfg = load_filter_config(db, feed_key)
+            if fcfg["ai_relevance_enabled"] and not bool(
+                enrichment.get("relevant", True)
+            ):
+                article.status = ArticleStatus.filtered_out
+                db.commit()
+                return {
+                    "article_id": article_id,
+                    "status": "filtered_out",
+                    "reason": "llm_relevance_false",
+                }
+
+            # Indication = the feed that surfaced this article. We override
+            # the LLM's guess so the feed-page filter is deterministic.
+            indications = [feed_key] if feed_key else (
+                enrichment.get("indications") or []
+            )
+
+            # Priority — hybrid score (Plan.txt §4.7): sum the weights of
+            # every priority rule the article matches, then band it. The
+            # keyword-rule priority the user set on the surfacing feed is a
+            # floor — an article never ranks below what they asked for.
+            weights = load_weights(db)
+            scored = score_article(
+                enrichment, feed_topic=feed_key, weights=weights
+            )
+            score = scored["score"]
+            computed_priority = scored["priority"]
+            kw_priority = _PRIORITY_FROM_KEYWORD.get(
+                (article.keyword_priority or "").lower()
+            )
+            # The user's keyword priority floors visibility at MEDIUM, but only a
+            # real CI event (the rules score) earns HIGH — otherwise broad
+            # "high"-priority keyword rules would flag every match as HIGH and
+            # the band would lose all triage value.
+            if kw_priority == Priority.high:
+                kw_priority = Priority.medium
+            priority = max_priority(computed_priority, kw_priority)
+
+            # Debuggable reasoning: the rules that fired + the LLM's own take.
+            _rules_txt = ", ".join(scored["matched_rules"]) or "none"
+            _note = f"score {score} [rules: {_rules_txt}]"
+            if kw_priority is not None:
+                _note += f"; keyword floor={kw_priority.value}"
+            _llm_reason = enrichment.get("priority_reasoning") or ""
+            priority_reasoning = (f"{_llm_reason} | {_note}").strip(" |")
+
+            llm_signal_raw = (enrichment.get("llm_signal") or "low").lower()
+            llm_signal = {
+                "high": PriorityLLMSignal.high,
+                "medium": PriorityLLMSignal.medium,
+            }.get(llm_signal_raw, PriorityLLMSignal.low)
+
+            analysis = ArticleAIAnalysis(
+                article_id=article.id,
+                headline=enrichment.get("headline"),
+                summary=enrichment.get("summary"),
+                key_facts=enrichment.get("key_facts"),
+                event_type=enrichment.get("event_type"),
+                companies=enrichment.get("companies"),
+                products=enrichment.get("products"),
+                molecules=enrichment.get("molecules"),
+                therapy_areas=enrichment.get("therapy_areas"),
+                indications=indications,
+                geography=enrichment.get("geography"),
+                regulatory_body=enrichment.get("regulatory_body"),
+                trial_ids=enrichment.get("trial_ids"),
+                trial_phase=enrichment.get("trial_phase"),
+                competitive_implications=enrichment.get("competitive_implications"),
+                affected_assets=enrichment.get("affected_assets"),
+                priority=priority,
+                priority_score=score,
+                priority_llm_signal=llm_signal,
+                priority_reasoning=priority_reasoning,
+                business_impact=enrichment.get("business_impact"),
+                recommended_action=enrichment.get("recommended_action"),
+                confidence_score=enrichment.get("confidence_score"),
+                model_version=enrichment.get("model") or "unknown",
+                prompt_version=PROMPT_VERSION,
+                processing_time_ms=elapsed_ms,
+                tokens_used=enrichment.get("tokens_used"),
+            )
+            db.add(analysis)
+            # Persist the LLM-extracted entities as queryable, alias-normalized
+            # article_entities rows (Plan.txt §6).
+            persist_article_entities(
+                db, article.id, enrichment,
+                confidence=enrichment.get("confidence_score"),
+            )
+            article.status = ArticleStatus.processed
+            # Auto-raise a review-queue alert for high-impact events (HIGH +
+            # alert-worthy event_type). Never auto-sent — a reviewer approves it,
+            # which delivers over email + Slack. Toggle via AUTO_ALERT_ENABLED.
+            alerted = _maybe_create_realtime_alert(db, article, analysis, priority)
+            db.commit()
+
+            # Fire any user-defined event-triggered workflows that match.
+            try:
+                from app.workflows_runtime import fire_event_workflows
+                fire_event_workflows(db, article.id)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("fire_event_workflows failed: %s", exc)
+
+            generate_embedding.delay(str(article.id))
+
+            return {
+                "article_id": article_id,
+                "priority_score": score,
+                "auto_alert": alerted,
+            }
+
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("enrich_article failed for %s", article_id)
+        raise self.retry(exc=exc) from exc
+
+
+@celery_app.task(name="workers.enrich_tasks.generate_embedding")
+def generate_embedding(article_id: str) -> dict:
+    """Embed an article, then run Level-3 semantic dedup.
+
+    The embedding powers semantic search and dedup. Once computed, the article
+    is compared against recent same-feed articles — a near-identical match (a
+    paraphrased republication) flags this article as a duplicate so the feed
+    shows the story once, not five times.
+    """
+    from app.dedup import find_semantic_duplicate, mark_duplicate
+    from app.embeddings import embed_text
+
+    with SessionLocal() as db:
+        article = db.get(Article, article_id)
+        if article is None:
+            return {"article_id": article_id, "status": "not_found"}
+
+        # Idempotency — never embed an article twice (a second row would make
+        # it appear twice in semantic search).
+        already = db.execute(
+            select(ArticleEmbedding.id).where(
+                ArticleEmbedding.article_id == article.id
+            )
+        ).first()
+        if already is not None:
+            return {"article_id": article_id, "status": "already_embedded"}
+
+        # Embed the NORMALISED story (AI headline + summary), not the raw body.
+        # The same FDA action written by five outlets has five different bodies
+        # but nearly-identical AI summaries — so embedding the summary is what
+        # lets Level-3 dedup actually collapse the same story across sources.
+        analysis = db.execute(
+            select(ArticleAIAnalysis).where(
+                ArticleAIAnalysis.article_id == article.id
+            )
+        ).scalar_one_or_none()
+        if analysis is not None and (analysis.headline or analysis.summary):
+            embed_input = " ".join(
+                p for p in (analysis.headline, analysis.summary) if p
+            )
+        else:
+            embed_input = article.cleaned_text or article.title or ""
+        vector = embed_text(embed_input)
+        if vector is None:
+            # No embedding (no key / API error) — skip silently; the article
+            # stays fully usable, just not semantically searchable.
+            return {"article_id": article_id, "status": "embedding_skipped"}
+
+        db.add(
+            ArticleEmbedding(
+                article_id=article.id,
+                embedding=vector,
+                model_name=settings.embedding_model,
+            )
+        )
+
+        outcome = "embedded"
+        dup = find_semantic_duplicate(db, article, vector)
+        if dup is not None:
+            primary, similarity = dup
+            mark_duplicate(article, primary, similarity)
+            outcome = "duplicate"
+
+        db.commit()
+    return {"article_id": article_id, "status": outcome}
+
+
+@celery_app.task(name="workers.enrich_tasks.create_alert")
+def create_alert(article_id: str) -> dict:
+    """Create a real-time alert in the human review queue (never auto-sent)."""
+    with SessionLocal() as db:
+        article = db.get(Article, article_id)
+        if article is None:
+            return {"article_id": article_id, "status": "not_found"}
+
+        analysis = db.execute(
+            select(ArticleAIAnalysis).where(
+                ArticleAIAnalysis.article_id == article.id
+            )
+        ).scalar_one_or_none()
+
+        subject = (analysis.headline if analysis else None) or article.title
+        alert = Alert(
+            article_id=article.id,
+            alert_type=AlertType.real_time,
+            subject=subject,
+            body_text=(analysis.summary if analysis else None),
+            status=AlertStatus.pending_review,
+            confidence_threshold_passed=bool(
+                analysis and (analysis.confidence_score or 0) >= 0.7
+            ),
+        )
+        db.add(alert)
+        db.commit()
+        db.refresh(alert)
+    return {"article_id": article_id, "alert_id": str(alert.id)}
+
+
+@celery_app.task(name="workers.enrich_tasks.run_newsletter_digest")
+def run_newsletter_digest() -> dict:
+    """Daily 07:00 UTC — bundle the last 24h of processed articles into a digest.
+
+    Articles are grouped into the six newsletter sections by their enrichment
+    ``event_type``. The digest is created as a ``pending_review`` Alert — like
+    every other alert it is emailed only once a reviewer approves it (no
+    auto-send), via the review-queue approve action.
+    """
+    import html as _html
+
+    from app.email_sender import wrap_html
+
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    today = datetime.now(timezone.utc).date()
+
+    with SessionLocal() as db:
+        rows = db.execute(
+            select(Article, ArticleAIAnalysis)
+            .outerjoin(
+                ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id
+            )
+            .where(
+                Article.status == ArticleStatus.processed,
+                Article.created_at >= cutoff,
+            )
+            .order_by(Article.created_at.desc())
+        ).all()
+        if not rows:
+            logger.info("Newsletter digest: nothing to send")
+            return {"articles": 0, "alert_id": None}
+
+        # Bucket each article into its newsletter section by event_type.
+        buckets: dict[str, list] = {}
+        for article, analysis in rows:
+            event_type = (analysis.event_type if analysis else None) or "other"
+            section = _DIGEST_FALLBACK_SECTION
+            for name, types in _DIGEST_SECTIONS:
+                if event_type in types:
+                    section = name
+                    break
+            buckets.setdefault(section, []).append((article, analysis))
+
+        section_order = [name for name, _ in _DIGEST_SECTIONS]
+        section_order.append(_DIGEST_FALLBACK_SECTION)
+
+        html_parts: list[str] = []
+        text_parts: list[str] = []
+        for name in section_order:
+            items = buckets.get(name)
+            if not items:
+                continue
+            html_parts.append(
+                f'<h2 style="margin:22px 0 8px;font-size:14px;color:#0f766e;'
+                f'border-bottom:1px solid #e2e8f0;padding-bottom:4px;">'
+                f"{_html.escape(name)} ({len(items)})</h2>"
+            )
+            text_parts.append(f"\n{name} ({len(items)})")
+            for article, analysis in items:
+                title = _html.escape(article.title or "(untitled)")
+                url = _html.escape(article.url or "#")
+                summary = _html.escape(
+                    ((analysis.summary if analysis else None) or "")[:240]
+                )
+                html_parts.append(
+                    f'<p style="margin:0 0 12px;line-height:1.5;">'
+                    f'<a href="{url}" style="color:#0f172a;font-weight:600;'
+                    f'text-decoration:none;">{title}</a>'
+                    + (
+                        f'<br><span style="color:#64748b;font-size:13px;">{summary}</span>'
+                        if summary
+                        else ""
+                    )
+                    + "</p>"
+                )
+                text_parts.append(f"- {article.title}\n  {article.url}")
+
+        body_html = wrap_html(f"Daily CI Digest — {today}", "".join(html_parts))
+        body_text = "\n".join(text_parts).strip()
+
+        digest = Alert(
+            article_id=rows[0][0].id,
+            alert_type=AlertType.digest,
+            subject=f"CI Scientists digest — {len(rows)} items ({today})",
+            body_html=body_html,
+            body_text=body_text,
+            status=AlertStatus.pending_review,
+        )
+        db.add(digest)
+        db.commit()
+        db.refresh(digest)
+    return {"articles": len(rows), "alert_id": str(digest.id)}
+
+
+# --------------------------------------------------------------------------
+# Scoring helpers. LLM enrichment lives in app/llm.py; the hybrid priority
+# score lives in app/priority.py; embeddings + dedup in app/embeddings.py
+# and app/dedup.py.
+# --------------------------------------------------------------------------
+def _priority_band(score: int) -> Priority:
+    """Map a numeric score onto a coarse priority band (legacy fallback)."""
+    if score >= 50:
+        return Priority.high
+    if score >= 25:
+        return Priority.medium
+    if score > 0:
+        return Priority.low
+    return Priority.ignore

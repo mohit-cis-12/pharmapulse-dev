@@ -1,0 +1,68 @@
+// Admin-only API client — user & permission management (/admin/*).
+import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string | null;
+  role: string;
+  is_admin: boolean;
+  permissions: string[];
+  is_active: boolean;
+  created_at: string | null;
+}
+
+export interface PermissionInfo {
+  key: string;
+  label: string;
+}
+
+export interface CreateUserPayload {
+  email: string;
+  password: string;
+  name?: string;
+  role: 'admin' | 'member';
+  permissions: string[];
+}
+
+export interface UpdateUserPayload {
+  name?: string;
+  role?: 'admin' | 'member';
+  permissions?: string[];
+  is_active?: boolean;
+  password?: string;
+}
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${getApiBase()}${path}`, {
+      ...init,
+      headers: authHeaders(init?.headers),
+    });
+  } catch {
+    throw new Error('Cannot reach the server.');
+  }
+  if (res.status === 401) notifyAuthExpired();
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      const body = await res.json();
+      if (typeof body?.detail === 'string') msg = body.detail;
+    } catch {
+      /* non-JSON */
+    }
+    throw new Error(msg);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const listPermissions = () => req<PermissionInfo[]>('/admin/permissions');
+export const listUsers = () => req<AdminUser[]>('/admin/users');
+export const createUser = (body: CreateUserPayload) =>
+  req<AdminUser>('/admin/users', { method: 'POST', body: JSON.stringify(body) });
+export const updateUser = (id: string, body: UpdateUserPayload) =>
+  req<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+export const deleteUser = (id: string) =>
+  req<void>(`/admin/users/${id}`, { method: 'DELETE' });

@@ -1,0 +1,5 @@
+drawer open: true
+audit GET status: 200
+Source: true | provenance: true | model row: true
+shot audit-01-drawer
+RESULT: audit=200 source=true provenance=true model=true

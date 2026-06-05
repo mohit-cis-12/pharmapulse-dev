@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Premium blue brand system ─────────────────────────────────────────
+     A refined indigo-blue — confident but calm. Drives brand, nav,
+     primary actions and links across the News experience. */
+  --color-brand: #3554CC;        /* primary action / links / brand */
+  --color-brand-hover: #2C45AB;  /* hover / pressed */
+  --color-brand-600: #2C45AB;
+  --color-brand-700: #233A8C;
+  --color-brand-dark: #16224F;   /* deep navy-blue — sidebars, dark surfaces */
+  --color-brand-50: #EEF1FC;     /* subtle tint — soft backgrounds, selected rows */
+  --color-brand-100: #DBE2F8;    /* borders, chips */
+  --color-brand-200: #C2CEF1;
+
+  /* Legacy pharma tokens — repointed onto the blue system so the existing
+     pipeline dashboard stays visually consistent with the News UI. */
+  --color-pharma-navy: #16224F;
+  --color-pharma-slate: #334155;
+  --color-pharma-accent: #3554CC;
+  --color-pharma-bg: #F6F7FB;
+}
+
+@layer base {
+  body {
+    @apply bg-pharma-bg text-slate-900 antialiased;
+  }
+}

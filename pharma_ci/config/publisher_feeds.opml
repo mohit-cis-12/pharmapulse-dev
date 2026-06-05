@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>CI Scientists — Publisher RSS catalogue</title>
+    <dateCreated>Mon, 20 May 2026 00:00:00 GMT</dateCreated>
+    <ownerName>CI Scientists</ownerName>
+  </head>
+  <body>
+
+    <outline text="General Pharma News" title="General Pharma News">
+      <outline type="rss" text="FierceBiotech"
+               title="FierceBiotech"
+               xmlUrl="https://www.fiercebiotech.com/rss/xml"
+               htmlUrl="https://www.fiercebiotech.com/" />
+      <outline type="rss" text="FiercePharma"
+               title="FiercePharma"
+               xmlUrl="https://www.fiercepharma.com/rss/xml"
+               htmlUrl="https://www.fiercepharma.com/" />
+      <outline type="rss" text="Endpoints News"
+               title="Endpoints News"
+               xmlUrl="https://endpts.com/feed/"
+               htmlUrl="https://endpts.com/" />
+      <outline type="rss" text="BioPharma Dive"
+               title="BioPharma Dive"
+               xmlUrl="https://www.biopharmadive.com/feeds/news/"
+               htmlUrl="https://www.biopharmadive.com/" />
+      <outline type="rss" text="BioSpace News"
+               title="BioSpace News"
+               xmlUrl="https://www.biospace.com/rss/news"
+               htmlUrl="https://www.biospace.com/" />
+      <outline type="rss" text="PharmaTimes"
+               title="PharmaTimes"
+               xmlUrl="https://www.pharmatimes.com/rss"
+               htmlUrl="https://www.pharmatimes.com/" />
+      <outline type="rss" text="STAT News — Pharma"
+               title="STAT News — Pharma"
+               xmlUrl="https://www.statnews.com/category/pharma/feed/"
+               htmlUrl="https://www.statnews.com/category/pharma/" />
+      <outline type="rss" text="Pharmaceutical Technology"
+               title="Pharmaceutical Technology"
+               xmlUrl="https://www.pharmaceutical-technology.com/feed/"
+               htmlUrl="https://www.pharmaceutical-technology.com/" />
+    </outline>
+
+    <outline text="Regulatory" title="Regulatory">
+      <outline type="rss" text="FDA Press Announcements"
+               title="FDA Press Announcements"
+               xmlUrl="https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-announcements/rss.xml"
+               htmlUrl="https://www.fda.gov/news-events/fda-newsroom/press-announcements" />
+      <outline type="rss" text="FDA Drug Safety"
+               title="FDA Drug Safety"
+               xmlUrl="https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/drug-safety/rss.xml"
+               htmlUrl="https://www.fda.gov/drugs/drug-safety-and-availability" />
+      <outline type="rss" text="EMA News"
+               title="EMA News"
+               xmlUrl="https://www.ema.europa.eu/en/rss.xml"
+               htmlUrl="https://www.ema.europa.eu/" />
+    </outline>
+
+    <outline text="Newswires" title="Newswires">
+      <outline type="rss" text="PR Newswire — Health"
+               title="PR Newswire — Health"
+               xmlUrl="https://www.prnewswire.com/rss/health-latest-news/health-latest-news-list.rss"
+               htmlUrl="https://www.prnewswire.com/news-releases/health-latest-news/" />
+      <outline type="rss" text="BusinessWire — Health"
+               title="BusinessWire — Health"
+               xmlUrl="https://feed.businesswire.com/rss/home/?rss=G1QFDERJXkJaWVtRWg=="
+               htmlUrl="https://www.businesswire.com/portal/site/home/health/" />
+      <outline type="rss" text="GlobeNewswire — Pharmaceutical"
+               title="GlobeNewswire — Pharmaceutical"
+               xmlUrl="https://www.globenewswire.com/RssFeed/industry/9572-Pharmaceuticals/feedTitle/GlobeNewswire%20-%20Pharmaceuticals"
+               htmlUrl="https://www.globenewswire.com/" />
+    </outline>
+
+    <outline text="MASH" title="MASH">
+      <outline type="rss" text="ClinicalTrials.gov — MASH"
+               title="ClinicalTrials.gov — MASH"
+               xmlUrl="https://clinicaltrials.gov/api/v2/studies/search/RSS?query.cond=MASH"
+               htmlUrl="https://clinicaltrials.gov/search?cond=MASH" />
+      <outline type="rss" text="ClinicalTrials.gov — NASH"
+               title="ClinicalTrials.gov — NASH"
+               xmlUrl="https://clinicaltrials.gov/api/v2/studies/search/RSS?query.cond=NASH"
+               htmlUrl="https://clinicaltrials.gov/search?cond=NASH" />
+    </outline>
+
+    <outline text="AUD" title="AUD">
+      <outline type="rss" text="ClinicalTrials.gov — Alcohol Use Disorder"
+               title="ClinicalTrials.gov — Alcohol Use Disorder"
+               xmlUrl="https://clinicaltrials.gov/api/v2/studies/search/RSS?query.cond=Alcohol+Use+Disorder"
+               htmlUrl="https://clinicaltrials.gov/search?cond=Alcohol+Use+Disorder" />
+    </outline>
+
+    <outline text="ALD" title="ALD">
+      <outline type="rss" text="ClinicalTrials.gov — Alcoholic Liver Disease"
+               title="ClinicalTrials.gov — Alcoholic Liver Disease"
+               xmlUrl="https://clinicaltrials.gov/api/v2/studies/search/RSS?query.cond=Alcoholic+Liver+Disease"
+               htmlUrl="https://clinicaltrials.gov/search?cond=Alcoholic+Liver+Disease" />
+      <outline type="rss" text="ClinicalTrials.gov — Alcoholic Hepatitis"
+               title="ClinicalTrials.gov — Alcoholic Hepatitis"
+               xmlUrl="https://clinicaltrials.gov/api/v2/studies/search/RSS?query.cond=Alcoholic+Hepatitis"
+               htmlUrl="https://clinicaltrials.gov/search?cond=Alcoholic+Hepatitis" />
+    </outline>
+
+  </body>
+</opml>

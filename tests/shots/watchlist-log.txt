@@ -1,0 +1,13 @@
+login status: 200
+shot wl-01-after-login
+entity cards: 60
+shot wl-02-competitors
+opening entity: Novo Nordisk
+entity detail "Recent coverage" visible: true
+shot wl-03-entity-detail
+follow POST status: 201
+button now shows "Following": true
+shot wl-04-following
+watchlist feed rows: 50
+shot wl-05-my-watchlist
+RESULT: cards=60 detail=true followOk=true following=true feedRows=50

@@ -1,0 +1,313 @@
+"""Analytics API — ingest trends, distributions and top entities.
+
+Complements ``/dashboard/stats`` (the funnel + fleet-health snapshot) with
+the time-series and entity views that power the Analytics page: how much news
+is coming in, how it splits by feed / priority / event type, and which
+companies and molecules dominate the coverage.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import get_current_user
+from app.models.alert import ArticleAlertOutput
+from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
+from app.models.enrichment import ArticleAIAnalysis
+from app.schemas.analytics import AnalyticsOverview, EntityCount, TrendPoint
+
+router = APIRouter(prefix="/analytics", tags=["analytics"])
+
+
+def _count(db: Session, model, *filters) -> int:
+    return db.execute(
+        select(func.count()).select_from(model).where(*filters)
+    ).scalar_one()
+
+
+def _enum_value(key: object) -> str:
+    """Normalise an enum/str group-by key to a plain string."""
+    return key.value if hasattr(key, "value") else str(key)
+
+
+def _top_entities(
+    db: Session, entity_type: EntityType, limit: int
+) -> list[EntityCount]:
+    """Top normalized entities of one type, by article-mention count."""
+    rows = db.execute(
+        select(
+            ArticleEntity.normalized_value,
+            func.count().label("n"),
+        )
+        .where(
+            ArticleEntity.entity_type == entity_type,
+            ArticleEntity.normalized_value.isnot(None),
+        )
+        .group_by(ArticleEntity.normalized_value)
+        .order_by(func.count().desc())
+        .limit(limit)
+    ).all()
+    return [EntityCount(name=name, count=n) for name, n in rows if name]
+
+
+@router.get("/overview", response_model=AnalyticsOverview)
+def analytics_overview(
+    days: int = Query(30, ge=1, le=180, description="Trend window in days"),
+    db: Session = Depends(get_db),
+) -> AnalyticsOverview:
+    """Return ingest trend, feed/priority/event splits and top entities."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+
+    # ── Daily ingest trend ────────────────────────────────────────────────
+    day = func.date_trunc("day", Article.scraped_at)
+    trend_rows = db.execute(
+        select(day.label("d"), func.count())
+        .where(Article.scraped_at >= cutoff)
+        .group_by("d")
+        .order_by("d")
+    ).all()
+    daily_ingest = [
+        TrendPoint(date=d.strftime("%Y-%m-%d"), count=n)
+        for d, n in trend_rows
+        if d is not None
+    ]
+
+    # ── Totals + relevance rate ───────────────────────────────────────────
+    total = _count(db, Article)
+    enriched = _count(db, ArticleAIAnalysis)
+    duplicates = _count(db, Article, Article.status == ArticleStatus.duplicate)
+    processed = _count(db, Article, Article.status == ArticleStatus.processed)
+    filtered = _count(db, Article, Article.status == ArticleStatus.filtered_out)
+    decided = processed + filtered
+    relevance_rate = round(processed / decided, 4) if decided else 0.0
+
+    # ── Distributions ─────────────────────────────────────────────────────
+    by_feed = {
+        _enum_value(k): v
+        for k, v in db.execute(
+            select(Article.feed_key, func.count())
+            .where(Article.feed_key.isnot(None))
+            .group_by(Article.feed_key)
+        ).all()
+    }
+    by_priority = {
+        _enum_value(k): v
+        for k, v in db.execute(
+            select(ArticleAIAnalysis.priority, func.count())
+            .where(ArticleAIAnalysis.priority.isnot(None))
+            .group_by(ArticleAIAnalysis.priority)
+        ).all()
+    }
+    by_event_type = {
+        _enum_value(k): v
+        for k, v in db.execute(
+            select(ArticleAIAnalysis.event_type, func.count())
+            .where(ArticleAIAnalysis.event_type.isnot(None))
+            .group_by(ArticleAIAnalysis.event_type)
+        ).all()
+    }
+
+    return AnalyticsOverview(
+        range_days=days,
+        total_articles=total,
+        enriched_articles=enriched,
+        duplicate_articles=duplicates,
+        relevance_rate=relevance_rate,
+        daily_ingest=daily_ingest,
+        by_feed=by_feed,
+        by_priority=by_priority,
+        by_event_type=by_event_type,
+        top_companies=_top_entities(db, EntityType.company, 10),
+        top_molecules=_top_entities(db, EntityType.molecule, 10),
+    )
+
+
+@router.get("/competitive")
+def competitive(
+    days: int = Query(90, ge=7, le=365, description="Window in days"),
+    top: int = Query(10, ge=3, le=25),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Leadership view: share-of-voice, weekly activity, event/indication mix."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+
+    n_distinct = func.count(func.distinct(ArticleEntity.article_id))
+    sov_rows = db.execute(
+        select(ArticleEntity.normalized_value, n_distinct)
+        .join(Article, Article.id == ArticleEntity.article_id)
+        .where(
+            ArticleEntity.entity_type == EntityType.company,
+            ArticleEntity.normalized_value.isnot(None),
+            Article.scraped_at >= cutoff,
+        )
+        .group_by(ArticleEntity.normalized_value)
+        .order_by(n_distinct.desc())
+        .limit(top)
+    ).all()
+    total_sov = sum(n for _, n in sov_rows) or 1
+    share_of_voice = [
+        {"name": nm, "count": n, "pct": round(100 * n / total_sov, 1)}
+        for nm, n in sov_rows
+    ]
+
+    week = func.date_trunc("week", Article.scraped_at)
+    weekly = [
+        {"week": w.strftime("%Y-%m-%d"), "count": n}
+        for w, n in db.execute(
+            select(week.label("w"), func.count())
+            .where(Article.scraped_at >= cutoff)
+            .group_by("w").order_by("w")
+        ).all()
+        if w is not None
+    ]
+
+    by_event_type = [
+        {"label": _enum_value(k), "count": v}
+        for k, v in db.execute(
+            select(ArticleAIAnalysis.event_type, func.count())
+            .join(Article, Article.id == ArticleAIAnalysis.article_id)
+            .where(ArticleAIAnalysis.event_type.isnot(None), Article.scraped_at >= cutoff)
+            .group_by(ArticleAIAnalysis.event_type)
+            .order_by(func.count().desc())
+        ).all()
+    ]
+
+    ind_counter: Counter = Counter()
+    for (inds,) in db.execute(
+        select(ArticleAIAnalysis.indications)
+        .join(Article, Article.id == ArticleAIAnalysis.article_id)
+        .where(Article.scraped_at >= cutoff, ArticleAIAnalysis.indications.isnot(None))
+    ).all():
+        for i in (inds or []):
+            ind_counter[i] += 1
+    by_indication = [{"label": k, "count": v} for k, v in ind_counter.most_common()]
+
+    return {
+        "range_days": days,
+        "share_of_voice": share_of_voice,
+        "weekly": weekly,
+        "by_event_type": by_event_type,
+        "by_indication": by_indication,
+    }
+
+
+# ── LLM cost / token accounting ───────────────────────────────────────────────
+# Blended estimated price in USD per 1M tokens (input+output averaged). Matched
+# as a case-insensitive substring of the stored model_version (e.g.
+# "openai:gpt-4o-mini"). Estimates only — for budgeting, not billing.
+_PRICE_PER_M: list[tuple[str, float]] = [
+    ("gpt-4o-mini", 0.30),
+    ("gpt-4.1-mini", 0.50),
+    ("gpt-4o", 5.00),
+    ("gpt-4.1", 5.00),
+    ("o1-mini", 2.00),
+    ("claude-3-5-haiku", 2.00),
+    ("claude-haiku", 2.00),
+    ("haiku", 2.00),
+    ("claude-3-5-sonnet", 6.00),
+    ("claude-sonnet", 6.00),
+    ("sonnet", 6.00),
+    ("claude-3-opus", 22.00),
+    ("claude-opus", 22.00),
+    ("opus", 22.00),
+    ("gemini-1.5-flash", 0.20),
+    ("gemini-2.0-flash", 0.20),
+    ("flash", 0.20),
+    ("gemini-1.5-pro", 3.00),
+    ("gemini", 1.50),
+]
+_DEFAULT_RATE = 1.00
+
+
+def _rate_for(model: str | None) -> float:
+    m = (model or "").lower()
+    for needle, rate in _PRICE_PER_M:
+        if needle in m:
+            return rate
+    return _DEFAULT_RATE
+
+
+@router.get("/costs")
+def costs(
+    days: int = Query(30, ge=1, le=365, description="Window in days"),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """LLM token usage + estimated cost, by model and by day.
+
+    Sources: article enrichment (``article_ai_analysis``) and on-demand alert
+    generation (``article_alert_outputs``) — both persist ``tokens_used`` +
+    ``model_version``.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+
+    rows: list[tuple[str | None, int, object]] = []
+    for model, tokens, when in db.execute(
+        select(
+            ArticleAIAnalysis.model_version,
+            ArticleAIAnalysis.tokens_used,
+            ArticleAIAnalysis.created_at,
+        ).where(
+            ArticleAIAnalysis.created_at >= cutoff,
+            ArticleAIAnalysis.tokens_used.isnot(None),
+        )
+    ).all():
+        rows.append((model, tokens or 0, when))
+    for model, tokens, when in db.execute(
+        select(
+            ArticleAlertOutput.model_version,
+            ArticleAlertOutput.tokens_used,
+            ArticleAlertOutput.created_at,
+        ).where(
+            ArticleAlertOutput.created_at >= cutoff,
+            ArticleAlertOutput.tokens_used.isnot(None),
+        )
+    ).all():
+        rows.append((model, tokens or 0, when))
+
+    by_model: dict[str, dict] = {}
+    by_day: dict[str, dict] = {}
+    total_tokens = 0
+    total_cost = 0.0
+    total_calls = 0
+    for model, tokens, when in rows:
+        name = model or "unknown"
+        rate = _rate_for(name)
+        cost = tokens / 1_000_000 * rate
+        total_tokens += tokens
+        total_cost += cost
+        total_calls += 1
+
+        m = by_model.setdefault(name, {"model": name, "calls": 0, "tokens": 0, "est_cost_usd": 0.0})
+        m["calls"] += 1
+        m["tokens"] += tokens
+        m["est_cost_usd"] += cost
+
+        if when is not None:
+            day = when.date().isoformat()
+            d = by_day.setdefault(day, {"day": day, "tokens": 0, "est_cost_usd": 0.0})
+            d["tokens"] += tokens
+            d["est_cost_usd"] += cost
+
+    models_list = sorted(by_model.values(), key=lambda x: x["tokens"], reverse=True)
+    for m in models_list:
+        m["est_cost_usd"] = round(m["est_cost_usd"], 4)
+    days_list = sorted(by_day.values(), key=lambda x: x["day"])
+    for d in days_list:
+        d["est_cost_usd"] = round(d["est_cost_usd"], 4)
+
+    return {
+        "range_days": days,
+        "totals": {
+            "calls": total_calls,
+            "tokens": total_tokens,
+            "est_cost_usd": round(total_cost, 2),
+        },
+        "by_model": models_list,
+        "by_day": days_list,
+    }

@@ -1,0 +1,136 @@
+TITLE: CI Scientists
+shot 01-home
+--- HOME (first 600 chars) ---
+PharmaPulse CI
+News
+Summarize
+Agent
+Workflow
+BETA
+Report an issue
+D
+Welcome, Dikshant
+Select a news feed to explore
+INTELLIGENCE FEED
+MASH Intelligence
+Inipharm Doses First Participants in MASH Study with INI-822
+2 Jun
+•
+Clinical Readout
+Low
+BusinessWire — Pharmaceutical
+Pemvidutide Shows Metabolic Gains in MASH Patients – EASL 2026 Data
+2 Jun
+•
+Clinical Readout
+Medium
+Yahoo Finance
+Cirius Therapeutics Presents CIR-0602K Reducing MASH in Diabetes Treatment
+2 Jun
+•
+Clinical Readout
+Medium
+Google Alert - ("NASH" OR "NAFLD" OR "Nonalcoholic Steatohepatitis" OR "Non-alcoholic Steatohepatitis" OR "
+shot 02-feed-mash
+--- FEED (first 600 chars) ---
+PharmaPulse CI
+News
+Summarize
+Agent
+Workflow
+BETA
+Report an issue
+D
+News
+›
+MASH Intelligence
+News on MASH Intelligence
+Feed settings
+Metabolic dysfunction-associated steatohepatitis (MASH / MASLD / NASH) — regulatory actions, clinical readouts, pipeline moves and the competitive landscape.
+Filters
+225 items
+Inipharm Doses First Participants in MASH Study with INI-822
+•
+Dosing initiated in a 12-week proof-of-concept study
+•
+Targeting metabolic dysfunction-associated steatohepatitis (MASH)
+•
+Using oral HSD17B13 inhibitor INI-822
+2 Jun
+•
+Clinical Readout
+Low
+Posted on BusinessWire — Pharmaceutica
+article open failed: locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for locator('article, [class*="card"], [role="button"]').filter({ hasText: /\w{20,}/ }).first()[22m
+
+shot 04-feed-settings-menu
+shot 05-source-manager
+--- SOURCE MANAGER (first 600 chars) ---
+PharmaPulse CI
+News
+Summarize
+Agent
+Workflow
+BETA
+Report an issue
+D
+News
+›
+MASH Intelligence
+›
+Source manager
+Source Manager
+Every URL the monitor crawls every 30 minutes. Fix a URL, change its feed or AI model, pause it, or crawl it now.
+Add source
+173 active
+13 degraded
+3 failed
+11 paused
+286 monitored
+Showing the monitored listing & ClinicalTrials sources. Legacy RSS feeds are hidden. Status counts are over the 200 loaded.
+All statuses
+Active
+Degraded
+Failed
+Paused
+All feeds
+MASH
+AUD
+ALD
+Refresh
+200 shown · 200 of 286 loaded
+EMA — CHMP
+degraded
+MASH
+listing
+https://www.ema.europa.eu/en/comm
+shot 06-ai-settings
+--- AI SETTINGS (first 600 chars) ---
+PharmaPulse CI
+News
+Summarize
+Agent
+Workflow
+BETA
+Report an issue
+D
+News
+›
+MASH Intelligence
+›
+AI model settings
+AI Model Settings
+Choose which AI model powers each process. News collation runs on every article — keep it on a local model to avoid API credits.
+News Collation
+Relevance check + article summary — runs on every ingested article.
+Provider
+Anthropic Claude
+Cloud API. Uses your Anthropic key. e.g. claude-haiku-4-5.
+Google Gemini
+Cloud API. Uses your Gemini key. e.g. gemini-2.0-flash.
+Local model (Ollama)
+Free — runs on your PC via Ollama. No API credits used.
+OpenAI
+Cloud API. Uses yo

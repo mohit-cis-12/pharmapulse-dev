@@ -1,0 +1,256 @@
+"""RAG pipeline — retrieval-augmented Q&A over the article archive.
+
+Flow (Plan.txt §4.12, MVP form):
+
+    question
+      → embed (app.embeddings)
+        → pgvector cosine retrieve top-N candidates
+          → lightweight rerank (similarity + recency)
+            → build a numbered source context
+              → LLM answer with [N] citations (app.llm, alert profile)
+
+Single-turn: each question is answered independently. Multi-step agentic
+querying (LangGraph) is deliberately deferred.
+"""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.embeddings import embed_text
+from app.llm import classify_json, run_template
+from app.models.article import Article, ArticleEntity, ArticleStatus
+from app.models.enrichment import ArticleAIAnalysis, ArticleEmbedding, Priority
+
+logger = logging.getLogger(__name__)
+
+# Candidates pulled from pgvector before reranking, and kept after.
+_RETRIEVE_K = 30
+_CONTEXT_K = 12
+# Per-source text cap in the context block.
+_SOURCE_CHARS = 600
+# Articles in these states are never retrieved.
+_HIDDEN_STATUSES = [ArticleStatus.filtered_out, ArticleStatus.duplicate]
+
+_SYSTEM_PROMPT = """\
+You are a pharmaceutical competitive-intelligence analyst assistant. You
+answer questions using ONLY the numbered SOURCES provided — never outside
+knowledge.
+
+Rules:
+- Cite every claim with the source number in square brackets, e.g. [3].
+- Be concise and factual; lead with the direct answer.
+- If the sources do not contain the answer, say so plainly — do not guess.
+- When sources conflict or are dated, note it.
+"""
+
+
+def _retrieve(db: Session, question: str) -> list[tuple]:
+    """Return ``[(Article, ArticleAIAnalysis|None, similarity)]`` for a query."""
+    vec = embed_text(question)
+    if vec is None:
+        return []
+    rows = db.execute(
+        select(
+            Article,
+            ArticleAIAnalysis,
+            ArticleEmbedding.embedding.cosine_distance(vec).label("dist"),
+        )
+        .join(ArticleEmbedding, ArticleEmbedding.article_id == Article.id)
+        .outerjoin(
+            ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id
+        )
+        .where(Article.status.notin_(_HIDDEN_STATUSES))
+        .order_by("dist")
+        .limit(_RETRIEVE_K)
+    ).all()
+    return [(a, an, 1.0 - float(dist)) for a, an, dist in rows]
+
+
+_PRIORITY_WEIGHT = {Priority.high: 1.0, Priority.medium: 0.6, Priority.low: 0.3}
+
+
+def _rerank(candidates: list[tuple]) -> list[tuple]:
+    """Re-score candidates: cosine similarity + recency + CI priority.
+
+    Semantic relevance dominates (0.7); recency (0.15, decaying over ~60 days)
+    surfaces newer intel; a priority term (0.15) floats high-impact events
+    (approvals, readouts) above routine matches.
+    """
+    now = datetime.now(timezone.utc)
+    scored: list[tuple] = []
+    for article, analysis, similarity in candidates:
+        when = article.published_at or article.scraped_at
+        if when is not None:
+            age_days = max(0, (now - when).days)
+            recency = max(0.0, 1.0 - age_days / 60.0)
+        else:
+            recency = 0.0
+        pri = _PRIORITY_WEIGHT.get(analysis.priority, 0.5) if analysis else 0.5
+        rank = similarity * 0.7 + recency * 0.15 + pri * 0.15
+        scored.append((rank, article, analysis, similarity))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return scored[:_CONTEXT_K]
+
+
+def _build_context(reranked: list[tuple]) -> tuple[str, list[dict]]:
+    """Return the numbered context block and the parallel sources list."""
+    blocks: list[str] = []
+    sources: list[dict] = []
+    for n, (_rank, article, analysis, similarity) in enumerate(reranked, 1):
+        title = (analysis.headline if analysis and analysis.headline else None) or article.title
+        summary = (analysis.summary if analysis else None) or (
+            article.cleaned_text or ""
+        )
+        facts = ""
+        if analysis and isinstance(analysis.key_facts, list) and analysis.key_facts:
+            facts = " Key facts: " + "; ".join(
+                str(f) for f in analysis.key_facts[:4]
+            )
+        when = article.published_at or article.scraped_at
+        date_str = when.strftime("%Y-%m-%d") if when else "unknown date"
+        body = (summary + facts).strip()[:_SOURCE_CHARS]
+        blocks.append(f"[{n}] {title} ({date_str})\n{body}")
+        sources.append(
+            {
+                "n": n,
+                "title": title,
+                "url": article.canonical_url or article.url,
+                "article_id": str(article.id),
+                "feed_key": article.feed_key,
+                "similarity": round(similarity, 4),
+            }
+        )
+    return "\n\n".join(blocks), sources
+
+
+_PLAN_SYSTEM = (
+    "You convert a pharma competitive-intelligence question into a structured "
+    "query plan. Reply with a single JSON object and nothing else."
+)
+
+
+def _plan(question: str) -> dict:
+    """Ask the LLM to classify the question into a structured query plan."""
+    user = (
+        f'Question: "{question}"\n\n'
+        'Return JSON with keys:\n'
+        '  "mode": "count" | "list" | "narrative"\n'
+        '  "entity": a company or drug name in the question, else ""\n'
+        '  "event_type": one of regulatory_approval, regulatory_action, '
+        'clinical_readout, trial_update, pipeline_update, ma_licensing, '
+        'commercial_launch, safety_signal, or ""\n'
+        '  "indication": one of MASH, AUD, ALD, Other, or ""\n'
+        '  "days": integer lookback (0 = all; "this year" ~= 365, "this quarter" ~= 90)\n'
+        'Use "count" for "how many"/"number of", "list" for "which"/"list"/"show all" '
+        'with a concrete filter, otherwise "narrative".'
+    )
+    return classify_json(_PLAN_SYSTEM, user)
+
+
+def _structured_answer(db: Session, plan: dict) -> dict | None:
+    """Answer count/list questions straight from the structured DB."""
+    mode = (plan.get("mode") or "").lower()
+    if mode not in ("count", "list"):
+        return None
+    entity = (plan.get("entity") or "").strip()
+    event_type = (plan.get("event_type") or "").strip()
+    indication = (plan.get("indication") or "").strip()
+    try:
+        days = int(plan.get("days") or 0)
+    except (TypeError, ValueError):
+        days = 0
+    if not (entity or event_type or indication):
+        return None  # too vague for a structured query — let RAG handle it
+
+    filters = [Article.status.notin_(_HIDDEN_STATUSES)]
+    if event_type:
+        filters.append(ArticleAIAnalysis.event_type == event_type)
+    if indication:
+        filters.append(ArticleAIAnalysis.indications.any(indication))
+    if days > 0:
+        filters.append(Article.scraped_at >= datetime.now(timezone.utc) - timedelta(days=days))
+    if entity:
+        ent_ids = (
+            select(ArticleEntity.article_id)
+            .where(ArticleEntity.normalized_value.ilike(f"%{entity}%"))
+            .distinct().subquery()
+        )
+        filters.append(Article.id.in_(select(ent_ids.c.article_id)))
+
+    base = (
+        select(Article, ArticleAIAnalysis)
+        .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
+        .where(*filters)
+    )
+    total = db.execute(select(func.count()).select_from(base.subquery())).scalar_one()
+    rows = db.execute(base.order_by(Article.scraped_at.desc()).limit(8)).all()
+
+    bits = []
+    if event_type:
+        bits.append(event_type.replace("_", " "))
+    if indication:
+        bits.append(f"in {indication}")
+    if entity:
+        bits.append(f"mentioning {entity}")
+    if days > 0:
+        bits.append(f"in the last {days} days")
+    desc = " ".join(bits) or "matching"
+
+    sources, lines = [], []
+    for n, (art, an) in enumerate(rows, 1):
+        title = (an.headline if an and an.headline else None) or art.title
+        when = art.published_at or art.scraped_at
+        lines.append(f"[{n}] {title} ({when.strftime('%Y-%m-%d') if when else 'n/a'})")
+        sources.append({
+            "n": n, "title": title, "url": art.canonical_url or art.url,
+            "article_id": str(art.id), "feed_key": art.feed_key,
+        })
+
+    answer = f"**{total}** article(s) {desc}."
+    if lines:
+        answer += "\n\nMost recent:\n" + "\n".join(lines)
+    return {"answer": answer, "sources": sources, "model": "structured-query"}
+
+
+def answer_question(db: Session, question: str) -> dict:
+    """Answer a question from the archive. Returns ``{answer, sources, model}``."""
+    question = (question or "").strip()
+    if not question:
+        return {"answer": "Please ask a question.", "sources": [], "model": None}
+
+    # Agentic step: count/list questions are answered from the structured DB.
+    plan = _plan(question)
+    if plan:
+        structured = _structured_answer(db, plan)
+        if structured is not None:
+            return structured
+
+    candidates = _retrieve(db, question)
+    if not candidates:
+        return {
+            "answer": (
+                "I couldn't search the archive — no embeddings are available. "
+                "Check that an OpenAI key is configured."
+            ),
+            "sources": [],
+            "model": None,
+        }
+
+    reranked = _rerank(candidates)
+    context, sources = _build_context(reranked)
+
+    user = (
+        f"SOURCES:\n{context}\n\n"
+        f"QUESTION: {question}\n\n"
+        "Answer the question using only the sources above, citing with [N]."
+    )
+    result = run_template(_SYSTEM_PROMPT, user)
+    return {
+        "answer": result.get("content") or "",
+        "sources": sources,
+        "model": result.get("model"),
+    }

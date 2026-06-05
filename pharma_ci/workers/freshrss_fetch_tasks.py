@@ -1,0 +1,473 @@
+"""Publisher-feed ingestion via FreshRSS (Greader API).
+
+FreshRSS polls publisher RSS feeds (FierceBiotech, Endpoints, FDA,
+ClinicalTrials.gov, etc.) on its own internal cron. This worker pulls the
+unread entries via the Google Reader API at ``/api/greader.php``, filters
+each entry through the active ``KeywordRule`` set for the feed, persists
+matched entries as ``RawDocument`` + ``Article`` rows, and marks them read
+in FreshRSS so they're not reprocessed.
+
+This is the *primary* discovery path. The Google News flow in
+``feed_fetch_tasks`` becomes supplementary — same query, different source.
+
+Why Greader (not Fever or the FreshRSS-native API): Greader is the most
+widely-implemented self-hosted feed protocol, well-documented, and uses
+simple form-encoded calls — no SDK dependency.
+"""
+from __future__ import annotations
+
+import logging
+import random
+import time
+from datetime import datetime, timezone
+from typing import Any
+from urllib.parse import urlencode
+
+import httpx
+from sqlalchemy import select
+
+from app.config import settings
+from app.database import SessionLocal
+from app.models.article import Article, ArticleStatus
+from app.models.document import (
+    ExtractionMethod,
+    ExtractionStatus,
+    RawDocument,
+)
+from app.filtering import (
+    has_excluded_keyword,
+    has_included_keyword,
+    is_allowed_publisher,
+    is_blocked_publisher,
+    is_stale,
+    load_allowlist,
+    load_filter_config,
+    record_fetch_attempt,
+)
+from app.models.feed_config import KeywordRule
+from app.query_builder import match_entry_to_rules
+from crawler.pacing import human_pause, maybe_macro_pause, pick_user_agent
+from crawler.spiders.base_spider import content_hash, url_hash
+from crawler.spiders.rss_spider import strip_html
+from workers.celery_app import celery_app
+
+logger = logging.getLogger(__name__)
+
+_GREADER_TIMEOUT = 20.0
+# Cap how many entries we pull per fetch. FreshRSS supports up to 1000 — we
+# pull from the GLOBAL unread stream (not a label-scoped one) and let our
+# KeywordRule matcher pick out the items relevant to this feed_key, so the
+# batch needs to be wide enough that a flood of unrelated news doesn't bury
+# the few articles we actually care about.
+_BATCH_SIZE = 500
+
+
+class FreshRSSClient:
+    """Minimal Google Reader API client for FreshRSS.
+
+    Endpoints used:
+
+    * ``accounts/ClientLogin`` — exchange user/password for an ``Auth`` token.
+    * ``reader/api/0/token`` — get a CSRF token required for ``edit-tag``.
+    * ``reader/api/0/stream/contents/user/-/state/com.google/reading-list``
+      — list unread entries (we then filter to the requested label).
+    * ``reader/api/0/edit-tag`` — mark entries as read.
+    """
+
+    def __init__(self, base_url: str, user: str, password: str) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.user = user
+        self.password = password
+        self._auth: str | None = None
+        self._csrf: str | None = None
+        self._client = httpx.Client(
+            timeout=_GREADER_TIMEOUT,
+            headers={"User-Agent": pick_user_agent()},
+        )
+
+    def __enter__(self) -> FreshRSSClient:
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self._client.close()
+
+    def _post(self, path: str, data: dict[str, str]) -> httpx.Response:
+        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+        if self._auth:
+            headers["Authorization"] = f"GoogleLogin auth={self._auth}"
+        return self._client.post(
+            f"{self.base_url}/{path.lstrip('/')}", data=data, headers=headers
+        )
+
+    def _get(self, path: str, params: dict[str, str] | None = None) -> httpx.Response:
+        headers: dict[str, str] = {}
+        if self._auth:
+            headers["Authorization"] = f"GoogleLogin auth={self._auth}"
+        url = f"{self.base_url}/{path.lstrip('/')}"
+        if params:
+            url = f"{url}?{urlencode(params)}"
+        return self._client.get(url, headers=headers)
+
+    def login(self) -> None:
+        """Exchange user/password for the ``Auth`` token."""
+        resp = self._post(
+            "accounts/ClientLogin",
+            {"Email": self.user, "Passwd": self.password},
+        )
+        resp.raise_for_status()
+        # Response body is line-oriented: SID=..., LSID=..., Auth=...
+        for line in resp.text.splitlines():
+            if line.startswith("Auth="):
+                self._auth = line[len("Auth="):].strip()
+                break
+        if not self._auth:
+            raise RuntimeError("FreshRSS login: no Auth token in response")
+
+    def refresh_csrf(self) -> None:
+        """Refresh the CSRF token used by edit-tag calls."""
+        resp = self._get("reader/api/0/token")
+        resp.raise_for_status()
+        self._csrf = resp.text.strip()
+
+    def unread_entries(self, label: str | None = None, count: int = _BATCH_SIZE) -> list[dict]:
+        """List unread entries, optionally restricted to a feed/category label.
+
+        ``label`` matches a FreshRSS category name (the OPML ``<outline text>``
+        attribute). Pass ``None`` to read across all categories.
+        """
+        params = {
+            "n": str(count),
+            "output": "json",
+            "xt": "user/-/state/com.google/read",   # exclude already-read
+        }
+        if label:
+            stream = f"user/-/label/{label}"
+        else:
+            stream = "user/-/state/com.google/reading-list"
+        resp = self._get(f"reader/api/0/stream/contents/{stream}", params)
+        resp.raise_for_status()
+        payload = resp.json()
+        return payload.get("items", []) or []
+
+    def mark_read(self, entry_ids: list[str]) -> None:
+        """Mark a batch of entries as read."""
+        if not entry_ids:
+            return
+        if not self._csrf:
+            self.refresh_csrf()
+        # FreshRSS accepts multiple `i=` parameters in one form-encoded body.
+        # urlencode with doseq=True handles repeated keys cleanly; passing the
+        # pre-encoded string via ``content=`` sidesteps httpx's form-encoding
+        # auto-handling (which trips on list-of-tuples in some versions).
+        pairs = [
+            ("a", "user/-/state/com.google/read"),
+            ("T", self._csrf or ""),
+        ] + [("i", eid) for eid in entry_ids]
+        encoded = urlencode(pairs)
+        resp = self._client.post(
+            f"{self.base_url}/reader/api/0/edit-tag",
+            content=encoded,
+            headers={
+                "Authorization": f"GoogleLogin auth={self._auth}",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+        )
+        resp.raise_for_status()
+
+
+def _entry_link(entry: dict) -> str | None:
+    """Pull the article URL out of a Greader item dict."""
+    canonical = entry.get("canonical") or []
+    if isinstance(canonical, list) and canonical:
+        href = (canonical[0] or {}).get("href")
+        if href:
+            return str(href)
+    alternate = entry.get("alternate") or []
+    if isinstance(alternate, list) and alternate:
+        href = (alternate[0] or {}).get("href")
+        if href:
+            return str(href)
+    return None
+
+
+def _entry_text(entry: dict) -> tuple[str, str]:
+    """Return ``(title, summary_text)`` with HTML stripped."""
+    title = strip_html(entry.get("title", "")).strip() or "(untitled)"
+    summary_html = ""
+    if isinstance(entry.get("summary"), dict):
+        summary_html = entry["summary"].get("content", "")
+    elif isinstance(entry.get("content"), dict):
+        summary_html = entry["content"].get("content", "")
+    summary = strip_html(summary_html).strip()
+    return title, summary
+
+
+def _entry_published(entry: dict) -> datetime | None:
+    ts = entry.get("published") or entry.get("crawlTimeMsec")
+    if ts is None:
+        return None
+    try:
+        # `published` is Unix seconds; `crawlTimeMsec` is milliseconds.
+        ts_int = int(ts)
+        if ts_int > 10**11:  # heuristic: milliseconds
+            ts_int = ts_int // 1000
+        return datetime.fromtimestamp(ts_int, tz=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _entry_publisher(entry: dict) -> str | None:
+    origin = entry.get("origin") or {}
+    title = origin.get("title")
+    if title:
+        return str(title)[:512]
+    return None
+
+
+@celery_app.task(
+    name="workers.freshrss_fetch_tasks.fetch_publisher_feed",
+    bind=True,
+    max_retries=3,
+    retry_backoff=True,
+)
+def fetch_publisher_feed(self, feed_key: str) -> dict:
+    """Pull unread entries from FreshRSS, keyword-match, and ingest matches.
+
+    The Greader API is treated like any other scrape target: every request
+    is paced through the human_pause helper. After a successful pass the
+    matched entries are marked read so the next cron tick only sees new
+    arrivals.
+    """
+    from workers.crawl_tasks import fetch_full_text
+
+    feed_key = (feed_key or "").upper()
+    counts: dict = {
+        "feed_key": feed_key,
+        "entries_seen": 0,
+        "entries_matched": 0,
+        "entries_duplicate": 0,
+        "entries_blocked_publisher": 0,
+        "entries_not_allowlisted": 0,
+        "entries_excluded": 0,
+        "entries_stale": 0,
+        "entries_marked_read": 0,
+        "new_raw_doc_ids": [],
+    }
+
+    if not settings.freshrss_api_user or not settings.freshrss_api_password:
+        logger.warning(
+            "fetch_publisher_feed: FRESHRSS_API_USER / FRESHRSS_API_PASSWORD "
+            "are unset — skipping. Configure FreshRSS first."
+        )
+        return counts
+
+    # Inter-feed initial jitter (same idea as fetch_feed).
+    time.sleep(random.uniform(0, 30))
+
+    with FreshRSSClient(
+        settings.freshrss_base_url,
+        settings.freshrss_api_user,
+        settings.freshrss_api_password,
+    ) as client:
+        human_pause()
+        maybe_macro_pause(scope="freshrss")
+        client.login()
+
+        human_pause()
+        # Pull from the GLOBAL unread stream — the OPML categories don't
+        # match our feed_key 1:1 (the bulk of relevant articles live under
+        # general categories like "General Pharma News" and need to be
+        # matched into MASH / AUD / ALD by their content). Only entries
+        # matched by this feed_key's KeywordRule set get marked read here,
+        # so entries that match a *different* feed_key remain available for
+        # that feed's task to pick up.
+        entries = client.unread_entries(label=None, count=_BATCH_SIZE)
+
+        counts["entries_seen"] = len(entries)
+
+        with SessionLocal() as db:
+            rules = (
+                db.execute(
+                    select(KeywordRule).where(KeywordRule.feed_key == feed_key)
+                )
+                .scalars()
+                .all()
+            )
+            # Sort high → medium → low so the first match is the most urgent.
+            priority_rank = {"high": 0, "medium": 1, "low": 2}
+            rules.sort(key=lambda r: priority_rank.get(r.priority or "low", 3))
+
+            # The user-tunable filter config for this feed (include / exclude
+            # keywords, blocked publishers, recency window).
+            fcfg = load_filter_config(db, feed_key)
+
+            # The global trusted-source allowlist — when enabled, only
+            # articles from trusted publishers are ingested.
+            allow = load_allowlist(db)
+
+            mark_read_ids: list[str] = []
+
+            for entry in entries:
+                entry_id = entry.get("id")
+                link = _entry_link(entry)
+                if not entry_id or not link:
+                    continue
+
+                # Pre-filter: drop entries from blocked publishers BEFORE
+                # keyword matching. Mark them read so the noise doesn't keep
+                # being pulled into the 500-entry window.
+                if is_blocked_publisher(link, fcfg["blocked_publishers"]):
+                    counts["entries_blocked_publisher"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                # Trusted-source allowlist: keep only articles from trusted
+                # publishers. Mark non-trusted entries read so they stop
+                # filling the unread window (safe — the allowlist is global,
+                # so no other feed_key would want them either).
+                if (
+                    allow["enabled"]
+                    and allow["patterns"]
+                    and not is_allowed_publisher(
+                        link, _entry_publisher(entry), allow["patterns"]
+                    )
+                ):
+                    counts["entries_not_allowlisted"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                title, summary = _entry_text(entry)
+                text = f"{title} {summary}"
+
+                # Drop noise: an exclude keyword present, or older than the
+                # feed's recency window.
+                if has_excluded_keyword(text, fcfg["exclude_keywords"]):
+                    counts["entries_excluded"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+                published = _entry_published(entry)
+                if is_stale(published, fcfg["recency_hours"]):
+                    counts["entries_stale"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                # Primary relevance: must match one of this feed's KeywordRules.
+                matched = match_entry_to_rules(text, rules)
+                if matched is None:
+                    # No rule match — leave unread; another feed_key's task may
+                    # match it on its own rules.
+                    continue
+                match_priority = matched.priority
+                match_group = matched.group_no
+
+                # Required-topic gate: when include keywords are set, the entry
+                # must ALSO contain at least one — drops off-topic news that a
+                # loose rule happened to catch (e.g. an NSCLC / heart-failure PR
+                # from a broad health newswire). Mark it read so the off-topic
+                # item stops filling the unread window.
+                if fcfg["include_keywords"] and not has_included_keyword(
+                    text, fcfg["include_keywords"]
+                ):
+                    counts["entries_excluded"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+                counts["entries_matched"] += 1
+
+                uh = url_hash(link)
+                if (
+                    db.query(RawDocument.id)
+                    .filter(RawDocument.url_hash == uh)
+                    .first()
+                ):
+                    counts["entries_duplicate"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                snippet = f"{title}\n\n{summary}" if summary and summary != title else title
+                raw_doc = RawDocument(
+                    url=link,
+                    url_hash=uh,
+                    extracted_text=snippet,
+                    fetched_at=datetime.now(timezone.utc),
+                    content_hash=content_hash(snippet),
+                    extraction_method=ExtractionMethod.rss,
+                    word_count=len(snippet.split()),
+                    extraction_status=ExtractionStatus.pending,
+                )
+                db.add(raw_doc)
+                db.flush()
+
+                article = Article(
+                    raw_doc_id=raw_doc.id,
+                    url=link,
+                    title=title,
+                    publisher=_entry_publisher(entry),
+                    published_at=published,
+                    scraped_at=datetime.now(timezone.utc),
+                    cleaned_text=snippet,
+                    feed_key=feed_key,
+                    keyword_priority=match_priority,
+                    keyword_group=match_group,
+                    status=ArticleStatus.processing,
+                )
+                db.add(article)
+                db.flush()
+
+                counts["new_raw_doc_ids"].append(str(raw_doc.id))
+                mark_read_ids.append(entry_id)
+
+            db.commit()
+
+        # Mark entries read in batches so a failure here doesn't leave the
+        # whole batch stuck (each successful chunk shrinks the next pull).
+        for chunk_start in range(0, len(mark_read_ids), 50):
+            chunk = mark_read_ids[chunk_start:chunk_start + 50]
+            human_pause()
+            try:
+                client.mark_read(chunk)
+                counts["entries_marked_read"] += len(chunk)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "FreshRSS mark_read failed for chunk of %d (%s)",
+                    len(chunk), exc,
+                )
+
+    # Priority-gated dispatch into the full-text fetcher. Skipping for "low"
+    # leaves the article in the DB with its RSS snippet — the UI renders it
+    # regardless.
+    for raw_doc_id in counts["new_raw_doc_ids"]:
+        with SessionLocal() as db:
+            article = db.execute(
+                select(Article).where(Article.raw_doc_id == raw_doc_id)
+            ).scalar_one_or_none()
+            priority = (article.keyword_priority if article else "") or "medium"
+        if priority == "high":
+            fetch_full_text.delay(raw_doc_id)
+        elif priority == "medium":
+            fetch_full_text.apply_async(
+                (raw_doc_id,),
+                countdown=random.randint(60, 600),
+                queue="crawl_low",
+            )
+        # "low" or unset → snippet-only, no fetch
+
+    # Stamp the fetch attempt so the UI's "Last fetch" stat advances every
+    # tick — even when no articles passed the gates this run.
+    with SessionLocal() as db:
+        record_fetch_attempt(db, feed_key)
+
+    logger.info(
+        "fetch_publisher_feed %s: seen=%s blocked=%s not_allowlisted=%s "
+        "excluded=%s stale=%s matched=%s dup=%s new=%s marked_read=%s",
+        feed_key,
+        counts["entries_seen"],
+        counts["entries_blocked_publisher"],
+        counts["entries_not_allowlisted"],
+        counts["entries_excluded"],
+        counts["entries_stale"],
+        counts["entries_matched"],
+        counts["entries_duplicate"],
+        len(counts["new_raw_doc_ids"]),
+        counts["entries_marked_read"],
+    )
+    return counts
