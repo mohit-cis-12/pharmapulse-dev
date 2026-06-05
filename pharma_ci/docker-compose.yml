@@ -26,7 +26,7 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -40,8 +40,8 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - minio_data:/data
     environment:
@@ -95,7 +95,8 @@ services:
     ports:
       # Localhost-only: the team reaches this through the Tailscale proxy
       # (`tailscale serve` → http://localhost:8000), never directly.
-      - "127.0.0.1:8000:8000"
+      # Host port is env-driven so staging can run alongside prod (staging=8001).
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     # Mount the host's TEMPLATES dir read-only so alert generation picks up
     # template edits live without a container rebuild. Path is the location
     # `app/alert_templates.py` reads from (env-overridable).
@@ -106,7 +107,7 @@ services:
       - ../TEMPLATES:/app/templates:ro
       - ../skills:/app/skills:ro
       - ../DOCS/files:/app/docs:ro
-      - ../dist:/app/web:ro
+      - ${WEB_DIST:-../dist}:/app/web:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -122,7 +123,7 @@ services:
     command: >
       celery -A workers.celery_app worker
       --loglevel=info
-      --concurrency=8
+      --concurrency=${CELERY_CONCURRENCY:-8}
       --queues=crawl,crawl_low,filter,enrich
     # The stealth browser (Chromium) crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"
@@ -159,7 +160,7 @@ services:
     restart: unless-stopped
     command: celery -A workers.celery_app flower --port=5555
     ports:
-      - "127.0.0.1:5555:5555"
+      - "127.0.0.1:${FLOWER_PORT:-5555}:5555"
     depends_on:
       redis:
         condition: service_healthy
@@ -176,7 +177,7 @@ services:
     image: freshrss/freshrss:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8081:80"
+      - "127.0.0.1:${FRESHRSS_PORT:-8081}:80"
     volumes:
       - freshrss_data:/var/www/FreshRSS/data
       - freshrss_extensions:/var/www/FreshRSS/extensions
