@@ -1,16 +1,16 @@
-# CI Scientists - PRODUCTION launcher (SAFE / non-destructive).
+# CI Scientists - PRODUCTION launcher (one click = everything up).
 #
-# This is the everyday "make sure production is up" button. It will NOT disrupt
-# the live service:
-#   * NO image rebuild and NO container recreate - 'docker compose up -d' is a
-#     no-op when the stack is already running (it only starts anything that is
-#     down).
-#   * It does NOT touch a running Cloudflare tunnel, so your public URL stays the
-#     same (restarting a quick tunnel would hand the client a new link).
-#   * It only builds the web app if dist/ is missing.
+# Click the desktop "CI Scientists - PRODUCTION" icon and this:
+#   1. starts Docker Desktop if it isn't running (e.g. after a reboot),
+#   2. ensures the backend stack is up  - NO rebuild, NO container recreate
+#      ('docker compose up -d' is a no-op when it's already running),
+#   3. health-checks the API on :8000,
+#   4. ensures the Cloudflare tunnel is up and prints the public URL -
+#      if a tunnel is already running it is LEFT ALONE so the URL doesn't change.
 #
-# For a deliberate full rebuild + fresh tunnel (a maintenance-window action),
-# use Start-Public-Server.ps1 instead.
+# It is safe to click anytime: it never rebuilds images, never recreates live
+# containers, and never restarts a running tunnel.
+# For a deliberate full rebuild (maintenance window) use Start-Public-Server.ps1.
 #
 # Run:  powershell -ExecutionPolicy Bypass -File .\Start-Production.ps1
 
@@ -20,21 +20,36 @@ Set-Location $root
 
 function Section($m) { Write-Host "`n=== $m ===" -ForegroundColor Cyan }
 
-# -- 1. Web build only if missing (do NOT rebuild a working prod needlessly) ---
+# -- 1. Make sure the Docker engine is running (off after a reboot) ------------
+Section "Checking Docker"
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "Docker engine not responding - starting Docker Desktop..." -ForegroundColor Yellow
+  $dd = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
+  if (Test-Path $dd) { Start-Process $dd } else { Write-Host "  Could not find Docker Desktop.exe - start Docker manually." -ForegroundColor Red }
+  Write-Host "  Waiting for Docker to be ready..." -NoNewline
+  for ($i = 0; $i -lt 90; $i++) {
+    Start-Sleep -Seconds 3; Write-Host '.' -NoNewline
+    docker info *> $null; if ($LASTEXITCODE -eq 0) { break }
+  }
+  Write-Host ""
+}
+if ($LASTEXITCODE -eq 0) { Write-Host "Docker is running." -ForegroundColor Green }
+else { Write-Host "Docker still not ready - open Docker Desktop, then re-run." -ForegroundColor Red; Read-Host "Press Enter to exit"; exit 1 }
+
+# -- 2. Web build only if missing (don't rebuild a working prod needlessly) ----
 if (-not (Test-Path (Join-Path $root 'dist\index.html'))) {
   Section "Building web app (dist/ is missing)"
   if (-not (Test-Path (Join-Path $root 'node_modules'))) { npm install }
   npm run build
-} else {
-  Write-Host "Web build present (dist/) - leaving it as-is." -ForegroundColor DarkGray
 }
 
-# -- 2. Ensure the stack is up - NO --build, NO --force-recreate ---------------
+# -- 3. Ensure the stack is up - NO --build, NO --force-recreate ---------------
 Section "Ensuring the backend is up (no rebuild, no recreate)"
 Push-Location (Join-Path $root 'pharma_ci')
 try { docker compose up -d } finally { Pop-Location }
 
-# -- 3. Health check -----------------------------------------------------------
+# -- 4. Health check -----------------------------------------------------------
 Write-Host "Waiting for the API on :8000..." -NoNewline
 $ok = $false
 for ($i = 0; $i -lt 40; $i++) {
@@ -46,20 +61,49 @@ for ($i = 0; $i -lt 40; $i++) {
 if ($ok) { Write-Host " healthy." -ForegroundColor Green }
 else { Write-Host " not responding yet - check 'cd pharma_ci; docker compose logs api'." -ForegroundColor Yellow }
 
-# -- 4. Public tunnel: confirm, but NEVER restart a running one ----------------
+# -- 5. Public tunnel: start it if down; NEVER restart a running one -----------
 Section "Public tunnel"
+$errLog = Join-Path $root 'cloudflared-quick.err.log'
+$outLog = Join-Path $root 'cloudflared-quick.out.log'
+$publicUrl = $null
 $cf = Get-Process cloudflared -ErrorAction SilentlyContinue
 if ($cf) {
-  Write-Host "Cloudflare tunnel already running (PID $($cf.Id -join ', '))." -ForegroundColor Green
-  Write-Host "Left untouched so the public URL stays stable." -ForegroundColor Green
+  Write-Host "Cloudflare tunnel already running (PID $($cf.Id -join ', ')) - left as-is so the URL stays the same." -ForegroundColor Green
+  if (Test-Path $errLog) {
+    $m = Select-String -Path $errLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -ErrorAction SilentlyContinue | Select-Object -Last 1
+    if ($m) { $publicUrl = $m.Matches[0].Value }
+  }
 } else {
-  Write-Host "No Cloudflare tunnel is running - the public URL is currently DOWN." -ForegroundColor Yellow
-  Write-Host "To start a tunnel (note: a quick tunnel creates a NEW public URL), run:" -ForegroundColor Yellow
-  Write-Host "  powershell -ExecutionPolicy Bypass -File .\Start-Public-Server.ps1" -ForegroundColor Yellow
+  $cfCmd = Get-Command cloudflared -ErrorAction SilentlyContinue
+  if (-not $cfCmd) {
+    Write-Host "cloudflared not found on PATH - cannot start the tunnel." -ForegroundColor Red
+  } else {
+    Write-Host "No tunnel running - starting a fresh quick tunnel..." -ForegroundColor Yellow
+    foreach ($f in @($outLog, $errLog)) { if (Test-Path $f) { Remove-Item $f -Force } }
+    Start-Process -FilePath $cfCmd.Source `
+      -ArgumentList @('tunnel', '--url', 'http://localhost:8000') `
+      -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
+    Write-Host "  Waiting for the public URL..." -NoNewline
+    for ($i = 0; $i -lt 30; $i++) {
+      Start-Sleep -Seconds 1; Write-Host '.' -NoNewline
+      foreach ($f in @($errLog, $outLog)) {
+        if (Test-Path $f) {
+          $m = Select-String -Path $f -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($m) { $publicUrl = $m.Matches[0].Value; break }
+        }
+      }
+      if ($publicUrl) { break }
+    }
+    Write-Host ""
+    if ($publicUrl) { Write-Host "  Started. (Quick tunnel - this is a NEW URL; it changes each restart.)" -ForegroundColor Yellow }
+    else { Write-Host "  Tunnel starting; URL not captured yet - check $errLog" -ForegroundColor Yellow }
+  }
 }
 
-Section "Done (PRODUCTION - safe start)"
+# -- Done ----------------------------------------------------------------------
+Section "Done - PRODUCTION is up"
 Write-Host "Local:   http://localhost:8000"
-Write-Host "Public:  unchanged if the tunnel was already up."
+if ($publicUrl) { Write-Host "Public:  $publicUrl" -ForegroundColor Green }
+else { Write-Host "Public:  (tunnel URL not detected - see cloudflared-quick.err.log)" -ForegroundColor Yellow }
 Write-Host ""
-Write-Host "Stop the backend? (rarely needed) cd pharma_ci ; docker compose stop   <- 'stop', never 'down -v'" -ForegroundColor DarkGray
+Write-Host "You can close this window - the backend and tunnel keep running in the background." -ForegroundColor DarkGray
