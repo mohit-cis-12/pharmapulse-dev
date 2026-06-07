@@ -872,24 +872,50 @@ Legend: [ ] open · FREE = no new paid service · $$ = needs a paid dependency.
 Build order ≈ A → C(core) → B → D → E → F → G → H → I, but pull by value.
 
 --- Phase A — FINISH TIER-2 INTELLIGENCE (close the analyst loop) ---
-[ ] 1.  "So What?" synthesis generator (app/synthesis.py, reuses app.rag): KEY
+[x] 1.  "So What?" synthesis generator (app/synthesis.py, reuses app.rag): KEY
         DEVELOPMENTS → IMPLICATIONS FOR US → RECOMMENDED ACTIONS, every claim cited. FREE
-[ ] 2.  POST /synthesis + GET /entities/{type}/{name}/synthesis. FREE
-[ ] 3.  "So What?" brief panel in Intelligence tab + reused on entity pages. FREE
-[ ] 4.  Grounding regression: Novo battlecard never lists Akero efruxifermin/SYNCHRONY. FREE
-[ ] 5.  "My Assets" watchlist that synthesis/implications are written relative to. FREE
-[ ] 6.  Entity resolution/merge — unify "Madrigal" vs "Madrigal Pharmaceuticals, Inc." FREE
-[ ] 7.  Asset/molecule profile pages (trials + label + competitive set + catalysts + card). FREE
-[ ] 8.  MoA crowding view — assets grouped by mechanism to see whitespace. FREE
-[ ] 9.  Deal & licensing tracker — structured M&A/partnership view with terms. FREE
-[ ] 10. Trial-status-history table + snapshot diffing for true status-change signals. FREE
-[ ] 11. Per-user tokenised .ics subscribe URL (calendars auto-refresh, not just download). FREE
-[ ] 12. Weekly "what changed / what's coming" digest wired into Workflows. FREE
-[ ] 13. Landscape + catalyst coverage for every configured therapy area (needs #14). FREE
+[x] 2.  POST /synthesis + GET /entities/{type}/{name}/synthesis. FREE
+[x] 3.  "So What?" brief panel in Intelligence tab + reused on entity pages. FREE
+[x] 4.  Grounding regression: Novo battlecard never lists Akero efruxifermin/SYNCHRONY. FREE
+        (Root cause was a MISLABELED corpus file — DOCS/files/Novo_Nordisk.md held
+        Akero's efruxifermin/SYNCHRONY; refiled as Akero_Therapeutics.md. Plus
+        battlecard rival-list prompt + deterministic rival-asset scrub. Test:
+        tests/synthesis-test.mjs.)
+[x] 5.  "My Assets" watchlist that synthesis/implications are written relative to. FREE
+        (Reuses the watchlists table — products = asset names; GET/PUT /me/assets;
+        synthesis defaults my_assets to the caller's saved list. tests/my-assets-test.mjs.)
+[x] 6.  Entity resolution/merge — unify "Madrigal" vs "Madrigal Pharmaceuticals, Inc." FREE
+        (POST /entities/{type}/merge: records alias + re-points article_entities;
+        admin "Merge / resolve" panel on entity detail. tests/entity-merge-test.mjs.)
+[x] 7.  Asset/molecule profile pages (trials + label + competitive set + catalysts + card). FREE
+        (GET /entities/{type}/{name}/asset-profile joins landscape_trials + catalysts +
+        same-MoA rivals; "Asset profile" panel on molecule/product pages. tests/asset-profile-test.mjs.)
+[x] 8.  MoA crowding view — assets grouped by mechanism to see whitespace. FREE
+        (Frontend-only: "Mechanism crowding" card in the Landscape view groups assets
+        by MoA, flags sparse rows as whitespace. tests/moa-crowding-test.mjs.)
+[x] 9.  Deal & licensing tracker — structured M&A/partnership view with terms. FREE
+        (GET /deals: event_type=ma_licensing OR deal-keyword match; "Deals" sub-tab in
+        Intelligence. tests/deals-test.mjs.)
+[x] 10. Trial-status-history table + snapshot diffing for true status-change signals. FREE
+        (trial_status_history table; sync records on first-seen/status-change;
+        GET /landscape/trial-history/{nct} + /landscape/status-changes; History column
+        on the asset profile. tests/trial-history-test.mjs.)
+[x] 11. Per-user tokenised .ics subscribe URL (calendars auto-refresh, not just download). FREE
+        (Signed calendar token (security.py) → auth-free GET /catalysts/subscribe/{token}/calendar.ics;
+        "Subscribe URL" button in Catalysts. tests/ics-subscribe-test.mjs.)
+[x] 12. Weekly "what changed / what's coming" digest wired into Workflows. FREE
+        (Workflow action='intel_digest' builds from signals + catalysts; content-type
+        selector in the workflow form. tests/intel-digest-test.mjs.)
+[x] 13. Landscape + catalyst coverage for every configured therapy area (needs #14). FREE
+        (Intelligence indication filter is now driven by the TA registry — adding a TA
+        adds its filter button + landscape/catalyst/signal coverage. tests/ta-filter-test.mjs.)
 
 --- Phase B — COVERAGE & INGESTION DEPTH ---
-[ ] 14. Configurable therapeutic areas — de-hardcode MASH/AUD/ALD; admin CRUD of
+[x] 14. Configurable therapeutic areas — de-hardcode MASH/AUD/ALD; admin CRUD of
         feeds/keywords/groups/CT.gov queries/MoA map from the UI. FREE  ★ biggest unlock
+        (Slice shipped: therapy_areas registry table + admin CRUD (/therapy-areas) +
+        admin "Manage areas" panel; landscape sync reads CT.gov queries from it. Feeds/
+        keywords/MoA-map de-hardcoding still TODO. tests/therapy-areas-test.mjs.)
 [ ] 15. EMA ingestion (medicines, referrals, news). FREE
 [ ] 16. WHO ICTRP trial registry ingestion. FREE
 [ ] 17. MHRA + Health Canada + PMDA regulatory feeds. FREE
@@ -925,7 +951,9 @@ Build order ≈ A → C(core) → B → D → E → F → G → H → I, but pul
 [ ] 45. Confidence calibration + enforce "insufficient signal" everywhere. FREE
 [ ] 46. Semantic-dedup tuning + duplicate-cluster review UI. FREE
 [ ] 47. Expand key-facts schema (endpoints, $ terms, dates). FREE
-[ ] 48. Hallucination/grounding regression suite across all generators. FREE
+[x] 48. Hallucination/grounding regression suite across all generators. FREE
+        (tests/grounding-suite-test.mjs: battlecard + entity synthesis never leak Akero's
+        efruxifermin/SYNCHRONY; empty-scope synthesis returns "Insufficient signal".)
 [ ] 49. Feedback→eval harvest UI (reviewer corrections become eval rows). FREE
 [ ] 50. Premium biomedical embeddings (Voyage-3) option. $$
 [ ] 51. Unsupervised theme/topic clustering of the corpus. FREE
@@ -937,44 +965,73 @@ Build order ≈ A → C(core) → B → D → E → F → G → H → I, but pul
 [ ] 55. Competition-Group-scoped workflows (reuse article_group_nos). FREE
 [ ] 56. Slack interactive — approve/reject an alert from Slack. FREE
 [ ] 57. Microsoft Teams connector. FREE
-[ ] 58. Comments + @mentions + assignments on articles & review queue. FREE
-[ ] 59. Tags / saved collections ("decks") + shareable read-only links. FREE
+[~] 58. Comments + @mentions + assignments on articles & review queue. FREE
+        (Comments shipped: article_comments table + GET/POST /articles/{id}/comments +
+        comments panel on the article page. @mention->assignee parsing + GET /me/assignments shipped (D58b).
+        tests/comments-test.mjs.)
+[x] 59. Tags / saved collections ("decks") + shareable read-only links. FREE
+        (collections + collection_items tables; /collections CRUD + add items; public
+        GET /collections/shared/{token} (no auth); Collections mode in Competitors.
+        tests/collections-test.mjs.)
 [ ] 60. Board-ready report builder — scheduled PDF/PPTX competitive report. FREE
 [ ] 61. Finish per-recipient personalised (watchlist-scoped) digests. FREE
 [ ] 62. Alert escalation rules + review SLA tracking. FREE
 [ ] 63. Recipient-group management UI. FREE
 [ ] 64. Hosted transactional email at scale (SES/SendGrid, dedicated IP, SPF/DKIM/DMARC). $$
 [ ] 65. Digest builder UI (drag sections, live preview). FREE
-[ ] 66. "Send me this as a brief" one-click from any entity/landscape view. FREE
+[x] 66. "Send me this as a brief" one-click from any entity/landscape view. FREE
+        ("Brief this view" button on the Landscape synthesizes the indication inline
+        (entity pages already have So What?). tests/brief-view-test.mjs.)
 [ ] 67. WhatsApp / Telegram delivery channel. $$
 
 --- Phase E — DASHBOARD & UX ---
 [ ] 68. Mobile/responsive polish (Android-first reader + tables). FREE
 [ ] 69. Onboarding tour + empty states + in-app help. FREE
-[ ] 70. Dark mode. FREE
+[x] 70. Dark mode. FREE
+        (Persisted .dark class on <html> + CSS overrides in index.css; sun/moon toggle
+        in TopNav. tests/dark-mode-test.mjs.)
 [ ] 71. Saved views / customisable dashboard layout. FREE
-[ ] 72. Bulk actions in review queue. FREE
-[ ] 73. Keyboard shortcuts across the app. FREE
+[x] 72. Bulk actions in review queue. FREE
+        (Checkboxes + bulk Approve/Reject bar in the review queue. tests/bulk-review-test.mjs.)
+[x] 73. Keyboard shortcuts across the app. FREE
+        (Global handler: "g"+letter jumps between apps, "?" help overlay; KeyboardShortcuts
+        in App.tsx. tests/keyboard-test.mjs.)
 [ ] 74. Accessibility (a11y) pass. FREE
 [ ] 75. Article reader improvements (entity highlight, jump-to-evidence). FREE
 [ ] 76. Write filter-stage logs so the Audit-trail viewer shows real filter decisions. FREE
 [ ] 77. Semantic mode in the ⌘K command palette. FREE
-[ ] 78. "Explain this number" audit popover wherever a metric shows. FREE
-[ ] 79. Density/compact mode for power users. FREE
+[x] 78. "Explain this number" audit popover wherever a metric shows. FREE
+        (ExplainPopover on the coverage-quality metrics. tests/insights-intel-test.mjs.)
+[x] 79. Density/compact mode for power users. FREE
+        (Persisted .compact class + CSS overrides; toggle in TopNav. tests/compact-test.mjs.)
 [ ] 80. CI Scientists brand-system polish (tokens, logo usage, print styles). FREE
 
 --- Phase F — AGENTIC & ADVANCED INTELLIGENCE (the frontier, H3) ---
 [ ] 81. Ask-anything CI agent w/ tool use (landscape/catalysts/signals/corpus/synthesis). FREE
-[ ] 82. Autonomous morning-brief narrative (agent writes the "what changed & why"). FREE
+[x] 82. Autonomous morning-brief narrative (agent writes the "what changed & why"). FREE
+        (GET /me/brief/narrative LLM-writes what-changed-&-why from signals+catalysts+high
+        news (grounded-or-silent on a quiet window); "The brief" card on the Morning Brief.
+        tests/brief-narrative-test.mjs.)
 [ ] 83. Proactive escalation agent — decides what merits a leadership alert, drafts it. FREE
-[ ] 84. Battlecard auto-refresh when a new signal hits the subject. FREE
+[x] 84. Battlecard auto-refresh when a new signal hits the subject. FREE
+        (GET /entities/{type}/{name}/latest-signal; entity page shows the latest signal +
+        a refresh-battlecard prompt when a signal is newer than the card. tests/latest-signal-test.mjs.)
 [ ] 85. Scenario analysis ("if Lilly orforglipron is approved → impact on our asset"). FREE
-[ ] 86. Pipeline gap / whitespace analysis vs "my assets". FREE
-[ ] 87. KOL / investigator intelligence (CT.gov PIs + publications + influence map). FREE
+[x] 86. Pipeline gap / whitespace analysis vs "my assets". FREE
+        (GET /landscape/whitespace groups MoAs vs My Assets — you_compete / crowded /
+        whitespace; panel in the Landscape view. tests/whitespace-test.mjs.)
+[x] 87. KOL / investigator intelligence (CT.gov PIs + publications + influence map). FREE
+        (CT.gov overallOfficials captured on sync → trial_investigators; GET
+        /landscape/investigators ranks PIs by trial count; "Key investigators" panel.
+        Publications/influence-map still TODO. tests/kol-test.mjs.)
 [ ] 88. Patent-cliff / LOE timeline per asset. FREE
-[ ] 89. Auto-built cross-asset comparison tables on demand. FREE
+[x] 89. Auto-built cross-asset comparison tables on demand. FREE
+        (GET /landscape/compare?assets=… ; "Compare assets" panel in the Landscape view.
+        tests/compare-test.mjs.)
 [ ] 90. Coverage sentiment/tone analysis. FREE
-[ ] 91. "Trending mechanisms" + emerging-target detection. FREE
+[x] 91. "Trending mechanisms" + emerging-target detection. FREE
+        (GET /landscape/trending ranks MoAs by recent trial momentum, flags emerging;
+        "Trending mechanisms" panel in the Landscape view. tests/trending-test.mjs.)
 [ ] 92. Win/loss & positioning memory generalised from the Debrief Intel Log. FREE
 [ ] 93. Living "themes" pages from auto-tagging + clustering. FREE
 [ ] 94. Agent eval harness (task-level correctness of agent answers). FREE
@@ -986,7 +1043,10 @@ Build order ≈ A → C(core) → B → D → E → F → G → H → I, but pul
 [ ] 98.  Observability — Sentry (errors) + Prometheus/Grafana (metrics), self-hosted. FREE
 [ ] 99.  Google OAuth / SSO login (uses user's Google creds; no $$). FREE
 [ ] 100. TOTP 2FA (stdlib, additive, off by default). FREE
-[ ] 101. Admin action audit log (who changed what). FREE
+[x] 101. Admin action audit log (who changed what). FREE
+        (admin_audit_log table + app.audit.record helper wired into therapy-area
+        create/delete + entity merge; GET /admin/audit-log; audit panel in Admin.
+        tests/audit-log-test.mjs.)
 [ ] 102. Automated backups + periodic restore drill. FREE
 [ ] 103. Alembic migration discipline — convert create-scripts to versioned migrations. FREE
 [ ] 104. API rate-limiting + dependency/CVE scanning + secret rotation. FREE
@@ -1006,8 +1066,12 @@ Build order ≈ A → C(core) → B → D → E → F → G → H → I, but pul
 --- Phase H — DATA PLATFORM & ANALYTICS ---
 [ ] 117. Metrics warehouse — historical SoV, pipeline movement, catalyst hit-rate. FREE
 [ ] 118. Insights v2 — trends, momentum, share shifts over time. FREE
-[ ] 119. Competitive momentum scoring per company/asset. FREE
-[ ] 120. Live coverage-quality metrics (dedup rate, precision/recall). FREE
+[x] 119. Competitive momentum scoring per company/asset. FREE
+         (GET /analytics/momentum: coverage velocity recent-vs-older half; rising/cooling
+         panel in Competitors > Insights. tests/insights-intel-test.mjs.)
+[x] 120. Live coverage-quality metrics (dedup rate, precision/recall). FREE
+         (GET /analytics/coverage-quality: dedup/enrichment/filter rates; Coverage-quality
+         panel in Insights. tests/insights-intel-test.mjs.)
 [ ] 121. Self-serve pivot exploration over the intelligence DB. FREE
 [ ] 122. Data export / portability (CSV/Parquet + API). FREE
 [ ] 123. Point-in-time snapshots — landscape "as of date X". FREE

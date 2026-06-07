@@ -1,0 +1,3 @@
+deals(MASH)=1 keysOk=true withImplications=0
+shot deals-ui-01
+RESULT: api=true card=true indTag=true impl=true => PASS

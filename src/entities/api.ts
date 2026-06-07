@@ -1,5 +1,5 @@
 // Entities / competitor-intelligence API client.
-import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, notifyAuthExpired } from '../pipeline/api';
 
 export interface EntityListItem {
   entity_type: string;
@@ -54,7 +54,7 @@ export interface FollowItem {
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}${path}`, {
+    res = await fetchWithRetry(`${getApiBase()}${path}`, {
       ...init,
       headers: authHeaders(init?.headers),
     });
@@ -75,9 +75,15 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function listEntities(type: string, q = '', limit = 60): Promise<EntityListItem[]> {
+export function listEntities(
+  type: string,
+  q = '',
+  limit = 60,
+  includeNoncommercial = false,
+): Promise<EntityListItem[]> {
   const params = new URLSearchParams({ type, limit: String(limit) });
   if (q.trim()) params.set('q', q.trim());
+  if (includeNoncommercial) params.set('include_noncommercial', 'true');
   return req<EntityListItem[]>(`/entities?${params.toString()}`);
 }
 
@@ -121,6 +127,57 @@ export function generateBattlecard(type: string, name: string): Promise<Battleca
   });
 }
 
+export interface MergeResult {
+  from: string;
+  into: string;
+  entity_type: string;
+  merged_articles: number;
+  alias_created: boolean;
+}
+
+/** Merge one entity variant into another canonical name (admin). */
+export function mergeEntities(type: string, fromValue: string, intoValue: string): Promise<MergeResult> {
+  return req<MergeResult>(`/entities/${type}/merge`, {
+    method: 'POST',
+    body: JSON.stringify({ from_value: fromValue, into_value: intoValue }),
+  });
+}
+
+export interface TrialStatusSnapshot { status: string | null; recorded_at: string | null; }
+export interface AssetTrial {
+  nct_id: string;
+  phase: string | null;
+  phase_rank: number | null;
+  status: string | null;
+  sponsor: string | null;
+  indication: string | null;
+  primary_completion_date: string | null;
+  url: string | null;
+  status_history: TrialStatusSnapshot[];
+}
+export interface AssetCatalyst {
+  event_date: string | null;
+  date_precision: string;
+  catalyst_type: string;
+  title: string;
+  url: string | null;
+}
+export interface AssetCompetitor { asset: string; phase_rank: number | null; sponsor: string | null; }
+export interface AssetProfile {
+  asset: string;
+  entity_type: string;
+  moa_class: string | null;
+  developers: string[];
+  trial_count: number;
+  trials: AssetTrial[];
+  catalysts: AssetCatalyst[];
+  competitive_set: AssetCompetitor[];
+}
+
+export function assetProfile(type: string, name: string): Promise<AssetProfile> {
+  return req<AssetProfile>(`/entities/${type}/${encodeURIComponent(name)}/asset-profile`);
+}
+
 export interface LabelCount { label: string; count: number; }
 export interface CompetitiveAnalytics {
   range_days: number;
@@ -132,6 +189,43 @@ export interface CompetitiveAnalytics {
 
 export function competitiveAnalytics(days = 90): Promise<CompetitiveAnalytics> {
   return req<CompetitiveAnalytics>(`/analytics/competitive?days=${days}`);
+}
+
+// ── Momentum (H119) + coverage quality (H120) + latest signal (F84) ─────────────
+export interface MomentumRow { name: string; recent: number; older: number; total: number; momentum: number; }
+export interface Momentum { days: number; rising: MomentumRow[]; falling: MomentumRow[]; }
+export function competitiveMomentum(days = 180): Promise<Momentum> {
+  return req<Momentum>(`/analytics/momentum?days=${days}`);
+}
+export interface CoverageQuality {
+  total_articles: number; duplicates: number; dedup_rate: number;
+  enriched: number; enrichment_rate: number; high_priority: number;
+  filtered_out: number; filter_rate: number;
+}
+export function coverageQuality(): Promise<CoverageQuality> {
+  return req<CoverageQuality>('/analytics/coverage-quality');
+}
+export interface LatestSignal {
+  entity_type: string; name: string; signal_count: number;
+  latest_signal_at: string | null; latest_title: string | null; latest_type: string | null;
+}
+export function latestSignal(type: string, name: string): Promise<LatestSignal> {
+  return req<LatestSignal>(`/entities/${type}/${encodeURIComponent(name)}/latest-signal`);
+}
+
+// ── Collections / decks (D59) ───────────────────────────────────────────────────
+export interface Collection { id: string; name: string; share_token: string; item_count: number; created_at: string | null; }
+export interface CollectionItem { article_id: string; title: string | null; url: string | null; added_at: string | null; }
+export interface CollectionDetail extends Collection { items: CollectionItem[]; }
+
+export function listCollections(): Promise<Collection[]> { return req<Collection[]>('/collections'); }
+export function createCollection(name: string): Promise<Collection> {
+  return req<Collection>('/collections', { method: 'POST', body: JSON.stringify({ name }) });
+}
+export function getCollection(id: string): Promise<CollectionDetail> { return req<CollectionDetail>(`/collections/${id}`); }
+export function deleteCollection(id: string): Promise<{ ok: boolean }> { return req(`/collections/${id}`, { method: 'DELETE' }); }
+export function addToCollection(id: string, body: { article_id: string; title?: string; url?: string }): Promise<CollectionItem> {
+  return req<CollectionItem>(`/collections/${id}/items`, { method: 'POST', body: JSON.stringify(body) });
 }
 
 // ── Saved searches ────────────────────────────────────────────────────────────

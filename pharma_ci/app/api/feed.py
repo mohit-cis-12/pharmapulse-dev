@@ -6,6 +6,8 @@ the Home screen and the per-feed news list.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -14,6 +16,7 @@ from app.database import get_db
 from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
+from app.models.feed_view import FeedMute, FeedView
 from app.models.source import Source
 from app.schemas.feed import (
     FeedHome,
@@ -24,6 +27,92 @@ from app.schemas.feed import (
 )
 
 router = APIRouter(prefix="/feed", tags=["feed"])
+
+# The feed sorts and dates on this: the true development date, falling back to
+# publish then scrape time. Sort key == display key, which is what kills the
+# "backdated / out-of-order" symptom.
+_EVENT_DATE = func.coalesce(Article.event_date, Article.published_at, Article.scraped_at)
+
+
+def resolve_view(db: Session, feed_key: str, view_id: str | None) -> tuple[FeedView | None, dict]:
+    """Return (view, criteria) for a feed — the requested view, else the default.
+
+    A missing/blank view_id resolves to the feed's default view; if no views
+    exist at all (fresh DB before seed), criteria is empty (= show everything).
+    """
+    view: FeedView | None = None
+    if view_id:
+        view = db.execute(
+            select(FeedView).where(
+                FeedView.id == view_id, FeedView.feed_key == feed_key
+            )
+        ).scalar_one_or_none()
+    if view is None:
+        view = db.execute(
+            select(FeedView)
+            .where(FeedView.feed_key == feed_key, FeedView.is_default.is_(True))
+            .order_by(FeedView.position.asc())
+        ).scalars().first()
+    return view, (view.criteria if view and view.criteria else {})
+
+
+def _criteria_conditions(criteria: dict) -> list:
+    """Translate a view's criteria doc into SQLAlchemy WHERE conditions."""
+    conds: list = []
+    if not criteria:
+        return conds
+    cts = criteria.get("content_types")
+    if cts:
+        conds.append(Article.content_type.in_(cts))
+    ets = criteria.get("event_types")
+    if ets:
+        conds.append(ArticleAIAnalysis.event_type.in_(ets))
+    tiers = criteria.get("source_tiers")
+    if tiers:
+        conds.append(Article.source_tier.in_(tiers))
+    prios = criteria.get("priority")
+    if prios:
+        conds.append(ArticleAIAnalysis.priority.in_(prios))
+    min_mat = criteria.get("min_materiality")
+    if min_mat:
+        conds.append(func.coalesce(ArticleAIAnalysis.materiality, 0) >= int(min_mat))
+    if criteria.get("exclude_mention_only"):
+        # null and true pass; only an explicit False (mention-only) is dropped.
+        conds.append(ArticleAIAnalysis.subject_match.isnot(False))
+    if criteria.get("hide_undated"):
+        conds.append(Article.published_at.isnot(None))
+    rec = criteria.get("recency_hours")
+    if rec:
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=int(rec))
+        conds.append(_EVENT_DATE >= cutoff)
+    return conds
+
+
+def _mute_conditions(db: Session, feed_key: str) -> list:
+    """WHERE conditions implementing the muted shelf for a feed."""
+    mutes = db.execute(
+        select(FeedMute.target_kind, FeedMute.target_value).where(
+            FeedMute.feed_key == feed_key
+        )
+    ).all()
+    conds: list = []
+    article_ids = [v for k, v in mutes if k == "article"]
+    event_types = [v for k, v in mutes if k == "event_type"]
+    sources = [v for k, v in mutes if k == "source"]
+    if article_ids:
+        conds.append(~Article.id.in_(article_ids))
+    if event_types:
+        conds.append(
+            or_(
+                ArticleAIAnalysis.event_type.is_(None),
+                ~ArticleAIAnalysis.event_type.in_(event_types),
+            )
+        )
+    if sources:
+        conds.append(
+            or_(Article.publisher.is_(None), ~Article.publisher.in_(sources))
+        )
+    return conds
 
 # Indication feeds shown on the Home screen. Keeping this here (vs the DB)
 # until user-created feeds land — see the build plan.
@@ -64,6 +153,8 @@ def _row_to_item(
     # publisher captured from the RSS <source> tag so the UI's "Posted on …"
     # line still works.
     display_source = source_name or article.publisher
+    # The "so-what": prefer the explicit competitive read, then business impact.
+    so_what = analysis.competitive_implications or analysis.business_impact
     return FeedNewsItem(
         article_id=article.id,
         title=article.title,
@@ -80,6 +171,12 @@ def _row_to_item(
         url=article.canonical_url or article.url,
         published_at=article.published_at,
         scraped_at=article.scraped_at,
+        event_date=article.event_date or article.published_at or article.scraped_at,
+        content_type=article.content_type,
+        source_tier=article.source_tier,
+        materiality=analysis.materiality,
+        so_what=so_what,
+        subject_match=analysis.subject_match,
         is_alert=is_alert,
         duplicates=duplicates or [],
     )
@@ -126,10 +223,17 @@ def _feed_rows(
     search: str | None = None,
     priority: Priority | None = None,
     event_type: str | None = None,
+    criteria: dict | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[int, list[FeedNewsItem]]:
-    """Return (total, items) of enriched articles for one indication feed."""
+    """Return (total, items) of enriched articles for one indication feed.
+
+    ``criteria`` is the active view's tick-criteria doc (content types, event
+    types, source tiers, priority, min materiality, recency, hide-undated,
+    exclude-mention-only). Combined with the muted shelf, it decides what shows;
+    rows are ordered newest-first by the true event date.
+    """
     # The keyword-rule pipeline tags each article with its feed_key on fetch,
     # so we filter on that instead of the LLM's indications guess.
     # filtered_out = relevance-gated; duplicate = a semantic-dedup copy of an
@@ -151,6 +255,9 @@ def _feed_rows(
         conditions.append(ArticleAIAnalysis.priority == priority)
     if event_type:
         conditions.append(ArticleAIAnalysis.event_type == event_type)
+    # Active view's tick-criteria + the muted shelf.
+    conditions.extend(_criteria_conditions(criteria or {}))
+    conditions.extend(_mute_conditions(db, indication))
 
     total = db.execute(
         select(func.count())
@@ -164,7 +271,7 @@ def _feed_rows(
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .outerjoin(Source, Source.id == Article.source_id)
         .where(*conditions)
-        .order_by(Article.scraped_at.desc().nullslast())
+        .order_by(_EVENT_DATE.desc().nullslast())
         .limit(limit)
         .offset(offset)
     ).all()
@@ -182,7 +289,8 @@ def feed_home(db: Session = Depends(get_db)) -> FeedHome:
     """Home screen — one card per indication feed with its latest items."""
     feeds: list[FeedSummary] = []
     for indication, (label, description) in INDICATION_FEEDS.items():
-        total, items = _feed_rows(db, indication, limit=4)
+        _view, criteria = resolve_view(db, indication, None)
+        total, items = _feed_rows(db, indication, criteria=criteria, limit=4)
         alert_count = sum(1 for it in items if it.is_alert)
         # alert_count over the whole feed, not just the preview slice:
         alert_total = db.execute(
@@ -211,17 +319,19 @@ def feed_detail(
     search: str | None = Query(default=None),
     priority: Priority | None = Query(default=None),
     event_type: str | None = Query(default=None),
+    view: str | None = Query(default=None, description="FeedView id; default if omitted"),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> FeedNewsList:
-    """Full paginated news list for one indication feed."""
+    """Full paginated news list for one indication feed, through the active view."""
     key = indication.upper()
     if key not in INDICATION_FEEDS:
         raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
     label, description = INDICATION_FEEDS[key]
+    _view, criteria = resolve_view(db, key, view)
     total, items = _feed_rows(
-        db, key, search=search, priority=priority,
-        event_type=event_type, limit=limit, offset=offset,
+        db, key, search=search, priority=priority, event_type=event_type,
+        criteria=criteria, limit=limit, offset=offset,
     )
     return FeedNewsList(
         indication=key,

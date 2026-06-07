@@ -1,0 +1,7 @@
+priors table rows=18 transitions=4
+MASH P3: est=0.5902 next=0.578 loa=0.5237 ta=METABOLIC obs_n=199 cite=true
+Phase-1 LOA — oncology=0.0527 vs MASH=0.1173
+UI estimate visible=true text="59.0%" observed=true
+shot priors-01
+shot priors-02-phase1
+RESULT: rows=18 struct=true taCond=true estVisible=true => PASS

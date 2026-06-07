@@ -1,0 +1,256 @@
+"""Feed views (saved lenses) + the muted shelf — the Coverage console's backend.
+
+A view is a named tick-criteria doc over one feed (shared, v1). The muted shelf
+is a non-destructive, audited list of suppressions. Read endpoints are open (like
+the rest of /feed); mutations capture the acting user for the audit trail.
+"""
+from __future__ import annotations
+
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import get_current_user
+from app.materiality import EVENT_WEIGHT
+from app.models.feed_view import FeedMute, FeedView
+from app.models.user import User
+
+router = APIRouter(prefix="/feed", tags=["feed-views"])
+
+_FEEDS = {"MASH", "AUD", "ALD"}
+
+
+# ----------------------------- schemas -------------------------------------
+class ViewOut(BaseModel):
+    id: uuid.UUID
+    feed_key: str
+    name: str
+    is_default: bool
+    is_system: bool
+    position: int
+    criteria: dict
+
+
+class ViewCreate(BaseModel):
+    name: str
+    criteria: dict = {}
+    is_default: bool = False
+
+
+class ViewUpdate(BaseModel):
+    name: str | None = None
+    criteria: dict | None = None
+    is_default: bool | None = None
+
+
+class MuteOut(BaseModel):
+    id: uuid.UUID
+    feed_key: str
+    target_kind: str
+    target_value: str
+    reason: str | None = None
+    created_by: str | None = None
+
+
+class MuteCreate(BaseModel):
+    target_kind: str  # article | source | event_type | entity
+    target_value: str
+    reason: str | None = None
+
+
+def _key(indication: str) -> str:
+    k = indication.upper()
+    if k not in _FEEDS:
+        raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
+    return k
+
+
+# ------------------------------ views --------------------------------------
+@router.get("/{indication}/views", response_model=list[ViewOut])
+def list_views(indication: str, db: Session = Depends(get_db)) -> list[ViewOut]:
+    key = _key(indication)
+    rows = db.execute(
+        select(FeedView)
+        .where(FeedView.feed_key == key)
+        .order_by(FeedView.position.asc(), FeedView.created_at.asc())
+    ).scalars().all()
+    return [ViewOut(**_view_dict(v)) for v in rows]
+
+
+@router.post("/{indication}/views", response_model=ViewOut)
+def create_view(
+    indication: str,
+    body: ViewCreate,
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
+) -> ViewOut:
+    key = _key(indication)
+    if body.is_default:
+        _clear_default(db, key)
+    maxpos = db.execute(
+        select(FeedView.position)
+        .where(FeedView.feed_key == key)
+        .order_by(FeedView.position.desc())
+    ).scalars().first()
+    v = FeedView(
+        feed_key=key,
+        name=body.name.strip() or "Untitled view",
+        criteria=body.criteria or {},
+        is_default=body.is_default,
+        is_system=False,
+        position=(maxpos or 0) + 1,
+    )
+    db.add(v)
+    db.commit()
+    db.refresh(v)
+    return ViewOut(**_view_dict(v))
+
+
+@router.put("/{indication}/views/{view_id}", response_model=ViewOut)
+def update_view(
+    indication: str,
+    view_id: uuid.UUID,
+    body: ViewUpdate,
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
+) -> ViewOut:
+    key = _key(indication)
+    v = db.get(FeedView, view_id)
+    if v is None or v.feed_key != key:
+        raise HTTPException(status_code=404, detail="View not found")
+    if body.name is not None:
+        v.name = body.name.strip() or v.name
+    if body.criteria is not None:
+        v.criteria = body.criteria
+    if body.is_default is not None and body.is_default and not v.is_default:
+        _clear_default(db, key)
+        v.is_default = True
+    db.commit()
+    db.refresh(v)
+    return ViewOut(**_view_dict(v))
+
+
+@router.delete("/{indication}/views/{view_id}")
+def delete_view(
+    indication: str,
+    view_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
+) -> dict:
+    key = _key(indication)
+    v = db.get(FeedView, view_id)
+    if v is None or v.feed_key != key:
+        raise HTTPException(status_code=404, detail="View not found")
+    if v.is_system:
+        raise HTTPException(status_code=400, detail="System views cannot be deleted")
+    db.delete(v)
+    db.commit()
+    return {"deleted": str(view_id)}
+
+
+# ------------------------- criteria options --------------------------------
+@router.get("/{indication}/criteria-options")
+def criteria_options(indication: str, db: Session = Depends(get_db)) -> dict:
+    """Catalogue the toggle options the Coverage console renders."""
+    _key(indication)
+    return {
+        "content_types": [
+            {"value": "news", "label": "News / press"},
+            {"value": "trial_update", "label": "Clinical-trial updates"},
+            {"value": "filing", "label": "Regulatory filings"},
+            {"value": "conference", "label": "Conference / IR"},
+        ],
+        "event_types": sorted(EVENT_WEIGHT.keys()),
+        "source_tiers": [
+            {"value": 1, "label": "Tier 1 — primary"},
+            {"value": 2, "label": "Tier 2 — trade press"},
+            {"value": 3, "label": "Tier 3 — aggregator"},
+        ],
+        "priorities": ["high", "medium", "low"],
+    }
+
+
+# ------------------------------ mutes --------------------------------------
+@router.get("/{indication}/muted", response_model=list[MuteOut])
+def list_mutes(indication: str, db: Session = Depends(get_db)) -> list[MuteOut]:
+    key = _key(indication)
+    rows = db.execute(
+        select(FeedMute)
+        .where(FeedMute.feed_key == key)
+        .order_by(FeedMute.created_at.desc())
+    ).scalars().all()
+    return [
+        MuteOut(
+            id=m.id, feed_key=m.feed_key, target_kind=m.target_kind,
+            target_value=m.target_value, reason=m.reason, created_by=m.created_by,
+        )
+        for m in rows
+    ]
+
+
+@router.post("/{indication}/mute", response_model=MuteOut)
+def create_mute(
+    indication: str,
+    body: MuteCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MuteOut:
+    key = _key(indication)
+    if body.target_kind not in {"article", "source", "event_type", "entity"}:
+        raise HTTPException(status_code=400, detail="Bad target_kind")
+    m = FeedMute(
+        feed_key=key,
+        target_kind=body.target_kind,
+        target_value=body.target_value,
+        reason=body.reason,
+        created_by=getattr(user, "email", None),
+    )
+    db.add(m)
+    db.commit()
+    db.refresh(m)
+    return MuteOut(
+        id=m.id, feed_key=m.feed_key, target_kind=m.target_kind,
+        target_value=m.target_value, reason=m.reason, created_by=m.created_by,
+    )
+
+
+@router.delete("/{indication}/mute/{mute_id}")
+def delete_mute(
+    indication: str,
+    mute_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
+) -> dict:
+    key = _key(indication)
+    m = db.get(FeedMute, mute_id)
+    if m is None or m.feed_key != key:
+        raise HTTPException(status_code=404, detail="Mute not found")
+    db.delete(m)
+    db.commit()
+    return {"unmuted": str(mute_id)}
+
+
+# ------------------------------ helpers ------------------------------------
+def _view_dict(v: FeedView) -> dict:
+    return {
+        "id": v.id,
+        "feed_key": v.feed_key,
+        "name": v.name,
+        "is_default": v.is_default,
+        "is_system": v.is_system,
+        "position": v.position,
+        "criteria": v.criteria or {},
+    }
+
+
+def _clear_default(db: Session, feed_key: str) -> None:
+    for v in db.execute(
+        select(FeedView).where(
+            FeedView.feed_key == feed_key, FeedView.is_default.is_(True)
+        )
+    ).scalars().all():
+        v.is_default = False

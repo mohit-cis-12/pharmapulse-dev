@@ -49,7 +49,7 @@ export function AnalyticsView() {
       {data && !loading && (
         <>
           {/* KPI row */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <StatCard
               label="Total Articles" value={fmtNumber(data.total_articles)}
               icon={<FileText className="w-4 h-4" />} tone="blue"
@@ -63,9 +63,15 @@ export function AnalyticsView() {
               icon={<Copy className="w-4 h-4" />} tone="slate"
             />
             <StatCard
-              label="Relevance Rate"
+              label="Ingest Pass Rate"
               value={`${Math.round(data.relevance_rate * 100)}%`}
-              sub="kept vs filtered out"
+              sub="passed the ingest gate"
+              icon={<Percent className="w-4 h-4" />} tone="slate"
+            />
+            <StatCard
+              label="On-Topic Rate"
+              value={`${Math.round(data.on_topic_rate * 100)}%`}
+              sub="on-topic for their feed"
               icon={<Percent className="w-4 h-4" />} tone="green"
             />
           </div>

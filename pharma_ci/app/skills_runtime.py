@@ -433,34 +433,19 @@ def normalize_spec(spec: dict) -> dict | None:
 
 
 def _llm_spec(system_prompt: str, user_text: str) -> dict:
-    """Call the alert LLM to produce the build_alert JSON spec."""
+    """Call the alert LLM to produce the build_alert JSON spec.
+
+    Routes through the shared ``llm._chat`` path so it honours the configured
+    alert profile for every provider (OpenAI / Ollama / Anthropic / Gemini) and
+    never sends a ``temperature`` the model rejects: GPT-5 / o-series reasoning
+    models only accept the default temperature and previously 400'd the skill
+    here ("'temperature' does not support 0.2 with this model").
+    """
+    from app.llm import _chat_json
+
     prof = resolve_profile("alert")
-    provider = (prof.get("provider") or "openai").lower()
-    model = prof.get("model") or settings.alert_model
-    api_key = prof.get("api_key") or settings.openai_api_key
-    endpoint = prof.get("endpoint") or ""
-
-    from openai import OpenAI  # openai client also drives openai-compatible APIs
-
-    if provider == "ollama":
-        client = OpenAI(api_key="ollama", base_url=settings.ollama_base_url)
-    else:
-        client = OpenAI(api_key=api_key, base_url=(endpoint or None))
-        if provider not in ("openai",) and not endpoint:
-            # Non-OpenAI provider without a compatible endpoint — best effort on
-            # the OpenAI path using the configured key/model.
-            client = OpenAI(api_key=api_key or settings.openai_api_key)
-
-    resp = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_text},
-        ],
-        response_format={"type": "json_object"},
-        temperature=0.2,
-    )
-    return json.loads(resp.choices[0].message.content or "{}")
+    data, _ = _chat_json(prof, system_prompt, user_text, max_tokens=4096)
+    return data
 
 
 def _seg_text(seg: dict) -> str:

@@ -4,6 +4,9 @@ import App from './App.tsx';
 import {AuthProvider} from './auth/AuthContext';
 import {AuthGate} from './auth/AuthGate';
 import './index.css';
+import {initTheme} from './theme';
+
+initTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

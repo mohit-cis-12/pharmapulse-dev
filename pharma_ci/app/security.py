@@ -66,3 +66,26 @@ def read_unsubscribe_token(token: str) -> str | None:
     if data.get("purpose") != "unsub":
         return None
     return data.get("sub")
+
+
+def create_calendar_token(user_id: str) -> str:
+    """Signed, non-expiring token embedding a user id for .ics calendar subscribe.
+
+    Lets a calendar client poll an auth-header-free URL that auto-refreshes
+    (Plan.txt A11). The token only grants read access to the (global) catalyst
+    calendar — it is not a session token.
+    """
+    return jwt.encode(
+        {"sub": user_id, "purpose": "calendar"}, settings.auth_secret_key, algorithm=_ALGORITHM
+    )
+
+
+def read_calendar_token(token: str) -> str | None:
+    """Return the user id from a valid calendar token, else None."""
+    try:
+        data = jwt.decode(token, settings.auth_secret_key, algorithms=[_ALGORITHM])
+    except jwt.PyJWTError:
+        return None
+    if data.get("purpose") != "calendar":
+        return None
+    return data.get("sub")

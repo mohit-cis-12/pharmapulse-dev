@@ -1,6 +1,6 @@
 // Auth API client — login + current-user lookup against the pharma_ci backend.
 // Reuses the shared base-URL + token helpers from the pipeline client.
-import { authHeaders, getApiBase, setAuthToken } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, setAuthToken } from '../pipeline/api';
 
 export interface Me {
   id: string;
@@ -42,7 +42,7 @@ export async function login(email: string, password: string): Promise<void> {
 
 /** Return the authenticated user, or throw if the token is missing/invalid. */
 export async function fetchMe(): Promise<Me> {
-  const res = await fetch(`${getApiBase()}/me`, { headers: authHeaders() });
+  const res = await fetchWithRetry(`${getApiBase()}/me`, { headers: authHeaders() });
   if (!res.ok) throw new Error(await detail(res, 'Not authenticated.'));
   return res.json();
 }

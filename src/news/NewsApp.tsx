@@ -8,14 +8,17 @@ import { ArticlePage } from './ArticlePage';
 import { KeywordsPage } from './KeywordsPage';
 import { AlertCriteriaPage } from './AlertCriteriaPage';
 import { RecipientsPage } from './RecipientsPage';
-import { AiSettingsPage } from './AiSettingsPage';
 import { FilterPage } from './FilterPage';
 import { AllowlistPage } from './AllowlistPage';
 import { SourcesPage } from './SourcesPage';
+import { CoveragePage } from './CoveragePage';
+import { MutedShelfPage } from './MutedShelfPage';
+import { TrialChangesPage } from './TrialChangesPage';
 import { useAuth } from '../auth/AuthContext';
 
 export type SettingsScreen =
-  | 'keywords' | 'criteria' | 'recipients' | 'ai' | 'filter' | 'allowlist' | 'sources';
+  | 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources'
+  | 'coverage' | 'muted' | 'trialchanges';
 
 // Each config screen requires a permission; members without it are bounced back
 // to the feed (the FeedPage settings menu also hides the entry — see canSettings).
@@ -23,10 +26,12 @@ export const SETTINGS_PERMISSION: Record<SettingsScreen, string> = {
   keywords: 'config.keywords',
   criteria: 'config.alert_criteria',
   recipients: 'config.recipients',
-  ai: 'config.ai_models',
   filter: 'config.filters',
   allowlist: 'config.allowlist',
   sources: 'config.sources',
+  coverage: 'config.filters',
+  muted: 'config.filters',
+  trialchanges: 'config.filters',
 };
 
 type View =
@@ -105,14 +110,6 @@ export function NewsApp() {
         />
       )}
 
-      {activeView.name === 'ai' && (
-        <AiSettingsPage
-          indication={activeView.indication}
-          onHome={() => setView({ name: 'home' })}
-          onOpenFeed={(indication) => setView({ name: 'feed', indication })}
-        />
-      )}
-
       {activeView.name === 'filter' && (
         <FilterPage
           indication={activeView.indication}
@@ -131,6 +128,30 @@ export function NewsApp() {
 
       {activeView.name === 'sources' && (
         <SourcesPage
+          indication={activeView.indication}
+          onHome={() => setView({ name: 'home' })}
+          onOpenFeed={(indication) => setView({ name: 'feed', indication })}
+        />
+      )}
+
+      {activeView.name === 'coverage' && (
+        <CoveragePage
+          indication={activeView.indication}
+          onHome={() => setView({ name: 'home' })}
+          onOpenFeed={(indication) => setView({ name: 'feed', indication })}
+        />
+      )}
+
+      {activeView.name === 'muted' && (
+        <MutedShelfPage
+          indication={activeView.indication}
+          onHome={() => setView({ name: 'home' })}
+          onOpenFeed={(indication) => setView({ name: 'feed', indication })}
+        />
+      )}
+
+      {activeView.name === 'trialchanges' && (
+        <TrialChangesPage
           indication={activeView.indication}
           onHome={() => setView({ name: 'home' })}
           onOpenFeed={(indication) => setView({ name: 'feed', indication })}

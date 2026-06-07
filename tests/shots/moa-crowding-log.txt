@@ -1,0 +1,3 @@
+crowding heading visible: true | MoA rows: 8
+shot moa-01-crowding
+RESULT: crowding=true rows=8 => PASS

@@ -3,7 +3,7 @@
 // Paste a shipped alert → analyze() proposes per-entity intel → the user edits
 // and approves → save() persists it. Saved intel surfaces on entity pages and
 // is fed back into future alert / battlecard / summary generation.
-import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, notifyAuthExpired } from '../pipeline/api';
 
 export interface FactItem {
   fact: string;
@@ -30,7 +30,7 @@ export interface SaveResult {
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}${path}`, {
+    res = await fetchWithRetry(`${getApiBase()}${path}`, {
       ...init,
       headers: authHeaders(init?.headers),
     });

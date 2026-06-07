@@ -5,13 +5,16 @@ from pydantic import BaseModel, Field
 
 
 class FunnelStats(BaseModel):
-    """The 3-stage filtering funnel — counts at each stage."""
+    """The ingestion funnel — counts at each real stage of the pipeline.
+
+    Topical keyword/RSS feeds are pre-filtered by their own query, so articles
+    skip the legacy 3-stage discovery filter and enter already-relevant; the
+    meaningful funnel is raw → articles → on-topic → enriched → alerts.
+    """
 
     raw_documents_ingested: int = 0
     articles_total: int = 0
-    stage_a_keyword_passed: int = 0
-    stage_b_ner_passed: int = 0
-    stage_c_llm_passed: int = 0
+    on_topic: int = 0
     enriched: int = 0
     alerts_generated: int = 0
 

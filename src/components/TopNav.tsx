@@ -4,9 +4,10 @@
 // stay visible no matter which mode is active. The previous design only showed
 // these tabs inside the News tree, which made Summarize unreachable as a tab.
 import { useEffect, useRef, useState } from 'react';
-import { LayoutDashboard, FlaskConical, Shield, LogOut, Bell, Radar, ListChecks, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, FlaskConical, Shield, LogOut, Bell, Radar, ListChecks, ExternalLink, Moon, Sun, Rows3, Rows2 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { api, type NotificationItem } from '../pipeline/api';
+import { isDark, toggleTheme, isCompact, toggleCompact } from '../theme';
 import logoUrl from '../assets/logo.jpg';
 
 export type AppMode = 'news' | 'analysis' | 'pipeline' | 'agent' | 'admin' | 'workflow' | 'competitors' | 'intelligence' | 'brief';
@@ -19,6 +20,8 @@ export function TopNav({
   onSwitchMode: (mode: AppMode) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dark, setDark] = useState(isDark());
+  const [compact, setCompact] = useState(isCompact());
   const { user, isAdmin, logout, can } = useAuth();
   const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
   return (
@@ -75,7 +78,33 @@ export function TopNav({
 
       <NotificationBell onSwitchMode={onSwitchMode} />
 
-      <button className="text-[13px] font-medium text-slate-500 hover:text-brand transition-colors">
+      <button
+        onClick={() => setDark(toggleTheme())}
+        title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+        aria-label="Toggle dark mode"
+        className="text-slate-500 hover:text-brand transition-colors"
+      >
+        {dark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+      </button>
+
+      <button
+        onClick={() => setCompact(toggleCompact())}
+        title={compact ? 'Comfortable density' : 'Compact density'}
+        aria-label="Toggle compact density"
+        className="text-slate-500 hover:text-brand transition-colors"
+      >
+        {compact ? <Rows3 className="w-[18px] h-[18px]" /> : <Rows2 className="w-[18px] h-[18px]" />}
+      </button>
+
+      <button
+        onClick={() => {
+          const ctx = `\n\n---\nPage: ${appMode}\nUser: ${user?.email ?? 'unknown'}\nURL: ${window.location.href}`;
+          window.location.href =
+            `mailto:support@ciscientists.com?subject=${encodeURIComponent('CI Scientists — issue report')}` +
+            `&body=${encodeURIComponent('Describe the issue:' + ctx)}`;
+        }}
+        className="text-[13px] font-medium text-slate-500 hover:text-brand transition-colors"
+      >
         Report an issue
       </button>
 

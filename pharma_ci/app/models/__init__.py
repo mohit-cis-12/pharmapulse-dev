@@ -49,6 +49,11 @@ from app.models.feed_config import (
     KeywordRule,
 )
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.graph import KgEdge, KgNode
+from app.models.forecast import ForecastPrior, HistoricalTrial, Prediction
+from app.models.event import CuratedEvent
+from app.models.feed_view import FeedMute, FeedView
+from app.models.trial_change import TrialChange, TrialVersion
 from app.models.source import (
     CrawlRunStatus,
     ScrapingMethod,
@@ -124,6 +129,12 @@ __all__ = [
     "AlertTopic",
     "FeedAlertCriterion",
     "FeedAlertFilter",
+    # feed redesign (views + muted shelf)
+    "FeedView",
+    "FeedMute",
+    # trial change intelligence
+    "TrialVersion",
+    "TrialChange",
     # workflows
     "Workflow",
     "WorkflowRun",
@@ -133,6 +144,15 @@ __all__ = [
     "LandscapeTrial",
     "Catalyst",
     "Signal",
+    # graph memory (knowledge graph)
+    "KgNode",
+    "KgEdge",
+    # forecast priors + ledger + historical corpus
+    "ForecastPrior",
+    "Prediction",
+    "HistoricalTrial",
+    # curated event-history (the moat)
+    "CuratedEvent",
     # ai config
     "AIModelConfig",
     # chatbot

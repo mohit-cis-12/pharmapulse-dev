@@ -12,21 +12,26 @@ view the architecture spec calls an Entity page.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from pydantic import BaseModel
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.background_intel import find_matching_company
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.entity_intel import intel_context, intel_for_entity
 from app.llm import run_template
 from app.models.article import Article, ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis, Priority
+from app.models.intelligence import Catalyst, LandscapeTrial, Signal, TrialStatusHistory
 from app.models.source import Source
-from app.models.user import EntityAlias
+from app.models.user import AliasEntityType, EntityAlias
+from app.sponsor_class import is_noncommercial
 from app.schemas.entity import (
     EntityArticleItem,
     EntityDetail,
@@ -52,17 +57,87 @@ def _parse_type(value: str) -> EntityType:
         )
 
 
+# Article EntityType → the alias-table type used to record a merge.
+_ALIAS_TYPE_FOR: dict[EntityType, AliasEntityType] = {
+    EntityType.company: AliasEntityType.company,
+    EntityType.product: AliasEntityType.product,
+    EntityType.molecule: AliasEntityType.molecule,
+}
+
+
+class MergeRequest(BaseModel):
+    from_value: str
+    into_value: str
+
+
+@router.post("/{entity_type}/merge")
+def merge_entities(
+    entity_type: str,
+    payload: MergeRequest,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Merge one entity variant into another (Plan.txt A6, admin).
+
+    Unifies fragmented names ("Madrigal" vs "Madrigal Pharmaceuticals, Inc."):
+    records ``from_value`` as an alias of ``into_value`` (so future enrichment
+    normalizes it) AND re-points every existing ``article_entities`` row, so the
+    two collapse into one entity across counts, feeds and synthesis immediately.
+    """
+    et = _parse_type(entity_type)
+    src = payload.from_value.strip()
+    dst = payload.into_value.strip()
+    if not src or not dst:
+        raise HTTPException(status_code=422, detail="from_value and into_value are required.")
+    if src.lower() == dst.lower():
+        raise HTTPException(status_code=422, detail="Cannot merge an entity into itself.")
+
+    alias_created = False
+    alias_type = _ALIAS_TYPE_FOR.get(et)
+    if alias_type is not None:
+        existing = db.execute(
+            select(EntityAlias).where(
+                EntityAlias.alias == src, EntityAlias.entity_type == alias_type
+            )
+        ).scalar_one_or_none()
+        if existing is None:
+            db.add(EntityAlias(alias=src, canonical_name=dst, entity_type=alias_type))
+            alias_created = True
+        else:
+            existing.canonical_name = dst  # re-point an existing alias
+
+    res = db.execute(
+        update(ArticleEntity)
+        .where(ArticleEntity.entity_type == et, ArticleEntity.normalized_value == src)
+        .values(normalized_value=dst)
+    )
+    db.commit()
+    from app.audit import record
+    record(db, _admin, "entity.merge", target=f"{src} -> {dst}", detail=f"{res.rowcount or 0} article links")
+    return {
+        "from": src,
+        "into": dst,
+        "entity_type": et.value,
+        "merged_articles": res.rowcount or 0,
+        "alias_created": alias_created,
+    }
+
+
 def _to_item(art: Article, an: ArticleAIAnalysis | None, source_name: str | None) -> EntityArticleItem:
     return EntityArticleItem(
         id=str(art.id),
         title=art.title,
         url=art.url,
-        source_name=source_name or art.publisher,
+        # Prefer the article's own outlet (true provenance) over the monitored
+        # source that surfaced it — a link-out is attributed to its real domain.
+        source_name=art.publisher or source_name,
         published_at=art.published_at,
         created_at=art.created_at,
         priority=(an.priority.value if (an and isinstance(an.priority, Priority)) else None),
         event_type=(an.event_type if an else None),
-        indications=list(an.indications) if (an and an.indications) else [],
+        indications=list(
+            (an.content_indications if an.content_indications is not None else an.indications) or []
+        ) if an else [],
         summary=(an.summary if an else None),
     )
 
@@ -72,10 +147,22 @@ def list_entities(
     type: str = Query(default="company"),
     q: str | None = Query(default=None, description="Case-insensitive name filter"),
     limit: int = Query(default=60, ge=1, le=200),
+    include_noncommercial: bool = Query(
+        default=False,
+        description="Include academic / government / financial orgs in the company list",
+    ),
     db: Session = Depends(get_db),
 ) -> list[EntityListItem]:
-    """Entities of a type, ranked by how many articles mention them."""
+    """Entities of a type, ranked by how many articles mention them.
+
+    For ``company`` the academic / government / hospital / financial sponsors
+    (NIH institutes, NHS trusts, universities, banks/conference hosts) are hidden
+    by default — they pollute the competitor view. ``include_noncommercial=true``
+    shows the unfiltered list. Filtering happens in Python (regex), so we
+    over-fetch then truncate to keep the requested ``limit`` of real companies.
+    """
     et = _parse_type(type)
+    filter_noncommercial = et == EntityType.company and not include_noncommercial
     conds = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value.isnot(None)]
     if q:
         conds.append(ArticleEntity.normalized_value.ilike(f"%{q}%"))
@@ -87,13 +174,193 @@ def list_entities(
         .where(*conds)
         .group_by(ArticleEntity.normalized_value)
         .order_by(cnt.desc())
-        .limit(limit)
+        .limit(min(limit * 4, 200) if filter_noncommercial else limit)
     )
     rows = db.execute(stmt).all()
-    return [
+    items = [
         EntityListItem(entity_type=et.value, name=r[0], article_count=r[1], last_seen=r[2])
         for r in rows
     ]
+    if filter_noncommercial:
+        items = [it for it in items if not is_noncommercial(it.name)]
+    return items[:limit]
+
+
+# NOTE: declared BEFORE entity_detail — that route's greedy ``{entity_value:path}``
+# would otherwise swallow the trailing ``/synthesis`` and shadow this one.
+@router.get("/{entity_type}/{entity_value:path}/synthesis")
+def entity_synthesis(
+    entity_type: str,
+    entity_value: str,
+    days: int = Query(default=30, ge=1, le=365),
+    my_assets: str | None = Query(
+        default=None, description="Comma-separated 'my assets' to frame implications against"
+    ),
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> dict:
+    """Grounded "So What?" brief for one entity (step A2).
+
+    Convenience GET mirroring ``POST /synthesis`` with ``scope_type=entity``, so
+    entity pages can render the brief without composing a request body. When no
+    ``my_assets`` are passed, the caller's saved "My Assets" list is used (A5).
+    """
+    from app.api.watchlist import get_user_assets
+    from app.synthesis import synthesize
+
+    et = _parse_type(entity_type)
+    assets = [a.strip() for a in (my_assets or "").split(",") if a.strip()]
+    if not assets:
+        assets = get_user_assets(db, user.id)
+    return synthesize(
+        db,
+        scope_type="entity",
+        scope_value=entity_value.strip(),
+        entity_type=et.value,
+        days=days,
+        my_assets=assets,
+    )
+
+
+# NOTE: also before entity_detail — see the synthesis route note above.
+@router.get("/{entity_type}/{entity_value:path}/latest-signal")
+def entity_latest_signal(
+    entity_type: str,
+    entity_value: str,
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """Latest change-signal for an entity (Plan.txt F84) — drives battlecard refresh."""
+    et = _parse_type(entity_type)
+    name = entity_value.strip()
+    rows = list(
+        db.execute(
+            select(Signal)
+            .where(Signal.entity_value == name)
+            .order_by(Signal.detected_at.desc())
+            .limit(1)
+        ).scalars()
+    )
+    count = db.execute(
+        select(func.count()).select_from(Signal).where(Signal.entity_value == name)
+    ).scalar_one()
+    latest = rows[0] if rows else None
+    return {
+        "entity_type": et.value,
+        "name": name,
+        "signal_count": int(count),
+        "latest_signal_at": latest.detected_at.isoformat() if latest and latest.detected_at else None,
+        "latest_title": latest.title if latest else None,
+        "latest_type": latest.signal_type if latest else None,
+    }
+
+
+@router.get("/{entity_type}/{entity_value:path}/asset-profile")
+def asset_profile(
+    entity_type: str,
+    entity_value: str,
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """Asset/molecule profile (Plan.txt A7): trials + catalysts + competitive set.
+
+    Joins the Tier-2 landscape (ClinicalTrials.gov spine) and catalyst calendar
+    for one asset, so a molecule/product page shows where it is in development,
+    what's coming, and which same-mechanism rivals it competes with.
+    """
+    et = _parse_type(entity_type)
+    name = entity_value.strip()
+    like = f"%{name}%"
+
+    trials = list(
+        db.execute(
+            select(LandscapeTrial)
+            .where(or_(LandscapeTrial.asset_norm.ilike(like), LandscapeTrial.asset.ilike(like)))
+            .order_by(
+                LandscapeTrial.phase_rank.desc().nullslast(),
+                LandscapeTrial.primary_completion_date.asc().nullslast(),
+            )
+            .limit(40)
+        ).scalars()
+    )
+    moa = next((t.moa_class for t in trials if t.moa_class), None)
+    sponsors = sorted({t.sponsor_norm for t in trials if t.sponsor_norm})
+
+    competitive_set: list[dict] = []
+    if moa:
+        rows = db.execute(
+            select(
+                LandscapeTrial.asset,
+                func.max(LandscapeTrial.phase_rank),
+                func.max(LandscapeTrial.sponsor_norm),
+            )
+            .where(LandscapeTrial.moa_class == moa, LandscapeTrial.asset.isnot(None))
+            .group_by(LandscapeTrial.asset)
+            .order_by(func.max(LandscapeTrial.phase_rank).desc().nullslast())
+        ).all()
+        for asset_name, prank, spon in rows:
+            if asset_name and name.lower() not in asset_name.lower():
+                competitive_set.append(
+                    {"asset": asset_name, "phase_rank": prank, "sponsor": spon}
+                )
+        competitive_set = competitive_set[:15]
+
+    catalysts = list(
+        db.execute(
+            select(Catalyst)
+            .where(Catalyst.asset.ilike(like), Catalyst.event_date >= date.today())
+            .order_by(Catalyst.event_date.asc())
+            .limit(20)
+        ).scalars()
+    )
+
+    # Status-history timeline per trial (A10).
+    nct_ids = [t.nct_id for t in trials if t.nct_id]
+    history: dict[str, list[dict]] = {}
+    if nct_ids:
+        for h in db.execute(
+            select(TrialStatusHistory)
+            .where(TrialStatusHistory.nct_id.in_(nct_ids))
+            .order_by(TrialStatusHistory.recorded_at.asc())
+        ).scalars():
+            history.setdefault(h.nct_id, []).append(
+                {"status": h.status, "recorded_at": h.recorded_at.isoformat() if h.recorded_at else None}
+            )
+
+    return {
+        "asset": name,
+        "entity_type": et.value,
+        "moa_class": moa,
+        "developers": sponsors,
+        "trial_count": len(trials),
+        "trials": [
+            {
+                "nct_id": t.nct_id,
+                "phase": t.phase,
+                "phase_rank": t.phase_rank,
+                "status": t.status,
+                "sponsor": t.sponsor_norm or t.sponsor_raw,
+                "indication": t.indication,
+                "primary_completion_date": (
+                    t.primary_completion_date.isoformat() if t.primary_completion_date else None
+                ),
+                "url": t.url,
+                "status_history": history.get(t.nct_id, []),
+            }
+            for t in trials
+        ],
+        "catalysts": [
+            {
+                "event_date": c.event_date.isoformat() if c.event_date else None,
+                "date_precision": c.date_precision,
+                "catalyst_type": c.catalyst_type,
+                "title": c.title,
+                "url": c.url,
+            }
+            for c in catalysts
+        ],
+        "competitive_set": competitive_set,
+    }
 
 
 @router.get("/{entity_type}/{entity_value:path}", response_model=EntityDetail)
@@ -136,8 +403,12 @@ def entity_detail(
     for _art, an, _src in rows:
         if an and an.event_type:
             ev[an.event_type] += 1
-        if an and an.indications:
-            for i in an.indications:
+        if an:
+            # Content indication (what the article is about); fall back to the
+            # feed-stamped value only when not yet classified (NULL). An empty
+            # list means "off-topic" and correctly counts toward no indication.
+            eff = an.content_indications if an.content_indications is not None else an.indications
+            for i in (eff or []):
                 ind[i] += 1
 
     intel_rows = intel_for_entity(db, et.value, name)
@@ -170,6 +441,18 @@ concise COMPETITOR BATTLECARD for internal use.
 Use ONLY the provided context (recent coverage + any company background). Never \
 invent facts. If the context lacks something, omit that section.
 
+GROUNDING — attribute correctly (NON-NEGOTIABLE):
+- The SUBJECT of this battlecard is the ENTITY named at the top of the context.
+  The coverage was retrieved because it mentions the SUBJECT, but much of it also
+  discusses RIVAL companies — those rivals are listed explicitly in the context.
+- Pipeline & Key Assets must list ONLY the SUBJECT's OWN products, molecules and
+  trials. NEVER list a rival's asset, molecule or trial (e.g. a competitor's
+  named Phase 3 study) as if it belonged to the SUBJECT.
+- Do NOT name any RIVAL's specific molecule, drug or trial ANYWHERE in the card —
+  not in Pipeline, not in Competitive Positioning, not in Watch-outs. Refer to
+  rivals only by company name or in general terms ("a competing FGF21 programme").
+- If you are not certain an asset belongs to the SUBJECT, leave it out.
+
 Output scannable Markdown with these sections (drop any with no content):
 ## Snapshot
 ## Pipeline & Key Assets
@@ -180,6 +463,53 @@ Output scannable Markdown with these sections (drop any with no content):
 
 Be specific and data-dense: drug/molecule names, mechanisms, trial names and \
 phases, dates, endpoints, deal terms. Use bullet points. No preamble or sign-off."""
+
+
+def _ai_company_names(value) -> list[str]:
+    """Company names from ArticleAIAnalysis.companies (list of {name,..} or str)."""
+    out: list[str] = []
+    for c in value or []:
+        n = c.get("name") if isinstance(c, dict) else c
+        if isinstance(n, str) and n.strip():
+            out.append(n.strip())
+    return out
+
+
+def _ai_asset_names(an: ArticleAIAnalysis | None) -> list[str]:
+    """Drug/molecule/affected-asset names from one article's enrichment."""
+    if an is None:
+        return []
+    out: list[str] = []
+    for field in (an.molecules, an.products, an.affected_assets):
+        for x in field or []:
+            if isinstance(x, str) and x.strip():
+                out.append(x.strip())
+    return out
+
+
+def _scrub_rival_assets(markdown: str, rival_assets: set[str]) -> str:
+    """Deterministic grounding net (A4): drop any line naming a rival asset.
+
+    The prompt already forbids attributing a rival's molecule/trial to the
+    subject; this is the belt-and-suspenders guarantee. ``rival_assets`` are
+    co-occurring drug/molecule/trial names confirmed NOT to be the subject's
+    (absent from its closed-corpus profile), so removing lines that name them
+    cannot strip the subject's own pipeline.
+    """
+    if not rival_assets or not markdown:
+        return markdown
+    patterns = [
+        re.compile(rf"(?<!\w){re.escape(a)}(?!\w)", re.IGNORECASE)
+        for a in rival_assets
+        if len(a) >= 4
+    ]
+    if not patterns:
+        return markdown
+    kept = [
+        line for line in markdown.splitlines()
+        if not any(p.search(line) for p in patterns)
+    ]
+    return "\n".join(kept)
 
 
 @router.post("/{entity_type}/{entity_value:path}/battlecard")
@@ -199,11 +529,72 @@ def battlecard(
         .limit(25)
     ).all()
 
-    lines = [f"ENTITY: {name} ({et.value})", ""]
+    lines = [
+        f"SUBJECT (this battlecard is ONLY about this entity): {name} ({et.value})",
+        "",
+    ]
+    rival_assets: set[str] = set()
     if et == EntityType.company:
         match = find_matching_company(name)
+        profile_text = (match[1] or "").lower() if match else ""
         if match:
             lines += ["COMPANY BACKGROUND (closed corpus):", match[1][:4000], ""]
+
+        # Grounding (Plan.txt B4/A4): the subject's coverage co-mentions rivals;
+        # name them explicitly so the model never attributes a rival's asset to
+        # the subject. Other companies tagged in these same articles = rivals.
+        subj_aliases = {name.lower()} | {
+            a.lower()
+            for a in db.execute(
+                select(EntityAlias.alias).where(EntityAlias.canonical_name == name)
+            ).scalars()
+            if a
+        }
+        rival_rows = db.execute(
+            select(ArticleEntity.normalized_value, func.count())
+            .where(
+                ArticleEntity.article_id.in_(select(art_ids.c.article_id)),
+                ArticleEntity.entity_type == EntityType.company,
+                ArticleEntity.normalized_value.isnot(None),
+            )
+            .group_by(ArticleEntity.normalized_value)
+            .order_by(func.count().desc())
+        ).all()
+        rivals = [v for (v, _c) in rival_rows if v and v.lower() not in subj_aliases][:12]
+        if rivals:
+            lines += [
+                "RIVAL COMPANIES also mentioned in this coverage — they are NOT "
+                f"{name}. Do NOT list their drugs/molecules/trials as {name}'s, and "
+                "do not name any of their specific assets anywhere in the card:",
+                ", ".join(rivals),
+                "",
+            ]
+
+        # Build the rival-asset denylist for the deterministic post-scrub. The
+        # coverage was retrieved because it mentions the subject, but much of it
+        # is *about* rivals (entity extraction is often too sparse to catch this,
+        # so we lean on the per-article enrichment we already fetched).
+        #
+        # An asset is the SUBJECT's own if it appears in an article whose
+        # enrichment names the subject as a company; an asset that only ever
+        # co-occurs with OTHER companies is a rival asset and gets scrubbed. The
+        # closed-corpus profile (when present) is a second "is the subject's"
+        # guard, so a real pipeline asset is never stripped.
+        subject_owned: set[str] = set()
+        rival_candidates: set[str] = set()
+        for _art, an in rows:
+            comps_joined = " | ".join(_ai_company_names(an.companies if an else None)).lower()
+            subj_here = any(a in comps_joined for a in subj_aliases)
+            for asset in _ai_asset_names(an):
+                (subject_owned if subj_here else rival_candidates).add(asset.lower())
+        for a in rival_candidates:
+            if (
+                len(a) >= 4
+                and a not in subject_owned
+                and a not in subj_aliases
+                and (not profile_text or a not in profile_text)
+            ):
+                rival_assets.add(a)
     # Feed accumulated intel from past client alerts back into generation.
     intel = intel_context(db, [name])
     if intel:
@@ -217,10 +608,11 @@ def battlecard(
     context = "\n".join(lines)[:16000]
 
     result = run_template(_BATTLECARD_SYSTEM, context)
+    markdown = _scrub_rival_assets(result["content"], rival_assets)
     return {
         "name": name,
         "entity_type": et.value,
-        "markdown": result["content"],
+        "markdown": markdown,
         "model": result["model"],
         "article_count": len(rows),
     }

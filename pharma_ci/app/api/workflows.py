@@ -33,6 +33,7 @@ _FREQUENCIES = {"daily", "weekly"}
 _MODES = {"review", "auto_send"}
 _PRIORITIES = {"any", "low", "medium", "high"}
 _TRIGGERS = {"schedule", "event"}
+_ACTIONS = {"digest", "intel_digest"}
 
 
 def _validate(frequency=None, day_of_week=None, hour=None, minute=None,
@@ -96,7 +97,7 @@ def create_workflow(
         hour=payload.hour,
         minute=payload.minute,
         scope=payload.scope.model_dump(),
-        action="digest",
+        action=(payload.action if payload.action in _ACTIONS else "digest"),
         delivery=payload.delivery.model_dump(),
     )
     db.add(wf)

@@ -39,6 +39,7 @@ from app.filtering import (
     load_allowlist,
     load_filter_config,
 )
+from app.outlet import resolve_publisher
 from app.models.article import Article, ArticleStatus
 from app.models.document import ExtractionMethod, ExtractionStatus, RawDocument
 from crawler.clinicaltrials import fetch_recent_trials, is_clinicaltrials_url
@@ -479,7 +480,9 @@ def run_listing_crawl(source) -> dict:
                 url=link,
                 canonical_url=link,
                 title=title,
-                publisher=source.name,
+                # Link-outs (a company events page linking another firm's release)
+                # are attributed to their own domain, not the monitored source.
+                publisher=resolve_publisher(link, source.url, source.name),
                 published_at=cand.get("published"),
                 scraped_at=datetime.now(timezone.utc),
                 cleaned_text=title,

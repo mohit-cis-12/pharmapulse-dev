@@ -2,7 +2,7 @@
 //
 // Reuses the backend base-URL resolution from the pipeline client so the two
 // surfaces always talk to the same backend.
-import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, notifyAuthExpired } from '../pipeline/api';
 
 export { getApiBase };
 
@@ -18,7 +18,7 @@ export class NewsApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}${path}`, {
+    res = await fetchWithRetry(`${getApiBase()}${path}`, {
       ...init,
       headers: authHeaders(init?.headers),
     });
@@ -79,8 +79,71 @@ export interface FeedNewsItem {
   url: string;
   published_at: string | null;
   scraped_at: string | null;
+  event_date: string | null;
+  content_type: string | null;
+  source_tier: number | null;
+  materiality: number | null;
+  so_what: string | null;
+  subject_match: boolean | null;
   is_alert: boolean;
   duplicates: RelatedArticle[];
+}
+
+export interface FeedCriteria {
+  content_types?: string[];
+  event_types?: string[];
+  source_tiers?: number[];
+  priority?: string[];
+  min_materiality?: number;
+  recency_hours?: number | null;
+  hide_undated?: boolean;
+  exclude_mention_only?: boolean;
+}
+
+export interface FeedView {
+  id: string;
+  feed_key: string;
+  name: string;
+  is_default: boolean;
+  is_system: boolean;
+  position: number;
+  criteria: FeedCriteria;
+}
+
+export interface CriteriaOptions {
+  content_types: { value: string; label: string }[];
+  event_types: string[];
+  source_tiers: { value: number; label: string }[];
+  priorities: string[];
+}
+
+export interface FeedMute {
+  id: string;
+  feed_key: string;
+  target_kind: string;
+  target_value: string;
+  reason: string | null;
+  created_by: string | null;
+}
+
+export interface TrialChange {
+  id: string;
+  nct_id: string;
+  indication: string | null;
+  asset: string | null;
+  sponsor: string | null;
+  title: string | null;
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  magnitude: string | null;
+  direction: string | null;
+  materiality: number;
+  so_what: string | null;
+  version_from: number | null;
+  version_to: number | null;
+  version_from_date: string | null;
+  version_to_date: string | null;
 }
 
 export interface FeedSummary {
@@ -296,14 +359,78 @@ export interface SourceAllowlist {
 
 // ── Endpoints ───────────────────────────────────────────────────────────────
 
+export interface ArticleCommentItem {
+  id: string;
+  article_id: string;
+  author_name: string | null;
+  body: string;
+  created_at: string | null;
+  is_mine: boolean;
+}
+
 export const newsApi = {
   feedHome: () => request<FeedHome>('/feed/home'),
 
   feed: (
     indication: string,
     p: { search?: string; priority?: Priority; event_type?: string;
-         limit?: number; offset?: number } = {},
+         view?: string; limit?: number; offset?: number } = {},
   ) => request<FeedNewsList>(`/feed/${encodeURIComponent(indication)}${qs(p)}`),
+
+  // ── Feed views (saved lenses) + muted shelf ───────────────────────────
+  feedViews: (indication: string) =>
+    request<FeedView[]>(`/feed/${encodeURIComponent(indication)}/views`),
+
+  createFeedView: (
+    indication: string,
+    body: { name: string; criteria: FeedCriteria; is_default?: boolean },
+  ) => request<FeedView>(`/feed/${encodeURIComponent(indication)}/views`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+
+  updateFeedView: (
+    indication: string, viewId: string,
+    body: { name?: string; criteria?: FeedCriteria; is_default?: boolean },
+  ) => request<FeedView>(`/feed/${encodeURIComponent(indication)}/views/${viewId}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+
+  deleteFeedView: (indication: string, viewId: string) =>
+    request<{ deleted: string }>(
+      `/feed/${encodeURIComponent(indication)}/views/${viewId}`, { method: 'DELETE' }),
+
+  criteriaOptions: (indication: string) =>
+    request<CriteriaOptions>(`/feed/${encodeURIComponent(indication)}/criteria-options`),
+
+  feedMutes: (indication: string) =>
+    request<FeedMute[]>(`/feed/${encodeURIComponent(indication)}/muted`),
+
+  createFeedMute: (
+    indication: string,
+    body: { target_kind: string; target_value: string; reason?: string },
+  ) => request<FeedMute>(`/feed/${encodeURIComponent(indication)}/mute`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }),
+
+  deleteFeedMute: (indication: string, muteId: string) =>
+    request<{ unmuted: string }>(
+      `/feed/${encodeURIComponent(indication)}/mute/${muteId}`, { method: 'DELETE' }),
+
+  // ── Trial Change Intelligence (Phase 3) ───────────────────────────────
+  feedTrialChanges: (indication: string, minMateriality = 0) =>
+    request<TrialChange[]>(
+      `/feed/${encodeURIComponent(indication)}/trial-changes?min_materiality=${minMateriality}&limit=100`),
+
+  trialChangeTimeline: (nct: string) =>
+    request<TrialChange[]>(`/trials/${encodeURIComponent(nct)}/changes`),
+
+  detectTrialChanges: (nct: string, indication?: string, asset?: string) =>
+    request<{ nct_id: string; new_changes: number }>(
+      `/trials/${encodeURIComponent(nct)}/detect-changes${qs({ indication, asset })}`,
+      { method: 'POST' }),
 
   getArticle: (id: string) => request<ArticleDetail>(`/articles/${id}`),
 
@@ -313,6 +440,15 @@ export const newsApi = {
 
   markIrrelevant: (id: string) =>
     request<unknown>(`/articles/${id}/mark-irrelevant`, { method: 'POST' }),
+
+  // Comments (D58)
+  listComments: (id: string) =>
+    request<ArticleCommentItem[]>(`/articles/${id}/comments`),
+  addComment: (id: string, body: string) =>
+    request<ArticleCommentItem>(`/articles/${id}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    }),
 
   // Recipients
   recipients: (feedKey: string) =>
@@ -377,11 +513,6 @@ export const newsApi = {
 
   getArticleAlert: (articleId: string) =>
     request<ArticleAlert | null>(`/articles/${articleId}/alert`),
-
-  triggerArticleAlert: (articleId: string, body: { template_id?: string } = {}) =>
-    request<ArticleAlert>(`/articles/${articleId}/alert`, {
-      method: 'POST', body: JSON.stringify(body),
-    }),
 
   triggerArticleAlertSkill: (articleId: string, skillId: string) =>
     request<ArticleAlert>(`/articles/${articleId}/alert/skill`, {

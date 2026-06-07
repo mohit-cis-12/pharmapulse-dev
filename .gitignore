@@ -21,3 +21,6 @@ playwright-report/
 # Watchdog runtime state
 .watchdog-state
 .tunnel-url
+
+# Claude harness runtime locks (never commit)
+.claude/scheduled_tasks.lock

@@ -1,5 +1,5 @@
 // Admin-only API client — user & permission management (/admin/*).
-import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, notifyAuthExpired } from '../pipeline/api';
 
 export interface AdminUser {
   id: string;
@@ -36,7 +36,7 @@ export interface UpdateUserPayload {
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}${path}`, {
+    res = await fetchWithRetry(`${getApiBase()}${path}`, {
       ...init,
       headers: authHeaders(init?.headers),
     });
@@ -57,6 +57,16 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
+
+export interface AuditItem {
+  id: string;
+  user_email: string | null;
+  action: string;
+  target: string | null;
+  detail: string | null;
+  created_at: string | null;
+}
+export const getAuditLog = (limit = 100) => req<AuditItem[]>(`/admin/audit-log?limit=${limit}`);
 
 export const listPermissions = () => req<PermissionInfo[]>('/admin/permissions');
 export const listUsers = () => req<AdminUser[]>('/admin/users');

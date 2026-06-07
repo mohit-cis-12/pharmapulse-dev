@@ -89,10 +89,57 @@ export class PipelineApiError extends Error {
   }
 }
 
+const _RETRYABLE_STATUS = new Set([502, 503, 504]);
+
+function _backoff(attempt: number): Promise<void> {
+  // 250ms, 600ms (+ jitter) — short enough to be invisible on a transient blip.
+  const base = attempt === 0 ? 250 : 600;
+  return new Promise((r) => setTimeout(r, base + Math.random() * 100));
+}
+
+/**
+ * `fetch` with transient-failure resilience. A single dropped keep-alive socket
+ * (the API can close idle connections) otherwise turns a populated screen into a
+ * hard "cannot reach the server" error. We retry:
+ *   • any request that *throws* a network/connection error (no response was
+ *     received, so even a POST is safe to resend); and
+ *   • idempotent GET/HEAD that come back 502/503/504 (a real upstream blip).
+ * A received 4xx/5xx for a non-idempotent request is returned as-is — never
+ * resent — to avoid double-submitting.
+ */
+export async function fetchWithRetry(
+  input: string,
+  init?: RequestInit,
+  opts?: { retries?: number },
+): Promise<Response> {
+  const retries = opts?.retries ?? 2;
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const idempotent = method === 'GET' || method === 'HEAD';
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(input, init);
+      if (idempotent && _RETRYABLE_STATUS.has(res.status) && attempt < retries) {
+        await _backoff(attempt);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        await _backoff(attempt);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}${path}`, {
+    res = await fetchWithRetry(`${getApiBase()}${path}`, {
       ...init,
       headers: authHeaders(init?.headers),
     });
@@ -368,6 +415,7 @@ export interface AnalyticsOverview {
   enriched_articles: number;
   duplicate_articles: number;
   relevance_rate: number;
+  on_topic_rate: number;
   daily_ingest: TrendPoint[];
   by_feed: Record<string, number>;
   by_priority: Record<string, number>;
@@ -380,9 +428,7 @@ export interface DashboardStats {
   funnel: {
     raw_documents_ingested: number;
     articles_total: number;
-    stage_a_keyword_passed: number;
-    stage_b_ner_passed: number;
-    stage_c_llm_passed: number;
+    on_topic: number;
     enriched: number;
     alerts_generated: number;
   };
@@ -499,6 +545,16 @@ export interface CostsResponse {
 
 // ── Endpoint functions ──────────────────────────────────────────────────────
 
+export interface DedupItem {
+  id: string;
+  title: string | null;
+  url: string | null;
+  dedup_level: string | null;
+  similarity: number | null;
+}
+export interface DedupCluster { primary: DedupItem; duplicates: DedupItem[]; count: number; }
+export interface DedupClusters { clusters: DedupCluster[]; cluster_count: number; }
+
 export const api = {
   health: () => request<HealthResponse>('/health'),
 
@@ -547,6 +603,8 @@ export const api = {
   getArticle: (id: string) => request<ArticleDetail>(`/articles/${id}`),
 
   getArticleAudit: (id: string) => request<ArticleAudit>(`/articles/${id}/audit`),
+
+  dedupClusters: (limit = 25) => request<DedupClusters>(`/dedup/clusters?limit=${limit}`),
 
   getNotifications: () => request<NotificationsResponse>('/notifications'),
 

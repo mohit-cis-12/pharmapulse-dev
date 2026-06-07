@@ -7,8 +7,8 @@ import { SkillOutput } from "./components/SkillOutput";
 import { TemplateManager } from "./components/TemplateManager";
 import { DrugBackgroundManager } from "./components/DrugBackgroundManager";
 import { DebriefPanel } from "./debrief/DebriefPanel";
-import { SettingsManager } from "./components/SettingsManager";
 import { TopNav, type AppMode } from "./components/TopNav";
+import { KeyboardShortcuts } from "./components/KeyboardShortcuts";
 import { NewsSummary, SummaryTemplate, DrugBackground, ModelSettings, UserProfile, HumanizationTemplate } from "./types";
 import { summarizeNews } from "./services/gemini";
 import { findMatchingDocWithOverride, MatchedBackground } from "./services/docsLibrary";
@@ -46,7 +46,7 @@ export default function App() {
   const [skillError, setSkillError] = useState<string | null>(null);
   const [history, setHistory] = useState<NewsSummary[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [view, setView] = useState<'dashboard' | 'templates' | 'backgrounds' | 'debrief' | 'settings'>('dashboard');
+  const [view, setView] = useState<'dashboard' | 'templates' | 'backgrounds' | 'debrief'>('dashboard');
   const [templates, setTemplates] = useState<SummaryTemplate[]>([]);
   const [humanizationTemplates, setHumanizationTemplates] = useState<HumanizationTemplate[]>([]);
   const [backgrounds, setBackgrounds] = useState<DrugBackground[]>([]);
@@ -74,7 +74,6 @@ export default function App() {
     templates: 'content.templates',
     backgrounds: 'content.backgrounds',
     debrief: 'content.backgrounds',
-    settings: 'config.ai_models',
   };
   const reqPerm = viewPermission[view];
   const effectiveView = reqPerm && !can(reqPerm) ? 'dashboard' : view;
@@ -246,11 +245,6 @@ export default function App() {
     await db.dbHistoryDelete(id);
   };
 
-  const handleSaveSettings = async (newSettings: ModelSettings) => {
-    setModelSettings(newSettings);
-    await db.dbSettingsSave(newSettings);
-  };
-
   const handleSaveProfile = async (profile: UserProfile) => {
     setUserProfile(profile);
     await db.dbMetaSet('user_profile', JSON.stringify(profile));
@@ -387,6 +381,7 @@ export default function App() {
     <div className="flex flex-col h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden">
       <TopNav appMode={appMode} onSwitchMode={setAppMode} />
       <CommandPalette onSwitchMode={setAppMode} />
+      <KeyboardShortcuts onSwitchMode={setAppMode} />
 
       {appMode === 'news' && <NewsApp />}
 
@@ -597,12 +592,8 @@ export default function App() {
                       onDeleteDocOverride={handleDeleteDocOverride}
                     />
                   </div>
-                ) : effectiveView === 'debrief' ? (
-                  <DebriefPanel />
                 ) : (
-                  <div className="bg-white border border-slate-200 rounded-lg shadow-sm">
-                    <SettingsManager settings={modelSettings} onSave={handleSaveSettings} />
-                  </div>
+                  <DebriefPanel />
                 )}
               </div>
             </div>

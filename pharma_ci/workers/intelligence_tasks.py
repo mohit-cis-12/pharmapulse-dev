@@ -49,3 +49,61 @@ def detect_signals(days: int = 7) -> dict:
         result = run_detectors(db, days=days)
     logger.info("detect_signals done: %s", result)
     return result
+
+
+@celery_app.task(name="workers.intelligence_tasks.position_watch")
+def position_watch(lead_days: int = 120) -> dict:
+    """Ahead-of-time alerting (T3): emit threat signals for upcoming competitor
+    catalysts that could shift any tracked 'My Asset' position. Surfaces in the bell."""
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.foresight import emit_position_signals
+    from app.models.user import Watchlist
+
+    with SessionLocal() as db:
+        rows = db.execute(select(Watchlist.products)).all()
+        assets = sorted({a for (prods,) in rows for a in (prods or []) if a})
+        if not assets:
+            return {"emitted": 0, "assets": []}
+        result = emit_position_signals(db, assets, lead_days=lead_days)
+    logger.info("position_watch done: %s", result)
+    return result
+
+
+@celery_app.task(name="workers.intelligence_tasks.detect_trial_changes")
+def detect_trial_changes(limit: int = 80) -> dict:
+    """Pull CT.gov record history for tracked trials and persist graded changes.
+
+    Ongoing capture for Phase 3 — runs over the most-recently-synced trials and
+    upserts trial_versions + trial_changes. Best-effort per trial.
+    """
+    import time
+
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.models.intelligence import LandscapeTrial
+    from app.trial_history import record_changes_for_trial
+
+    total = 0
+    ok = 0
+    with SessionLocal() as db:
+        trials = db.execute(
+            select(LandscapeTrial)
+            .order_by(LandscapeTrial.last_synced_at.desc().nullslast())
+            .limit(limit)
+        ).scalars().all()
+        for t in trials:
+            try:
+                total += record_changes_for_trial(
+                    db, t.nct_id, indication=t.indication, asset=t.asset,
+                    sponsor=t.sponsor_raw, title=t.title, deep=True,
+                )
+                ok += 1
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("detect_trial_changes %s failed: %s", t.nct_id, exc)
+            time.sleep(0.3)
+    result = {"trials_ok": ok, "trials_total": len(trials), "new_changes": total}
+    logger.info("detect_trial_changes done: %s", result)
+    return result

@@ -1,0 +1,15 @@
+Admin: Team & Access tab present: true
+Admin: AI Models tab present: true
+shot ai-01-admin-team
+GET /ai-settings status: 200
+AI Models: News Collation card: true
+AI Models: Alert Generation card: true
+AI Models: Alert subtitle mentions Summarize: true
+AI Models: News Monitoring card: true
+shot ai-02-admin-aimodels
+Summarize sidebar still has "AI Settings": false
+shot ai-03-summarize
+Feed settings menu still has "AI model settings": false
+shot ai-04-feed-settings
+
+CONSOLE/PAGE ERRORS (0): none

@@ -48,7 +48,7 @@ from app.models.feed_config import KeywordRule
 from app.query_builder import match_entry_to_rules
 from crawler.pacing import human_pause, maybe_macro_pause, pick_user_agent
 from crawler.spiders.base_spider import content_hash, url_hash
-from crawler.spiders.rss_spider import strip_html
+from crawler.spiders.rss_spider import clean_title, strip_html
 from workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -192,7 +192,7 @@ def _entry_link(entry: dict) -> str | None:
 
 def _entry_text(entry: dict) -> tuple[str, str]:
     """Return ``(title, summary_text)`` with HTML stripped."""
-    title = strip_html(entry.get("title", "")).strip() or "(untitled)"
+    title = clean_title(entry.get("title", ""))
     summary_html = ""
     if isinstance(entry.get("summary"), dict):
         summary_html = entry["summary"].get("content", "")

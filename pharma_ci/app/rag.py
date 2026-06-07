@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import any_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.embeddings import embed_text
@@ -34,6 +34,17 @@ _CONTEXT_K = 12
 _SOURCE_CHARS = 600
 # Articles in these states are never retrieved.
 _HIDDEN_STATUSES = [ArticleStatus.filtered_out, ArticleStatus.duplicate]
+# Event types with no competitive value — kept out of the assistant's evidence
+# (e.g. an equity-grant filing should never be cited as a "MASH development").
+_EXCLUDED_EVENT_TYPES = ("administrative",)
+
+
+def _not_excluded_event():
+    """Filter excluding non-CI event types while keeping rows with no analysis."""
+    return or_(
+        ArticleAIAnalysis.event_type.is_(None),
+        ArticleAIAnalysis.event_type.notin_(_EXCLUDED_EVENT_TYPES),
+    )
 
 _SYSTEM_PROMPT = """\
 You are a pharmaceutical competitive-intelligence analyst assistant. You
@@ -63,7 +74,14 @@ def _retrieve(db: Session, question: str) -> list[tuple]:
         .outerjoin(
             ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id
         )
-        .where(Article.status.notin_(_HIDDEN_STATUSES))
+        # Exclude off-topic items (subject_match=False) and non-CI administrative
+        # filings so the assistant never cites e.g. a Nasdaq inducement-award
+        # filing as a "MASH development".
+        .where(
+            Article.status.notin_(_HIDDEN_STATUSES),
+            ArticleAIAnalysis.subject_match.isnot(False),
+            _not_excluded_event(),
+        )
         .order_by("dist")
         .limit(_RETRIEVE_K)
     ).all()
@@ -127,6 +145,17 @@ def _build_context(reranked: list[tuple]) -> tuple[str, list[dict]]:
     return "\n\n".join(blocks), sources
 
 
+# Public alias — reused by app.synthesis so the "So What?" brief shares the exact
+# same numbered-source + [N] citation format as the chat RAG answers. Both feed
+# it ``(rank, article, analysis, similarity)`` tuples.
+build_numbered_context = _build_context
+
+# Reused by app.synthesis for scope-based retrieval (kept here so the priority
+# weighting that floats high-impact events stays in one place).
+HIDDEN_STATUSES = _HIDDEN_STATUSES
+PRIORITY_WEIGHT = _PRIORITY_WEIGHT
+
+
 _PLAN_SYSTEM = (
     "You convert a pharma competitive-intelligence question into a structured "
     "query plan. Reply with a single JSON object and nothing else."
@@ -166,11 +195,25 @@ def _structured_answer(db: Session, plan: dict) -> dict | None:
     if not (entity or event_type or indication):
         return None  # too vague for a structured query — let RAG handle it
 
-    filters = [Article.status.notin_(_HIDDEN_STATUSES)]
+    filters = [
+        Article.status.notin_(_HIDDEN_STATUSES),
+        ArticleAIAnalysis.subject_match.isnot(False),
+        _not_excluded_event(),
+    ]
     if event_type:
         filters.append(ArticleAIAnalysis.event_type == event_type)
     if indication:
-        filters.append(ArticleAIAnalysis.indications.any(indication))
+        # Match on the content indication, falling back to the feed-stamped value
+        # only when it is NULL (not yet classified).
+        filters.append(
+            indication
+            == any_(
+                func.coalesce(
+                    ArticleAIAnalysis.content_indications,
+                    ArticleAIAnalysis.indications,
+                )
+            )
+        )
     if days > 0:
         filters.append(Article.scraped_at >= datetime.now(timezone.utc) - timedelta(days=days))
     if entity:

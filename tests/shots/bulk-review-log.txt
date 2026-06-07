@@ -1,0 +1,4 @@
+alert checkboxes: 7
+bulk bar=true approveBtn=true
+shot bulk-review-01
+RESULT: boxes=7 bar=true approve=true => PASS

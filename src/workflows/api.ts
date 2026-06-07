@@ -1,5 +1,5 @@
 // Workflows API client — configurable automations (v1: scheduled digests).
-import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, notifyAuthExpired } from '../pipeline/api';
 
 export interface WorkflowScope {
   indications: string[];
@@ -49,6 +49,7 @@ export interface WorkflowInput {
   day_of_week: number | null;
   hour: number;
   minute: number;
+  action?: string; // digest | intel_digest
   scope: WorkflowScope;
   delivery: WorkflowDelivery;
 }
@@ -56,7 +57,7 @@ export interface WorkflowInput {
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}${path}`, {
+    res = await fetchWithRetry(`${getApiBase()}${path}`, {
       ...init,
       headers: authHeaders(init?.headers),
     });

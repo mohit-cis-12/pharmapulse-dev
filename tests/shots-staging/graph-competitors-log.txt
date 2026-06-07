@@ -1,0 +1,4 @@
+graph nodes=1679 edges=2828 competes_with=179
+UI competitorsPanel=true chips=14
+shot graph-competitors-01
+RESULT: api=true ui=true(panel=true,chips=14) => PASS

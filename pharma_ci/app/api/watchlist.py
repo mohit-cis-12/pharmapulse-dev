@@ -18,12 +18,33 @@ from app.dependencies import get_current_user
 from app.models.article import Article, ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.models.source import Source
-from app.models.user import EntityFollow, SavedSearch, User
+from app.models.user import EntityFollow, SavedSearch, User, Watchlist
 from app.schemas.entity import EntityArticleItem
 
 router = APIRouter(tags=["watchlist"], dependencies=[Depends(get_current_user)])
 
 _VALID_TYPES = {e.value for e in EntityType}
+
+# "My Assets" — the user's OWN programs, stored as a single reserved Watchlist
+# row (products = the asset names). Grounded "So What?" synthesis frames its
+# IMPLICATIONS FOR US relative to this list (Plan.txt A5). Reuses the existing
+# watchlists table, so no new migration.
+_MY_ASSETS_NAME = "My Assets"
+_MAX_ASSETS = 50
+
+
+def _my_assets_row(db: Session, user_id) -> Watchlist | None:
+    return (
+        db.query(Watchlist)
+        .filter(Watchlist.user_id == user_id, Watchlist.name == _MY_ASSETS_NAME)
+        .first()
+    )
+
+
+def get_user_assets(db: Session, user_id) -> list[str]:
+    """The user's saved 'My Assets' list (empty when unset). Reused by synthesis."""
+    row = _my_assets_row(db, user_id)
+    return [a for a in (row.products or []) if a] if row else []
 
 
 class FollowItem(BaseModel):
@@ -87,6 +108,44 @@ def remove_follow(
     return {"ok": True}
 
 
+class MyAssets(BaseModel):
+    assets: list[str]
+
+
+@router.get("/me/assets", response_model=MyAssets)
+def list_my_assets(
+    db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> MyAssets:
+    """The signed-in user's 'My Assets' list (the programs synthesis writes for)."""
+    return MyAssets(assets=get_user_assets(db, user.id))
+
+
+@router.put("/me/assets", response_model=MyAssets)
+def set_my_assets(
+    payload: MyAssets,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> MyAssets:
+    """Replace the user's 'My Assets' list."""
+    clean: list[str] = []
+    seen: set[str] = set()
+    for a in payload.assets or []:
+        v = (a or "").strip()
+        key = v.lower()
+        if v and key not in seen:
+            seen.add(key)
+            clean.append(v[:200])
+        if len(clean) >= _MAX_ASSETS:
+            break
+    row = _my_assets_row(db, user.id)
+    if row is None:
+        db.add(Watchlist(user_id=user.id, name=_MY_ASSETS_NAME, products=clean))
+    else:
+        row.products = clean
+    db.commit()
+    return MyAssets(assets=clean)
+
+
 class SavedSearchItem(BaseModel):
     id: str
     name: str
@@ -146,6 +205,42 @@ def delete_search(
     ).delete()
     db.commit()
     return {"ok": True}
+
+
+class AssignmentItem(BaseModel):
+    id: str
+    article_id: str
+    body: str
+    author_name: str | None
+    created_at: str | None
+
+
+@router.get("/me/assignments", response_model=list[AssignmentItem])
+def my_assignments(
+    db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> list[AssignmentItem]:
+    """Comments assigned to me via @mention or explicit assignment (D58b)."""
+    from app.models.collab import ArticleComment
+
+    email = (user.email or "").lower()
+    rows = list(
+        db.execute(
+            select(ArticleComment)
+            .where(ArticleComment.assignee == email)
+            .order_by(ArticleComment.created_at.desc())
+            .limit(100)
+        ).scalars()
+    )
+    return [
+        AssignmentItem(
+            id=str(c.id),
+            article_id=str(c.article_id),
+            body=c.body,
+            author_name=c.author_name,
+            created_at=c.created_at.isoformat() if c.created_at else None,
+        )
+        for c in rows
+    ]
 
 
 @router.get("/me/watchlist/feed", response_model=list[EntityArticleItem])

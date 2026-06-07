@@ -292,6 +292,7 @@ function WorkflowForm({
   const [slack, setSlack] = useState(initial?.delivery?.slack ?? false);
   const [mode, setMode] = useState(initial?.delivery?.mode ?? 'review');
   const [enabled, setEnabled] = useState(initial?.enabled ?? true);
+  const [action, setAction] = useState(initial?.action ?? 'digest');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -309,6 +310,7 @@ function WorkflowForm({
       frequency,
       day_of_week: frequency === 'weekly' ? dayOfWeek : null,
       hour, minute,
+      action,
       scope: { indications, min_priority: minPriority, event_types, window_hours: windowHours, watchlist },
       delivery: {
         email_recipients: recipients.split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
@@ -341,6 +343,17 @@ function WorkflowForm({
       <Field label="Name">
         <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="e.g. MASH weekly digest" />
       </Field>
+
+      {/* Content type (A12) */}
+      <SectionLabel>Content</SectionLabel>
+      <div className="flex flex-wrap items-center gap-4 mb-4">
+        <label className="flex items-center gap-1.5 text-sm text-slate-700">
+          <input type="radio" checked={action === 'digest'} onChange={() => setAction('digest')} /> News digest (article roundup)
+        </label>
+        <label className="flex items-center gap-1.5 text-sm text-slate-700">
+          <input type="radio" checked={action === 'intel_digest'} onChange={() => setAction('intel_digest')} /> Intelligence digest (what changed / what&apos;s coming)
+        </label>
+      </div>
 
       {/* Trigger */}
       <SectionLabel>Trigger</SectionLabel>

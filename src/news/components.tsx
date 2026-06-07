@@ -8,12 +8,16 @@ import type { Priority } from './api';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "19 May" — compact date for list rows. */
+/** "19 May" — compact date for list rows. Adds the year when it is not the
+ *  current year, so an old item never masquerades as recent. */
 export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const base = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return d.getFullYear() === new Date().getFullYear()
+    ? base
+    : `${base} ${d.getFullYear()}`;
 }
 
 /** "May 19th, 2026" — long date for the article header. */

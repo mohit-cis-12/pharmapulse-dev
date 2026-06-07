@@ -1,10 +1,10 @@
-import { LayoutDashboard, Settings, ClipboardList, Beaker, Search, Trash2, DownloadCloud, History, X, Network, ChevronRight, BookOpenCheck } from "lucide-react";
+import { LayoutDashboard, ClipboardList, Beaker, Search, Trash2, DownloadCloud, History, X, Network, ChevronRight, BookOpenCheck } from "lucide-react";
 import { NewsSummary } from "../types";
 import { useAuth } from "../auth/AuthContext";
 
 interface SidebarProps {
-  currentView: 'dashboard' | 'templates' | 'backgrounds' | 'debrief' | 'settings';
-  onViewChange: (view: 'dashboard' | 'templates' | 'backgrounds' | 'debrief' | 'settings') => void;
+  currentView: 'dashboard' | 'templates' | 'backgrounds' | 'debrief';
+  onViewChange: (view: 'dashboard' | 'templates' | 'backgrounds' | 'debrief') => void;
   onSwitchToPipeline: () => void;
   history: NewsSummary[];
   searchQuery: string;
@@ -32,8 +32,7 @@ export function Sidebar({
   const { can } = useAuth();
   const showTemplates = can('content.templates');
   const showBackgrounds = can('content.backgrounds');
-  const showSettings = can('config.ai_models');
-  const showSystems = showTemplates || showBackgrounds || showSettings;
+  const showSystems = showTemplates || showBackgrounds;
 
   const filteredHistory = history.filter(h =>
     h.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -100,16 +99,6 @@ export function Sidebar({
           </button>
           )}
 
-          {showSettings && (
-          <button
-            onClick={() => onViewChange('settings')}
-            className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors w-full mt-1 group ${
-              currentView === 'settings' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Settings className={`w-4 h-4 ${currentView === 'settings' ? 'text-pharma-accent' : 'opacity-50 group-hover:opacity-100'}`} /> AI Settings
-          </button>
-          )}
         </div>
         )}
       </nav>

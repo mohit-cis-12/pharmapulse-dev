@@ -1,0 +1,53 @@
+PASS: logged in to staging
+
+========== MASH ==========
+PASS: MASH: 3 system views (Leadership brief, On-topic monitoring, Everything)
+PASS: MASH: feed ordered by event_date, 0 out-of-order prints (was 14 on MASH)
+PASS: MASH: no {{template}} titles
+PASS: MASH: every item has event_date
+PASS: MASH: every item has a materiality score (94/94)
+PASS: MASH: On-topic (46) <= Everything (94)
+PASS: MASH: default view == On-topic monitoring (46)
+  off-topic rows: Everything=1  On-topic=0
+PASS: MASH: On-topic view hides off-topic trials
+PASS: MASH: Leadership brief items all materiality >= 60 (0 items)
+  totals  Everything=94  On-topic=46  Brief=0
+   1. [2026-06-05] m=27 H.C. Wainwright Hosts MASH Investor Conference Featuring A
+   2. [2026-06-05] m=27 H.C. Wainwright Highlights NASH Pipeline Advances at Virtu
+   3. [2026-06-05] m=10 Innovent Biologics Mazdutide 9mg Higher Dose Phase 2 in Ob
+
+========== AUD ==========
+PASS: AUD: 3 system views (Leadership brief, On-topic monitoring, Everything)
+PASS: AUD: feed ordered by event_date, 0 out-of-order prints (was 14 on MASH)
+PASS: AUD: no {{template}} titles
+PASS: AUD: every item has event_date
+PASS: AUD: every item has a materiality score (80/80)
+PASS: AUD: On-topic (12) <= Everything (80)
+PASS: AUD: default view == On-topic monitoring (12)
+  off-topic rows: Everything=10  On-topic=0
+PASS: AUD: On-topic view hides off-topic trials
+PASS: AUD: Leadership brief items all materiality >= 60 (2 items)
+  totals  Everything=80  On-topic=12  Brief=2
+   1. [2026-06-05] m=12 MyeloMATCH Trial Details Clinical Screening for Myeloid Ca
+   2. [2026-06-05] m=0 [COMPLETED] A Study Following Women in Menopause Treated W
+   3. [2026-06-05] m=0 [COMPLETED] Computer-Assisted Self-Administration of Ethan
+
+========== ALD ==========
+PASS: ALD: 3 system views (Leadership brief, On-topic monitoring, Everything)
+PASS: ALD: feed ordered by event_date, 0 out-of-order prints (was 14 on MASH)
+PASS: ALD: no {{template}} titles
+PASS: ALD: every item has event_date
+PASS: ALD: every item has a materiality score (19/19)
+PASS: ALD: On-topic (1) <= Everything (19)
+PASS: ALD: default view == On-topic monitoring (1)
+  off-topic rows: Everything=0  On-topic=0
+PASS: ALD: On-topic view hides off-topic trials
+PASS: ALD: Leadership brief items all materiality >= 60 (1 items)
+  totals  Everything=19  On-topic=1  Brief=1
+   1. [2026-06-05] m=12 New Clinical Trial Investigates THRβ Agonist + SSAO Inhibi
+   2. [2026-06-05] m=12 Clinical Trial Investigates Bariatric Surgery's Impact on 
+   3. [2026-06-04] m=0 [NOT_YET_RECRUITING] Mechanistic Assessment of Norepinephr
+shot fq-redesign-mash
+PASS: lens selector renders in the feed UI
+
+RESULT: ALL GREEN

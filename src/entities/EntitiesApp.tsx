@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import {
   Building2, Pill, FlaskConical, Search, ArrowLeft, ExternalLink, Loader2, Star,
-  FileText, Download, BarChart3, Bookmark, X as XIcon, BookOpenCheck,
+  FileText, Download, BarChart3, Bookmark, X as XIcon, BookOpenCheck, Sparkles,
 } from 'lucide-react';
 
 import {
@@ -13,9 +13,20 @@ import {
   type Battlecard, type CompetitiveAnalytics, type SavedSearch,
   addFollow, competitiveAnalytics, createSavedSearch, deleteSavedSearch, downloadCsv,
   entityDetail, generateBattlecard, listEntities, listFollows, listSavedSearches,
-  removeFollow, watchlistFeed,
+  removeFollow, watchlistFeed, mergeEntities, assetProfile, type AssetProfile,
+  type Collection, type CollectionDetail,
+  listCollections, createCollection, getCollection, deleteCollection,
+  type Momentum, type CoverageQuality, type LatestSignal,
+  competitiveMomentum, coverageQuality, latestSignal,
 } from './api';
 import { exportToDocx } from '../services/docxExport';
+import { SoWhatPanel } from '../intelligence/SoWhatPanel';
+import { type Synthesis, synthesizeEntity } from '../intelligence/api';
+import { useAuth } from '../auth/AuthContext';
+import {
+  GitMerge, FlaskConical as Flask, CalendarDays, Users, FolderOpen, Link2, Trash2,
+  TrendingUp, TrendingDown, Info, Radar,
+} from 'lucide-react';
 
 const MD_COMPONENTS = {
   h2: ({ children }: { children?: ReactNode }) => <h3 className="text-sm font-bold text-slate-800 mt-3 mb-1">{children}</h3>,
@@ -45,9 +56,12 @@ const fmtDate = (s: string | null) => (s ? new Date(s).toLocaleDateString() : ''
 const fkey = (t: string, v: string) => `${t}:${v}`;
 
 export function EntitiesApp() {
-  const [mode, setMode] = useState<'browse' | 'watchlist' | 'insights'>('browse');
+  const [mode, setMode] = useState<'browse' | 'watchlist' | 'insights' | 'collections'>('browse');
   const [type, setType] = useState('company');
   const [q, setQ] = useState('');
+  // Competitor list hides academic/government/financial orgs (NIH, NHS, banks)
+  // by default; this toggle reveals the unfiltered roster.
+  const [showNonCommercial, setShowNonCommercial] = useState(false);
   const [items, setItems] = useState<EntityListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +108,7 @@ export function EntitiesApp() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const data = await listEntities(type, q);
+        const data = await listEntities(type, q, 60, type === 'company' && showNonCommercial);
         if (active) { setItems(data); setError(null); }
       } catch (e) {
         if (active) setError((e as Error).message);
@@ -103,7 +117,7 @@ export function EntitiesApp() {
       }
     }, 250);
     return () => { active = false; clearTimeout(t); };
-  }, [type, q, mode]);
+  }, [type, q, mode, showNonCommercial]);
 
   if (selected) {
     return (
@@ -137,10 +151,16 @@ export function EntitiesApp() {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-semibold ${mode === 'insights' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'}`}>
               <BarChart3 className="w-4 h-4" /> Insights
             </button>
+            <button onClick={() => setMode('collections')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-semibold ${mode === 'collections' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'}`}>
+              <FolderOpen className="w-4 h-4" /> Collections
+            </button>
           </div>
         </div>
 
-        {mode === 'insights' ? (
+        {mode === 'collections' ? (
+          <CollectionsView />
+        ) : mode === 'insights' ? (
           <InsightsView onOpen={(t, v) => setSelected({ type: t, name: v })} />
         ) : mode === 'watchlist' ? (
           <WatchlistView
@@ -160,6 +180,20 @@ export function EntitiesApp() {
                 ))}
               </div>
               <div className="flex items-center gap-2">
+                {type === 'company' && (
+                  <button
+                    onClick={() => setShowNonCommercial((v) => !v)}
+                    title={showNonCommercial
+                      ? 'Hide academic / government / financial organisations'
+                      : 'Show academic / government / financial organisations (NIH, NHS, banks)'}
+                    className={`px-3 py-2 text-xs font-semibold rounded-md border transition-colors ${
+                      showNonCommercial
+                        ? 'border-brand text-brand bg-brand-50'
+                        : 'border-slate-200 text-slate-500 hover:text-brand'}`}
+                  >
+                    {showNonCommercial ? 'Showing non-commercial' : 'Companies only'}
+                  </button>
+                )}
                 <div className="relative">
                   <Search className="w-4 h-4 absolute left-2.5 top-2.5 text-slate-400" />
                   <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…"
@@ -289,17 +323,43 @@ function EntityView({
   const [card, setCard] = useState<Battlecard | null>(null);
   const [cardLoading, setCardLoading] = useState(false);
   const [cardError, setCardError] = useState<string | null>(null);
+  const [synth, setSynth] = useState<Synthesis | null>(null);
+  const [synthLoading, setSynthLoading] = useState(false);
+  const [synthError, setSynthError] = useState<string | null>(null);
+  const { isAdmin } = useAuth();
+  const [mergeTarget, setMergeTarget] = useState('');
+  const [merging, setMerging] = useState(false);
+  const [mergeMsg, setMergeMsg] = useState<string | null>(null);
+  const [profile, setProfile] = useState<AssetProfile | null>(null);
+  const [sig, setSig] = useState<LatestSignal | null>(null);
+  const [cardAt, setCardAt] = useState<number | null>(null);
+  const isAsset = sel.type === 'product' || sel.type === 'molecule';
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setCard(null);
     setCardError(null);
+    setSynth(null);
+    setSynthError(null);
+    setProfile(null);
+    setSig(null);
+    setCardAt(null);
     (async () => {
       try { const d = await entityDetail(sel.type, sel.name); if (active) { setDetail(d); setError(null); } }
       catch (e) { if (active) setError((e as Error).message); }
       finally { if (active) setLoading(false); }
     })();
+    (async () => {
+      try { const s = await latestSignal(sel.type, sel.name); if (active) setSig(s); } catch { /* no signals */ }
+    })();
+    // Asset (product/molecule) pages also pull the trials + catalysts + rivals view.
+    if (isAsset) {
+      (async () => {
+        try { const p = await assetProfile(sel.type, sel.name); if (active) setProfile(p); }
+        catch { /* no landscape data — panel just won't render */ }
+      })();
+    }
     return () => { active = false; };
   }, [sel.type, sel.name]);
 
@@ -308,10 +368,41 @@ function EntityView({
     setCardError(null);
     try {
       setCard(await generateBattlecard(sel.type, sel.name));
+      setCardAt(Date.now());
     } catch (e) {
       setCardError((e as Error).message);
     } finally {
       setCardLoading(false);
+    }
+  };
+
+  const makeSynth = async () => {
+    setSynthLoading(true);
+    setSynthError(null);
+    try {
+      setSynth(await synthesizeEntity(sel.type, sel.name));
+    } catch (e) {
+      setSynthError((e as Error).message);
+    } finally {
+      setSynthLoading(false);
+    }
+  };
+
+  const doMerge = async () => {
+    const target = mergeTarget.trim();
+    if (!target) return;
+    setMerging(true);
+    setMergeMsg(null);
+    try {
+      const r = await mergeEntities(sel.type, sel.name, target);
+      setMergeMsg(`Merged into “${r.into}” — ${r.merged_articles} article link(s) re-pointed.`);
+      setMergeTarget('');
+      // This entity's coverage now lives under the target — go back to the list.
+      setTimeout(() => onBack(), 1400);
+    } catch (e) {
+      setMergeMsg((e as Error).message);
+    } finally {
+      setMerging(false);
     }
   };
 
@@ -344,6 +435,10 @@ function EntityView({
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  <button onClick={() => void makeSynth()} disabled={synthLoading}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-bold border border-brand-100 text-brand hover:bg-brand-50 transition-colors disabled:opacity-50">
+                    {synthLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} So What?
+                  </button>
                   <button onClick={() => void makeCard()} disabled={cardLoading}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-bold border border-brand-100 text-brand hover:bg-brand-50 transition-colors disabled:opacity-50">
                     {cardLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />} Battlecard
@@ -360,6 +455,51 @@ function EntityView({
                 {detail.by_indication.length > 0 && <Breakdown title="By indication" stats={detail.by_indication} />}
               </div>
             </div>
+
+            {sig && sig.signal_count > 0 && (
+              <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5 mb-4">
+                <Radar className="w-4 h-4 text-brand shrink-0" />
+                <span className="text-xs font-bold text-slate-600 shrink-0">Latest signal</span>
+                <span className="text-sm text-slate-700 flex-1 min-w-0 truncate">{sig.latest_title}</span>
+                {card && cardAt && sig.latest_signal_at && new Date(sig.latest_signal_at).getTime() > cardAt ? (
+                  <button onClick={() => void makeCard()} className="text-xs font-bold text-brand hover:text-brand-dark shrink-0">↻ New signal — refresh battlecard</button>
+                ) : (
+                  <span className="text-[11px] text-slate-400 shrink-0">{sig.signal_count} signal{sig.signal_count === 1 ? '' : 's'}</span>
+                )}
+              </div>
+            )}
+
+            {isAsset && profile && <AssetProfilePanel p={profile} />}
+
+            {isAdmin && (
+              <div className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <GitMerge className="w-4 h-4 text-brand" />
+                  <h3 className="text-sm font-bold text-slate-700">Merge / resolve</h3>
+                  <span className="text-xs text-slate-400">— fold a duplicate name into the canonical one</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-500 shrink-0">Merge <span className="font-semibold text-slate-700">{detail.name}</span> into</span>
+                  <input
+                    value={mergeTarget}
+                    onChange={(e) => setMergeTarget(e.target.value)}
+                    placeholder="canonical name, e.g. Madrigal"
+                    className="flex-1 bg-white border border-slate-200 rounded-md px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-brand-100"
+                  />
+                  <button onClick={() => void doMerge()} disabled={merging || !mergeTarget.trim()}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold border border-brand-100 text-brand hover:bg-brand-50 disabled:opacity-50">
+                    {merging ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <GitMerge className="w-3.5 h-3.5" />} Merge
+                  </button>
+                </div>
+                {mergeMsg && <p className="text-xs text-slate-500 mt-2">{mergeMsg}</p>}
+              </div>
+            )}
+
+            {(synthLoading || synth || synthError) && (
+              <div className="mb-4">
+                <SoWhatPanel data={synth} loading={synthLoading} error={synthError} onRefresh={() => void makeSynth()} refreshing={synthLoading} />
+              </div>
+            )}
 
             {cardError && (
               <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">{cardError}</div>
@@ -440,8 +580,25 @@ function EntityView({
   );
 }
 
+function ExplainPopover({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-block">
+      <button onClick={() => setOpen((v) => !v)} title="Explain this number" className="text-slate-300 hover:text-brand align-middle"><Info className="w-3.5 h-3.5" /></button>
+      {open && (
+        <>
+          <span className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <span className="absolute z-20 left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-lg p-2.5 text-[11px] text-slate-600 font-normal normal-case">{text}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
 function InsightsView({ onOpen }: { onOpen: (type: string, value: string) => void }) {
   const [data, setData] = useState<CompetitiveAnalytics | null>(null);
+  const [mom, setMom] = useState<Momentum | null>(null);
+  const [cq, setCq] = useState<CoverageQuality | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -451,6 +608,8 @@ function InsightsView({ onOpen }: { onOpen: (type: string, value: string) => voi
       .then((d) => { if (active) setData(d); })
       .catch(() => { /* ignore */ })
       .finally(() => { if (active) setLoading(false); });
+    competitiveMomentum(180).then((m) => { if (active) setMom(m); }).catch(() => {});
+    coverageQuality().then((q) => { if (active) setCq(q); }).catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -461,6 +620,53 @@ function InsightsView({ onOpen }: { onOpen: (type: string, value: string) => voi
   return (
     <div className="space-y-4">
       <p className="text-xs text-slate-400">Last {data.range_days} days across all monitored coverage.</p>
+
+      {/* Coverage quality (H120) with explain popovers (E78) */}
+      {cq && (
+        <Panel title="Coverage quality">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: 'Articles', value: cq.total_articles, ex: 'Total articles ingested into the corpus.' },
+              { label: 'Dedup rate', value: `${cq.dedup_rate}%`, ex: `${cq.duplicates} of ${cq.total_articles} articles were collapsed as duplicates (URL/content/semantic).` },
+              { label: 'Enrichment', value: `${cq.enrichment_rate}%`, ex: `${cq.enriched} articles carry structured AI enrichment.` },
+              { label: 'Filtered out', value: `${cq.filter_rate}%`, ex: `${cq.filtered_out} off-topic articles were dropped by the 3-stage filter.` },
+            ].map((m) => (
+              <div key={m.label} className="bg-slate-50 rounded-lg p-3">
+                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold flex items-center gap-1">{m.label} <ExplainPopover text={m.ex} /></div>
+                <div className="text-lg font-bold text-slate-800">{m.value}</div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+
+      {/* Competitive momentum (H119) */}
+      {mom && (mom.rising.length > 0 || mom.falling.length > 0) && (
+        <Panel title="Competitive momentum">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-1.5 flex items-center gap-1"><TrendingUp className="w-3 h-3" /> Rising</p>
+              {mom.rising.slice(0, 6).map((r) => (
+                <button key={r.name} onClick={() => onOpen('company', r.name)} className="flex items-center justify-between w-full text-left text-sm py-0.5 group">
+                  <span className="text-slate-700 group-hover:text-brand truncate">{r.name}</span>
+                  <span className="text-emerald-600 font-bold">+{Math.round(r.momentum * 100)}%</span>
+                </button>
+              ))}
+              {mom.rising.length === 0 && <p className="text-xs text-slate-400">—</p>}
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1.5 flex items-center gap-1"><TrendingDown className="w-3 h-3" /> Cooling</p>
+              {mom.falling.slice(0, 6).map((r) => (
+                <button key={r.name} onClick={() => onOpen('company', r.name)} className="flex items-center justify-between w-full text-left text-sm py-0.5 group">
+                  <span className="text-slate-700 group-hover:text-brand truncate">{r.name}</span>
+                  <span className="text-rose-600 font-bold">{Math.round(r.momentum * 100)}%</span>
+                </button>
+              ))}
+              {mom.falling.length === 0 && <p className="text-xs text-slate-400">—</p>}
+            </div>
+          </div>
+        </Panel>
+      )}
 
       <Panel title="Share of voice — companies">
         {data.share_of_voice.length === 0 ? <p className="text-xs text-slate-400">No data.</p> :
@@ -521,6 +727,171 @@ function LabelBars({ items, pretty }: { items: { label: string; count: number }[
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const phaseFromRank = (r: number | null) =>
+  r === 4 ? 'Phase 4' : r === 3 ? 'Phase 3' : r === 2 ? 'Phase 2' : r === 1 ? 'Phase 1' : '—';
+
+function AssetProfilePanel({ p }: { p: AssetProfile }) {
+  if (!p.moa_class && p.trials.length === 0 && p.catalysts.length === 0 && p.competitive_set.length === 0) return null;
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-5 mb-4">
+      <div className="flex items-center gap-2 mb-3 flex-wrap">
+        <Flask className="w-4 h-4 text-brand" />
+        <h2 className="text-sm font-bold text-slate-800">Asset profile</h2>
+        {p.moa_class && <span className="text-[11px] font-semibold text-brand bg-brand/10 px-1.5 py-0.5 rounded">{p.moa_class}</span>}
+        {p.developers.length > 0 && <span className="text-xs text-slate-400">· {p.developers.slice(0, 3).join(', ')}</span>}
+      </div>
+
+      {p.trials.length > 0 && (
+        <div className="mb-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Trials ({p.trial_count})</p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-[11px] uppercase tracking-wider text-slate-400">
+                  <th className="text-left py-1 pr-3">NCT</th>
+                  <th className="text-left py-1 pr-3">Phase</th>
+                  <th className="text-left py-1 pr-3">Status</th>
+                  <th className="text-left py-1 pr-3">History</th>
+                  <th className="text-left py-1 pr-3">Sponsor</th>
+                  <th className="text-left py-1">Readout</th>
+                </tr>
+              </thead>
+              <tbody>
+                {p.trials.slice(0, 8).map((t) => (
+                  <tr key={t.nct_id} className="border-t border-slate-100">
+                    <td className="py-1 pr-3">
+                      <a href={`https://clinicaltrials.gov/study/${t.nct_id}`} target="_blank" rel="noreferrer" className="text-brand hover:underline">{t.nct_id}</a>
+                    </td>
+                    <td className="py-1 pr-3">{t.phase || phaseFromRank(t.phase_rank)}</td>
+                    <td className="py-1 pr-3 text-slate-600">{t.status || '—'}</td>
+                    <td className="py-1 pr-3 text-slate-500 text-[12px]"
+                      title={t.status_history.map((h) => `${h.status || '?'}${h.recorded_at ? ' · ' + new Date(h.recorded_at).toLocaleDateString() : ''}`).join('  →  ')}>
+                      {t.status_history.length > 0
+                        ? t.status_history.map((h) => h.status).filter(Boolean).join(' → ') || '—'
+                        : '—'}
+                    </td>
+                    <td className="py-1 pr-3 text-slate-600">{t.sponsor || '—'}</td>
+                    <td className="py-1 text-slate-600">{fmtDate(t.primary_completion_date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {p.catalysts.length > 0 && (
+        <div className="mb-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1"><CalendarDays className="w-3 h-3" /> Upcoming catalysts</p>
+          <ul className="space-y-1">
+            {p.catalysts.slice(0, 6).map((c, i) => (
+              <li key={i} className="text-sm text-slate-700 flex gap-2">
+                <span className="text-xs font-semibold text-slate-400 shrink-0 w-24">
+                  {c.event_date ? new Date(c.event_date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—'}
+                </span>
+                <span>{c.title}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {p.competitive_set.length > 0 && (
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1"><Users className="w-3 h-3" /> Same-mechanism rivals</p>
+          <div className="flex flex-wrap gap-1.5">
+            {p.competitive_set.map((c) => (
+              <span key={c.asset} className="text-[11px] bg-slate-100 text-slate-600 rounded-full px-2 py-0.5">
+                {c.asset}{c.sponsor ? ` · ${c.sponsor}` : ''}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CollectionsView() {
+  const [cols, setCols] = useState<Collection[]>([]);
+  const [name, setName] = useState('');
+  const [open, setOpen] = useState<CollectionDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try { setCols(await listCollections()); } catch { /* ignore */ } finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, []);
+
+  const create = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    try { await createCollection(name.trim()); setName(''); await load(); } finally { setBusy(false); }
+  };
+  const remove = async (id: string) => { await deleteCollection(id).catch(() => {}); if (open?.id === id) setOpen(null); await load(); };
+  const shareUrl = (token: string) => `${window.location.origin}/collections/shared/${token}`;
+
+  if (open) {
+    return (
+      <div>
+        <button onClick={() => setOpen(null)} className="flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-brand mb-4">
+          <ArrowLeft className="w-4 h-4" /> Back to collections
+        </button>
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <h2 className="text-lg font-bold text-slate-800 mb-1">{open.name}</h2>
+          <div className="flex items-center gap-2 mb-4">
+            <Link2 className="w-3.5 h-3.5 text-brand" />
+            <input readOnly value={shareUrl(open.share_token)} onFocus={(e) => e.currentTarget.select()}
+              className="flex-1 bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs text-slate-600" />
+            <button onClick={() => { void navigator.clipboard?.writeText(shareUrl(open.share_token)); }} className="text-xs font-semibold text-brand">Copy share link</button>
+          </div>
+          {open.items.length === 0 ? <p className="text-sm text-slate-400">No items yet.</p> : (
+            <ul className="space-y-2">
+              {open.items.map((it) => (
+                <li key={it.article_id} className="text-sm">
+                  <a href={it.url || '#'} target="_blank" rel="noreferrer" className="text-slate-700 hover:text-brand inline-flex items-start gap-1">
+                    {it.title || it.article_id}<ExternalLink className="w-3 h-3 mt-1 text-slate-300" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex items-center gap-2 mb-4">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New collection name…"
+          className="flex-1 bg-white border border-slate-200 rounded-md px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-100" />
+        <button onClick={() => void create()} disabled={busy || !name.trim()}
+          className="px-3 py-2 rounded-md text-sm font-bold bg-brand text-white hover:bg-brand-dark disabled:opacity-50">Create</button>
+      </div>
+      {loading ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>
+        : cols.length === 0 ? <div className="text-center text-sm text-slate-400 bg-white border border-slate-200 rounded-xl p-10">No collections yet. Create a deck to share read-only.</div>
+        : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {cols.map((c) => (
+              <div key={c.id} className="bg-white border border-slate-200 rounded-xl p-4 hover:border-brand-200">
+                <div className="flex items-start justify-between">
+                  <button onClick={() => void getCollection(c.id).then(setOpen)} className="text-left">
+                    <p className="text-sm font-bold text-slate-800">{c.name}</p>
+                    <p className="text-xs text-slate-400 mt-1">{c.item_count} item{c.item_count === 1 ? '' : 's'}</p>
+                  </button>
+                  <button onClick={() => void remove(c.id)} title="Delete" className="text-slate-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
     </div>
   );
 }

@@ -1,0 +1,4 @@
+signal-forecast buttons = 38
+forecast: panel=true inputFilled="semaglutide" card=true
+shot signals-deeplink-01
+RESULT: buttons=38 panel=true input=true card=true => PASS

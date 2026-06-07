@@ -1,0 +1,5 @@
+after toggle: dark=true persisted=dark bodyBgDark=true
+shot dark-01-on
+dark after reload: true
+light again after second toggle: true
+RESULT: dark=true persist=dark bg=true reload=true light=true => PASS

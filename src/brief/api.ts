@@ -1,5 +1,5 @@
 // Morning Brief API client — "what changed since you last logged in".
-import { authHeaders, getApiBase, notifyAuthExpired } from '../pipeline/api';
+import { authHeaders, fetchWithRetry, getApiBase, notifyAuthExpired } from '../pipeline/api';
 
 export interface BriefArticle {
   id: string;
@@ -37,11 +37,19 @@ export interface MorningBrief {
 export async function getMorningBrief(): Promise<MorningBrief> {
   let res: Response;
   try {
-    res = await fetch(`${getApiBase()}/me/brief`, { headers: authHeaders() });
+    res = await fetchWithRetry(`${getApiBase()}/me/brief`, { headers: authHeaders() });
   } catch {
     throw new Error('Cannot reach the server.');
   }
   if (res.status === 401) notifyAuthExpired();
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json() as Promise<MorningBrief>;
+}
+
+export interface BriefNarrative { narrative: string; model: string | null; item_count: number; }
+export async function getBriefNarrative(): Promise<BriefNarrative> {
+  const res = await fetchWithRetry(`${getApiBase()}/me/brief/narrative`, { headers: authHeaders() });
+  if (res.status === 401) notifyAuthExpired();
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res.json() as Promise<BriefNarrative>;
 }

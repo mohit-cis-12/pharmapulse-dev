@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import logging
+import re
 from datetime import datetime, timezone
 
 import httpx
@@ -46,6 +47,25 @@ def strip_html(raw: str) -> str:
             break
     text = BeautifulSoup(text, "html.parser").get_text(separator=" ")
     return " ".join(text.split()).strip()
+
+
+# Un-rendered client-side templates that some publisher feeds leak into the
+# <title> (e.g. Angular's "{{'2026-06-05T…' | dateFormatFilter}} Real Headline").
+_TEMPLATE_EXPR = re.compile(r"\{\{.*?\}\}")
+
+
+def clean_title(raw: str) -> str:
+    """Strip HTML then remove leaked template expressions from a feed title.
+
+    Removes ``{{ … }}`` mustache/Angular expressions (a publisher-feed bug that
+    otherwise shows raw markup like ``{{'…' | dateFormatFilter}}`` as the
+    headline) and collapses the leftover whitespace. Returns ``"(untitled)"`` if
+    nothing usable remains.
+    """
+    text = strip_html(raw)
+    text = _TEMPLATE_EXPR.sub(" ", text)
+    text = " ".join(text.split()).strip(" -–—|")
+    return text or "(untitled)"
 
 
 class RSSSpider(BaseSpider):

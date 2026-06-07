@@ -1,0 +1,8 @@
+defaults seeded (MASH/AUD/ALD): true
+create status: 201
+listed: true
+patched(disabled): true
+manager UI visible: true
+shot ta-01-manager
+delete status=200 gone=true
+RESULT: seeded=true create=201 listed=true patch=true del=200 gone=true ui=true => PASS

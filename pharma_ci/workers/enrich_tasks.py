@@ -255,6 +255,39 @@ def enrich_article(self, article_id: str) -> dict:
                 processing_time_ms=elapsed_ms,
                 tokens_used=enrichment.get("tokens_used"),
             )
+            # Feed redesign (Phase 0): classify + grade so the feed sorts and the
+            # Coverage views/filters work without a separate backfill pass.
+            from app.materiality import (
+                content_indications as derive_content_indications,
+                derive_content_type,
+                derive_source_tier,
+                is_administrative,
+                is_subject,
+                score as materiality_score,
+            )
+            # Override the LLM when it mislabels a non-CI administrative filing
+            # (equity grants, 10b5-1) as a material event — so materiality drops
+            # and the leadership brief / agent exclude it deterministically.
+            if is_administrative(article.title):
+                analysis.event_type = "administrative"
+            ctype = derive_content_type(article.url)
+            article.content_type = ctype
+            article.source_tier = derive_source_tier(article.url, article.publisher)
+            article.event_date = article.published_at or article.scraped_at
+            analysis.subject_match = is_subject(
+                feed_key, ctype, article.title, indications
+            )
+            # What the article is actually ABOUT (content-derived), kept apart from
+            # the feed-stamped `indications`. Off-topic items resolve to [].
+            analysis.content_indications = derive_content_indications(
+                article.title, article.cleaned_text
+            )
+            analysis.materiality = materiality_score(
+                event_type=analysis.event_type,
+                priority=priority.value if priority else None,
+                source_tier=article.source_tier,
+                subject_match=analysis.subject_match,
+            )
             db.add(analysis)
             # Persist the LLM-extracted entities as queryable, alias-normalized
             # article_entities rows (Plan.txt §6).
