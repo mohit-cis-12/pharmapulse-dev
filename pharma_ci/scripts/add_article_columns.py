@@ -36,6 +36,23 @@ _COLUMN_STATEMENTS = [
         "ALTER TABLE articles ADD COLUMN IF NOT EXISTS publisher VARCHAR(512)",
         None,
     ),
+    # event_date / content_type / source_tier live on the ORM Article model, so a
+    # FRESH database gets them via create_all() in 0001_initial_schema.py. On an
+    # EXISTING database (e.g. production) they must be ALTER'd in BEFORE any script
+    # selects articles via the ORM (e.g. backfill_feed_phase0.py) — otherwise the
+    # full-column SELECT fails with "column articles.event_date does not exist".
+    (
+        "ALTER TABLE articles ADD COLUMN IF NOT EXISTS event_date TIMESTAMPTZ",
+        "CREATE INDEX IF NOT EXISTS ix_articles_event_date ON articles (event_date)",
+    ),
+    (
+        "ALTER TABLE articles ADD COLUMN IF NOT EXISTS content_type VARCHAR(32)",
+        "CREATE INDEX IF NOT EXISTS ix_articles_content_type ON articles (content_type)",
+    ),
+    (
+        "ALTER TABLE articles ADD COLUMN IF NOT EXISTS source_tier INTEGER",
+        None,
+    ),
 ]
 
 

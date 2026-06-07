@@ -3,7 +3,7 @@
 // catalysts and the review backlog (all from engines already in place).
 import { useEffect, useState } from 'react';
 import {
-  Loader2, Radar, CalendarDays, ListChecks, ExternalLink, Sparkles, Newspaper,
+  Loader2, Radar, CalendarDays, ListChecks, ExternalLink, Sparkles, Newspaper, RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { getMorningBrief, getBriefNarrative, type MorningBrief, type BriefNarrative } from './api';
@@ -33,19 +33,27 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
   const [brief, setBrief] = useState<MorningBrief | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // The AI narrative is generated ON DEMAND (the LLM call costs tokens), so it
+  // does not auto-fire on mount — the user clicks "Generate brief" below.
   const [narrative, setNarrative] = useState<BriefNarrative | null>(null);
-  const [narrLoading, setNarrLoading] = useState(true);
+  const [narrLoading, setNarrLoading] = useState(false);
+  const [narrError, setNarrError] = useState<string | null>(null);
 
   useEffect(() => {
     getMorningBrief()
       .then(setBrief)
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load brief'))
       .finally(() => setLoading(false));
+  }, []);
+
+  function generateNarrative() {
+    setNarrLoading(true);
+    setNarrError(null);
     getBriefNarrative()
       .then(setNarrative)
-      .catch(() => { /* narrative is best-effort */ })
+      .catch((e) => setNarrError(e instanceof Error ? e.message : 'Failed to generate brief'))
       .finally(() => setNarrLoading(false));
-  }, []);
+  }
 
   const name = (user?.name || user?.email || '').split(/[ @]/)[0];
   const hour = new Date().getHours();
@@ -65,19 +73,36 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
           )}
         </div>
 
-        {/* AI narrative — "what changed & why" (F82) */}
-        {(narrLoading || narrative) && (
-          <div className="mb-6 bg-white border border-brand-100 rounded-xl p-5 shadow-sm">
-            <h2 className="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+        {/* AI narrative — "what changed & why" (F82). Generated on demand. */}
+        <div className="mb-6 bg-white border border-brand-100 rounded-xl p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-brand" /> The brief
             </h2>
-            {narrLoading ? (
-              <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /> Writing your brief…</div>
-            ) : (
-              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{narrative?.narrative}</p>
+            {narrative && !narrLoading && (
+              <button onClick={generateNarrative}
+                className="text-xs font-semibold text-brand hover:text-brand-dark flex items-center gap-1">
+                <RefreshCw className="w-3.5 h-3.5" /> Regenerate
+              </button>
             )}
           </div>
-        )}
+          {narrLoading ? (
+            <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /> Writing your brief…</div>
+          ) : narrative ? (
+            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{narrative.narrative}</p>
+          ) : (
+            <div>
+              <p className="text-sm text-slate-500 mb-3">
+                Generate an AI summary of what changed since your last visit and why it matters.
+              </p>
+              <button onClick={generateNarrative}
+                className="inline-flex items-center gap-1.5 bg-brand text-white text-sm font-semibold px-3.5 py-2 rounded-lg hover:bg-brand-hover transition-colors">
+                <Sparkles className="w-4 h-4" /> Generate brief
+              </button>
+              {narrError && <p className="text-xs text-red-600 mt-2">{narrError}</p>}
+            </div>
+          )}
+        </div>
 
         {loading && <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-brand" /></div>}
         {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{error}</div>}
