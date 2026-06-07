@@ -19,6 +19,9 @@ page.on('console', (m) => { if (m.type() === 'error') note('CONSOLE.ERR: ' + m.t
 const shot = async (n) => { await page.screenshot({ path: `${OUT}/${n}.png`, fullPage: true }); note('shot ' + n); };
 
 let briefStatus = null, greeting = false, stats = 0, changed = false, jumped = false;
+// Track the LLM narrative endpoint: it must NOT fire on its own — only on click.
+let narrativeAutoFired = false, narrativeOnClick = false, genBtnVisible = false;
+page.on('request', (r) => { if (r.url().includes('/me/brief/narrative')) narrativeAutoFired = true; });
 
 try {
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -41,6 +44,21 @@ try {
   note(`stat labels: ${stats} | 'What changed' section: ${changed}`);
   await shot('brief-01-landing');
 
+  // The AI narrative must be on-demand: it should NOT have auto-fired, and a
+  // "Generate brief" button should be present to trigger it.
+  const narrAutoAtLanding = narrativeAutoFired;  // snapshot before we click Generate
+  note('narrative auto-fired on landing (want false): ' + narrAutoAtLanding);
+  genBtnVisible = await page.getByRole('button', { name: /^Generate brief$/ }).isVisible().catch(() => false);
+  note('Generate brief button visible: ' + genBtnVisible);
+  const [nresp] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/me/brief/narrative') && r.request().method() === 'GET', { timeout: 30000 }).catch(() => null),
+    page.getByRole('button', { name: /^Generate brief$/ }).click({ timeout: 8000 }).catch(() => {}),
+  ]);
+  narrativeOnClick = !!nresp && nresp.status() === 200;
+  note('narrative fired on click (200): ' + narrativeOnClick);
+  await page.waitForTimeout(1500);
+  await shot('brief-01b-narrative');
+
   // click the "Awaiting review" stat -> jumps to pipeline
   await page.getByText('Awaiting review', { exact: true }).click({ timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1500);
@@ -48,7 +66,7 @@ try {
   note('jumped to pipeline via stat card: ' + jumped);
   await shot('brief-02-after-jump');
 
-  note(`RESULT: brief=${briefStatus} greeting=${greeting} stats=${stats} changed=${changed} jumped=${jumped}`);
+  note(`RESULT: brief=${briefStatus} greeting=${greeting} stats=${stats} changed=${changed} jumped=${jumped} narrAuto=${narrAutoAtLanding} genBtn=${genBtnVisible} narrClick=${narrativeOnClick}`);
 } catch (e) {
   note('FATAL: ' + e.message);
   await shot('brief-99-fatal');
