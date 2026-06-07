@@ -15,7 +15,6 @@ so re-running within a window updates rather than duplicates. Called by
 from __future__ import annotations
 
 import logging
-import re
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
@@ -24,22 +23,12 @@ from sqlalchemy.orm import Session
 from app.models.article import Article, ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.models.intelligence import LandscapeTrial, Signal
+from app.sponsor_class import ACADEMIC as _ACADEMIC
 
 logger = logging.getLogger(__name__)
 
 _ENTITY_TYPES = [EntityType.company, EntityType.product, EntityType.molecule]
 _HALTED = ("TERMINATED", "SUSPENDED", "WITHDRAWN")
-
-# Academic / investigator-initiated sponsors aren't the competitive industry
-# pipeline a CI team tracks (mirrors the landscape module's filter).
-# Stems are matched as prefixes (word-start boundary only — a trailing \b would
-# break on "Universit-y"), so "University", "Institute", etc. all match.
-_ACADEMIC = re.compile(
-    r"\b(universit|hospital|institut|college|clinic|medical cent|"
-    r"foundation|ministry|health network|health system|nhs|nih|va office|"
-    r"department of|academy|school of medicine|cancer cent|research cent)",
-    re.IGNORECASE,
-)
 
 # Use the real publication date for change windows, falling back to ingestion
 # time. (``created_at`` alone makes everything look "new" right after a backfill.)

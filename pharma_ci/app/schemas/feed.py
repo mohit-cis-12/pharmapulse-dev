@@ -39,6 +39,15 @@ class FeedNewsItem(BaseModel):
     url: str
     published_at: datetime | None = None
     scraped_at: datetime | None = None
+    # Feed redesign (Phase 0): the true development date the feed sorts/shows on,
+    # the content-type chip, source-trust tier, materiality score, the "so-what",
+    # and whether the topic is the article's subject.
+    event_date: datetime | None = None
+    content_type: str | None = None
+    source_tier: int | None = None
+    materiality: int | None = None
+    so_what: str | None = None
+    subject_match: bool | None = None
     is_alert: bool = False
     # Semantic-dedup cluster — the same story reported by other outlets.
     duplicates: list[RelatedArticle] = []

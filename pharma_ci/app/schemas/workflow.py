@@ -30,6 +30,7 @@ class WorkflowCreate(BaseModel):
     day_of_week: int | None = None  # 0=Mon..6=Sun (weekly only)
     hour: int = 7
     minute: int = 0
+    action: str = "digest"  # digest | intel_digest (what changed / what's coming)
     scope: WorkflowScope = WorkflowScope()
     delivery: WorkflowDelivery = WorkflowDelivery()
 

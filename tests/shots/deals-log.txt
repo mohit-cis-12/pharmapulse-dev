@@ -1,0 +1,5 @@
+GET /deals status=200 count=1
+  e.g. 89bio, Inc. Announces Agreement to be Acquired by Roche
+Deals sub-nav=true listStatus=200 cards=1
+shot deals-01-list
+RESULT: api=200 n=1 subNav=true list=200 cards=1 => PASS

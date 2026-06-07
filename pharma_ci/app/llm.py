@@ -281,17 +281,20 @@ def _chat_json(cfg: dict, system: str, user: str, *, max_tokens: int = 4096) -> 
     return _extract_json(content), tokens
 
 
-def classify_json(system: str, user: str, profile: str = PROFILE_ALERT) -> dict:
-    """Public JSON helper for agentic features (e.g. RAG query planning).
+def classify_json(
+    system: str, user: str, profile: str = PROFILE_ALERT, *, max_tokens: int = 512
+) -> dict:
+    """Public JSON helper for agentic features (e.g. RAG query planning, forecasts).
 
     Returns the parsed object, or ``{}`` when the profile is unusable or the
-    call fails — callers should treat ``{}`` as "fall back".
+    call fails — callers should treat ``{}`` as "fall back". ``max_tokens`` lifts
+    the default for richer structured outputs (e.g. the grounded forecast).
     """
     cfg = resolve_profile(profile)
     if not _profile_enabled(cfg):
         return {}
     try:
-        data, _ = _chat_json(cfg, system, user, max_tokens=512)
+        data, _ = _chat_json(cfg, system, user, max_tokens=max_tokens)
         return data or {}
     except Exception as exc:  # noqa: BLE001
         logger.warning("classify_json failed: %s", exc)

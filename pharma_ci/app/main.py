@@ -16,26 +16,41 @@ from app.api import (
     analytics,
     article_alerts,
     articles,
+    audit,
     auth,
     brief,
     catalysts,
     chat,
+    collections,
+    comments,
     dashboard,
+    deals,
     debrief,
+    dedup_review,
     entities,
+    events,
     feed,
     feed_config,
+    feed_views,
+    trial_changes,
     filter_config,
+    forecast,
+    foresight,
     generate,
+    graph,
     health,
+    intel_analytics,
     landscape,
     notifications,
+    predict,
     review,
     search,
     signals,
     source_allowlist,
     source_health,
     sources,
+    synthesis,
+    therapy_areas,
     unsubscribe,
     watchlist,
     workflows,
@@ -90,6 +105,8 @@ app.include_router(alerts.router)
 app.include_router(review.router)
 app.include_router(dashboard.router)
 app.include_router(feed.router)
+app.include_router(feed_views.router)
+app.include_router(trial_changes.router)
 app.include_router(feed_config.router)
 app.include_router(filter_config.router)
 app.include_router(source_allowlist.router)
@@ -105,8 +122,21 @@ app.include_router(search.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
 app.include_router(landscape.router)
+app.include_router(graph.router)
+app.include_router(forecast.router)
+app.include_router(predict.router)
+app.include_router(foresight.router)
+app.include_router(events.router)
 app.include_router(catalysts.router)
 app.include_router(signals.router)
+app.include_router(synthesis.router)
+app.include_router(deals.router)
+app.include_router(comments.router)
+app.include_router(therapy_areas.router)
+app.include_router(dedup_review.router)
+app.include_router(collections.router)
+app.include_router(audit.router)
+app.include_router(intel_analytics.router)
 app.include_router(notifications.router)
 app.include_router(brief.router)
 app.include_router(unsubscribe.router)

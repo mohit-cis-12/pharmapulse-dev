@@ -48,9 +48,7 @@ export function DashboardView() {
   const funnel: FunnelRow[] = [
     { label: 'Raw documents ingested', value: f.raw_documents_ingested, tone: 'bg-slate-400' },
     { label: 'Articles created', value: f.articles_total, tone: 'bg-sky-400' },
-    { label: 'Passed Stage A · keyword', value: f.stage_a_keyword_passed, tone: 'bg-cyan-500' },
-    { label: 'Passed Stage B · NER', value: f.stage_b_ner_passed, tone: 'bg-teal-500' },
-    { label: 'Passed Stage C · LLM', value: f.stage_c_llm_passed, tone: 'bg-emerald-500' },
+    { label: 'On-topic (subject match)', value: f.on_topic, tone: 'bg-teal-500' },
     { label: 'AI enriched', value: f.enriched, tone: 'bg-violet-500' },
     { label: 'Alerts generated', value: f.alerts_generated, tone: 'bg-amber-500' },
   ];
@@ -129,8 +127,8 @@ export function DashboardView() {
 
       {/* Funnel */}
       <SectionCard
-        title="Filtering Funnel"
-        subtitle="Aggressive 3-stage filtering — target ~10k ingested down to ~150 enriched"
+        title="Ingestion Funnel"
+        subtitle="Topical feeds enter pre-filtered: raw → articles → on-topic → enriched → alerts"
       >
         <div className="p-6 flex flex-col gap-3">
           {funnel.map((row) => (

@@ -78,7 +78,16 @@ services:
              python scripts/seed_official_api_sources.py &&
              python scripts/seed_entity_aliases.py &&
              python scripts/seed_filter_config.py &&
-             python scripts/seed_include_keywords.py"
+             python scripts/seed_include_keywords.py &&
+             python scripts/add_feed_phase0_columns.py &&
+             python scripts/add_content_indication_column.py &&
+             python scripts/create_feed_view_tables.py &&
+             python scripts/seed_feed_views.py &&
+             python scripts/backfill_feed_phase0.py &&
+             python scripts/create_trial_change_tables.py &&
+             python scripts/create_graph_tables.py &&
+             python scripts/create_forecast_tables.py &&
+             python scripts/create_event_tables.py"
     depends_on:
       postgres:
         condition: service_healthy
@@ -88,7 +97,13 @@ services:
   api:
     build: .
     restart: unless-stopped
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    # Staging runs like a server, not the dev autoreloader: a single --reload
+    # worker drops in-flight/idle keep-alive connections (browser sees
+    # ERR_EMPTY_RESPONSE → "Cannot reach the server"). Two workers absorb
+    # concurrent load; a longer keep-alive timeout avoids the stale-socket race.
+    # (App code is COPY'd into the image, so --reload bought nothing here anyway;
+    # backend changes need a rebuild — see the documented dev loop.)
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --timeout-keep-alive 30
     # The on-demand full-text endpoint may launch the stealth browser, which
     # crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"

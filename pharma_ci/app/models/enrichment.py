@@ -6,6 +6,7 @@ import uuid
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     Float,
@@ -107,13 +108,26 @@ class ArticleAIAnalysis(Base):
     products = Column(ARRAY(String), nullable=True)
     molecules = Column(ARRAY(String), nullable=True)
     therapy_areas = Column(ARRAY(String), nullable=True)
+    # `indications` is the FEED routing key (stamped from feed_key — deterministic
+    # for feed filtering). `content_indications` is what the article is actually
+    # ABOUT (derived from title/body terms); intelligence breakdowns use this so a
+    # T2D/obesity item surfaced by the MASH feed no longer counts as MASH.
     indications = Column(ARRAY(String), nullable=True)
+    content_indications = Column(ARRAY(String), nullable=True)
     geography = Column(ARRAY(String), nullable=True)
     regulatory_body = Column(String(100), nullable=True)
     trial_ids = Column(ARRAY(String), nullable=True)
     trial_phase = Column(String(50), nullable=True)
     competitive_implications = Column(Text, nullable=True)
     affected_assets = Column(ARRAY(String), nullable=True)
+    # --- Feed redesign (Phase 0) -------------------------------------------
+    # True when the feed's asset/indication is the article's SUBJECT, false when
+    # it is only a passing/exclusion-criteria mention. Powers the relevance gate
+    # that drops CT.gov "alcohol-in-exclusion-criteria" oncology trials.
+    subject_match = Column(Boolean, nullable=True)
+    # Transparent 0-100 materiality score (see app/materiality.py). Drives the
+    # feed's materiality badge and the Coverage console's min-materiality slider.
+    materiality = Column(Integer, nullable=True, index=True)
     priority = Column(SQLEnum(Priority, name="priority_enum"), nullable=True)
     priority_score = Column(Integer, nullable=True)
     priority_llm_signal = Column(

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import {
   Bell, FileText, Globe, LayoutDashboard, ListChecks, Plug, ArrowLeft, Search,
-  BarChart3, DollarSign,
+  BarChart3, DollarSign, Copy,
 } from 'lucide-react';
 import { api, getApiBase, setApiBase } from './api';
 import { useAuth } from '../auth/AuthContext';
@@ -18,10 +18,11 @@ import { AlertsView } from './views/AlertsView';
 import { SearchView } from './views/SearchView';
 import { AnalyticsView } from './views/AnalyticsView';
 import { CostsView } from './views/CostsView';
+import { DuplicatesView } from './views/DuplicatesView';
 
 type PipelineView =
   | 'dashboard' | 'sources' | 'articles' | 'review' | 'alerts' | 'search'
-  | 'analytics' | 'costs';
+  | 'analytics' | 'costs' | 'duplicates';
 
 const NAV: { id: PipelineView; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -29,6 +30,7 @@ const NAV: { id: PipelineView; label: string; icon: typeof LayoutDashboard }[] =
   { id: 'articles', label: 'Articles', icon: FileText },
   { id: 'search', label: 'Search Archive', icon: Search },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'duplicates', label: 'Duplicates', icon: Copy },
   { id: 'costs', label: 'LLM Costs', icon: DollarSign },
   { id: 'review', label: 'Review Queue', icon: ListChecks },
   { id: 'alerts', label: 'Alerts', icon: Bell },
@@ -161,6 +163,7 @@ export function PipelineApp({ onExitToAnalysis }: { onExitToAnalysis: () => void
           {view === 'search' && <SearchView />}
           {view === 'analytics' && <AnalyticsView />}
           {view === 'costs' && <CostsView />}
+          {view === 'duplicates' && <DuplicatesView />}
           {view === 'review' && <ReviewQueueView />}
           {view === 'alerts' && <AlertsView />}
         </div>

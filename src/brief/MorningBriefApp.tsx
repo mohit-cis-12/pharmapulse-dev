@@ -6,7 +6,7 @@ import {
   Loader2, Radar, CalendarDays, ListChecks, ExternalLink, Sparkles, Newspaper,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { getMorningBrief, type MorningBrief } from './api';
+import { getMorningBrief, getBriefNarrative, type MorningBrief, type BriefNarrative } from './api';
 import type { AppMode } from '../components/TopNav';
 
 function sinceLabel(iso: string, first: boolean): string {
@@ -33,12 +33,18 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
   const [brief, setBrief] = useState<MorningBrief | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [narrative, setNarrative] = useState<BriefNarrative | null>(null);
+  const [narrLoading, setNarrLoading] = useState(true);
 
   useEffect(() => {
     getMorningBrief()
       .then(setBrief)
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load brief'))
       .finally(() => setLoading(false));
+    getBriefNarrative()
+      .then(setNarrative)
+      .catch(() => { /* narrative is best-effort */ })
+      .finally(() => setNarrLoading(false));
   }, []);
 
   const name = (user?.name || user?.email || '').split(/[ @]/)[0];
@@ -58,6 +64,20 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
             </p>
           )}
         </div>
+
+        {/* AI narrative — "what changed & why" (F82) */}
+        {(narrLoading || narrative) && (
+          <div className="mb-6 bg-white border border-brand-100 rounded-xl p-5 shadow-sm">
+            <h2 className="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-brand" /> The brief
+            </h2>
+            {narrLoading ? (
+              <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /> Writing your brief…</div>
+            ) : (
+              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{narrative?.narrative}</p>
+            )}
+          </div>
+        )}
 
         {loading && <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-brand" /></div>}
         {error && <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{error}</div>}

@@ -4,12 +4,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import any_, func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.alert import Alert, AlertStatus
-from app.models.article import Article, FilterStage
+from app.models.article import Article
 from app.models.document import RawDocument
 from app.models.enrichment import ArticleAIAnalysis
 from app.models.source import Source, SourceStatus
@@ -35,21 +35,15 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
     """Return the 3-stage funnel, 24h activity and fleet health in one payload."""
     cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
 
-    # --- Funnel: counts surviving each filter stage -----------------------
-    past_a = (FilterStage.b_ner, FilterStage.c_llm, FilterStage.passed_all)
-    past_b = (FilterStage.c_llm, FilterStage.passed_all)
+    # --- Funnel: the real ingestion path ----------------------------------
+    # Topical feeds bypass the legacy 3-stage discovery filter (those counters
+    # stay 0 here), so the honest funnel is raw → articles → on-topic → enriched
+    # → alerts. "On-topic" = enriched rows whose subject_match isn't an explicit
+    # False (the same signal the feed's On-topic lens uses).
     funnel = FunnelStats(
         raw_documents_ingested=_count(db, RawDocument),
         articles_total=_count(db, Article),
-        stage_a_keyword_passed=_count(
-            db, Article, Article.filter_stage_reached.in_(past_a)
-        ),
-        stage_b_ner_passed=_count(
-            db, Article, Article.filter_stage_reached.in_(past_b)
-        ),
-        stage_c_llm_passed=_count(
-            db, Article, Article.filter_stage_reached == FilterStage.passed_all
-        ),
+        on_topic=_count(db, ArticleAIAnalysis, ArticleAIAnalysis.subject_match.isnot(False)),
         enriched=_count(db, ArticleAIAnalysis),
         alerts_generated=_count(db, Alert),
     )
@@ -94,6 +88,11 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
     }
 
     # --- Review queue split by indication (MASH / AUD / ALD) -------------
+    # Use the content indication when classified, falling back to the feed-stamped
+    # value only when it is NULL (an empty [] means off-topic → counts for none).
+    _eff_ind = func.coalesce(
+        ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications
+    )
     review_queue_by_indication = {
         ind: db.execute(
             select(func.count())
@@ -101,7 +100,7 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
             .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Alert.article_id)
             .where(
                 Alert.status == AlertStatus.pending_review,
-                ArticleAIAnalysis.indications.any(ind),
+                ind == any_(_eff_ind),
             )
         ).scalar_one()
         for ind in ("MASH", "AUD", "ALD")

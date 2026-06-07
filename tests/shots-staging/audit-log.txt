@@ -1,0 +1,1232 @@
+login status: 200
+shot 01-landing-brief
+--- LANDING (BRIEF) (innerText 2449 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Good afternoon, Staging.
+Here's what changed since 3 days ago.
+The brief
+Writing your brief…
+6
+High-priority news
+28
+New signals
+1
+Catalysts (14d)
+8
+Awaiting review
+What changed
+View all →
+TRIAL STATUS CHANGE
+score 4.2
+Trial suspended: Aramchol free acid
+Galmed Research and Development, Ltd. — PHASE3 MASH study NCT04104321 is suspended.
+TRIAL STATUS CHANGE
+score 4.2
+Trial withdrawn: denifanstat
+Sagimet Biosciences Inc. — PHASE3 MASH study NCT06692283 is withdrawn.
+TRIAL STATUS CHANGE
+score 4.2
+Trial suspended: Ethanol
+Lauren Whitehurst — PHASE3 AUD study NCT06143059 is suspended.
+TRIAL STATUS CHANGE
+score 4.2
+Trial terminated: belapectin
+Galectin Therapeutics Inc. — PHASE2/PHASE3 MASH study NCT04365868 is terminated.
+TRIAL STATUS CHANGE
+score 4.2
+Trial terminated: ELAD System
+Vital Therapies, Inc. — PHASE3 
+---
+
+### STEP: brief
+shot 02-brief
+--- BRIEF (innerText 3391 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Good afternoon, Staging.
+Here's what changed since 3 days ago.
+The brief
+Since your last brief, significant changes in trial statuses have occurred, particularly affecting Galectin Therapeutics and Vital Therapies, with multiple trials—including belapectin and the ELAD System—terminated or withdrawn. The suspension of Aramchol free acid and the ethanol study indicates ongoing challenges in the medical landscape for related indications. These changes may reshape competitive dynamics and alter market forecasts, requiring close monitoring of alternative therapies and potential adjustments to research strategies.
+Meanwhile, high-priority clinical readouts are evolving, with Novo Nordisk completing a study on Semaglutide for peripheral arterial disease and Eli Lilly recruiting for Brenipatide in alcohol use diso
+---
+
+### STEP: news
+shot 03-news-home
+--- NEWS HOME (innerText 1227 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Welcome, Dikshant
+Select a news feed to explore
+INTELLIGENCE FEED
+MASH Intelligence
+H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
+5 Jun
+•
+Other
+Low
+investor.aligos.com — Presentations And Events
+H.C. Wainwright Highlights NASH Pipeline Advances at Virtual Conference
+5 Jun
+•
+Other
+Low
+investor.aligos.com — Presentations And Events
+Innovent Biologics Mazdutide 9mg Higher Dose Phase 2 in Obesity Clinical Study Update (48 weeks)
+5 Jun
+•
+Other
+Innovent — Webcasts & Presentations
+View all 46 items →
+INTELLIGENCE FEED
+AUD Intelligence
+Social Media Intervention Study Investigates Risky Drinking Behavior
+6 Jun
+•
+Clinical Readout
+Low
+CT — AUD — Alcohol Use Disorder
+Clinical Trial Details Sunobinop Study in Alcohol Use Disorder
+6 Jun
+•
+Clinical Readout
+Low
+CT — Sunobinop (AUD)
+[COMPLETED
+---
+
+### STEP: news-feed
+shot 04-news-feed
+--- NEWS FEED (innerText 29298 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+News
+›
+MASH Intelligence
+News on MASH Intelligence
+Feed settings
+Metabolic dysfunction-associated steatohepatitis (MASH / MASLD / NASH) — regulatory actions, clinical readouts, pipeline moves and the competitive landscape.
+LENS
+Leadership brief
+On-topic monitoring
+Everything
+Filters
+46 items
+27
+H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
+So what: The conference likely generated investor interest in Aligos Therapeutics' NASH pipeline and its potential to compete within the growing MASH market. Increased scrutiny of competing assets and clinical trial data will be a key focus for investors.
+•
+Event hosted by H.C. Wainwright
+•
+Focused on Aligos Therapeutics
+•
+Targeted MASH (NASH) investors
+5 Jun
+•
+Other
+Low
+Posted on investor.aligos.com — Presentations And Events
+27
+H.C. Wainwr
+---
+
+### STEP: news-article
+STEP news-article ERR: locator.click: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('article, [class*="card"], [role="button"]').filter({ hasText: /\w{25,}/ }).first()[22m
+
+shot err-news-article
+
+### STEP: competitors
+shot 06-competitors
+--- COMPETITORS (innerText 2317 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Competitors & Assets
+Track companies, drugs and molecules — follow the ones you care about.
+Browse all
+My Watchlist (0)
+Insights
+Collections
+Companies
+Products
+Molecules
+Companies only
+Save
+Novo Nordisk
+13 articles · last 06/06/2026
+Eli Lilly and Company
+6 articles · last 06/06/2026
+Roche
+4 articles · last 05/06/2026
+Madrigal Pharmaceuticals
+2 articles · last 05/06/2026
+UW Madison
+2 articles · last 06/06/2026
+Canon Medical Systems
+1 articles · last 05/06/2026
+Chiesi
+1 articles · last 05/06/2026
+Colorado
+1 articles · last 05/06/2026
+Community Health Advocates
+1 articles · last 05/06/2026
+Danaher Corporation
+1 articles · last 06/06/2026
+GKT1190
+1 articles · last 05/06/2026
+GSK
+1 articles · last 05/06/2026
+Gene Therapy Partners
+1 articles · last 05/06/2026
+Innovata Medical
+1 articles · last 05/06/2026
+Janssen 
+---
+
+### STEP: entity-detail
+shot 07-entity-detail
+--- ENTITY DETAIL (innerText 9424 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Back to all
+Novo Nordisk
+COMPANY
+13 articles · last seen 06/06/2026
+Also known as: NVO, Novo, Novo Nordisk A/S
+So What?
+Battlecard
+Follow
+BY EVENT TYPE
+Clinical Readout 11
+Pipeline Update 2
+BY INDICATION
+MASH 2
+AUD 1
+Latest signal
+[COMPLETED] A Research Study to Compare a Medicine Called Semaglutide Against Placebo in People With Peripheral Arterial Disease and Type 2 Diabetes
+3 signals
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge Novo Nordisk into
+Merge
+Recent coverage
+Export CSV
+LOW
+Clinical Readout
+·
+novonordisk.com
+·
+06/06/2026
+Novo Nordisk’s investigational zenagamtide shows significant HbA1C reductions with up to 14.6% weight loss in adults with type 2 diabetes - presented at ADA 2026 Read more
+Novo Nordisk presented phase 2 data for their investigational GLP-1/amylin agonist, 
+---
+shot 08-battlecard
+--- BATTLECARD (innerText 9424 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Back to all
+Novo Nordisk
+COMPANY
+13 articles · last seen 06/06/2026
+Also known as: NVO, Novo, Novo Nordisk A/S
+So What?
+Battlecard
+Follow
+BY EVENT TYPE
+Clinical Readout 11
+Pipeline Update 2
+BY INDICATION
+MASH 2
+AUD 1
+Latest signal
+[COMPLETED] A Research Study to Compare a Medicine Called Semaglutide Against Placebo in People With Peripheral Arterial Disease and Type 2 Diabetes
+3 signals
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge Novo Nordisk into
+Merge
+Recent coverage
+Export CSV
+LOW
+Clinical Readout
+·
+novonordisk.com
+·
+06/06/2026
+Novo Nordisk’s investigational zenagamtide shows significant HbA1C reductions with up to 14.6% weight loss in adults with type 2 diabetes - presented at ADA 2026 Read more
+Novo Nordisk presented phase 2 data for their investigational GLP-1/amylin agonist, 
+---
+
+### STEP: intelligence
+shot 09-intel-landscape
+--- INTEL LANDSCAPE (MASH) (innerText 13294 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+Pipeline landscape
+109 assets · 34 academic/repurposing hidden
+Competitive
+All trials
+Brief this view
+Refresh from CT.gov
+Phase × Mechanism — active assets
+MECHANISM	PHASE 1	PHASE 2	PHASE 3	PHASE 4	TOTAL
+Incretin agonist (GLP-1 / GIP / glucagon)	1	6	3	1	11
+THR-β agonist	0	0	0	1	1
+FGF21 analog	0	1	2	0	3
+PPAR agonist	0	2	1	2	5
+FXR agonist	0	2	0	0	2
+De-novo lipogenesis (FASN / DGAT2 / SCD1 / ACC)	0	0	2	0	2
+Genetic medicine (siRNA / ASO)	0	5	0	0	5
+Anti-fibrotic / inflammation	0	0	1	0	1
+Metabolic / mitochondrial	1	4	0	0	5
+Other / undisclosed	24	39	4	7	74
+Whitespace vs my assets
+Mechanisms relative to your assets (survodutide) — 2 whitespace.
+YOU COMPE
+---
+
+### STEP: intel-Catalysts
+shot 10-intel-catalysts
+--- INTEL CATALYSTS (innerText 17683 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+Catalyst calendar
+106 upcoming
+All
+Trial readouts
+PDUFA / regulatory
+Conferences
+Data presentations
+Earnings
+Add to calendar (.ics)
+Subscribe URL
+Refresh from news
+JUNE 2026
+12 Jun 2026
+CONFERENCE
+47th Annual Global Goldman Sachs Health Care Conference
+Madrigal Pharmaceuticals · Rezdiffra · MASH · news
+Jun 2026
+TRIAL READOUT
+HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited
+Hanmi Pharmaceutical Company Limited · HM15211 · MASH · CT.gov
+Jun 2026
+TRIAL READOUT
+semaglutide PHASE4 primary completion — Second Affiliated Hospital of Nanchang University
+Second Affiliated Hospital of Nanchang University · semaglutide · MASH · CT.go
+---
+
+### STEP: intel-Signals
+shot 11-intel-signals
+--- INTEL SIGNALS (innerText 2687 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+What changed
+15 signals
+All
+High-impact events
+Coverage spikes
+New entrants
+Trial status changes
+Run detection
+TRIAL CHANGE
+MASH
+score 4.2
+Trial terminated: belapectin
+Galectin Therapeutics Inc. — PHASE2/PHASE3 MASH study NCT04365868 is terminated.
+TRIAL CHANGE
+MASH
+score 4.2
+Trial withdrawn: Denifanstat
+Sagimet Biosciences Inc. — PHASE3 MASH study NCT06594523 is withdrawn.
+TRIAL CHANGE
+MASH
+score 4.2
+Trial suspended: Aramchol free acid
+Galmed Research and Development, Ltd. — PHASE3 MASH study NCT04104321 is suspended.
+TRIAL CHANGE
+MASH
+score 4.2
+Trial withdrawn: denifanstat
+Sagimet Biosciences Inc. — PHASE3 MASH study NCT06692283 is withdrawn.
+H
+---
+
+### STEP: intel-Deals
+shot 12-intel-deals
+--- INTEL DEALS (innerText 875 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+Deals & licensing
+1 M&A / partnership / licensing items
+DEAL
+·
+05/06/2026
+89bio, Inc. Announces Agreement to be Acquired by Roche
+89bio, Inc. Announces Agreement to be Acquired by Roche | 89bio, Inc. 89bio, Inc. Announces Agreement to be Acquired by Roche – 89bio stockholders to receive up to $20.50 per share in cash, comprised of $14.50 per share in cash at closing and a non-tradeable contingent value right (CVR) to receive up to an aggregate of $6.00 per share in cash; transaction represents total equity value of up to approximately $3.5 billion – – Transaction reflects pegozafermin’s potential best-in-disease profile f
+---
+
+### STEP: intel-So What
+shot 13-intel-sowhat
+--- INTEL SO WHAT (innerText 577 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+So What? synthesis
+grounded implications for MASH
+Last 14 days
+Last 30 days
+Last 60 days
+Last 90 days
+Generate brief
+My Assets
+— implications are written relative to your programs
+Save
+survodutide
+Hit Generate brief to turn recent MASH coverage into KEY DEVELOPMENTS → IMPLICATIONS FOR US → RECOMMENDED ACTIONS — every claim cited.
+---
+
+### STEP: intel-landscape-indications
+shot 14-intel-landscape-AUD
+--- INTEL LANDSCAPE AUD (innerText 9040 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+Pipeline landscape
+69 assets · 60 academic/repurposing hidden
+Competitive
+All trials
+Brief this view
+Refresh from CT.gov
+Phase × Mechanism — active assets
+MECHANISM	PHASE 1	PHASE 2	PHASE 3	PHASE 4	TOTAL
+Incretin agonist (GLP-1 / GIP / glucagon)	0	4	1	0	5
+PPAR agonist	0	1	0	0	1
+Alcohol-use / CNS	4	4	4	5	17
+Other / undisclosed	10	26	8	2	46
+Whitespace vs my assets
+Mechanisms relative to your assets (survodutide) — 1 whitespace.
+CROWDED
+Other / undisclosed
+46 assets
+CROWDED
+Alcohol-use / CNS
+17 assets
+CROWDED
+Incretin agonist (GLP-1 / GIP / glucagon)
+5 assets
+WHITESPACE
+PPAR agonist
+1 asset
+Trending mechanisms
+Recent trial momentum (last 24 mo) — eme
+---
+shot 14-intel-landscape-ALD
+--- INTEL LANDSCAPE ALD (innerText 5718 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+Pipeline landscape
+35 assets · 31 academic/repurposing hidden
+Competitive
+All trials
+Brief this view
+Refresh from CT.gov
+Phase × Mechanism — active assets
+MECHANISM	PHASE 1	PHASE 2	PHASE 3	PHASE 4	TOTAL
+Incretin agonist (GLP-1 / GIP / glucagon)	0	2	0	0	2
+FXR agonist	0	1	0	0	1
+Anti-fibrotic / inflammation	0	1	0	0	1
+Epigenetic / cell-stress modulator	0	1	1	0	2
+Alcohol-use / CNS	0	0	1	0	1
+Other / undisclosed	3	12	11	2	28
+Whitespace vs my assets
+Mechanisms relative to your assets (survodutide) — 3 whitespace.
+CROWDED
+Other / undisclosed
+28 assets
+MODERATE
+Epigenetic / cell-stress modulator
+2 assets
+MODERATE
+Incretin agonist (GLP-1 / GIP / glucagon)
+2
+---
+shot 14-intel-landscape-ALL
+--- INTEL LANDSCAPE ALL (innerText 21490 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Intelligence
+From monitoring to intelligence — the living competitive landscape, catalysts and signals.
+MASH
+AUD
+ALD
+ALL
+Landscape
+Catalysts
+Signals
+Deals
+So What?
+Pipeline landscape
+204 assets · 123 academic/repurposing hidden
+Competitive
+All trials
+Brief this view
+Refresh from CT.gov
+Phase × Mechanism — active assets
+MECHANISM	PHASE 1	PHASE 2	PHASE 3	PHASE 4	TOTAL
+Incretin agonist (GLP-1 / GIP / glucagon)	1	7	3	1	12
+THR-β agonist	0	0	0	1	1
+FGF21 analog	0	1	2	0	3
+PPAR agonist	0	2	1	2	5
+FXR agonist	0	2	0	0	2
+De-novo lipogenesis (FASN / DGAT2 / SCD1 / ACC)	0	0	2	0	2
+Genetic medicine (siRNA / ASO)	0	5	0	0	5
+Anti-fibrotic / inflammation	0	1	1	0	2
+Metabolic / mitochondrial	1	4	0	0	5
+Epigenetic / cell-stress modulator	0	1	1	0	2
+Alcohol-use / CNS	4	4	5	5	18
+Other / undisclosed	37	76	23	11	147
+Whitespace vs my ass
+---
+
+### STEP: agent
+shot 15-agent-empty
+STEP agent ERR: locator.fill: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('textarea, input[type=text]').last()[22m
+
+shot err-agent
+
+### STEP: workflow
+shot 17-workflow
+--- WORKFLOW (innerText 299 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Workflows
+Automated digests — pick what to watch, when, and where it goes.
+New workflow
+Daily CI Digest
+REVIEW-FIRST
+Daily at 07:00 UTC
+All indications, 24h → no recipients
+Last run: 05/06/2026, 12:31:03
+Pause
+Run now
+---
+
+### STEP: pipeline
+shot 18-pipeline-dashboard
+--- PIPELINE DASHBOARD (innerText 923 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Pipeline Overview
+Distributed crawl → 3-stage filter → AI enrichment → human review
+Refresh
+BACKEND
+API
+ok
+Postgres
+connected
+Redis
+connected
+S3 / MinIO
+connected
+ACTIVE SOURCES
+259
+264 total monitored
+ARTICLES · 24H
+198
+198 raw docs ingested
+REVIEW QUEUE
+8
+alerts awaiting sign-off
+ALERTS · 24H
+7
+8 all-time
+Ingestion Funnel
+Topical feeds enter pre-filtered: raw → articles → on-topic → enriched → alerts
+Raw documents ingested
+211
+Articles created
+211
+On-topic (subject match)
+70
+AI enriched
+206
+Alerts generated
+8
+Source Fleet Health
+ACTIVE
+259
+PAUSED
+0
+DEGRADED
+4
+FAILED
+1
+FAILED · 24H
+1
+TOTAL
+264
+Articles by Status
+processed
+193
+dupl
+---
+
+### STEP: pipeline-Analytics
+shot 19-analytics
+--- PIPELINE ANALYTICS (innerText 1262 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Analytics
+Ingest trends, coverage distribution and the most-tracked entities.
+Last 7 days
+Last 30 days
+Last 90 days
+TOTAL ARTICLES
+211
+ENRICHED
+206
+DUPLICATES COLLAPSED
+13
+INGEST PASS RATE
+97%
+passed the ingest gate
+ON-TOPIC RATE
+34%
+on-topic for their feed
+Daily Ingest
+Articles scraped per day — last 30 days
+06-05
+By Feed
+MASH
+106
+AUD
+86
+ALD
+19
+By Priority
+Ignore
+95
+Low
+90
+Medium
+15
+High
+6
+By Event Type
+Clinical Readout
+106
+Other
+84
+Pipeline Update
+3
+Commercial Launch
+1
+Regulatory Action
+1
+Top Companies
+By article mentions (normalized)
+1
+Novo Nordisk
+13
+2
+Eli Lilly and Company
+6
+3
+Roche
+4
+4
+UW Madison
+2
+5
+Madrigal Pharmaceuticals
+
+---
+
+### STEP: pipeline-Review
+shot 20-review
+--- PIPELINE REVIEW (innerText 10339 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Review Queue
+8 alerts awaiting sign-off · no alert is sent without human approval
+Refresh
+Pending Alerts
+high
+score 79
+real_time
+Novo Nordisk completes STRIDE trial of semaglutide in patients with peripheral arterial disease and type 2 diabetes
+https://clinicaltrials.gov/study/NCT04560998
+6 Jun, 01:11
+This study, registered on ClinicalTrials.gov (NCT04560998), evaluates the efficacy of semaglutide against a placebo in individuals with peripheral arterial disease (PAD) and type 2 diabetes. Participants will receive escalating doses of semaglutide subcutaneously over 52 weeks, alongside standard-of-care treatment, while receiving a p
+---
+
+### STEP: pipeline-Sources
+shot 21-sources
+--- PIPELINE SOURCES (innerText 3997 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Sources
+264 sources · monitored intelligence feeds
+Add Source
+Refresh
+Source Registry
+All statuses
+active
+paused
+degraded
+failed
+All types
+regulator
+company
+news
+clinical
+patent
+investor
+All methods
+api
+rss
+scrapy
+playwright
+NAME	TYPE	METHOD	TRUST	STATUS	LAST SUCCESS	
+EMA — CHMP
+https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp
+	regulator	scrapy	10	active	6 Jun, 11:47	
+Pause
+EMA — News
+https://www.ema.europa.eu/en/news
+	regulator	scrapy	10	active	6 Jun, 11:35	
+Pause
+EMA — What's New
+https://www.ema.europa.eu/en/news-events/whats-new
+	regulator	scrapy	10	active	6 Jun, 11:35	
+Pause
+FDA — Notable Appr
+---
+
+### STEP: pipeline-Search
+shot 22-search
+--- PIPELINE SEARCH (innerText 444 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Search Archive
+Search every ingested article — by keyword, or by meaning with semantic search.
+Query
+Keyword
+Semantic
+Search
+Keyword search matches exact text in titles and summaries.
+---
+
+### STEP: pipeline-Alerts
+shot 23-alerts
+--- PIPELINE ALERTS (innerText 13854 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Alerts
+8 alerts · generated competitive-intelligence alerts
+Refresh
+Alert Log
+All statuses
+pending review
+approved
+rejected
+sent
+failed
+All types
+real time
+newsletter
+digest
+Novo Nordisk completes STRIDE trial of semaglutide in patients with peripheral arterial disease and type 2 diabetes
+Novo Nordisk completes STRIDE trial of semaglutide in patients with peripheral arterial disease and type 2 diabetes Summary Novo Nordisk has completed the STRIDE trial, a study comparing semaglutide (GLP-1, SC) against placebo in patients with peripheral arterial disease (PAD) and type 2 diabetes. Insights • Trial completion: The completion of the
+---
+
+### STEP: pipeline-Articles
+shot 24-articles
+--- PIPELINE ARTICLES (innerText 5379 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Articles
+211 articles · crawled, filtered & enriched content
+Refresh
+Article Stream
+All statuses
+new
+processing
+processed
+duplicate
+filtered out
+failed
+All stages
+a keyword
+b ner
+c llm
+passed all
+Novo Nordisk’s investigational zenagamtide shows significant HbA1C reductions with up to 14.6% weight loss in adults with type 2 diabetes - presented at ADA 2026 Read more
+https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=916559
+processed
+6 Jun, 05:17
+[COMPLETED] Physiological Investigations of Movement Disorders
+https://clinicaltrials.gov/study/NCT01019343
+processed
+6 Jun, 00:38
+[RECRUITING] MYELOMATCH:
+---
+
+### STEP: pipeline-Costs
+STEP pipeline-Costs ERR: locator.click: Timeout 7000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: /^Costs/i }).first()[22m
+
+shot err-pipeline-Costs
+
+### STEP: pipeline-Duplicates
+shot 26-duplicates
+--- PIPELINE DUPLICATES (innerText 2945 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Pipeline Operations
+Back to Analysis Hub
+PIPELINE
+Overview
+Sources
+Articles
+Search Archive
+Analytics
+Duplicates
+LLM Costs
+Review Queue
+Alerts
+BACKEND ONLINE
+http://localhost:8001
+Duplicate clusters
+Republished / paraphrased coverage collapsed into one primary. 10 clusters.
+PRIMARY
+Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
+3 duplicates
+SEMANTIC 90%
+Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
+SEMANTIC 90%
+Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
+SEMANTIC 91%
+Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
+PRIMARY
+EASL Congress 2026 - Poster Presentations
+2 duplicates
+SEMANTIC 90%
+EASL Con
+---
+
+### STEP: admin
+shot 27-admin
+--- ADMIN (innerText 419 chars, first 900) ---
+Brief
+News
+Summarize
+Competitors
+Intelligence
+Agent
+Workflow
+36
+Report an issue
+S
+Team & Access
+Create accounts and choose what each person can change.
+New user
+Staging Admin
+ADMIN
+(you)
+staging-admin@ciscientists.com
+ROLE
+Member
+Admin (full access)
+You can't change your own admin role.
+Admins can change every setting and manage team members.
+Reset password
+Save changes
+Admin audit log
+No admin actions recorded yet.
+---
+
+
+========== SUMMARY ==========
+HTTP >=400 (0):
+  none
+
+SLOW >3s (2):
+4954ms GET /me/brief/narrative
+10945ms POST /entities/company/Novo%20Nordisk/battlecard
+
+PAGE ERRORS (0):
+  none
+
+CONSOLE ERRORS (0 unique 0):
+  none

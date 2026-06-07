@@ -99,6 +99,14 @@ RUN pip install --default-timeout=180 --retries 5 \
     bcrypt==4.1.3 \
     python-multipart==0.0.9
 
+# Optional ML backend (P3 "torch path") — CPU-only PyTorch (~190MB wheel, NOT the
+# ~2GB CUDA build). Powers app.forecast.torch_model.TorchOutcomeModel behind the
+# OutcomeModel seam; the app degrades to the numpy logistic model if this is absent.
+# Kept just before COPY so application-code edits don't re-trigger the download.
+# torch 2.4.x supports NumPy 2.x (the image ships numpy 2.x); 2.2.x does not.
+RUN pip install --default-timeout=600 --retries 5 \
+    torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+
 COPY . .
 
 EXPOSE 8000

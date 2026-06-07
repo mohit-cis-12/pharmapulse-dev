@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Search, SlidersHorizontal, Settings, ChevronDown,
-  KeyRound, Bell, Users, RefreshCw, Trash2, Cpu, Funnel, ShieldCheck, Database,
+  KeyRound, Bell, Users, RefreshCw, Trash2, Funnel, ShieldCheck, Database,
+  VolumeX, Activity,
 } from 'lucide-react';
-import { newsApi, type FeedNewsList, type FeedNewsItem, type Priority } from './api';
+import { newsApi, type FeedNewsList, type FeedNewsItem, type FeedView, type Priority } from './api';
 import {
   Loading, ErrorState, EmptyState, PriorityPill, CategoryTag,
   prettyEvent, fmtDate, toStringList,
@@ -18,7 +19,7 @@ export function FeedPage({
   indication: string;
   onOpenArticle: (indication: string, articleId: string) => void;
   onHome: () => void;
-  onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'ai' | 'filter' | 'allowlist' | 'sources') => void;
+  onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources' | 'coverage' | 'muted' | 'trialchanges') => void;
 }) {
   const [data, setData] = useState<FeedNewsList | null>(null);
   const [loading, setLoading] = useState(true);
@@ -26,8 +27,25 @@ export function FeedPage({
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState<Priority | ''>('');
   const [showFilters, setShowFilters] = useState(false);
+  // Saved-view lenses (Deep monitoring / Leadership brief / custom).
+  const [views, setViews] = useState<FeedView[]>([]);
+  const [viewId, setViewId] = useState<string>('');
   // Transient "Fetching…" / "Queued" toast banner shown beneath the header.
   const [fetchNotice, setFetchNotice] = useState<string | null>(null);
+
+  // Load the feed's views once per indication; default-select the default view.
+  useEffect(() => {
+    let alive = true;
+    newsApi.feedViews(indication)
+      .then((vs) => {
+        if (!alive) return;
+        setViews(vs);
+        const def = vs.find((v) => v.is_default) ?? vs[0];
+        setViewId(def ? def.id : '');
+      })
+      .catch(() => { if (alive) setViews([]); });
+    return () => { alive = false; };
+  }, [indication]);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -35,12 +53,13 @@ export function FeedPage({
     newsApi.feed(indication, {
       search: search || undefined,
       priority: priority || undefined,
+      view: viewId || undefined,
       limit: 100,
     })
       .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [indication, search, priority]);
+  }, [indication, search, priority, viewId]);
 
   // Debounce search; react immediately to indication / priority changes.
   const first = useRef(true);
@@ -49,6 +68,19 @@ export function FeedPage({
     const t = setTimeout(load, 350);
     return () => clearTimeout(t);
   }, [load]);
+
+  // Mute an article / source / event-type to the muted shelf, then refresh.
+  const muteAndReload = async (kind: string, value: string, label: string) => {
+    const reason = window.prompt(`Mute ${label}? Add an optional reason for the audit trail:`, '');
+    if (reason === null) return; // cancelled
+    try {
+      await newsApi.createFeedMute(indication, { target_kind: kind, target_value: value, reason: reason || undefined });
+      load();
+    } catch (e) {
+      setFetchNotice(`Could not mute: ${(e as Error).message}`);
+      setTimeout(() => setFetchNotice(null), 4000);
+    }
+  };
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
@@ -89,6 +121,31 @@ export function FeedPage({
       {fetchNotice && (
         <div className="mt-3 px-3 py-2 text-[13px] bg-brand-50 border border-brand-100 text-brand-dark rounded-lg">
           {fetchNotice}
+        </div>
+      )}
+
+      {/* Lens selector — the active saved view that filters & grades the feed */}
+      {views.length > 0 && (
+        <div className="mt-4 flex items-center gap-2 flex-wrap">
+          <span className="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">Lens</span>
+          {views.map((v) => (
+            <button
+              key={v.id}
+              onClick={() => setViewId(v.id)}
+              title={v.name === 'Leadership brief'
+                ? 'Only material, dated, on-topic developments'
+                : v.name === 'Deep monitoring'
+                  ? 'Everything about our universe (off-topic mentions hidden)'
+                  : 'Custom view'}
+              className={`px-3 py-1.5 text-[13px] font-semibold rounded-full border transition-colors ${
+                viewId === v.id
+                  ? 'bg-brand text-white border-brand'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-brand'
+              }`}
+            >
+              {v.name}
+            </button>
+          ))}
         </div>
       )}
 
@@ -141,8 +198,10 @@ export function FeedPage({
         {error && <ErrorState message={error} />}
         {data && !loading && data.items.length === 0 && (
           <EmptyState
-            title="No news matches"
-            hint="Try clearing filters, or wait for the pipeline's next crawl."
+            title="No news matches this lens"
+            hint={views.find((v) => v.id === viewId)?.name === 'Leadership brief'
+              ? 'Nothing clears the leadership bar right now — switch to “On-topic monitoring” to see the full picture.'
+              : 'Try a broader lens or clear filters, or wait for the pipeline’s next crawl.'}
           />
         )}
         {data && !loading && data.items.map((item, i) => (
@@ -151,6 +210,7 @@ export function FeedPage({
             <NewsRow
               item={item}
               onClick={() => onOpenArticle(indication, item.article_id)}
+              onMute={muteAndReload}
             />
           </div>
         ))}
@@ -160,16 +220,59 @@ export function FeedPage({
   );
 }
 
-export function NewsRow({ item, onClick }: { item: FeedNewsItem; onClick: () => void }) {
+export function NewsRow({
+  item, onClick, onMute,
+}: {
+  item: FeedNewsItem;
+  onClick: () => void;
+  onMute?: (kind: string, value: string, label: string) => void;
+}) {
   const facts = toStringList(item.key_facts);
   const [expanded, setExpanded] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const dups = item.duplicates ?? [];
   return (
-    <div className="px-6 py-5 hover:bg-brand-50/40 transition-colors group">
-      <button onClick={onClick} className="w-full text-left block">
-        <p className="text-[15px] font-bold text-slate-800 leading-snug group-hover:text-brand transition-colors">
-          {item.headline || item.title}
-        </p>
+    <div className="px-6 py-5 hover:bg-brand-50/40 transition-colors group relative">
+      {onMute && (
+        <div className="absolute top-4 right-4">
+          <button
+            onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
+            title="Mute / hide"
+            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-slate-400 hover:text-slate-700"
+          >
+            <VolumeX className="w-4 h-4" />
+          </button>
+          {menuOpen && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={(e) => { e.stopPropagation(); setMenuOpen(false); }} />
+              <div className="absolute right-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-1 text-left">
+                <MuteItem label="Mute this article"
+                  onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onMute('article', item.article_id, 'this article'); }} />
+                {item.source_name && (
+                  <MuteItem label={`Mute source: ${item.source_name}`}
+                    onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onMute('source', item.source_name!, `source “${item.source_name}”`); }} />
+                )}
+                {item.event_type && (
+                  <MuteItem label={`Mute event: ${prettyEvent(item.event_type)}`}
+                    onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onMute('event_type', item.event_type!, `event “${prettyEvent(item.event_type)}”`); }} />
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      <button onClick={onClick} className="w-full text-left block pr-6">
+        <div className="flex items-start gap-2">
+          <MaterialityBadge score={item.materiality} />
+          <p className="text-[15px] font-bold text-slate-800 leading-snug group-hover:text-brand transition-colors">
+            {item.headline || item.title}
+          </p>
+        </div>
+        {item.so_what && (
+          <p className="mt-1.5 text-[12.5px] text-brand-dark/80 italic leading-snug">
+            <span className="font-semibold not-italic">So what:</span> {item.so_what}
+          </p>
+        )}
         {facts.length > 0 ? (
           <ul className="mt-2 space-y-1">
             {facts.slice(0, 3).map((f, i) => (
@@ -186,9 +289,12 @@ export function NewsRow({ item, onClick }: { item: FeedNewsItem; onClick: () => 
         ) : null}
         <div className="flex items-center gap-2 mt-3 flex-wrap">
           <span className="text-[12px] text-slate-400">
-            {fmtDate(item.published_at ?? item.scraped_at)}
+            {fmtDate(item.event_date ?? item.published_at ?? item.scraped_at)}
           </span>
           <span className="text-slate-300">•</span>
+          {item.content_type && item.content_type !== 'news' && (
+            <ContentTypeChip kind={item.content_type} />
+          )}
           <CategoryTag>{prettyEvent(item.event_type)}</CategoryTag>
           <PriorityPill priority={item.priority} isAlert={item.is_alert} />
           {item.source_name && (
@@ -241,27 +347,71 @@ export function NewsRow({ item, onClick }: { item: FeedNewsItem; onClick: () => 
   );
 }
 
+// Materiality badge — a 0-100 CI importance score, colour-banded for triage.
+function MaterialityBadge({ score }: { score: number | null }) {
+  if (score == null) return null;
+  const band = score >= 75
+    ? 'bg-rose-100 text-rose-700'
+    : score >= 50
+      ? 'bg-amber-100 text-amber-700'
+      : 'bg-slate-100 text-slate-500';
+  return (
+    <span
+      title={`Materiality ${score}/100`}
+      className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums ${band}`}
+    >
+      {score}
+    </span>
+  );
+}
+
+// One row in the row-level mute menu.
+function MuteItem({ label, onClick }: { label: string; onClick: (e: React.MouseEvent) => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full text-left px-3 py-2 text-[12.5px] text-slate-600 hover:bg-brand-50 hover:text-brand truncate"
+    >
+      {label}
+    </button>
+  );
+}
+
+// Content-type chip — distinguishes trial updates / filings from press.
+function ContentTypeChip({ kind }: { kind: string }) {
+  const label = kind === 'trial_update' ? 'Trial update'
+    : kind === 'filing' ? 'Filing'
+    : kind === 'conference' ? 'Conference' : kind;
+  return (
+    <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-100">
+      {label}
+    </span>
+  );
+}
+
 // Feed settings — routes to the keyword / alert-criteria / recipients screens.
 function FeedSettingsMenu({
   onSettings, onUpdateFeed,
 }: {
-  onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'ai' | 'filter' | 'allowlist' | 'sources') => void;
+  onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources' | 'coverage' | 'muted' | 'trialchanges') => void;
   onUpdateFeed: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const { can } = useAuth();
-  type Action = 'keywords' | 'criteria' | 'recipients' | 'ai' | 'filter' | 'allowlist' | 'sources' | 'update';
+  type Action = 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources' | 'coverage' | 'muted' | 'trialchanges' | 'update';
   const allItems: {
     icon: typeof KeyRound; label: string;
     action?: Action; soon?: boolean;
   }[] = [
+    { icon: SlidersHorizontal, label: 'Coverage & materiality', action: 'coverage' },
+    { icon: Activity, label: 'Trial changes', action: 'trialchanges' },
+    { icon: VolumeX, label: 'Muted shelf', action: 'muted' },
     { icon: KeyRound, label: 'Manage keywords', action: 'keywords' },
     { icon: Database, label: 'Manage sources', action: 'sources' },
     { icon: Funnel, label: 'News filter', action: 'filter' },
     { icon: ShieldCheck, label: 'Trusted sources', action: 'allowlist' },
     { icon: Bell, label: 'Set alert criteria', action: 'criteria' },
     { icon: Users, label: 'Manage alert recipients', action: 'recipients' },
-    { icon: Cpu, label: 'AI model settings', action: 'ai' },
     { icon: RefreshCw, label: 'Update feed', action: 'update' },
     { icon: Trash2, label: 'Clear feed', soon: true },
   ];

@@ -2,13 +2,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronsLeft, ChevronsRight, Sparkles, ThumbsUp, ThumbsDown,
-  ExternalLink, EyeOff, FileDown, FileText, Wand2, X, Zap, BookOpen,
+  ExternalLink, EyeOff, FileDown, Wand2, X, BookOpen,
   Copy, Layers,
 } from 'lucide-react';
 import {
   newsApi,
-  type AlertTemplate, type AlertTemplatesList, type AlertSkill, type ArticleAlert,
-  type ArticleDetail, type FeedNewsItem, type FeedNewsList,
+  type AlertTemplatesList, type AlertSkill, type ArticleAlert,
+  type ArticleDetail, type FeedNewsItem, type FeedNewsList, type ArticleCommentItem,
 } from './api';
 import {
   Loading, ErrorState, PriorityPill, CategoryTag, Chip,
@@ -154,8 +154,77 @@ export function ArticlePage({
               onOpenArticle={onOpenArticle}
             />
           )}
+          {article && !loading && <ArticleComments articleId={article.id} />}
         </div>
       </main>
+    </div>
+  );
+}
+
+// ── Comments / notes (D58) ────────────────────────────────────────────────────
+function ArticleComments({ articleId }: { articleId: string }) {
+  const [items, setItems] = useState<ArticleCommentItem[]>([]);
+  const [body, setBody] = useState('');
+  const [posting, setPosting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try { setItems(await newsApi.listComments(articleId)); }
+    catch { /* ignore */ }
+  }, [articleId]);
+  useEffect(() => { void load(); }, [load]);
+
+  const post = async () => {
+    const text = body.trim();
+    if (!text) return;
+    setPosting(true);
+    setError(null);
+    try {
+      const c = await newsApi.addComment(articleId, text);
+      setItems((xs) => [...xs, c]);
+      setBody('');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  return (
+    <div className="mt-8 border-t border-slate-200 pt-6">
+      <h2 className="text-sm font-bold text-slate-800 mb-3">
+        Comments {items.length > 0 && <span className="text-slate-400 font-normal">({items.length})</span>}
+      </h2>
+
+      <div className="space-y-3 mb-4">
+        {items.length === 0 ? (
+          <p className="text-sm text-slate-400">No comments yet — add a note for your team.</p>
+        ) : items.map((c) => (
+          <div key={c.id} className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="text-xs font-bold text-slate-700">{c.author_name || 'Someone'}</span>
+              {c.is_mine && <span className="text-[9px] uppercase font-bold text-brand bg-brand/10 px-1 py-0.5 rounded">you</span>}
+              <span className="text-[11px] text-slate-400">{c.created_at ? new Date(c.created_at).toLocaleString() : ''}</span>
+            </div>
+            <p className="text-sm text-slate-700 whitespace-pre-wrap">{c.body}</p>
+          </div>
+        ))}
+      </div>
+
+      {error && <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-2">{error}</div>}
+      <div className="flex items-start gap-2">
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Add a comment or @mention a teammate…"
+          rows={2}
+          className="flex-1 bg-white border border-slate-200 rounded-md px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand-100 resize-y"
+        />
+        <button onClick={() => void post()} disabled={posting || !body.trim()}
+          className="px-3 py-2 rounded-md text-sm font-bold bg-brand text-white hover:bg-brand-dark disabled:opacity-50">
+          {posting ? 'Posting…' : 'Comment'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -370,12 +439,8 @@ function ArticleBody({
         </Section>
       )}
 
-      {/* Trigger Alert / Open Output — runs the matching template against the
-          full article body and persists the result in the DB. */}
-      <AlertControls
-        articleId={article.id}
-        eventType={a?.event_type ?? null}
-      />
+      {/* Run a closed-corpus CI skill → branded .docx, persisted on the article. */}
+      <AlertControls articleId={article.id} />
 
       {/* Original article — auto-fetches the whole body when only a snippet
           is stored. The fetch is stealthy + on-demand (one per view). */}
@@ -441,36 +506,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// Maps the LLM event_type onto the matching category template id. Same map
-// the backend uses — mirrored here so we can show the auto-picked label
-// before the user clicks (and avoids a server round-trip just for the badge).
-const EVENT_TO_TEMPLATE: Record<string, string> = {
-  regulatory_approval: 'FDA',
-  regulatory_action: 'FDA',
-  safety_signal: 'FDA',
-  clinical_readout: 'Clinical',
-  trial_update: 'Clinical',
-  pipeline_update: 'PressRelease',
-  ma_licensing: 'General',
-  commercial_launch: 'CommercialLaunch',
-  other: 'PressRelease',
-};
-
 function AlertControls({
-  articleId, eventType,
-}: { articleId: string; eventType: string | null }) {
+  articleId,
+}: { articleId: string }) {
+  // Templates are still loaded for the output modal's "Humanize as" options.
   const [templates, setTemplates] = useState<AlertTemplatesList | null>(null);
   const [skills, setSkills] = useState<AlertSkill[] | null>(null);
   const [alert, setAlert] = useState<ArticleAlert | null>(null);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  // The template id chosen for the next Trigger Alert call (may differ from
-  // the auto-detected one once the user picks an override).
-  const [chosenTemplate, setChosenTemplate] = useState<string>(
-    EVENT_TO_TEMPLATE[eventType ?? 'other'] ?? 'PressRelease',
-  );
-  // The skill chosen for the "Run Skill" override (branded .docx pipeline).
+  // The skill chosen for the "Run Skill" (branded .docx pipeline).
   const [chosenSkill, setChosenSkill] = useState<string>('');
 
   // Load the template catalogue + skills + any saved alert for this article.
@@ -478,7 +524,7 @@ function AlertControls({
     let active = true;
     newsApi.alertTemplates()
       .then((t) => active && setTemplates(t))
-      .catch(() => { /* leave templates null; trigger button will still work */ });
+      .catch(() => { /* leave templates null; the output modal's humanize list just stays empty */ });
     newsApi.alertSkills()
       .then((s) => {
         if (!active) return;
@@ -491,22 +537,6 @@ function AlertControls({
       .catch(() => { /* no alert yet — fine */ });
     return () => { active = false; };
   }, [articleId]);
-
-  const trigger = useCallback(async () => {
-    setError(null);
-    setGenerating(true);
-    try {
-      const next = await newsApi.triggerArticleAlert(articleId, {
-        template_id: chosenTemplate || undefined,
-      });
-      setAlert(next);
-      setModalOpen(true);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setGenerating(false);
-    }
-  }, [articleId, chosenTemplate]);
 
   const runSkill = useCallback(async () => {
     if (!chosenSkill) return;
@@ -523,58 +553,11 @@ function AlertControls({
     }
   }, [articleId, chosenSkill]);
 
-  const categoryLabel =
-    templates?.categories.find((t) => t.id === chosenTemplate)?.label
-    ?? chosenTemplate;
-
   return (
     <div className="mt-6 p-4 rounded-xl border border-brand-100 bg-white">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-brand" />
-          <span className="text-[13px] font-bold text-brand-dark">
-            Generate CI Alert
-          </span>
-          <span className="text-[12px] text-slate-500">
-            from the full article body, using the
-          </span>
-          <select
-            value={chosenTemplate}
-            onChange={(e) => setChosenTemplate(e.target.value)}
-            className="text-[12px] font-semibold border border-slate-200 rounded-md px-2 py-1 bg-white outline-none focus:border-brand"
-          >
-            {(templates?.categories ?? []).map((t) => (
-              <option key={t.id} value={t.id}>{t.label}</option>
-            ))}
-            {!templates && (
-              <option value={chosenTemplate}>{categoryLabel}</option>
-            )}
-          </select>
-          <span className="text-[12px] text-slate-500">template.</span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => setModalOpen(true)}
-            disabled={!alert}
-            className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            Open Output
-          </button>
-          <button
-            onClick={trigger}
-            disabled={generating}
-            className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-bold rounded-lg bg-brand text-white hover:bg-brand-hover disabled:opacity-50"
-          >
-            <Zap className="w-3.5 h-3.5" />
-            {generating ? 'Generating…' : alert ? 'Regenerate Alert' : 'Trigger Alert'}
-          </button>
-        </div>
-      </div>
-
       {/* Skill row — runs a Claude-style skill to render the branded .docx. */}
       {skills && skills.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-brand" />
             <span className="text-[13px] font-bold text-brand-dark">Run CI Skill</span>

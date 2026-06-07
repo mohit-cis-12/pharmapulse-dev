@@ -171,6 +171,20 @@ celery_app.conf.beat_schedule = {
         "task": "workers.intelligence_tasks.detect_signals",
         "schedule": crontab(minute=50, hour="*/6"),
     },
+    # Trial Change Intelligence: pull CT.gov record history for tracked trials
+    # and persist graded field-level changes. Daily at 05:40, after the
+    # landscape sync has refreshed the tracked-trial set.
+    "trial-changes-daily": {
+        "task": "workers.intelligence_tasks.detect_trial_changes",
+        "schedule": crontab(minute=40, hour=5),
+    },
+    # Position watch (T3): ahead-of-time alerting — daily at 06:10, after the
+    # landscape/catalyst sync, emit threat signals for upcoming competitor
+    # catalysts that could shift a tracked My-Asset position. Surfaces in the bell.
+    "position-watch-daily": {
+        "task": "workers.intelligence_tasks.position_watch",
+        "schedule": crontab(minute=10, hour=6),
+    },
 }
 
 

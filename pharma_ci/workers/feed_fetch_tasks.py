@@ -37,7 +37,7 @@ from app.filtering import (
 from app.query_builder import feed_queries
 from crawler.pacing import human_pause, maybe_macro_pause, pick_user_agent
 from crawler.spiders.base_spider import content_hash, url_hash
-from crawler.spiders.rss_spider import strip_html
+from crawler.spiders.rss_spider import clean_title, strip_html
 from workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -193,7 +193,7 @@ def fetch_feed(self, feed_key: str) -> dict:
                     counts["urls_not_allowlisted"] += 1
                     continue
 
-                title = strip_html(entry.get("title", "")).strip() or "(untitled)"
+                title = clean_title(entry.get("title", ""))
                 summary = (
                     strip_html(entry.get("summary", ""))
                     or strip_html(entry.get("description", ""))

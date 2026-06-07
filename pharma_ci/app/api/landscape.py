@@ -11,7 +11,6 @@ Read endpoints are open to any signed-in user; the sync mutates and is admin-gat
 """
 from __future__ import annotations
 
-import re
 from collections import defaultdict
 from datetime import date
 
@@ -23,29 +22,22 @@ from app.clinicaltrials_landscape import sync_all
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
 from app.models.article import ArticleEntity, EntityType
-from app.models.intelligence import LandscapeTrial
+from app.models.intelligence import LandscapeTrial, TrialInvestigator, TrialStatusHistory
 from app.moa import MOA_OTHER, MOA_ORDER
+from app.sponsor_class import ACADEMIC, is_industry_sponsor
 
 router = APIRouter(prefix="/landscape", tags=["landscape"])
 
 _PHASE_LABEL = {1: "Phase 1", 2: "Phase 2", 3: "Phase 3", 4: "Phase 4"}
+# A program in one of these states is a high-value CI signal — a competitor has
+# stalled. Surfaced explicitly so it isn't buried in the raw status list.
+_TERMINAL = {"TERMINATED", "WITHDRAWN", "SUSPENDED"}
 
-# Sponsors matching these markers are academic / investigator-initiated, not the
-# competitive industry pipeline a CI team tracks. Used to focus the landscape.
-# Stems matched as prefixes (a trailing \b would break on "Universit-y").
-_ACADEMIC = re.compile(
-    r"\b(universit|hospital|institut|college|clinic|medical cent|"
-    r"foundation|ministry|health network|health system|nhs|nih|va office|"
-    r"department of|academy|school of medicine|cancer cent|research cent)",
-    re.IGNORECASE,
-)
-
-
-def _is_industry(sponsors: list[str]) -> bool:
-    """True when the lead sponsor looks like a company (not academia/government)."""
-    if not sponsors:
-        return False
-    return not _ACADEMIC.search(sponsors[0] or "")
+# Sponsor classification now lives in app.sponsor_class (was duplicated here and
+# in app/signals.py). `_ACADEMIC` and `_is_industry` are kept as local aliases so
+# existing call sites are unchanged.
+_ACADEMIC = ACADEMIC
+_is_industry = is_industry_sponsor
 
 
 def _corpus_counts(db: Session) -> dict[str, int]:
@@ -99,6 +91,23 @@ def _build_assets(db: Session, indication: str | None) -> list[dict]:
                    MOA_OTHER)
         max_rank = max((t.phase_rank or 0) for t in ts)
         statuses = sorted({t.status for t in ts if t.status})
+        # A single, director-readable status for the asset. "Halted" (a terminated/
+        # withdrawn/suspended trial) is the signal that matters most, so it wins.
+        status_set = {(t.status or "").upper() for t in ts}
+        recruiting = "RECRUITING" in status_set
+        has_terminated = bool(status_set & _TERMINAL)
+        if has_terminated:
+            status_summary = "Halted"
+        elif recruiting:
+            status_summary = "Recruiting"
+        elif {"ACTIVE_NOT_RECRUITING", "ENROLLING_BY_INVITATION"} & status_set:
+            status_summary = "Active"
+        elif "COMPLETED" in status_set:
+            status_summary = "Completed"
+        elif "NOT_YET_RECRUITING" in status_set:
+            status_summary = "Planned"
+        else:
+            status_summary = statuses[0].replace("_", " ").title() if statuses else "—"
         indications = sorted({t.indication for t in ts if t.indication})
         future = [t.primary_completion_date for t in ts
                   if t.primary_completion_date and t.primary_completion_date >= today]
@@ -121,7 +130,9 @@ def _build_assets(db: Session, indication: str | None) -> list[dict]:
             "max_phase": _PHASE_LABEL.get(max_rank, "—"),
             "max_phase_rank": max_rank,
             "statuses": statuses,
-            "is_recruiting": any((t.status or "") == "RECRUITING" for t in ts),
+            "is_recruiting": recruiting,
+            "has_terminated": has_terminated,
+            "status_summary": status_summary,
             "trial_count": len(ts),
             "indications": indications,
             "nearest_readout": nearest,
@@ -150,11 +161,20 @@ def landscape_assets(
     """
     all_assets = _build_assets(db, indication)
     shown = [a for a in all_assets if a["competitive"]] if focus == "competitive" else all_assets
+    # Data-freshness: a landscape you can't date, you can't trust. Surface the most
+    # recent CT.gov sync for this scope (falling back to row update time).
+    fconds = [LandscapeTrial.indication == indication.upper()] if indication else []
+    last_synced = db.execute(
+        select(func.max(LandscapeTrial.last_synced_at)).where(*fconds)
+    ).scalar() or db.execute(
+        select(func.max(LandscapeTrial.updated_at)).where(*fconds)
+    ).scalar()
     return {
         "indication": indication.upper() if indication else "ALL",
         "focus": focus,
         "asset_count": len(shown),
         "total_asset_count": len(all_assets),
+        "last_synced": last_synced.isoformat() if last_synced else None,
         "assets": shown,
     }
 
@@ -198,6 +218,244 @@ def landscape_matrix(
         "rows": rows,
         "asset_total": len(assets),
     }
+
+
+@router.get("/whitespace")
+def whitespace(
+    indication: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> dict:
+    """Pipeline-gap / whitespace vs My Assets (Plan.txt F86).
+
+    Groups the competitive landscape by mechanism and overlays the caller's
+    "My Assets": which mechanisms they're already in (crowded for them) and which
+    are sparse and unoccupied by them (whitespace to consider).
+    """
+    from app.api.watchlist import get_user_assets
+
+    assets = [a for a in _build_assets(db, indication) if a.get("competitive")]
+    my = [a.lower() for a in get_user_assets(db, user.id)]
+
+    def _is_mine(name: str) -> bool:
+        n = (name or "").lower()
+        return any(m and (m in n or n in m) for m in my)
+
+    by_moa: dict[str, dict] = {}
+    for a in assets:
+        moa = a.get("moa_class") or "Unclassified"
+        g = by_moa.setdefault(moa, {"moa_class": moa, "asset_count": 0, "my_present": False,
+                                    "max_phase_rank": 0, "assets": []})
+        g["asset_count"] += 1
+        g["max_phase_rank"] = max(g["max_phase_rank"], a.get("max_phase_rank") or 0)
+        g["assets"].append(a["asset"])
+        if _is_mine(a["asset"]):
+            g["my_present"] = True
+
+    rows = list(by_moa.values())
+    for g in rows:
+        g["assets"] = g["assets"][:12]
+        if g["my_present"]:
+            g["bucket"] = "you_compete"
+        elif g["asset_count"] <= 1:
+            g["bucket"] = "whitespace"
+        elif g["asset_count"] <= 3:
+            g["bucket"] = "moderate"
+        else:
+            g["bucket"] = "crowded"
+    rows.sort(key=lambda g: (g["my_present"], g["asset_count"]), reverse=True)
+    return {
+        "indication": (indication or "ALL").upper(),
+        "my_assets": get_user_assets(db, user.id),
+        "rows": rows,
+        "whitespace_count": sum(1 for g in rows if g["bucket"] == "whitespace"),
+    }
+
+
+@router.get("/investigators")
+def investigators(
+    indication: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """KOL / investigator intelligence (Plan.txt F87) — PIs ranked by trial count."""
+    conds = []
+    if indication and indication.upper() != "ALL":
+        conds.append(TrialInvestigator.indication == indication.upper())
+    rows = db.execute(select(TrialInvestigator).where(*conds)).scalars().all()
+
+    by_name: dict[str, dict] = {}
+    for r in rows:
+        g = by_name.setdefault(r.name_norm, {
+            "name": r.name, "ncts": set(), "affiliations": set(),
+            "indications": set(), "roles": set(),
+        })
+        g["ncts"].add(r.nct_id)
+        if r.affiliation:
+            g["affiliations"].add(r.affiliation)
+        if r.indication:
+            g["indications"].add(r.indication)
+        if r.role:
+            g["roles"].add(r.role)
+
+    out = [{
+        "name": g["name"],
+        "trial_count": len(g["ncts"]),
+        "affiliations": sorted(g["affiliations"])[:3],
+        "indications": sorted(g["indications"]),
+        "roles": sorted(g["roles"]),
+    } for g in by_name.values()]
+    out.sort(key=lambda x: x["trial_count"], reverse=True)
+    return {"indication": (indication or "ALL").upper(), "investigators": out[:limit]}
+
+
+@router.get("/trending")
+def trending_mechanisms(
+    indication: str | None = Query(default=None),
+    months: int = Query(default=24, ge=3, le=120),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """Trending mechanisms / emerging-target detection (Plan.txt F91).
+
+    Ranks MoA classes by recent trial activity (studies started in the window),
+    and flags 'emerging' mechanisms — recent momentum on a still-small asset base.
+    """
+    from datetime import timedelta
+
+    conds = [LandscapeTrial.moa_class.isnot(None), LandscapeTrial.moa_class != MOA_OTHER]
+    if indication:
+        conds.append(LandscapeTrial.indication == indication.upper())
+    trials = db.execute(select(LandscapeTrial).where(*conds)).scalars().all()
+    cutoff = date.today() - timedelta(days=months * 30)
+
+    by_moa: dict[str, dict] = {}
+    for t in trials:
+        g = by_moa.setdefault(t.moa_class, {"moa_class": t.moa_class, "assets": set(),
+                                            "total_trials": 0, "recent_trials": 0})
+        g["total_trials"] += 1
+        if t.asset_norm:
+            g["assets"].add(t.asset_norm)
+        if t.start_date and t.start_date >= cutoff:
+            g["recent_trials"] += 1
+
+    rows = []
+    for g in by_moa.values():
+        asset_count = len(g["assets"])
+        recent = g["recent_trials"]
+        total = g["total_trials"]
+        recent_share = round(recent / total, 2) if total else 0.0
+        emerging = recent >= 2 and asset_count <= 3
+        rows.append({
+            "moa_class": g["moa_class"],
+            "asset_count": asset_count,
+            "total_trials": total,
+            "recent_trials": recent,
+            "recent_share": recent_share,
+            "emerging": emerging,
+        })
+    rows.sort(key=lambda r: (r["recent_trials"], r["recent_share"]), reverse=True)
+    return {
+        "indication": (indication or "ALL").upper(),
+        "window_months": months,
+        "rows": rows,
+        "emerging_count": sum(1 for r in rows if r["emerging"]),
+    }
+
+
+@router.get("/compare")
+def compare_assets(
+    assets: str = Query(..., description="Comma-separated asset names to compare"),
+    indication: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """Cross-asset comparison table on demand (Plan.txt F89)."""
+    wanted = [a.strip() for a in (assets or "").split(",") if a.strip()][:6]
+    built = _build_assets(db, indication)
+    keys = ("asset", "moa_class", "lead_sponsor", "max_phase", "max_phase_rank",
+            "trial_count", "nearest_readout", "corpus_mentions", "indications", "is_recruiting")
+    out: list[dict] = []
+    for w in wanted:
+        wl = w.lower()
+        match = next(
+            (a for a in built if a["asset"] and (wl in a["asset"].lower() or a["asset"].lower() in wl)),
+            None,
+        )
+        if match:
+            row = {k: match.get(k) for k in keys}
+            row["found"] = True
+        else:
+            row = {"asset": w, "found": False, "moa_class": None, "max_phase": "—",
+                   "trial_count": 0, "indications": [], "nearest_readout": None,
+                   "lead_sponsor": None, "corpus_mentions": 0}
+        out.append(row)
+    return {"assets": out}
+
+
+@router.get("/trial-history/{nct_id}")
+def trial_history(
+    nct_id: str,
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """Status timeline for one trial (Plan.txt A10) — oldest→newest snapshots."""
+    rows = list(
+        db.execute(
+            select(TrialStatusHistory)
+            .where(TrialStatusHistory.nct_id == nct_id)
+            .order_by(TrialStatusHistory.recorded_at.asc())
+        ).scalars()
+    )
+    return {
+        "nct_id": nct_id,
+        "history": [
+            {
+                "status": r.status,
+                "phase_rank": r.phase_rank,
+                "recorded_at": r.recorded_at.isoformat() if r.recorded_at else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.get("/status-changes")
+def status_changes(
+    limit: int = Query(default=50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> list[dict]:
+    """Trials whose status actually changed (≥2 distinct snapshots), newest first."""
+    counts = (
+        select(TrialStatusHistory.nct_id, func.count().label("n"))
+        .group_by(TrialStatusHistory.nct_id)
+        .having(func.count() >= 2)
+        .subquery()
+    )
+    nct_ids = [r[0] for r in db.execute(select(counts.c.nct_id)).all()]
+    out: list[dict] = []
+    for nct in nct_ids:
+        hist = list(
+            db.execute(
+                select(TrialStatusHistory)
+                .where(TrialStatusHistory.nct_id == nct)
+                .order_by(TrialStatusHistory.recorded_at.desc())
+                .limit(2)
+            ).scalars()
+        )
+        if len(hist) == 2 and hist[0].status != hist[1].status:
+            out.append({
+                "nct_id": nct,
+                "asset": hist[0].asset,
+                "indication": hist[0].indication,
+                "from_status": hist[1].status,
+                "to_status": hist[0].status,
+                "changed_at": hist[0].recorded_at.isoformat() if hist[0].recorded_at else None,
+            })
+    out.sort(key=lambda x: x["changed_at"] or "", reverse=True)
+    return out[:limit]
 
 
 @router.post("/sync")

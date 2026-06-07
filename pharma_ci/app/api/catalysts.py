@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
 from app.models.intelligence import Catalyst
+from app.security import create_calendar_token, read_calendar_token
 
 router = APIRouter(prefix="/catalysts", tags=["catalysts"])
 
@@ -188,6 +189,44 @@ def calendar_ics(
         content=ics,
         media_type="text/calendar; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="pharmapulse-catalysts.ics"'},
+    )
+
+
+@router.get("/subscribe-url")
+def subscribe_url(request: Request, user=Depends(get_current_user)) -> dict:
+    """Return this user's tokenised, auto-refreshing .ics subscribe URL (A11)."""
+    token = create_calendar_token(str(user.id))
+    base = str(request.base_url).rstrip("/")
+    return {"url": f"{base}/catalysts/subscribe/{token}/calendar.ics", "token": token}
+
+
+@router.get("/subscribe/{token}/calendar.ics")
+def subscribe_ics(
+    token: str,
+    indication: str | None = Query(default=None),
+    catalyst_type: str | None = Query(default=None),
+    days_ahead: int | None = Query(default=None, ge=1, le=1095),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Auth-header-free .ics feed a calendar app can subscribe to (A11).
+
+    Access is gated by the signed token in the path (not a session), so Google /
+    Outlook / Apple Calendar can poll it directly and stay up to date.
+    """
+    if not read_calendar_token(token):
+        raise HTTPException(status_code=403, detail="Invalid calendar token.")
+    rows = _query(
+        db,
+        indication=indication,
+        catalyst_type=catalyst_type,
+        upcoming=True,
+        days_ahead=days_ahead,
+        limit=1000,
+    )
+    return Response(
+        content=_build_ics(rows),
+        media_type="text/calendar; charset=utf-8",
+        headers={"Cache-Control": "no-cache"},
     )
 
 

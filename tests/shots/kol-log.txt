@@ -1,0 +1,4 @@
+investigators status=200 count=50 top=GSK Clinical Trials (5)
+KOL panel visible: true
+shot kol-01
+RESULT: api=200 count=50 panel=true => PASS

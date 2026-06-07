@@ -25,8 +25,12 @@ class AnalyticsOverview(BaseModel):
     total_articles: int
     enriched_articles: int
     duplicate_articles: int
-    # processed / (processed + filtered_out) — share of fetched news kept.
+    # processed / (processed + filtered_out) — share of fetched news that passed
+    # the ingest relevance gate (NOT a content-on-topic judgement).
     relevance_rate: float
+    # enriched with subject_match != False / enriched — share of enriched articles
+    # that are actually on-topic for their feed (the real signal a CI lead wants).
+    on_topic_rate: float
     daily_ingest: list[TrendPoint]
     by_feed: dict[str, int]
     by_priority: dict[str, int]

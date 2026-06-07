@@ -11,12 +11,15 @@ import {
   X,
 } from 'lucide-react';
 
+import { AiModelsSettings } from '../news/AiModelsSettings';
 import { useAuth } from './AuthContext';
 import {
   type AdminUser,
   type PermissionInfo,
+  type AuditItem,
   createUser,
   deleteUser,
+  getAuditLog,
   listPermissions,
   listUsers,
   updateUser,
@@ -24,11 +27,13 @@ import {
 
 export function AdminPanel() {
   const { user: me, refresh: refreshMe } = useAuth();
+  const [tab, setTab] = useState<'team' | 'ai'>('team');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [audit, setAudit] = useState<AuditItem[]>([]);
 
   const load = async () => {
     setError(null);
@@ -36,6 +41,7 @@ export function AdminPanel() {
       const [u, p] = await Promise.all([listUsers(), listPermissions()]);
       setUsers(u);
       setPermissions(p);
+      getAuditLog(50).then(setAudit).catch(() => { /* audit best-effort */ });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -48,14 +54,6 @@ export function AdminPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (loading) {
-    return (
-      <div className="flex-1 flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-brand" />
-      </div>
-    );
-  }
-
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
       <div className="max-w-5xl mx-auto w-full p-6 md:p-8">
@@ -64,62 +62,105 @@ export function AdminPanel() {
             <div className="w-9 h-9 rounded-lg bg-brand/10 flex items-center justify-center">
               <Shield className="w-5 h-5 text-brand" />
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-800">Team &amp; Access</h1>
-              <p className="text-xs text-slate-400">
-                Create accounts and choose what each person can change.
-              </p>
+            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+              <button
+                onClick={() => setTab('team')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                  tab === 'team' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
+                }`}
+              >
+                Team &amp; Access
+              </button>
+              <button
+                onClick={() => setTab('ai')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                  tab === 'ai' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
+                }`}
+              >
+                AI Models
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => void load()}
-              className="p-2 text-slate-400 hover:text-brand transition-colors"
-              title="Refresh"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setShowCreate((v) => !v)}
-              className="flex items-center gap-1.5 bg-brand text-white px-3 py-2 rounded-md text-sm font-semibold hover:bg-brand-dark transition-colors"
-            >
-              <Plus className="w-4 h-4" /> New user
-            </button>
-          </div>
+          {tab === 'team' && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => void load()}
+                className="p-2 text-slate-400 hover:text-brand transition-colors"
+                title="Refresh"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setShowCreate((v) => !v)}
+                className="flex items-center gap-1.5 bg-brand text-white px-3 py-2 rounded-md text-sm font-semibold hover:bg-brand-dark transition-colors"
+              >
+                <Plus className="w-4 h-4" /> New user
+              </button>
+            </div>
+          )}
         </div>
 
-        {error && (
-          <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">
-            {error}
+        {tab === 'ai' ? (
+          <AiModelsSettings />
+        ) : loading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="w-6 h-6 animate-spin text-brand" />
           </div>
-        )}
+        ) : (
+          <>
+            {error && (
+              <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">
+                {error}
+              </div>
+            )}
 
-        {showCreate && (
-          <CreateUserForm
-            permissions={permissions}
-            onClose={() => setShowCreate(false)}
-            onCreated={async () => {
-              setShowCreate(false);
-              await load();
-            }}
-          />
-        )}
+            {showCreate && (
+              <CreateUserForm
+                permissions={permissions}
+                onClose={() => setShowCreate(false)}
+                onCreated={async () => {
+                  setShowCreate(false);
+                  await load();
+                }}
+              />
+            )}
 
-        <div className="space-y-3">
-          {users.map((u) => (
-            <UserCard
-              key={u.id}
-              user={u}
-              permissions={permissions}
-              isSelf={u.id === me?.id}
-              onChanged={async () => {
-                await load();
-                // If the admin edited their own account, refresh own session too.
-                if (u.id === me?.id) await refreshMe();
-              }}
-            />
-          ))}
-        </div>
+            <div className="space-y-3">
+              {users.map((u) => (
+                <UserCard
+                  key={u.id}
+                  user={u}
+                  permissions={permissions}
+                  isSelf={u.id === me?.id}
+                  onChanged={async () => {
+                    await load();
+                    // If the admin edited their own account, refresh own session too.
+                    if (u.id === me?.id) await refreshMe();
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Admin action audit log (G101) */}
+            <div className="mt-8">
+              <h2 className="text-sm font-bold text-slate-800 mb-3">Admin audit log</h2>
+              {audit.length === 0 ? (
+                <p className="text-sm text-slate-400 bg-white border border-slate-200 rounded-xl p-5">No admin actions recorded yet.</p>
+              ) : (
+                <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+                  {audit.map((a) => (
+                    <div key={a.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                      <span className="text-[11px] font-mono font-bold text-brand bg-brand/10 px-1.5 py-0.5 rounded shrink-0">{a.action}</span>
+                      <span className="text-slate-600 flex-1 min-w-0 truncate">{a.target || ''}{a.detail ? ` · ${a.detail}` : ''}</span>
+                      <span className="text-[11px] text-slate-400 shrink-0">{a.user_email}</span>
+                      <span className="text-[11px] text-slate-400 shrink-0">{a.created_at ? new Date(a.created_at).toLocaleString() : ''}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

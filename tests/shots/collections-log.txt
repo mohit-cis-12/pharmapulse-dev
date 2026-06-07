@@ -1,0 +1,6 @@
+create=201 id=47cfe704-d15c-45f1-8beb-a0e80cfd4795 share_token=84e6541c…
+add item status: 201
+shared(no-auth)=200 items=1
+collection visible in UI: true
+shot collections-01
+RESULT: create=201 add=201 shared=200 item=true ui=true => PASS

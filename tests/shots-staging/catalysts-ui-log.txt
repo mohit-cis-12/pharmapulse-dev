@@ -1,0 +1,4 @@
+catalysts(MASH)=106
+UI countdownSeen=true
+shot catalysts-ui-01
+RESULT: count=106 countdown=true => PASS

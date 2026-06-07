@@ -1,0 +1,4 @@
+signal entity: Eli Lilly and Company
+latest-signal=200 count=2 title=[RECRUITING] A Study of Brenipatide in Participants With Moderate-to-Severe Alcohol Use Disorder
+latest-signal chip visible: true
+RESULT: ent=true api=200 count=2 chip=true => PASS

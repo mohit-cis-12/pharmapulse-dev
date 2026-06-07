@@ -19,7 +19,12 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.intelligence import Catalyst, LandscapeTrial
+from app.models.intelligence import (
+    Catalyst,
+    LandscapeTrial,
+    TrialInvestigator,
+    TrialStatusHistory,
+)
 from app.moa import canonical_asset, classify_moa
 
 logger = logging.getLogger(__name__)
@@ -121,7 +126,17 @@ def _parse_study(study: dict, indication: str) -> dict | None:
     design = proto.get("designModule", {})
     arms = proto.get("armsInterventionsModule", {})
     sponsor_mod = proto.get("sponsorCollaboratorsModule", {})
-    locations = proto.get("contactsLocationsModule", {}).get("locations") or []
+    contacts_mod = proto.get("contactsLocationsModule", {}) or {}
+    locations = contacts_mod.get("locations") or []
+    officials = [
+        {
+            "name": (o.get("name") or "").strip(),
+            "affiliation": (o.get("affiliation") or "").strip() or None,
+            "role": (o.get("role") or "").strip() or None,
+        }
+        for o in (contacts_mod.get("overallOfficials") or [])
+        if (o.get("name") or "").strip()
+    ]
 
     nct = ident.get("nctId")
     if not nct:
@@ -155,6 +170,7 @@ def _parse_study(study: dict, indication: str) -> dict | None:
         "enrollment": int(enroll) if isinstance(enroll, int) else None,
         "locations_count": len(locations) if locations else None,
         "url": f"https://clinicaltrials.gov/study/{nct}",
+        "_investigators": officials,  # popped before the LandscapeTrial upsert
     }
 
 
@@ -196,6 +212,14 @@ def _upsert_trial(db: Session, row: dict) -> LandscapeTrial:
         select(LandscapeTrial).where(LandscapeTrial.nct_id == row["nct_id"])
     ).scalar_one_or_none()
     now = datetime.now(timezone.utc)
+    new_status = row.get("status")
+    # Record a status-history snapshot on first sight or when status/phase changes
+    # (Plan.txt A10 — the snapshot diff that powers true status-change signals).
+    changed = (
+        existing is None
+        or existing.status != new_status
+        or existing.phase_rank != row.get("phase_rank")
+    )
     if existing is None:
         existing = LandscapeTrial(**row, last_synced_at=now)
         db.add(existing)
@@ -203,6 +227,14 @@ def _upsert_trial(db: Session, row: dict) -> LandscapeTrial:
         for k, v in row.items():
             setattr(existing, k, v)
         existing.last_synced_at = now
+    if changed:
+        db.add(TrialStatusHistory(
+            nct_id=row["nct_id"],
+            asset=row.get("asset"),
+            indication=row.get("indication"),
+            status=new_status,
+            phase_rank=row.get("phase_rank"),
+        ))
     return existing
 
 
@@ -242,6 +274,25 @@ def _upsert_catalyst(db: Session, row: dict) -> None:
                 setattr(existing, k, v)
 
 
+def _store_investigators(db: Session, nct_id: str, indication: str, officials: list[dict]) -> None:
+    """Replace a trial's investigator rows (delete-then-insert; idempotent)."""
+    db.execute(
+        TrialInvestigator.__table__.delete().where(TrialInvestigator.nct_id == nct_id)
+    )
+    for o in officials:
+        name = o.get("name")
+        if not name:
+            continue
+        db.add(TrialInvestigator(
+            nct_id=nct_id,
+            name=name[:512],
+            name_norm=name.lower().strip()[:512],
+            affiliation=(o.get("affiliation") or None),
+            role=(o.get("role") or None),
+            indication=indication,
+        ))
+
+
 def sync_indication(db: Session, indication: str, max_results: int = 200) -> dict:
     """Sync one indication's landscape trials + derived readout catalysts.
 
@@ -250,7 +301,14 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
     rows = fetch_landscape_studies(indication, max_results=max_results)
     cat_count = 0
     for row in rows:
+        officials = row.pop("_investigators", [])
         _upsert_trial(db, row)
+        try:
+            # Savepoint so a missing investigators table can't poison the txn.
+            with db.begin_nested():
+                _store_investigators(db, row["nct_id"], row["indication"], officials)
+        except Exception:  # noqa: BLE001 - investigators table may not exist yet
+            pass
         cat = _readout_catalyst_from_trial(row)
         if cat:
             _upsert_catalyst(db, cat)
@@ -259,10 +317,35 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
     return {"trials": len(rows), "catalysts": cat_count}
 
 
+def resolve_indication_queries(db: Session) -> dict[str, str]:
+    """Merge the configurable therapy-area registry (B14) over the built-in map.
+
+    Enabled ``TherapyArea`` rows with a CT.gov query drive the sync; the hardcoded
+    ``INDICATION_QUERIES`` remain the fallback for the seeded defaults. Falls back
+    entirely to the hardcoded map if the registry table doesn't exist yet.
+    """
+    queries = dict(INDICATION_QUERIES)
+    try:
+        from app.models.therapy_area import TherapyArea
+
+        rows = db.execute(
+            select(TherapyArea).where(TherapyArea.enabled.is_(True))
+        ).scalars().all()
+        if rows:
+            queries = {}
+            for t in rows:
+                q = (t.ct_gov_query or INDICATION_QUERIES.get(t.key) or "").strip()
+                if q:
+                    queries[t.key] = q
+    except Exception as exc:  # noqa: BLE001 - registry optional
+        logger.warning("therapy-area registry unavailable (%s) — using built-in map", exc)
+    return queries
+
+
 def sync_all(db: Session, max_results: int = 200) -> dict:
-    """Sync every tracked indication. Returns per-indication counts."""
+    """Sync every configured therapy area. Returns per-indication counts."""
     out: dict[str, dict] = {}
-    for ind in INDICATION_QUERIES:
+    for ind in resolve_indication_queries(db):
         try:
             out[ind] = sync_indication(db, ind, max_results=max_results)
         except Exception as exc:  # noqa: BLE001

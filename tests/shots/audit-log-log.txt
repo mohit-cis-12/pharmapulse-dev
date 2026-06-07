@@ -1,0 +1,3 @@
+audit-log status=200 entries=1 recorded_create=true
+shot audit-01
+RESULT: api=200 recorded=true => PASS

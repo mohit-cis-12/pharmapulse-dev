@@ -69,6 +69,53 @@ class LandscapeTrial(Base):
         return f"<LandscapeTrial {self.nct_id} {self.asset!r} {self.phase}>"
 
 
+class TrialStatusHistory(Base):
+    """Append-on-change snapshot of a trial's status (Plan.txt A10).
+
+    The landscape sync writes a row only when a study is first seen or its
+    status / phase changes, so the rows form a true status timeline and a
+    recruiting→completed/terminated flip is detectable (vs the live
+    ``landscape_trials`` row which only holds the latest value).
+    """
+
+    __tablename__ = "trial_status_history"
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    nct_id = Column(String(32), nullable=False, index=True)
+    asset = Column(String(512), nullable=True)
+    indication = Column(String(32), nullable=True)
+    status = Column(String(48), nullable=True)
+    phase_rank = Column(Integer, nullable=True)
+    recorded_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<TrialStatusHistory {self.nct_id} {self.status} @{self.recorded_at}>"
+
+
+class TrialInvestigator(Base):
+    """A trial's overall official / principal investigator (Plan.txt F87).
+
+    Captured from ClinicalTrials.gov ``overallOfficials`` during the landscape
+    sync, so KOLs can be ranked by trial involvement per indication.
+    """
+
+    __tablename__ = "trial_investigators"
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    nct_id = Column(String(32), nullable=False, index=True)
+    name = Column(String(512), nullable=False)
+    name_norm = Column(String(512), nullable=False, index=True)
+    affiliation = Column(String(512), nullable=True)
+    role = Column(String(64), nullable=True)
+    indication = Column(String(32), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<TrialInvestigator {self.name!r} {self.nct_id}>"
+
+
 class Catalyst(Base):
     """A dated forward-looking competitive event for the catalyst calendar."""
 

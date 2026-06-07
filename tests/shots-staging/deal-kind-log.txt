@@ -1,0 +1,4 @@
+deals=1 kindsOk=true acquisitions=1 sample=acquisition
+UI acquisitionBadge=true
+shot deal-kind-01
+RESULT: api=true hasAcq=true badge=true => PASS

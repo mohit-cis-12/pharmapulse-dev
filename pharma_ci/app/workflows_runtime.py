@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import html as _html
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
@@ -18,6 +18,7 @@ from app.email_sender import send_email, wrap_html
 from app.models.alert import Alert, AlertStatus, AlertType
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
 from app.models.enrichment import ArticleAIAnalysis, Priority
+from app.models.intelligence import Catalyst, Signal
 from app.models.user import EntityFollow
 from app.models.workflow import Workflow, WorkflowRun
 from app.slack_sender import send_slack
@@ -152,8 +153,142 @@ def build_digest(rows: list, title: str) -> tuple[str, str, str]:
     return subject, body_html, body_text
 
 
+def build_intel_digest(db: Session, scope: dict, title: str) -> tuple[str, str, str, int, list]:
+    """Build the "what changed / what's coming" digest (Plan.txt A12).
+
+    Pulls recent **signals** (the change feed) and upcoming **catalysts** (the
+    calendar) instead of articles, so the weekly brief answers the two questions
+    a news digest can't. Returns ``(subject, html, text, count, signals)``.
+    """
+    scope = scope or {}
+    window_hours = int(scope.get("window_hours") or 168)  # default 7 days
+    cutoff = _now() - timedelta(hours=window_hours)
+    indications = [i.upper() for i in (scope.get("indications") or []) if i]
+
+    sig_q = select(Signal).where(Signal.detected_at >= cutoff)
+    if indications:
+        sig_q = sig_q.where(Signal.indication.in_(indications))
+    signals = list(
+        db.execute(sig_q.order_by(Signal.score.desc(), Signal.detected_at.desc()).limit(25)).scalars()
+    )
+
+    cat_q = select(Catalyst).where(Catalyst.event_date >= date.today())
+    if indications:
+        cat_q = cat_q.where(Catalyst.indication.in_(indications))
+    catalysts = list(db.execute(cat_q.order_by(Catalyst.event_date.asc()).limit(25)).scalars())
+
+    html_parts: list[str] = []
+    text_parts: list[str] = []
+
+    if signals:
+        html_parts.append(
+            '<h2 style="margin:22px 0 8px;font-size:14px;color:#0f766e;'
+            'border-bottom:1px solid #e2e8f0;padding-bottom:4px;">'
+            f"What changed ({len(signals)})</h2>"
+        )
+        text_parts.append(f"\nWHAT CHANGED ({len(signals)})")
+        for s in signals:
+            t = _html.escape(s.title or "")
+            why = _html.escape(s.why or "")
+            html_parts.append(
+                f'<p style="margin:0 0 10px;line-height:1.5;"><b>{t}</b>'
+                + (f'<br><span style="color:#64748b;font-size:13px;">{why}</span>' if why else "")
+                + "</p>"
+            )
+            text_parts.append(f"- {s.title}" + (f"\n  {s.why}" if s.why else ""))
+
+    if catalysts:
+        html_parts.append(
+            '<h2 style="margin:22px 0 8px;font-size:14px;color:#0f766e;'
+            'border-bottom:1px solid #e2e8f0;padding-bottom:4px;">'
+            f"What's coming ({len(catalysts)})</h2>"
+        )
+        text_parts.append(f"\nWHAT'S COMING ({len(catalysts)})")
+        for c in catalysts:
+            when = c.event_date.strftime("%b %Y") if c.event_date else ""
+            label = _html.escape(f"{when} — {c.title}")
+            html_parts.append(
+                f'<p style="margin:0 0 8px;line-height:1.5;"><span style="color:#0f766e;'
+                f'font-weight:600;">{_html.escape(when)}</span> &nbsp;{_html.escape(c.title or "")}</p>'
+            )
+            text_parts.append(f"- {label}")
+
+    count = len(signals) + len(catalysts)
+    today = _now().date()
+    subject = f"{title} — {len(signals)} changes, {len(catalysts)} upcoming ({today})"
+    body_html = wrap_html(f"{title} — {today}", "".join(html_parts))
+    body_text = "\n".join(text_parts).strip()
+    return subject, body_html, body_text, count, signals
+
+
+def _run_intel_digest(db: Session, wf: Workflow) -> WorkflowRun:
+    """Execute an ``action='intel_digest'`` workflow (signals + catalysts)."""
+    now = _now()
+    subject, body_html, body_text, count, signals = build_intel_digest(
+        db, wf.scope or {}, wf.name or "CI Intelligence Digest"
+    )
+
+    # The Alert FK requires an article — anchor to a signal's source article, else
+    # the most recent article in the corpus.
+    article_id = next((s.article_id for s in signals if s.article_id), None)
+    if article_id is None:
+        article_id = db.execute(
+            select(Article.id).order_by(Article.created_at.desc()).limit(1)
+        ).scalars().first()
+
+    if count == 0 or article_id is None:
+        run = WorkflowRun(
+            workflow_id=wf.id, run_at=now, status="empty", item_count=count,
+            detail="No signals/catalysts in window." if count == 0 else "No article to anchor alert.",
+        )
+        db.add(run)
+        wf.last_run_at = now
+        db.commit()
+        db.refresh(run)
+        return run
+
+    alert = Alert(
+        article_id=article_id, alert_type=AlertType.digest, subject=subject,
+        body_html=body_html, body_text=body_text, status=AlertStatus.pending_review,
+    )
+    delivery = wf.delivery or {}
+    mode = (delivery.get("mode") or "review").lower()
+    status, detail = "ok", "Queued for review."
+    if mode == "auto_send":
+        recipients = [r for r in (delivery.get("email_recipients") or []) if r]
+        sent_any, bits = False, []
+        if recipients:
+            ok, err = send_email(subject, body_html, body_text, recipients)
+            sent_any = sent_any or ok
+            bits.append("email:ok" if ok else f"email:{err}")
+        if delivery.get("slack"):
+            ok, err = send_slack(subject, body_text[:2900])
+            sent_any = sent_any or ok
+            bits.append("slack:ok" if ok else f"slack:{err}")
+        if sent_any:
+            alert.status, alert.sent_at, detail = AlertStatus.sent, now, "; ".join(bits)
+        else:
+            status, detail = "error", "; ".join(bits) or "auto_send: no channel"
+    db.add(alert)
+    db.commit()
+    db.refresh(alert)
+
+    run = WorkflowRun(
+        workflow_id=wf.id, run_at=now, status=status, item_count=count,
+        alert_id=alert.id, detail=detail[:500],
+    )
+    db.add(run)
+    wf.last_run_at = now
+    db.commit()
+    db.refresh(run)
+    return run
+
+
 def run_workflow(db: Session, wf: Workflow) -> WorkflowRun:
     """Execute one workflow: select → build digest → deliver. Records a run."""
+    if (wf.action or "digest") == "intel_digest":
+        return _run_intel_digest(db, wf)
+
     now = _now()
     rows = select_articles(db, wf.scope or {}, wf.owner_user_id)
 

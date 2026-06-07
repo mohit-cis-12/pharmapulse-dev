@@ -116,6 +116,18 @@ class Article(Base):
     # The publisher name from the RSS <source> tag (Google News fills this).
     # Surfaced in the UI's "Posted on …" line when no Source row exists.
     publisher = Column(String(512), nullable=True)
+    # --- Feed redesign (Phase 0) -------------------------------------------
+    # The TRUE development date — what the feed sorts and displays on. For news
+    # this equals published_at; for trial updates it is the date the material
+    # change happened (NOT the CT.gov record-edit date). Falls back to
+    # published_at, then scraped_at, at read time when null.
+    event_date = Column(DateTime(timezone=True), nullable=True, index=True)
+    # news | trial_update | filing | conference — drives the feed's content-type
+    # chips and the Coverage console's content-type filter.
+    content_type = Column(String(32), nullable=True, index=True)
+    # Source trust tier: 1 primary (company PR, SEC, FDA, CT.gov, journal),
+    # 2 trade press, 3 aggregator/syndication. Null = unknown.
+    source_tier = Column(Integer, nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

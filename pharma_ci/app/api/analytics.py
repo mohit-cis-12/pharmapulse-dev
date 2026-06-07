@@ -20,6 +20,7 @@ from app.models.alert import ArticleAlertOutput
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
 from app.models.enrichment import ArticleAIAnalysis
 from app.schemas.analytics import AnalyticsOverview, EntityCount, TrendPoint
+from app.sponsor_class import is_noncommercial
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -36,9 +37,14 @@ def _enum_value(key: object) -> str:
 
 
 def _top_entities(
-    db: Session, entity_type: EntityType, limit: int
+    db: Session, entity_type: EntityType, limit: int, exclude_noncommercial: bool = False
 ) -> list[EntityCount]:
-    """Top normalized entities of one type, by article-mention count."""
+    """Top normalized entities of one type, by article-mention count.
+
+    ``exclude_noncommercial`` drops academic/government/financial orgs (NIH,
+    NHS, banks) so "Top Companies" shows real competitors — over-fetch then
+    truncate so the requested ``limit`` of companies is preserved.
+    """
     rows = db.execute(
         select(
             ArticleEntity.normalized_value,
@@ -50,9 +56,14 @@ def _top_entities(
         )
         .group_by(ArticleEntity.normalized_value)
         .order_by(func.count().desc())
-        .limit(limit)
+        .limit(min(limit * 4, 200) if exclude_noncommercial else limit)
     ).all()
-    return [EntityCount(name=name, count=n) for name, n in rows if name]
+    out = [
+        EntityCount(name=name, count=n)
+        for name, n in rows
+        if name and not (exclude_noncommercial and is_noncommercial(name))
+    ]
+    return out[:limit]
 
 
 @router.get("/overview", response_model=AnalyticsOverview)
@@ -85,6 +96,10 @@ def analytics_overview(
     filtered = _count(db, Article, Article.status == ArticleStatus.filtered_out)
     decided = processed + filtered
     relevance_rate = round(processed / decided, 4) if decided else 0.0
+    # Real on-topic share: enriched articles whose subject_match isn't an explicit
+    # False (the same signal the feed's "On-topic monitoring" lens uses).
+    on_topic = _count(db, ArticleAIAnalysis, ArticleAIAnalysis.subject_match.isnot(False))
+    on_topic_rate = round(on_topic / enriched, 4) if enriched else 0.0
 
     # ── Distributions ─────────────────────────────────────────────────────
     by_feed = {
@@ -118,11 +133,12 @@ def analytics_overview(
         enriched_articles=enriched,
         duplicate_articles=duplicates,
         relevance_rate=relevance_rate,
+        on_topic_rate=on_topic_rate,
         daily_ingest=daily_ingest,
         by_feed=by_feed,
         by_priority=by_priority,
         by_event_type=by_event_type,
-        top_companies=_top_entities(db, EntityType.company, 10),
+        top_companies=_top_entities(db, EntityType.company, 10, exclude_noncommercial=True),
         top_molecules=_top_entities(db, EntityType.molecule, 10),
     )
 
@@ -178,12 +194,15 @@ def competitive(
     ]
 
     ind_counter: Counter = Counter()
-    for (inds,) in db.execute(
-        select(ArticleAIAnalysis.indications)
+    for (content_inds, feed_inds) in db.execute(
+        select(ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications)
         .join(Article, Article.id == ArticleAIAnalysis.article_id)
-        .where(Article.scraped_at >= cutoff, ArticleAIAnalysis.indications.isnot(None))
+        .where(Article.scraped_at >= cutoff)
     ).all():
-        for i in (inds or []):
+        # Content indication when classified (incl. [] = off-topic → counts for
+        # nothing); fall back to the feed-stamped value only when NULL.
+        eff = content_inds if content_inds is not None else feed_inds
+        for i in (eff or []):
             ind_counter[i] += 1
     by_indication = [{"label": k, "count": v} for k, v in ind_counter.most_common()]
 
