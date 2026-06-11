@@ -25,7 +25,7 @@ import { useAuth } from "./auth/AuthContext";
 import { AdminPanel } from "./auth/AdminPanel";
 import { WorkflowsApp } from "./workflows/WorkflowsApp";
 import { EntitiesApp } from "./entities/EntitiesApp";
-import { IntelligenceApp } from "./intelligence/IntelligenceApp";
+import { IntelligenceApp, type IntelDeepLink } from "./intelligence/IntelligenceApp";
 import { MorningBriefApp } from "./brief/MorningBriefApp";
 import { CommandPalette } from "./components/CommandPalette";
 
@@ -35,6 +35,13 @@ export default function App() {
   // The TopNav at the top of the page always reflects this state and lets
   // the user jump between News / Summarize regardless of which mode is active.
   const [appMode, setAppMode] = useState<AppMode>('brief');
+  // Slice 4.1 (P002): command-palette deep link into Intelligence (TRIAL <nct>,
+  // TRIALS <pql>, KOL <name>, CAT, MON). One-shot: a fresh object per command so
+  // IntelligenceApp's prop-change effect fires; dropped on leaving Intelligence
+  // so a later manual visit doesn't replay the jump.
+  const [intelLink, setIntelLink] = useState<IntelDeepLink | null>(null);
+  useEffect(() => { if (appMode !== 'intelligence') setIntelLink(null); }, [appMode]);
+  const openIntelLink = (link: IntelDeepLink) => { setIntelLink({ ...link }); setAppMode('intelligence'); };
   const [summary, setSummary] = useState<string | null>(null);
   const [currentOriginalText, setCurrentOriginalText] = useState<string>('');
   const [currentHistoryId, setCurrentHistoryId] = useState<string | null>(null);
@@ -380,7 +387,7 @@ export default function App() {
   return (
     <div className="flex flex-col h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden">
       <TopNav appMode={appMode} onSwitchMode={setAppMode} />
-      <CommandPalette onSwitchMode={setAppMode} />
+      <CommandPalette onSwitchMode={setAppMode} onIntelCommand={openIntelLink} />
       <KeyboardShortcuts onSwitchMode={setAppMode} />
 
       {appMode === 'news' && <NewsApp />}
@@ -419,7 +426,7 @@ export default function App() {
 
       {appMode === 'intelligence' && (
         <div className="flex flex-1 min-h-0 overflow-hidden">
-          <IntelligenceApp />
+          <IntelligenceApp deepLink={intelLink} />
         </div>
       )}
 

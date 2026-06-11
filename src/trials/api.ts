@@ -54,8 +54,10 @@ export interface TrialVersion {
   version_no: number;
   version_date: string | null;
   primary_outcomes: string[] | null;
-  eligibility: string | null;
-  sites: number | null;
+  // The snapshot's age band arrives as an object; older payloads may carry
+  // free text — render code handles both.
+  eligibility: { min_age: string | null; max_age: string | null } | string | null;
+  sites: Array<{ city: string | null; country: string | null; facility: string | null }> | number | null;
 }
 
 export interface TrialChangesSummary {
@@ -155,4 +157,21 @@ export interface TrialForecast {
 /** 404 when the trial is unknown to the forecaster. */
 export function getTrialForecast(nct: string): Promise<TrialForecast> {
   return req<TrialForecast>(`/trials/${encodeURIComponent(nct)}/forecast`);
+}
+
+// ── Cross-registry presence (Slice 4.x) — GET /trials/{nct}/registries ───────
+export interface TrialRegistryEntry {
+  /** 'ctis' (EU) or 'ictrp' (WHO). */
+  registry: string;
+  registry_id: string;
+  title: string | null;
+  status: string | null;
+  sponsor: string | null;
+  url: string | null;
+  fetched_at: string | null;
+}
+
+/** May be [] — plenty of US-only trials never surface in CTIS / WHO ICTRP. */
+export function getTrialRegistries(nct: string): Promise<TrialRegistryEntry[]> {
+  return req<TrialRegistryEntry[]>(`/trials/${encodeURIComponent(nct)}/registries`);
 }

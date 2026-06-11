@@ -50,6 +50,7 @@ from app.api import (
     ontology,
     position_watch,
     predict,
+    registries,
     resolution,
     review,
     screening,
@@ -145,6 +146,7 @@ app.include_router(events.router)
 app.include_router(catalysts.router)
 app.include_router(signals.router)
 app.include_router(position_watch.router)
+app.include_router(registries.router)
 app.include_router(resolution.router)
 app.include_router(ontology.router)
 app.include_router(synthesis.router)

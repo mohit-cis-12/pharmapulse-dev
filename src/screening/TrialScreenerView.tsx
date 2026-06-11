@@ -2,12 +2,14 @@
 // is "next readouts": live trials sorted by soonest primary completion.
 // Slice 3.1 adds the header actions: save the current screen (P022), reload a
 // saved screen, and turn the screen into a change monitor (P038).
+// Slice 4.4 adds the PQL bar: type a query, Enter compiles it server-side
+// (POST /pql) and reseeds the screener with the compiled predicates.
 import { useState } from 'react';
-import { Bookmark, ChevronDown, Loader2, Trash2 } from 'lucide-react';
+import { Bookmark, ChevronDown, Loader2, Terminal, Trash2 } from 'lucide-react';
 import { Screener } from './Screener';
 import { CreateMonitorModal } from './CreateMonitorModal';
 import { TRIAL_COLUMNS, TRIAL_DEFAULT_SORT } from './configs/trial';
-import type { FilterGroup, Predicate, ScreenRow, SortSpec } from './api';
+import { compilePql, pqlTopLevelPredicates, type FilterGroup, type Predicate, type ScreenRow, type SortSpec } from './api';
 import { type SavedScreen, createScreen, deleteScreen, listScreens } from './monitorsApi';
 
 // Live (non-terminal) statuses — the "next readouts" default screen.
@@ -41,6 +43,45 @@ export function TrialScreenerView({ indication, onOpenTrial, initialFilters }: {
   // Loading a saved screen: Screener owns its filter state (defaultFilters only
   // seeds useState), so we remount it with a fresh key + the saved predicates.
   const [loaded, setLoaded] = useState<{ key: number; name: string; filters: Predicate[]; sort: SortSpec | null } | null>(null);
+
+  // Slice 4.4 PQL bar — collapsed by default; Enter compiles via POST /pql and
+  // reuses the saved-screen remount path to apply the compiled predicates.
+  const [pqlOpen, setPqlOpen] = useState(false);
+  const [pqlText, setPqlText] = useState('');
+  const [pqlBusy, setPqlBusy] = useState(false);
+  const [pqlError, setPqlError] = useState<string | null>(null);
+  const [pqlInfo, setPqlInfo] = useState<string | null>(null);
+
+  const runPql = async () => {
+    const query = pqlText.trim();
+    if (!query || pqlBusy) return;
+    setPqlBusy(true);
+    setPqlError(null);
+    setPqlInfo(null);
+    try {
+      const r = await compilePql(query);
+      if (r.request.entity_type && r.request.entity_type !== 'trial') {
+        setPqlError(`Query compiled to entity type "${r.request.entity_type}" — this screener shows trials.`);
+        return;
+      }
+      const preds = pqlTopLevelPredicates(r.request.filter);
+      // Same rule as applyScreen below: the locked indication context is
+      // re-applied as a fixed predicate on every query, so drop indication
+      // children to avoid doubling (or contradicting) it.
+      const editable = fixed ? preds.filter((p) => p.field !== 'indication') : preds;
+      setLoaded((prev) => ({
+        key: (prev?.key ?? 0) + 1,
+        name: 'PQL',
+        filters: editable,
+        sort: r.request.sort && r.request.sort.length > 0 ? r.request.sort[0] : null,
+      }));
+      setPqlInfo(`${r.result.total} result${r.result.total === 1 ? '' : 's'} · compiled`);
+    } catch (e) {
+      setPqlError((e as Error).message);
+    } finally {
+      setPqlBusy(false);
+    }
+  };
 
   const openTrial = (row: ScreenRow) => {
     if (onOpenTrial && typeof row.nct_id === 'string' && row.nct_id) { onOpenTrial(row.nct_id); return; }
@@ -109,8 +150,36 @@ export function TrialScreenerView({ indication, onOpenTrial, initialFilters }: {
             loaded <span className="font-semibold text-slate-600">{loaded.name}</span>
           </span>
         )}
+        <button onClick={() => setPqlOpen((v) => !v)} data-testid="pql-toggle" title="Query trials with PQL"
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border bg-white ${
+            pqlOpen ? 'border-brand-100 text-brand' : 'border-slate-200 text-slate-500 hover:text-brand hover:border-brand-100'}`}>
+          <Terminal className="w-3.5 h-3.5" /> PQL
+        </button>
         <SavedScreensDropdown onPick={applyScreen} />
       </div>
+
+      {/* Slice 4.4 — collapsible PQL input row. Enter compiles + reseeds. */}
+      {pqlOpen && (
+        <div className="mb-2" data-testid="pql-bar">
+          <div className="flex items-center gap-2">
+            <input value={pqlText} onChange={(e) => setPqlText(e.target.value)} autoFocus
+              onKeyDown={(e) => { if (e.key === 'Enter') void runPql(); }}
+              placeholder="phase>=2 and indication=MASH and status=RECRUITING"
+              data-testid="pql-input"
+              className="flex-1 bg-white border border-slate-200 rounded-md px-3 py-1.5 font-mono text-[13px] text-slate-700 outline-none focus:ring-2 focus:ring-brand-100 placeholder:text-slate-300" />
+            <button onClick={() => void runPql()} disabled={pqlBusy || !pqlText.trim()} data-testid="pql-run"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-brand text-white hover:bg-brand-dark disabled:opacity-50">
+              {pqlBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Terminal className="w-3.5 h-3.5" />} Run
+            </button>
+          </div>
+          {pqlError && (
+            <p className="text-xs text-rose-600 mt-1" data-testid="pql-error">{pqlError}</p>
+          )}
+          {!pqlError && pqlInfo && (
+            <p className="text-xs text-slate-400 mt-1" data-testid="pql-info">{pqlInfo}</p>
+          )}
+        </div>
+      )}
 
       {/* Save-screen name popover (inline, not window.prompt) — anchored to the
           top-right toolbar, right under the Screener's "Save screen" button. */}

@@ -15,7 +15,7 @@ import {
   listSignals, detectSignals, synthesizeIndication,
   getMyAssets, setMyAssets, listDeals,
 } from './api';
-import type { Predicate } from '../screening/api';
+import { compilePql, pqlTopLevelPredicates, type Predicate } from '../screening/api';
 import {
   type TherapyArea,
   listTherapyAreas, createTherapyArea, updateTherapyArea, deleteTherapyArea,
@@ -51,7 +51,18 @@ const SUBS: { id: SubView; label: string; icon: typeof Grid3x3 }[] = [
   { id: 'synthesis', label: 'So What?', icon: Sparkles },
 ];
 
-export function IntelligenceApp() {
+// Slice 4.1 (P002): app-level deep link from the command palette — lands the
+// user on a sub-view with an optional trial page / investigator page / PQL
+// screen pre-opened. Consumed once per object (App hands over a fresh object
+// per palette command).
+export interface IntelDeepLink {
+  sub: 'trials' | 'monitors' | 'kols' | 'catalysts';
+  nct?: string;
+  investigator?: string;
+  pql?: string;
+}
+
+export function IntelligenceApp({ deepLink }: { deepLink?: IntelDeepLink | null }) {
   const { isAdmin } = useAuth();
   const [sub, setSub] = useState<SubView>('landscape');
   const [indication, setIndication] = useState('MASH');
@@ -61,9 +72,13 @@ export function IntelligenceApp() {
   const goAsset = (asset: string, view: SubView) => { setJump(asset); setSub(view); };
   // P028-S010: matrix-cell drill → Trials tab pre-filtered to that mechanism +
   // phase. Seeds the screener's editable filters; cleared on any manual tab click.
+  // The key bump remounts the screener so a new seed applies even when the
+  // Trials tab is already the active sub-view (palette `TRIALS <pql>`).
   const [trialSeed, setTrialSeed] = useState<Predicate[] | null>(null);
+  const [trialSeedKey, setTrialSeedKey] = useState(0);
+  const seedTrials = (preds: Predicate[]) => { setTrialSeed(preds); setTrialSeedKey((k) => k + 1); };
   const goTrials = (moaClass: string, phaseRank: number) => {
-    setTrialSeed([
+    seedTrials([
       { field: 'moa_class', op: 'eq', value: moaClass },
       { field: 'phase', op: 'eq', value: phaseRank },
     ]);
@@ -72,9 +87,15 @@ export function IntelligenceApp() {
   const [areas, setAreas] = useState<TherapyArea[]>([]);
   const [managing, setManaging] = useState(false);
   // P026: a trial page open inside the Trials sub-view; leaving the trials
-  // context (sub-view or indication switch) closes it.
+  // context (sub-view or indication switch) closes it — except when a palette
+  // `TRIAL <nct>` jump just navigated here with an NCT in hand (ref skips that
+  // one reset, same idiom as investigatorJump below).
   const [openNct, setOpenNct] = useState<string | null>(null);
-  useEffect(() => { setOpenNct(null); }, [sub, indication]);
+  const trialJump = useRef(false);
+  useEffect(() => {
+    if (trialJump.current) { trialJump.current = false; return; }
+    setOpenNct(null);
+  }, [sub, indication]);
   // Slice 3.4 (P020/P027): an investigator page open inside the KOLs sub-view —
   // reset on sub/indication change like openNct, except when a cross-tab jump
   // (Landscape KOL row / TrialPage investigator name) just navigated here with
@@ -90,6 +111,38 @@ export function IntelligenceApp() {
     setOpenInvestigator(name);
     setSub('kols');
   };
+
+  // Slice 4.1: consume a palette deep link once per object. `sub` is a dep only
+  // so the jump refs are armed against the *current* sub-view; re-runs from sub
+  // changes bail at the consumed-ref guard.
+  const consumedLink = useRef<IntelDeepLink | null>(null);
+  useEffect(() => {
+    if (!deepLink || consumedLink.current === deepLink) return;
+    consumedLink.current = deepLink;
+    if (deepLink.sub === 'trials' && deepLink.nct) {
+      // The [sub] reset effect only fires when sub actually changes — arm the
+      // skip-ref just for that case so it can't go stale.
+      if (sub !== 'trials') trialJump.current = true;
+      setOpenNct(deepLink.nct.toUpperCase());
+    } else if (deepLink.sub === 'trials' && deepLink.pql) {
+      setOpenNct(null); // PQL lands on the screener, never a stale trial page
+      void compilePql(deepLink.pql)
+        .then((r) => {
+          const preds = pqlTopLevelPredicates(r.request.filter);
+          // A top-level `indication=` predicate becomes the workspace indication
+          // context (it's re-applied as a fixed predicate on every screen query);
+          // seeding it too would double — or contradict — the locked context.
+          const ind = preds.find((p) => p.field === 'indication' && p.op === 'eq' && typeof p.value === 'string');
+          if (ind) setIndication(String(ind.value).toUpperCase());
+          seedTrials(preds.filter((p) => p !== ind));
+        })
+        .catch((e) => console.warn('[pql] palette query failed:', (e as Error).message));
+    } else if (deepLink.sub === 'kols' && deepLink.investigator) {
+      if (sub !== 'kols') investigatorJump.current = true;
+      setOpenInvestigator(deepLink.investigator);
+    }
+    setSub(deepLink.sub);
+  }, [deepLink, sub]);
 
   // Indication filter is driven by the therapy-area registry (B14/A13).
   const loadAreas = async () => {
@@ -151,7 +204,7 @@ export function IntelligenceApp() {
           onScreenTrials={goTrials} onOpenInvestigator={goInvestigator} />}
         {sub === 'trials' && (openNct
           ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} onOpenInvestigator={goInvestigator} />
-          : <TrialScreenerView indication={indication} onOpenTrial={setOpenNct}
+          : <TrialScreenerView key={`seed-${trialSeedKey}`} indication={indication} onOpenTrial={setOpenNct}
               initialFilters={trialSeed ?? undefined} />)}
         {sub === 'monitors' && <MonitorsView />}
         {sub === 'kols' && (openInvestigator

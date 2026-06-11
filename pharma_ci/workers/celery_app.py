@@ -33,6 +33,7 @@ celery_app = Celery(
         "workers.monitor_tasks",
         "workers.alert_rule_tasks",
         "workers.regulatory_tasks",
+        "workers.registry_tasks",
     ],
 )
 
@@ -224,6 +225,15 @@ celery_app.conf.beat_schedule = {
     "forecast-resolve-weekly": {
         "task": "workers.intelligence_tasks.resolve_forecast_outcomes",
         "schedule": crontab(minute=40, hour=6, day_of_week=1),
+    },
+    # Multi-registry coverage (slice 4.1 — P075-S001): pull EU CTIS + WHO ICTRP
+    # for every enabled therapy area weekly, Tuesdays 05:50 UTC — after Monday's
+    # AdComm/forecast jobs and the daily 04:40 landscape sync, so the CT.gov NCT
+    # set the cross-ref linker matches against is fresh. Registries move slowly;
+    # weekly is plenty, and each adapter degrades to [] rather than crashing.
+    "registries-sync-weekly": {
+        "task": "workers.registry_tasks.sync_registries",
+        "schedule": crontab(minute=50, hour=5, day_of_week=2),
     },
 }
 

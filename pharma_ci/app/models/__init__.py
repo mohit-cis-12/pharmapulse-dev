@@ -49,6 +49,7 @@ from app.models.feed_config import (
     KeywordRule,
 )
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.registry_refs import TrialRegistryRef
 from app.models.resolution import (
     CanonicalEntity,
     EntityMerge,
@@ -150,6 +151,8 @@ __all__ = [
     "LandscapeTrial",
     "Catalyst",
     "Signal",
+    # multi-registry coverage (D11 P075-S001)
+    "TrialRegistryRef",
     # entity resolution + symbology (D10 P068/P069)
     "CanonicalEntity",
     "EntitySymbology",

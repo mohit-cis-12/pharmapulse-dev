@@ -89,3 +89,42 @@ export function screenSchema(entityType: string): Promise<ScreenSchema> {
 export function runScreen(request: ScreenRequest): Promise<ScreenResult> {
   return req<ScreenResult>('/screen', { method: 'POST', body: JSON.stringify(request) });
 }
+
+// ── PQL (Slice 4.4) — POST /pql {q} ──────────────────────────────────────────
+// The compiler may emit nested groups, so the compiled filter tree is wider
+// than the flat AND-of-predicates FilterGroup the screener UI edits.
+export interface PqlGroup {
+  op: string;
+  children: (Predicate | PqlGroup)[];
+}
+
+export interface PqlCompiledRequest {
+  entity_type: string;
+  filter: PqlGroup | null;
+  sort: SortSpec[] | null;
+  limit: number;
+  offset: number;
+}
+
+export interface PqlResponse {
+  request: PqlCompiledRequest;
+  result: ScreenResult;
+}
+
+/** Compile + execute a PQL query. Rejects with the 422 `detail` on a bad query. */
+export function compilePql(q: string): Promise<PqlResponse> {
+  return req<PqlResponse>('/pql', { method: 'POST', body: JSON.stringify({ q }) });
+}
+
+/** Flatten a compiled PQL filter into screener seed predicates — top-level AND
+ *  children only; nested groups can't be edited as chips so they're dropped
+ *  (with a console.warn) rather than silently mis-applied. */
+export function pqlTopLevelPredicates(filter: PqlGroup | null): Predicate[] {
+  if (!filter) return [];
+  const preds: Predicate[] = [];
+  for (const child of filter.children) {
+    if ('field' in child) preds.push(child);
+    else console.warn('[pql] nested filter group ignored — screener chips are a flat AND:', child);
+  }
+  return preds;
+}

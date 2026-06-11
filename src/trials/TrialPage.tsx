@@ -4,9 +4,9 @@
 // sites/investigators.
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  ArrowLeft, CalendarDays, ExternalLink, FileText, History, Loader2, MapPin, Users,
+  ArrowLeft, CalendarDays, ExternalLink, FileText, Globe, History, Loader2, MapPin, Users,
 } from 'lucide-react';
-import { getTrialPage, type TrialPageData } from './api';
+import { getTrialPage, getTrialRegistries, type TrialPageData, type TrialRegistryEntry } from './api';
 import { TrialChangeDiffWidget } from './TrialChangeDiffWidget';
 import { TrialForecastCard } from './TrialForecastCard';
 
@@ -207,7 +207,11 @@ export function TrialPage({ nct, onBack, onOpenInvestigator }: {
               )}
               <h4 className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mt-3 mb-1">Eligibility</h4>
               {lv.eligibility ? (
-                <p className="text-[13px] text-slate-600 whitespace-pre-line max-h-56 overflow-y-auto">{lv.eligibility}</p>
+                <p className="text-[13px] text-slate-600 whitespace-pre-line max-h-56 overflow-y-auto">
+                  {typeof lv.eligibility === 'string'
+                    ? lv.eligibility
+                    : `Ages ${lv.eligibility.min_age || '—'} to ${lv.eligibility.max_age || '—'}`}
+                </p>
               ) : (
                 <p className="text-sm text-slate-300">—</p>
               )}
@@ -250,7 +254,88 @@ export function TrialPage({ nct, onBack, onOpenInvestigator }: {
             </ul>
           )}
         </Card>
+
+        {/* (f) Registries — Slice 4.x: cross-registry presence (EU CTIS / WHO ICTRP) */}
+        <RegistriesCard nct={t.nct_id} />
       </div>
     </div>
+  );
+}
+
+// ── Registries card (Slice 4.x) ───────────────────────────────────────────────
+// Muted registry badges that sit inside the slate/brand palette: CTIS leans
+// indigo, ICTRP leans teal — never louder than the status chips.
+const REGISTRY_BADGE: Record<string, string> = {
+  ctis: 'bg-indigo-50 text-indigo-700 border border-indigo-100',
+  ictrp: 'bg-teal-50 text-teal-700 border border-teal-100',
+};
+
+// Registry status vocabularies differ from CT.gov ("Ongoing", "Authorised"…) —
+// keep the same color rules by keyword: halted rose, running emerald, else slate.
+function registryStatusCls(status: string): string {
+  const s = status.toUpperCase();
+  if (/TERMINAT|SUSPEND|WITHDRAW|HALT|PREMATUR/.test(s)) return 'bg-rose-100 text-rose-700';
+  if (/RECRUIT|ONGOING|ACTIVE|AUTHORI/.test(s)) return 'bg-emerald-100 text-emerald-700';
+  return 'bg-slate-100 text-slate-600';
+}
+
+function RegistriesCard({ nct }: { nct: string }) {
+  const [rows, setRows] = useState<TrialRegistryEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setRows(null);
+    setFailed(false);
+    getTrialRegistries(nct)
+      .then((r) => { if (alive) setRows(r); })
+      .catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, [nct]);
+
+  return (
+    <Card title="Registries" icon={Globe}>
+      {failed ? (
+        <p className="text-sm text-slate-400">Registry lookup unavailable right now.</p>
+      ) : rows === null ? (
+        <div className="flex items-center gap-2 text-xs text-slate-400 py-1">
+          <Loader2 className="w-4 h-4 animate-spin text-brand" /> Checking CTIS & WHO ICTRP…
+        </div>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-slate-400">Only on ClinicalTrials.gov so far.</p>
+      ) : (
+        <ul className="space-y-2" data-testid="trial-registries">
+          {rows.map((r, i) => (
+            <li key={`${r.registry}-${r.registry_id}-${i}`} className="flex items-center gap-2 min-w-0">
+              <span className={`text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                REGISTRY_BADGE[r.registry.toLowerCase()] ?? 'bg-slate-100 text-slate-600'}`}>
+                {r.registry}
+              </span>
+              {r.url ? (
+                <a href={r.url} target="_blank" rel="noreferrer" title={r.title || r.registry_id}
+                  className="font-mono text-xs text-slate-700 hover:text-brand inline-flex items-center gap-1 shrink-0">
+                  {r.registry_id}<ExternalLink className="w-3 h-3 text-slate-300" />
+                </a>
+              ) : (
+                <span className="font-mono text-xs text-slate-700 shrink-0" title={r.title || undefined}>{r.registry_id}</span>
+              )}
+              {r.status && (
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shrink-0 ${registryStatusCls(r.status)}`}>
+                  {r.status}
+                </span>
+              )}
+              <span className="text-xs text-slate-500 truncate flex-1 min-w-0" title={r.sponsor || undefined}>
+                {r.sponsor || ''}
+              </span>
+              {r.fetched_at && (
+                <span className="text-[10px] text-slate-300 shrink-0" title="Last fetched from the registry">
+                  {fmtDate(r.fetched_at)}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
