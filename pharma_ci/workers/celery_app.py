@@ -30,6 +30,7 @@ celery_app = Celery(
         "workers.workflow_tasks",
         "workers.health_tasks",
         "workers.intelligence_tasks",
+        "workers.monitor_tasks",
     ],
 )
 
@@ -184,6 +185,13 @@ celery_app.conf.beat_schedule = {
     "position-watch-daily": {
         "task": "workers.intelligence_tasks.position_watch",
         "schedule": crontab(minute=10, hour=6),
+    },
+    # User-defined monitors (slice 3.1): hourly sweep at :15 (offset from the
+    # crawl/signal bursts) — re-runs every active monitor whose cadence is due
+    # (hourly: each sweep; 6h/daily: by last_run_at age) and diffs results.
+    "monitors-evaluate-hourly": {
+        "task": "workers.monitor_tasks.evaluate_due_monitors",
+        "schedule": crontab(minute=15),
     },
     # Forecast-ledger outcome resolution (P051-S001): weekly, Mondays 06:40 UTC
     # (quiet window) — after that morning's landscape sync (04:40) and trial-

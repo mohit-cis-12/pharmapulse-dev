@@ -2,9 +2,9 @@
 // Filter builder (AND-only v1) + facet bar + server-sorted, paginated grid —
 // entity-agnostic: everything is driven by /screen/schema/{entity_type}.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, ListFilter, Loader2, Plus, X } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, ListFilter, Loader2, Plus, Save, X } from 'lucide-react';
 import {
-  type Predicate, type ScreenField, type ScreenResult, type ScreenRow, type ScreenSchema, type SortSpec,
+  type FilterGroup, type Predicate, type ScreenField, type ScreenResult, type ScreenRow, type ScreenSchema, type SortSpec,
   runScreen, screenSchema,
 } from './api';
 
@@ -29,6 +29,11 @@ interface ScreenerProps {
   defaultSort?: SortSpec;
   /** Facet fields to request (must be facetable per the schema). */
   facets?: string[];
+  /** P022: "Save screen" header action — receives the full effective filter
+   *  (fixed + user predicates) and the current sort at click time. */
+  onSaveScreen?: (filter: FilterGroup | null, sort: SortSpec | null) => void;
+  /** P038: "Monitor" header action — receives the full effective filter. */
+  onCreateMonitor?: (filter: FilterGroup | null) => void;
 }
 
 const PAGE_SIZE = 50;
@@ -103,6 +108,7 @@ function buildPredicate(d: DraftFilter, f: ScreenField): Predicate | null {
 
 export function Screener({
   entityType, columns, fixedPredicates, title, onRowClick, defaultFilters, defaultSort, facets,
+  onSaveScreen, onCreateMonitor,
 }: ScreenerProps) {
   const [schema, setSchema] = useState<ScreenSchema | null>(null);
   const [filters, setFilters] = useState<Predicate[]>(defaultFilters ?? []);
@@ -217,6 +223,12 @@ export function Screener({
   const draftValid = draft && draftField ? buildPredicate(draft, draftField) !== null : false;
   const singlePick = draft ? draft.op !== 'in' : false;
 
+  // The filter exactly as the grid runs it — fixed context + user chips.
+  const effectiveFilter = (): FilterGroup | null => {
+    const children = [...(fixedPredicates ?? []), ...filters];
+    return children.length > 0 ? { op: 'and', children } : null;
+  };
+
   const total = result?.total ?? 0;
   const rows = result?.rows ?? [];
   const from = total === 0 ? 0 : offset + 1;
@@ -237,6 +249,24 @@ export function Screener({
           )}
           {loading && result && <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />}
         </div>
+        {(onSaveScreen || onCreateMonitor) && (
+          <div className="flex items-center gap-1.5">
+            {onSaveScreen && (
+              <button onClick={() => onSaveScreen(effectiveFilter(), sort)} data-testid="screener-save"
+                title="Save this screen — name the current filters so you can reload them later"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border border-slate-200 text-slate-500 hover:text-brand hover:border-brand-100">
+                <Save className="w-3.5 h-3.5" /> Save screen
+              </button>
+            )}
+            {onCreateMonitor && (
+              <button onClick={() => onCreateMonitor(effectiveFilter())} data-testid="screener-monitor"
+                title="Monitor this screen — get alerted when entries, exits or status flips happen"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold border border-slate-200 text-slate-500 hover:text-brand hover:border-brand-100">
+                <Bell className="w-3.5 h-3.5" /> Monitor
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Filter chips + add */}

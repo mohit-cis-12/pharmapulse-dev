@@ -42,6 +42,7 @@ from app.api import (
     health,
     intel_analytics,
     landscape,
+    monitors,
     notifications,
     ontology,
     predict,
@@ -125,6 +126,7 @@ app.include_router(debrief.router)
 app.include_router(watchlist.router)
 app.include_router(search.router)
 app.include_router(screening.router)
+app.include_router(monitors.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
 app.include_router(landscape.router)

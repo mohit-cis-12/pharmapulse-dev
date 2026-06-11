@@ -30,7 +30,7 @@ PHASE 1 COMPLETE — trial screener, trial page + change diff, catalyst calendar
 PHASE 2 COMPLETE — resolution, symbology, trial graph + competes_with, ontology DAG, matrix drill + content-resolved corpus, explainable PoS. All five slices green and committed.
 
 ## Phase 3 — Come-to-you
-- ⬜ 3.1 Monitor builder + saved screens→monitors (P038, P022).
+- ✅ 3.1 Monitor builder + saved screens→monitors (P038-S001, P022-S001) — saved_screens + monitors (inline filter copy, cadence hourly/6h/daily) + monitor_state (hash short-circuit) + monitor_events; evaluate() set-diff + tracked-field diff (status/phase/readout date; terminal flips emit monitor_hit Signals); hourly beat sweep (minute=15); /screens + /monitors CRUD + run-now (= preview-before-enable); Screener Save/Monitor buttons + saved-screens dropdown + CreateMonitorModal (preview->enable/cancel-deletes) + Monitors tab. tests/monitors-test.mjs ALL GREEN (12, incl. live TERMINATED flip) 2026-06-11.
 - ⬜ 3.2 Unified alert rule engine + digest + preview (P039, P043) — materiality≥50 default, terminal immediate.
 - ⬜ 3.3 Catalyst impact + position-watch threat (P037, P042).
 - ⬜ 3.4 Investigator screener + page (P020, P027, P074 centrality).

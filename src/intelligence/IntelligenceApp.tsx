@@ -28,14 +28,16 @@ import { ForesightView } from './ForesightView';
 import { EventsView } from './EventsView';
 import { TrialScreenerView } from '../screening/TrialScreenerView';
 import { TrialPage } from '../trials/TrialPage';
-import { Target, Check, Layers, Handshake, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope } from 'lucide-react';
+import { Target, Check, Layers, Handshake, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope, Bell } from 'lucide-react';
+import { MonitorsView } from './MonitorsView';
 
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
-type SubView = 'landscape' | 'trials' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
+type SubView = 'landscape' | 'trials' | 'monitors' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
 
 const SUBS: { id: SubView; label: string; icon: typeof Grid3x3 }[] = [
   { id: 'landscape', label: 'Landscape', icon: FlaskConical },
   { id: 'trials', label: 'Trials', icon: Microscope },
+  { id: 'monitors', label: 'Monitors', icon: Bell },
   { id: 'catalysts', label: 'Catalysts', icon: CalendarDays },
   { id: 'signals', label: 'Signals', icon: Radar },
   { id: 'deals', label: 'Deals', icon: Handshake },
@@ -133,6 +135,7 @@ export function IntelligenceApp() {
           ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} />
           : <TrialScreenerView indication={indication} onOpenTrial={setOpenNct}
               initialFilters={trialSeed ?? undefined} />)}
+        {sub === 'monitors' && <MonitorsView />}
         {sub === 'catalysts' && <CatalystCalendar indication={indication} />}
         {sub === 'signals' && <SignalsView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
