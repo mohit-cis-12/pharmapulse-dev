@@ -262,7 +262,7 @@ def _scrapegraph_config(source) -> dict:
     (provider / model / endpoint / api_key) wins; otherwise the global **scrape**
     AI profile — set live from the AI Settings page — is used. Switch the model
     there between OpenAI, a local Ollama model (e.g. ``gemma3:4b``), Anthropic,
-    Gemini, or **any OpenAI-compatible** provider (DeepSeek, Kimi/Moonshot, Groq,
+    Gemini, DeepSeek, or **any OpenAI-compatible** provider (Kimi/Moonshot, Groq,
     OpenRouter, a local vLLM) by choosing ``openai`` and giving its base URL as
     the endpoint.
     """
@@ -305,13 +305,22 @@ def _scrapegraph_config(source) -> dict:
             "verbose": False,
             "headless": True,
         }
+    if provider == "deepseek":
+        return {
+            "llm": {
+                "model": f"deepseek/{model}",
+                "api_key": api_key or settings.deepseek_api_key,
+            },
+            "verbose": False,
+            "headless": True,
+        }
     # openai — and any OpenAI-compatible provider when an endpoint is supplied.
     llm: dict = {
         "model": f"openai/{model}",
         "api_key": api_key or settings.openai_api_key,
     }
     if endpoint:
-        llm["base_url"] = endpoint  # DeepSeek / Kimi / Groq / OpenRouter / vLLM …
+        llm["base_url"] = endpoint  # Kimi / Groq / OpenRouter / vLLM …
     return {"llm": llm, "verbose": False, "headless": True}
 
 

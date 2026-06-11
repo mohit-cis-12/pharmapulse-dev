@@ -7,10 +7,10 @@ Two independently-configurable *profiles* exist (see ``app.models.ai_config``):
 * ``alert``     — drives ``run_template`` + ``humanize_text`` (the
   Trigger-Alert button; defaults to OpenAI for quality).
 
-Each profile picks one of four providers — ``openai`` / ``ollama`` (local) /
-``anthropic`` / ``gemini`` — plus a model name. The active configuration is
-read from the ``ai_model_configs`` DB table; when a profile has no row, the
-environment defaults in ``app.config`` are used.
+Each profile picks one of five providers — ``openai`` / ``ollama`` (local) /
+``anthropic`` / ``gemini`` / ``deepseek`` — plus a model name. The active
+configuration is read from the ``ai_model_configs`` DB table; when a profile
+has no row, the environment defaults in ``app.config`` are used.
 
 DEGRADES GRACEFULLY. If a profile resolves to a provider with no usable key
 (or the provider call fails), the original heuristic fallbacks run, so the
@@ -150,6 +150,8 @@ def _effective_key(provider: str, configured_key: str) -> str:
         return settings.anthropic_api_key or ""
     if provider == "gemini":
         return settings.gemini_api_key or ""
+    if provider == "deepseek":
+        return settings.deepseek_api_key or ""
     return ""  # ollama needs no key
 
 
@@ -207,23 +209,36 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
     provider = cfg["provider"]
     model = cfg["model"]
 
-    if provider in ("openai", "ollama"):
+    if provider in ("openai", "ollama", "deepseek"):
         if provider == "ollama":
             base_url = cfg["endpoint"] or settings.ollama_base_url
             client = _openai_compatible_client("ollama", base_url)
+        elif provider == "deepseek":
+            base_url = cfg["endpoint"] or settings.deepseek_base_url
+            client = _openai_compatible_client(
+                _effective_key("deepseek", cfg["api_key"]), base_url
+            )
         else:
             client = _openai_compatible_client(
                 _effective_key("openai", cfg["api_key"]), None
             )
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
         kwargs: dict = {
             "model": model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
+            "messages": messages,
         }
         if want_json:
-            kwargs["response_format"] = {"type": "json_object"}
+            if provider == "deepseek" and "reasoner" in model:
+                # deepseek-reasoner rejects response_format — ask for JSON in
+                # the prompt instead; _extract_json tolerates the raw reply.
+                messages[0]["content"] += (
+                    "\n\nReply with a single valid JSON object and nothing else."
+                )
+            else:
+                kwargs["response_format"] = {"type": "json_object"}
         resp = client.chat.completions.create(**kwargs)
         content = resp.choices[0].message.content or ""
         tokens = 0

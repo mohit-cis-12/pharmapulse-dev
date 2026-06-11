@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     openai_api_key: str = ""
     gemini_api_key: str = ""
+    deepseek_api_key: str = ""
     voyage_api_key: str = ""
     # OpenAI model used for the relevance gate and article enrichment.
     # Override in .env (OPENAI_MODEL) — never hardcoded in the workers.
@@ -58,6 +59,8 @@ class Settings(BaseSettings):
     # News collation is high-volume → defaults to the free local model.
     # Alert generation is low-volume → defaults to OpenAI for quality.
     ollama_base_url: str = "http://host.docker.internal:11434/v1"
+    # DeepSeek is OpenAI-SDK-compatible — same SDK, different base URL.
+    deepseek_base_url: str = "https://api.deepseek.com"
     collation_provider: str = "ollama"
     collation_model: str = "gemma3:4b"
     alert_provider: str = "openai"

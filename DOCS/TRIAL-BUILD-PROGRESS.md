@@ -42,3 +42,4 @@
 
 ## Log
 - 2026-06-11: Scope synthesized from all 483 vision files (20-agent workflow). Decisions locked. Staging repaired + populated. Build started.
+- 2026-06-11: USER DIRECTIVE — DeepSeek added as 5th provider (openai|ollama|anthropic|gemini|deepseek) across llm.py/_chat (OpenAI-compatible, base https://api.deepseek.com, reasoner skips json response_format), schemas VALID_PROVIDERS, scrape spider (LiteLLM deepseek/<model>), analytics pricing, AI Settings UI dropdowns + per-source override. Key in pharma_ci/.env DEEPSEEK_API_KEY (plaintext DOCS file deleted). All 3 profiles (collation/alert/scrape) switched to deepseek-chat in staging DB. Live roundtrip verified. tests/deepseek-provider-test.mjs ALL GREEN (12 checks).

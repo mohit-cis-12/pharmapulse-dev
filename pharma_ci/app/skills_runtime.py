@@ -436,10 +436,11 @@ def _llm_spec(system_prompt: str, user_text: str) -> dict:
     """Call the alert LLM to produce the build_alert JSON spec.
 
     Routes through the shared ``llm._chat`` path so it honours the configured
-    alert profile for every provider (OpenAI / Ollama / Anthropic / Gemini) and
-    never sends a ``temperature`` the model rejects: GPT-5 / o-series reasoning
-    models only accept the default temperature and previously 400'd the skill
-    here ("'temperature' does not support 0.2 with this model").
+    alert profile for every provider (OpenAI / Ollama / Anthropic / Gemini /
+    DeepSeek) and never sends a ``temperature`` the model rejects: GPT-5 /
+    o-series reasoning models only accept the default temperature and
+    previously 400'd the skill here ("'temperature' does not support 0.2 with
+    this model").
     """
     from app.llm import _chat_json
 

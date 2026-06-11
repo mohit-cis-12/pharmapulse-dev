@@ -272,7 +272,7 @@ export interface AlertCriteriaState {
 
 // ── AI model settings ───────────────────────────────────────────────────────
 
-export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini';
+export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek';
 
 export interface AiProfile {
   profile: 'collation' | 'alert' | 'scrape';

@@ -239,6 +239,7 @@ _PRICE_PER_M: list[tuple[str, float]] = [
     ("flash", 0.20),
     ("gemini-1.5-pro", 3.00),
     ("gemini", 1.50),
+    ("deepseek", 0.35),
 ]
 _DEFAULT_RATE = 1.00
 

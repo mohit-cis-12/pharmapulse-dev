@@ -19,6 +19,7 @@ const PROVIDER_LABEL: Record<AiProvider, string> = {
   openai: 'OpenAI',
   anthropic: 'Anthropic Claude',
   gemini: 'Google Gemini',
+  deepseek: 'DeepSeek',
 };
 
 const PROVIDER_HINT: Record<AiProvider, string> = {
@@ -26,6 +27,7 @@ const PROVIDER_HINT: Record<AiProvider, string> = {
   openai: 'Cloud API. Uses your OpenAI key. e.g. gpt-4o-mini, gpt-4o.',
   anthropic: 'Cloud API. Uses your Anthropic key. e.g. claude-haiku-4-5.',
   gemini: 'Cloud API. Uses your Gemini key. e.g. gemini-2.0-flash.',
+  deepseek: 'Cloud API. Uses your DeepSeek key (DEEPSEEK_API_KEY when blank). e.g. deepseek-chat.',
 };
 
 const MODEL_PLACEHOLDER: Record<AiProvider, string> = {
@@ -33,12 +35,13 @@ const MODEL_PLACEHOLDER: Record<AiProvider, string> = {
   openai: 'gpt-4o-mini',
   anthropic: 'claude-haiku-4-5',
   gemini: 'gemini-2.0-flash',
+  deepseek: 'deepseek-chat',
 };
 
 // Curated model choices per cloud provider, cheapest-relevant first hints in the
 // label so you can tune cost vs. quality. The exact id on the left is what's sent
 // to the provider. Pick "Custom…" to type any other id (e.g. an OpenAI-compatible
-// model like deepseek-chat, or a brand-new release). Ollama stays free-text.
+// model like kimi-k2, or a brand-new release). Ollama stays free-text.
 const CUSTOM = '__custom__';
 const MODEL_OPTIONS: Record<AiProvider, { id: string; label: string }[]> = {
   ollama: [],
@@ -61,6 +64,10 @@ const MODEL_OPTIONS: Record<AiProvider, { id: string; label: string }[]> = {
     { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash — fast & cheap' },
     { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro — higher quality' },
     { id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash — cheapest' },
+  ],
+  deepseek: [
+    { id: 'deepseek-chat', label: 'DeepSeek Chat — fast & cheap (default)' },
+    { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner — reasoning' },
   ],
 };
 
@@ -113,7 +120,7 @@ export function AiModelsSettings() {
           />
           <ProfileCard
             title="News Monitoring (LLM scraping)"
-            subtitle="The model used to read a page and find article links when a site needs AI extraction. For OpenAI-compatible models (DeepSeek, Kimi/Moonshot, Groq, OpenRouter, local vLLM) pick OpenAI and set the custom base URL."
+            subtitle="The model used to read a page and find article links when a site needs AI extraction. DeepSeek is a built-in provider; for other OpenAI-compatible models (Kimi/Moonshot, Groq, OpenRouter, local vLLM) pick OpenAI and set the custom base URL."
             icon={<Bot className="w-4 h-4" />}
             profile={data.scrape}
             providers={data.providers}
@@ -304,7 +311,7 @@ function ProfileCard({
           </div>
         )}
 
-        {/* OpenAI-compatible custom base URL (DeepSeek, Kimi, Groq, OpenRouter…) */}
+        {/* OpenAI-compatible custom base URL (Kimi, Groq, OpenRouter…) */}
         {provider === 'openai' && (
           <div>
             <label className="text-[12px] font-semibold text-slate-500">
@@ -313,13 +320,14 @@ function ProfileCard({
             <input
               value={endpoint}
               onChange={(e) => { setEndpoint(e.target.value); setSaved(false); }}
-              placeholder="https://api.deepseek.com  ·  https://api.moonshot.ai/v1"
+              placeholder="https://api.moonshot.ai/v1  ·  https://openrouter.ai/api/v1"
               className="mt-1 w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand font-mono"
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Leave blank for OpenAI. Set this to use any OpenAI-compatible API —
-              DeepSeek, Kimi/Moonshot, Groq, OpenRouter, Together, or a local vLLM —
-              with that provider's key and model name above.
+              Kimi/Moonshot, Groq, OpenRouter, Together, or a local vLLM —
+              with that provider's key and model name above. (DeepSeek has its own
+              provider option above.)
             </p>
           </div>
         )}
