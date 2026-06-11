@@ -40,7 +40,7 @@ PHASE 3 COMPLETE — monitors, alert rules, catalyst impact + position watch, in
 ## Phase 4 — Breadth + extensibility
 - ⬜ 4.1 Multi-registry CTIS then ICTRP + trial_registry_refs + cross-ref dedup (P075-S001).
 - ✅ 4.2 FDA AdComm/PDUFA authoritative catalysts (P076-S006/P035) — SOURCE_RANK fda>ct_gov>corpus_llm; apply_authoritative (day precision, conf 0.98) supersedes lower-rank same-type/asset rows ±120d (superseded_by column; hidden by default, ?include_superseded=true); FDA AdComm calendar adapter (stealth fetch — Akamai blocks plain httpx; weekly Mon 05:55 beat + POST /catalysts/sync-adcomm); POST /catalysts/authoritative manual PDUFA entry. tests/adcomm-precedence-test.mjs ALL GREEN (10, live FDA sync upserted 2 meetings) 2026-06-11.
-- ⬜ 4.3 Export engine XLSX/PPTX trial reports (P092).
+- ✅ 4.3 Export engine XLSX/PPTX (P092-S001) — app/export/{content,xlsx,pptx}.py: one normalized Document model -> openpyxl/python-pptx renderers (data-as-of stamps, empty-safe, 12-row slide overflow); POST /export/screen.xlsx (any screening entity, 1000-row cap) + GET /export/trial-report.pptx (matrix via shared build_matrix + 90d readouts + top assets); deps openpyxl 3.1.5 + python-pptx 1.0.2 in a late Docker layer. tests/export-engine-test.mjs ALL GREEN (10) 2026-06-11.
 - ⬜ 4.4 PQL trial fields + command-bar TRIALS/CHG/FOR + AI run_screen/forecast tools (P089, P001/P002, P009).
 
 ## Phase 5 — Full-platform Playwright test & fix loop (user directive)

@@ -243,6 +243,31 @@ def _resolve_scope(
     return term.canonical_label, keys
 
 
+def build_matrix(assets: list[dict]) -> tuple[list[str], list[dict]]:
+    """Phase × Mechanism grid from CI-scored asset rows → ``(phases, rows)``.
+
+    Shared by ``GET /landscape/matrix`` and the export engine (P092-S001) so a
+    rendered deck can never drift from what the API shows.
+    """
+    grid: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    moa_present: set[str] = set()
+    for a in assets:
+        rank = a["max_phase_rank"]
+        if rank < 1:
+            continue
+        grid[a["moa_class"]][_PHASE_LABEL[rank]] += 1
+        moa_present.add(a["moa_class"])
+
+    phases = ["Phase 1", "Phase 2", "Phase 3", "Phase 4"]
+    rows = []
+    for moa in MOA_ORDER:
+        if moa not in moa_present:
+            continue
+        cells = {p: grid[moa].get(p, 0) for p in phases}
+        rows.append({"moa_class": moa, "cells": cells, "total": sum(cells.values())})
+    return phases, rows
+
+
 @router.get("/matrix")
 def landscape_matrix(
     indication: str | None = Query(default=None),
@@ -265,23 +290,7 @@ def landscape_matrix(
     assets = _build_assets(db, indication, indication_keys=keys)
     if focus == "competitive":
         assets = [a for a in assets if a["competitive"]]
-
-    grid: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-    moa_present: set[str] = set()
-    for a in assets:
-        rank = a["max_phase_rank"]
-        if rank < 1:
-            continue
-        grid[a["moa_class"]][_PHASE_LABEL[rank]] += 1
-        moa_present.add(a["moa_class"])
-
-    phases = ["Phase 1", "Phase 2", "Phase 3", "Phase 4"]
-    rows = []
-    for moa in MOA_ORDER:
-        if moa not in moa_present:
-            continue
-        cells = {p: grid[moa].get(p, 0) for p in phases}
-        rows.append({"moa_class": moa, "cells": cells, "total": sum(cells.values())})
+    phases, rows = build_matrix(assets)
     result = {
         "indication": label,
         "focus": focus,

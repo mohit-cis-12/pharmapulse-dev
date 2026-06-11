@@ -107,6 +107,12 @@ RUN pip install --default-timeout=180 --retries 5 \
 RUN pip install --default-timeout=600 --retries 5 \
     torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
 
+# Export engine (P092-S001) — XLSX (openpyxl) + PPTX (python-pptx) renderers.
+# New layer added last-before-COPY so every heavy layer above stays cached.
+RUN pip install --default-timeout=180 --retries 5 \
+    openpyxl==3.1.5 \
+    python-pptx==1.0.2
+
 COPY . .
 
 EXPOSE 8000

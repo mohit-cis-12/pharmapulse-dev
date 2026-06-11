@@ -30,6 +30,7 @@ from app.api import (
     dedup_review,
     entities,
     events,
+    export,
     feed,
     feed_config,
     feed_views,
@@ -130,6 +131,7 @@ app.include_router(debrief.router)
 app.include_router(watchlist.router)
 app.include_router(search.router)
 app.include_router(screening.router)
+app.include_router(export.router)
 app.include_router(monitors.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
