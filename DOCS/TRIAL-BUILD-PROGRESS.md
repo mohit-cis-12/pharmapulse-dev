@@ -21,7 +21,7 @@
 PHASE 1 COMPLETE — trial screener, trial page + change diff, catalyst calendar w/ windows+slips, indication correctness. All four slices green and committed.
 
 ## Phase 2 — Source of truth
-- ⬜ 2.1 Entity resolution + NCT symbology (P068, P069) — entity_ids/symbology/merged_into + resolve() + review queue UI + false-merge eval.
+- ✅ 2.1 Entity resolution + NCT symbology (P068, P069) — canonical_entities (merged_into forwarding) / entity_symbology (NCT unique) / entity_merges (reversible) / resolution_queue; resolve() thresholds: >=0.96 auto-attach, 0.80-0.96 queue+provisional, <0.80 new; sync resolution pass (247 companies, 325 assets, 475 trials, 0 false merges); /resolution/* + /symbology/{scheme}/{id} APIs; Admin Resolution tab w/ review queue + test tool. tests/resolution-test.mjs ALL GREEN (16) 2026-06-11. Fixed React #31 (context JSONB rendered raw).
 - ⬜ 2.2 Trial→entity graph edges + competes_with inference (P075-S012, P073-S007).
 - ⬜ 2.3 Indication ontology DAG (P070) — MeSH-seeded; normalize()/ancestors()/descendants(); feeds facets+matrix.
 - ⬜ 2.4 Indication page + phase×MoA matrix on content-resolved indications (P028).

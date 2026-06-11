@@ -62,6 +62,7 @@ services:
              python scripts/create_email_suppression_table.py &&
              python scripts/create_entity_intel_table.py &&
              python scripts/create_intelligence_tables.py &&
+             python scripts/create_resolution_tables.py &&
              python scripts/create_feed_tables.py &&
              python scripts/setup_competition_groups.py &&
              python scripts/create_allowlist_table.py &&

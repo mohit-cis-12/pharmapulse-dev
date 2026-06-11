@@ -49,6 +49,12 @@ from app.models.feed_config import (
     KeywordRule,
 )
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.resolution import (
+    CanonicalEntity,
+    EntityMerge,
+    EntitySymbology,
+    ResolutionQueueItem,
+)
 from app.models.graph import KgEdge, KgNode
 from app.models.forecast import ForecastPrior, HistoricalTrial, Prediction
 from app.models.event import CuratedEvent
@@ -144,6 +150,11 @@ __all__ = [
     "LandscapeTrial",
     "Catalyst",
     "Signal",
+    # entity resolution + symbology (D10 P068/P069)
+    "CanonicalEntity",
+    "EntitySymbology",
+    "EntityMerge",
+    "ResolutionQueueItem",
     # graph memory (knowledge graph)
     "KgNode",
     "KgEdge",

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { AiModelsSettings } from '../news/AiModelsSettings';
+import { ResolutionQueue } from './ResolutionQueue';
 import { useAuth } from './AuthContext';
 import {
   type AdminUser,
@@ -27,7 +28,7 @@ import {
 
 export function AdminPanel() {
   const { user: me, refresh: refreshMe } = useAuth();
-  const [tab, setTab] = useState<'team' | 'ai'>('team');
+  const [tab, setTab] = useState<'team' | 'ai' | 'resolution'>('team');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,6 +80,14 @@ export function AdminPanel() {
               >
                 AI Models
               </button>
+              <button
+                onClick={() => setTab('resolution')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                  tab === 'resolution' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
+                }`}
+              >
+                Resolution
+              </button>
             </div>
           </div>
           {tab === 'team' && (
@@ -102,6 +111,8 @@ export function AdminPanel() {
 
         {tab === 'ai' ? (
           <AiModelsSettings />
+        ) : tab === 'resolution' ? (
+          <ResolutionQueue />
         ) : loading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-6 h-6 animate-spin text-brand" />

@@ -385,6 +385,52 @@ def resolve_indication_queries(db: Session) -> dict[str, str]:
     return queries
 
 
+def _resolution_pass(db: Session) -> dict:
+    """Slice 2.1 (D10 P068/P069): resolve the landscape's strings to canonical IDs.
+
+    * every distinct ``sponsor_norm`` → resolve as a 'company' entity,
+    * every distinct ``asset_norm``   → resolve as an 'asset' entity,
+    * every trial → get-or-create a 'trial' entity named by its NCT id plus an
+      ``NCT`` symbology row (the cross-source fast path).
+
+    Everything is idempotent (exact name_norm fast path / get-or-create), so
+    re-running on every sync is cheap. Commits inside; the caller guards with
+    try/except + rollback so resolution can never break the trial sync.
+    """
+    from app.resolution import ensure_symbology, get_or_create_entity
+    from app.resolution import resolve as resolve_entity
+
+    stats = {"companies": 0, "assets": 0, "trials": 0, "queued": 0}
+
+    for column, entity_type, key in (
+        (LandscapeTrial.sponsor_norm, "company", "companies"),
+        (LandscapeTrial.asset_norm, "asset", "assets"),
+    ):
+        values = db.execute(
+            select(column).where(column.isnot(None)).distinct()
+        ).scalars().all()
+        for value in values:
+            if not (value or "").strip():
+                continue
+            result = resolve_entity(db, value, entity_type)
+            stats[key] += 1
+            if result["method"] == "provisional":
+                stats["queued"] += 1
+
+    nct_ids = db.execute(
+        select(LandscapeTrial.nct_id).where(LandscapeTrial.nct_id.isnot(None)).distinct()
+    ).scalars().all()
+    for nct in nct_ids:
+        ent = get_or_create_entity(db, nct, "trial")
+        ensure_symbology(
+            db, ent.id, "NCT", nct.upper(), confidence=1.0, source="ct_gov"
+        )
+        stats["trials"] += 1
+
+    db.commit()
+    return stats
+
+
 def sync_all(db: Session, max_results: int = 200) -> dict:
     """Sync every configured therapy area. Returns per-indication counts."""
     out: dict[str, dict] = {}
@@ -394,4 +440,11 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
         except Exception as exc:  # noqa: BLE001
             logger.warning("landscape sync failed for %s: %s", ind, exc)
             out[ind] = {"error": str(exc)}
+    # Canonical-entity resolution pass (slice 2.1). Best-effort by design: a
+    # missing resolution table or a resolver bug must never break the sync.
+    try:
+        out["entity_resolution"] = _resolution_pass(db)
+    except Exception as exc:  # noqa: BLE001 — resolution may not be provisioned yet
+        logger.warning("entity-resolution pass failed (sync unaffected): %s", exc)
+        db.rollback()
     return out

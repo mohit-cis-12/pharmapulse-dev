@@ -23,6 +23,7 @@ PERMISSION_LABELS: dict[str, str] = {
     "content.templates": "Create/edit summary & humanization templates",
     "content.backgrounds": "Create/edit drug backgrounds & doc overrides",
     "config.workflows": "Create & manage automated workflows (digests)",
+    "config.entity_resolution": "Decide entity-resolution queue items (merge / new / skip)",
 }
 
 # Stable ordered list of every permission key.
