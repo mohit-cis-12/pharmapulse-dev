@@ -14,16 +14,18 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import any_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.clinicaltrials_landscape import sync_all
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
 from app.models.article import ArticleEntity, EntityType
+from app.models.enrichment import ArticleAIAnalysis
 from app.models.intelligence import LandscapeTrial, TrialInvestigator, TrialStatusHistory
 from app.moa import MOA_OTHER, MOA_ORDER
+from app.ontology import descendants, normalize
 from app.sponsor_class import ACADEMIC, is_industry_sponsor
 
 router = APIRouter(prefix="/landscape", tags=["landscape"])
@@ -40,15 +42,31 @@ _ACADEMIC = ACADEMIC
 _is_industry = is_industry_sponsor
 
 
-def _corpus_counts(db: Session) -> dict[str, int]:
-    """``{normalized_value_lower: distinct_article_count}`` for product+molecule entities."""
+def _corpus_counts(db: Session, keys: set[str] | None = None) -> dict[str, int]:
+    """``{normalized_value_lower: distinct_article_count}`` for product+molecule entities.
+
+    When ``keys`` (a set of indication keys) is given, only articles whose
+    CONTENT-resolved indication matches are counted — the S012 correctness gate:
+    prefer ``content_indications`` when classified (incl. ``[]`` = off-topic →
+    counts for nothing), falling back to the feed-stamped ``indications`` only when
+    NULL. This stops a T2D/obesity item that merely arrived on the MASH feed from
+    inflating an asset's MASH buzz. ``keys is None`` keeps the original global,
+    cross-indication count (the ALL scope).
+    """
     cnt = func.count(func.distinct(ArticleEntity.article_id))
-    rows = db.execute(
+    stmt = (
         select(ArticleEntity.normalized_value, cnt)
         .where(ArticleEntity.entity_type.in_([EntityType.product, EntityType.molecule]))
         .where(ArticleEntity.normalized_value.isnot(None))
-        .group_by(ArticleEntity.normalized_value)
-    ).all()
+    )
+    if keys:
+        eff = func.coalesce(
+            ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications
+        )
+        stmt = stmt.join(
+            ArticleAIAnalysis, ArticleAIAnalysis.article_id == ArticleEntity.article_id
+        ).where(or_(*[key == any_(eff) for key in sorted(keys)]))
+    rows = db.execute(stmt.group_by(ArticleEntity.normalized_value)).all()
     return {(r[0] or "").lower().strip(): r[1] for r in rows}
 
 
@@ -67,13 +85,28 @@ def _match_corpus(asset: str, corpus: dict[str, int]) -> int:
     return total
 
 
-def _build_assets(db: Session, indication: str | None) -> list[dict]:
-    """Aggregate landscape_trials into ranked, CI-scored asset rows."""
+def _build_assets(
+    db: Session, indication: str | None, *, indication_keys: set[str] | None = None
+) -> list[dict]:
+    """Aggregate landscape_trials into ranked, CI-scored asset rows.
+
+    ``indication_keys`` (set) is the ontology roll-up scope: when given, trials in
+    any of those indications are unioned (the single ``indication`` arg is ignored
+    for trial selection). When ``None`` the original single-indication path runs.
+    Corpus mentions are scoped to the same indication(s) via the content-resolved
+    gate (``_corpus_counts``); the unscoped (ALL) path stays global.
+    """
     conds = [LandscapeTrial.asset_norm.isnot(None)]
-    if indication:
+    if indication_keys is not None:
+        conds.append(LandscapeTrial.indication.in_(sorted(indication_keys)))
+    elif indication:
         conds.append(LandscapeTrial.indication == indication.upper())
     trials = db.execute(select(LandscapeTrial).where(*conds)).scalars().all()
-    corpus = _corpus_counts(db)
+    corpus_keys = (
+        indication_keys if indication_keys is not None
+        else ({indication.upper()} if indication else None)
+    )
+    corpus = _corpus_counts(db, corpus_keys)
     today = date.today()
 
     grouped: dict[str, list[LandscapeTrial]] = defaultdict(list)
@@ -179,9 +212,45 @@ def landscape_assets(
     }
 
 
+def _resolve_scope(
+    db: Session, indication: str | None, rollup: str | None
+) -> tuple[str, set[str] | None]:
+    """Resolve the matrix/cell scope → ``(echo_label, indication_keys)``.
+
+    Single-indication (``rollup`` falsy): returns ``(<IND> or "ALL", None)`` and the
+    caller takes the existing ``LandscapeTrial.indication == X`` path unchanged.
+
+    Roll-up: resolve ``rollup`` to an ontology term in the 'indication' dimension and
+    expand it to the upper-cased canonical labels of its descendant indications (the
+    DAG roll-up, e.g. Cardiometabolic → {MASH, MASLD, …}). Defensive: an unknown term
+    is a 404; a term with no descendant indications is a 400.
+    """
+    if not rollup:
+        return (indication.upper() if indication else "ALL"), None
+    term = normalize(db, rollup, "indication")
+    if term is None:
+        raise HTTPException(status_code=404, detail=f"Unknown ontology term: {rollup!r}")
+    keys = {
+        d.canonical_label.upper()
+        for d in descendants(db, term.id)
+        if d.canonical_label
+    }
+    if not keys:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Ontology term {rollup!r} has no descendant indications to roll up",
+        )
+    return term.canonical_label, keys
+
+
 @router.get("/matrix")
 def landscape_matrix(
     indication: str | None = Query(default=None),
+    rollup: str | None = Query(
+        default=None,
+        description="Ontology term to roll up (e.g. Cardiometabolic) — unions its "
+        "descendant indications; takes precedence over `indication`",
+    ),
     focus: str = Query(default="competitive", pattern="^(competitive|all)$"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
@@ -189,9 +258,11 @@ def landscape_matrix(
     """Phase × Mechanism grid — distinct asset counts per cell.
 
     Built from the same CI-scored asset aggregation as /assets so the matrix
-    shows the real competitive pipeline, not academic repurposing noise.
+    shows the real competitive pipeline, not academic repurposing noise. With
+    ``rollup`` the grid spans every descendant indication of the ontology term.
     """
-    assets = _build_assets(db, indication)
+    label, keys = _resolve_scope(db, indication, rollup)
+    assets = _build_assets(db, indication, indication_keys=keys)
     if focus == "competitive":
         assets = [a for a in assets if a["competitive"]]
 
@@ -211,13 +282,66 @@ def landscape_matrix(
             continue
         cells = {p: grid[moa].get(p, 0) for p in phases}
         rows.append({"moa_class": moa, "cells": cells, "total": sum(cells.values())})
-    return {
-        "indication": indication.upper() if indication else "ALL",
+    result = {
+        "indication": label,
         "focus": focus,
         "phases": phases,
         "rows": rows,
         "asset_total": len(assets),
     }
+    if keys is not None:
+        result["rollup"] = label
+        result["rollup_indications"] = sorted(keys)
+    return result
+
+
+@router.get("/matrix/cell")
+def landscape_matrix_cell(
+    moa_class: str = Query(..., description="MoA class label (a matrix row)"),
+    phase_rank: int = Query(..., ge=1, le=4, description="Phase rank (matrix column), 1-4"),
+    indication: str | None = Query(default=None),
+    rollup: str | None = Query(
+        default=None, description="Roll-up ontology term (mirrors /landscape/matrix)"
+    ),
+    focus: str = Query(default="competitive", pattern="^(competitive|all)$"),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+) -> dict:
+    """Matrix drill-down — the assets that make up one Phase × MoA cell.
+
+    Cell membership mirrors /landscape/matrix exactly: same ``_build_assets``
+    aggregation, same ``focus`` filter, same ``(moa_class, max_phase_rank)``
+    grouping. Where the matrix shows a count, this returns each asset's detail.
+    """
+    label, keys = _resolve_scope(db, indication, rollup)
+    assets = _build_assets(db, indication, indication_keys=keys)
+    if focus == "competitive":
+        assets = [a for a in assets if a["competitive"]]
+    members = [
+        a for a in assets
+        if a["moa_class"] == moa_class and a["max_phase_rank"] == phase_rank
+    ]
+    result = {
+        "indication": label,
+        "moa_class": moa_class,
+        "phase_rank": phase_rank,
+        "assets": [
+            {
+                "asset": a["asset"],
+                "sponsor": a["lead_sponsor"],
+                "trial_count": a["trial_count"],
+                "statuses": a["statuses"],
+                "nct_ids": a["nct_ids"],
+                "nearest_readout": a["nearest_readout"],
+            }
+            for a in members
+        ],
+        "trial_count_total": sum(a["trial_count"] for a in members),
+    }
+    if keys is not None:
+        result["rollup"] = label
+        result["rollup_indications"] = sorted(keys)
+    return result
 
 
 @router.get("/whitespace")

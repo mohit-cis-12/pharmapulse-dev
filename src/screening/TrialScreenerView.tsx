@@ -9,10 +9,13 @@ const NEXT_READOUT_STATUSES = [
   'RECRUITING', 'ACTIVE_NOT_RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION',
 ];
 
-export function TrialScreenerView({ indication, onOpenTrial }: {
+export function TrialScreenerView({ indication, onOpenTrial, initialFilters }: {
   indication: string;
   /** P026: open the in-app trial page. When absent, falls back to row.url. */
   onOpenTrial?: (nct: string) => void;
+  /** P028-S010: seed editable filters from a cross-tab jump (matrix cell →
+   *  screener). Replaces the "next readouts" default so halted trials show. */
+  initialFilters?: Predicate[];
 }) {
   const fixed: Predicate[] | undefined = indication && indication !== 'ALL'
     ? [{ field: 'indication', op: 'eq', value: indication }]
@@ -29,7 +32,7 @@ export function TrialScreenerView({ indication, onOpenTrial }: {
       title="Trial screener"
       columns={TRIAL_COLUMNS}
       fixedPredicates={fixed}
-      defaultFilters={[{ field: 'status', op: 'in', value: NEXT_READOUT_STATUSES }]}
+      defaultFilters={initialFilters ?? [{ field: 'status', op: 'in', value: NEXT_READOUT_STATUSES }]}
       defaultSort={TRIAL_DEFAULT_SORT}
       facets={['status', 'phase']}
       onRowClick={openTrial}

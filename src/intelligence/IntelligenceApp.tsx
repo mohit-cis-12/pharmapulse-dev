@@ -1,20 +1,21 @@
 // Intelligence — Tier-2 "monitoring → intelligence" workspace.
 // Sub-views: Landscape (B1), Catalysts (B2), Signals (B3). Each is added as its
 // build lands; this file owns the shared shell (indication filter + sub-nav).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Grid3x3, Loader2, RefreshCw, ExternalLink, TrendingUp, FlaskConical,
-  CalendarDays, Radar, Sparkles, AlertTriangle, ArrowUpRight, Zap,
+  CalendarDays, Radar, Sparkles, AlertTriangle, ArrowUpRight, Zap, X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import {
-  type LandscapeAsset, type LandscapeMatrix, type Signal, type Synthesis, type Deal,
+  type LandscapeAsset, type LandscapeMatrix, type MatrixCellDetail, type Signal, type Synthesis, type Deal,
   type Whitespace, type CompareRow, type Trending, type Investigator,
-  landscapeAssets, landscapeMatrix, landscapeSync, landscapeWhitespace, compareAssets,
+  landscapeAssets, landscapeMatrix, matrixCell, landscapeSync, landscapeWhitespace, compareAssets,
   landscapeTrending, landscapeInvestigators,
   listSignals, detectSignals, synthesizeIndication,
   getMyAssets, setMyAssets, listDeals,
 } from './api';
+import type { Predicate } from '../screening/api';
 import {
   type TherapyArea,
   listTherapyAreas, createTherapyArea, updateTherapyArea, deleteTherapyArea,
@@ -53,6 +54,16 @@ export function IntelligenceApp() {
   // row → "Forecast this"). Cleared on any manual tab click so it fires once.
   const [jump, setJump] = useState<string | null>(null);
   const goAsset = (asset: string, view: SubView) => { setJump(asset); setSub(view); };
+  // P028-S010: matrix-cell drill → Trials tab pre-filtered to that mechanism +
+  // phase. Seeds the screener's editable filters; cleared on any manual tab click.
+  const [trialSeed, setTrialSeed] = useState<Predicate[] | null>(null);
+  const goTrials = (moaClass: string, phaseRank: number) => {
+    setTrialSeed([
+      { field: 'moa_class', op: 'eq', value: moaClass },
+      { field: 'phase', op: 'eq', value: phaseRank },
+    ]);
+    setSub('trials');
+  };
   const [areas, setAreas] = useState<TherapyArea[]>([]);
   const [managing, setManaging] = useState(false);
   // P026: a trial page open inside the Trials sub-view; leaving the trials
@@ -106,7 +117,7 @@ export function IntelligenceApp() {
           {SUBS.map((s) => {
             const Icon = s.icon;
             return (
-              <button key={s.id} onClick={() => { setSub(s.id); setJump(null); }}
+              <button key={s.id} onClick={() => { setSub(s.id); setJump(null); setTrialSeed(null); }}
                 className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors ${
                   sub === s.id ? 'border-brand text-brand' : 'border-transparent text-slate-400 hover:text-brand'}`}>
                 <Icon className="w-4 h-4" /> {s.label}
@@ -116,10 +127,12 @@ export function IntelligenceApp() {
         </div>
 
         {sub === 'landscape' && <LandscapeView indication={indication}
-          onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
+          onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')}
+          onScreenTrials={goTrials} />}
         {sub === 'trials' && (openNct
           ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} />
-          : <TrialScreenerView indication={indication} onOpenTrial={setOpenNct} />)}
+          : <TrialScreenerView indication={indication} onOpenTrial={setOpenNct}
+              initialFilters={trialSeed ?? undefined} />)}
         {sub === 'catalysts' && <CatalystCalendar indication={indication} />}
         {sub === 'signals' && <SignalsView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
@@ -210,8 +223,9 @@ function syncFreshness(iso: string | null): { label: string; stale: boolean } | 
   return { label: `as of ${when} · ${ago}`, stale: days > 30 };
 }
 
-function LandscapeView({ indication, onForecast, onGraph }:
-  { indication: string; onForecast?: (a: string) => void; onGraph?: (a: string) => void }) {
+function LandscapeView({ indication, onForecast, onGraph, onScreenTrials }:
+  { indication: string; onForecast?: (a: string) => void; onGraph?: (a: string) => void;
+    onScreenTrials?: (moaClass: string, phaseRank: number) => void }) {
   const { isAdmin } = useAuth();
   const [focus, setFocus] = useState<'competitive' | 'all'>('competitive');
   const [assets, setAssets] = useState<LandscapeAsset[]>([]);
@@ -326,7 +340,7 @@ function LandscapeView({ indication, onForecast, onGraph }:
         <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>
       ) : (
         <div className="space-y-5">
-          {matrix && matrix.rows.length > 0 && <PhaseMatrix matrix={matrix} />}
+          {matrix && matrix.rows.length > 0 && <PhaseMatrix matrix={matrix} onScreenTrials={onScreenTrials} />}
           {white && white.rows.length > 0 && <WhitespacePanel w={white} />}
           {trending && trending.rows.length > 0 && <TrendingPanel t={trending} />}
           {assets.length > 0 && <MoaCrowding assets={assets} />}
@@ -571,8 +585,47 @@ function cellColor(n: number, max: number): string {
   return 'bg-brand/20 text-brand-dark';
 }
 
-function PhaseMatrix({ matrix }: { matrix: LandscapeMatrix }) {
+// Trial-status pill style for the matrix drill panel — halted states (the
+// high-value competitive tell) rose, recruiting emerald, everything else slate.
+function cellStatusCls(status: string): string {
+  const s = status.toUpperCase();
+  if (s === 'TERMINATED' || s === 'SUSPENDED' || s === 'WITHDRAWN') return 'bg-rose-100 text-rose-700';
+  if (s === 'RECRUITING' || s === 'ENROLLING_BY_INVITATION') return 'bg-emerald-100 text-emerald-700';
+  return 'bg-slate-100 text-slate-500';
+}
+
+// "Phase 2" → 2; falls back to column index + 1 if the label carries no digit.
+function phaseRankOf(label: string, idx: number): number {
+  const m = label.match(/\d+/);
+  return m ? Number(m[0]) : idx + 1;
+}
+
+function PhaseMatrix({ matrix, onScreenTrials }:
+  { matrix: LandscapeMatrix; onScreenTrials?: (moaClass: string, phaseRank: number) => void }) {
   const max = Math.max(1, ...matrix.rows.flatMap((r) => Object.values(r.cells)));
+  // P028-S010 — clicked-cell drill-down: which cell is open + its asset detail.
+  const [sel, setSel] = useState<{ moa: string; phase: string; rank: number } | null>(null);
+  const [cell, setCell] = useState<MatrixCellDetail | null>(null);
+  const [cellLoading, setCellLoading] = useState(false);
+  const [cellError, setCellError] = useState<string | null>(null);
+  const seq = useRef(0); // drops stale responses when cells are clicked rapidly
+
+  const closeCell = () => { seq.current++; setSel(null); setCell(null); setCellError(null); setCellLoading(false); };
+  // A new matrix (indication/focus switch) invalidates any open drill panel.
+  useEffect(() => { closeCell(); }, [matrix]);
+
+  const openCell = (moa: string, phase: string, rank: number) => {
+    if (sel && sel.moa === moa && sel.rank === rank) { closeCell(); return; } // toggle
+    setSel({ moa, phase, rank });
+    setCell(null);
+    setCellError(null);
+    setCellLoading(true);
+    const id = ++seq.current;
+    matrixCell(matrix.indication, moa, rank, matrix.focus)
+      .then((c) => { if (seq.current === id) { setCell(c); setCellLoading(false); } })
+      .catch((e) => { if (seq.current === id) { setCellError((e as Error).message); setCellLoading(false); } });
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto">
       <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-1.5">
@@ -592,18 +645,88 @@ function PhaseMatrix({ matrix }: { matrix: LandscapeMatrix }) {
           {matrix.rows.map((r) => (
             <tr key={r.moa_class} className="border-t border-slate-100">
               <td className="py-1.5 pr-3 font-semibold text-slate-700 text-[13px]">{r.moa_class}</td>
-              {matrix.phases.map((p) => (
-                <td key={p} className="px-1 py-1 text-center">
-                  <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-[13px] font-bold ${cellColor(r.cells[p] || 0, max)}`}>
-                    {r.cells[p] || 0}
-                  </span>
-                </td>
-              ))}
+              {matrix.phases.map((p, idx) => {
+                const n = r.cells[p] || 0;
+                const rank = phaseRankOf(p, idx);
+                const isSel = sel !== null && sel.moa === r.moa_class && sel.rank === rank;
+                return (
+                  <td key={p} className="px-1 py-1 text-center">
+                    {n > 0 ? (
+                      <button onClick={() => openCell(r.moa_class, p, rank)} data-testid="matrix-cell"
+                        title={`${r.moa_class} · ${p} — see the ${n} asset${n === 1 ? '' : 's'}`}
+                        className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-[13px] font-bold cursor-pointer transition-shadow hover:ring-2 hover:ring-brand/50 focus:outline-none focus:ring-2 focus:ring-brand/50 ${
+                          isSel ? 'ring-2 ring-brand' : ''} ${cellColor(n, max)}`}>
+                        {n}
+                      </button>
+                    ) : (
+                      <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-[13px] font-bold ${cellColor(0, max)}`}>0</span>
+                    )}
+                  </td>
+                );
+              })}
               <td className="px-2 py-1.5 text-center font-bold text-slate-800">{r.total}</td>
             </tr>
           ))}
         </tbody>
       </table>
+
+      {/* Drill-down panel (P028-S010) — inline below the grid, never a modal. */}
+      {sel && (
+        <div className="mt-3 pt-3 border-t border-slate-100" data-testid="matrix-cell-panel">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h4 className="text-[13px] font-bold text-slate-700">
+              {sel.moa} · {sel.phase} · {matrix.indication}
+            </h4>
+            <button onClick={closeCell} title="Close" data-testid="matrix-cell-close"
+              className="p-1 rounded text-slate-400 hover:text-slate-600">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {cellLoading ? (
+            <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" /> Loading assets…
+            </div>
+          ) : cellError ? (
+            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{cellError}</div>
+          ) : cell && cell.assets.length === 0 ? (
+            <p className="text-xs text-slate-400 py-2">No assets in this cell.</p>
+          ) : cell ? (
+            <>
+              <div className="space-y-1.5">
+                {cell.assets.map((a) => (
+                  <div key={a.asset} className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-1.5">
+                    <span className="text-[13px] font-bold text-slate-800 shrink-0">{a.asset}</span>
+                    <span className="text-xs text-slate-400 flex-1 min-w-0 truncate" title={a.sponsor || undefined}>
+                      {a.sponsor || '—'}
+                    </span>
+                    <span className="text-[10px] font-bold text-brand bg-brand/10 rounded-full px-1.5 py-0.5 shrink-0">
+                      {a.trial_count} trial{a.trial_count === 1 ? '' : 's'}
+                    </span>
+                    {a.statuses.map((s) => (
+                      <span key={s} className={`text-[9px] uppercase tracking-wider font-bold px-1 py-0.5 rounded shrink-0 ${cellStatusCls(s)}`}>
+                        {s.replaceAll('_', ' ')}
+                      </span>
+                    ))}
+                    <span className="text-[11px] shrink-0">{readoutCell(a.nearest_readout)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between gap-2 mt-2">
+                <span className="text-[11px] text-slate-400">
+                  {cell.trial_count_total} trial{cell.trial_count_total === 1 ? '' : 's'} across {cell.assets.length} asset{cell.assets.length === 1 ? '' : 's'}
+                </span>
+                {onScreenTrials && (
+                  <button onClick={() => onScreenTrials(sel.moa, sel.rank)} data-testid="matrix-screen-trials"
+                    className="text-xs font-bold text-brand hover:underline">
+                    Screen these trials →
+                  </button>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

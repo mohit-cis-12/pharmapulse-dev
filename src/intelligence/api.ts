@@ -69,6 +69,28 @@ export function landscapeSync(): Promise<{ ok: boolean; synced: Record<string, u
   return req('/landscape/sync', { method: 'POST' });
 }
 
+// ── Matrix cell drill-down (P028-S010) — assets behind one Phase × MoA cell ────
+export interface MatrixCellAsset {
+  asset: string;
+  sponsor: string | null;
+  trial_count: number;
+  statuses: string[];
+  nct_ids: string[];
+  nearest_readout: string | null;
+}
+export interface MatrixCellDetail {
+  indication: string;
+  moa_class: string;
+  phase_rank: number;
+  assets: MatrixCellAsset[];
+  trial_count_total: number;
+}
+export function matrixCell(indication: string, moaClass: string, phaseRank: number, focus = 'competitive'): Promise<MatrixCellDetail> {
+  const p = new URLSearchParams({ moa_class: moaClass, phase_rank: String(phaseRank), focus });
+  if (indication && indication !== 'ALL') p.set('indication', indication);
+  return req<MatrixCellDetail>(`/landscape/matrix/cell?${p.toString()}`);
+}
+
 // ── Whitespace / pipeline-gap vs My Assets (F86) ────────────────────────────────
 export interface WhitespaceRow {
   moa_class: string;
