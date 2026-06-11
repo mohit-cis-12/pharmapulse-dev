@@ -45,7 +45,10 @@ try {
   ]);
   listStatus = resp ? resp.status() : null;
   await page.waitForTimeout(1200);
-  cards = await page.getByText(/^deal$/i).count().catch(() => 0);
+  // Each deal card shows its kind badge (the raw deal_kind value); only the
+  // unclassified fallback is literally "deal". Match any of the four kinds so
+  // partnership/acquisition cards count (anchored to exclude the "Deals" nav).
+  cards = await page.getByText(/^(deal|acquisition|licensing|partnership)$/i).count().catch(() => 0);
   note(`Deals sub-nav=${subNav} listStatus=${listStatus} cards=${cards}`);
   await shot('deals-01-list');
 

@@ -40,8 +40,10 @@ try {
   note(`competes_with=${compEdges} last_built=${lastBuilt}`);
 
   // resmetirom's competitor set, resolved to names
-  const search = await (await api.get(`${BASE}/graph/search?q=resmetirom&limit=5`, { headers: auth })).json();
-  const node = search.results.find((r) => r.node_type === 'asset');
+  const search = await (await api.get(`${BASE}/graph/search?q=resmetirom&limit=50`, { headers: auth })).json();
+  const node = (search.results || []).find((r) => r.node_type === 'asset' && r.key === 'resmetirom')
+    || (search.results || []).find((r) => r.node_type === 'asset');
+  if (!node) throw new Error('no resmetirom asset node in graph search results');
   const nb = await (await api.get(`${BASE}/graph/entity?key=${encodeURIComponent(node.key)}&type=asset&hops=1`, { headers: auth })).json();
   const cid = nb.center.id;
   const labels = [];

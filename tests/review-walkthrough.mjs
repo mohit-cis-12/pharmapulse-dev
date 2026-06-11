@@ -9,7 +9,7 @@ import fs from 'fs';
 const OUT = 'tests/shots-review'; fs.mkdirSync(OUT, { recursive: true });
 const log = []; const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = 'staging-admin@ciscientists.com', PASS = 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com', PASS = process.env.PASS || 'bhatia@770B2';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });

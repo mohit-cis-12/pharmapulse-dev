@@ -46,7 +46,10 @@ try {
   await page.locator('[data-testid=graph-search]').fill('lanifibranor');
   await page.waitForResponse((x) => x.url().includes('/graph/search'), { timeout: 15000 }).catch(() => null);
   await page.waitForTimeout(500);
-  await page.locator('button', { hasText: /Lanifibranor/i }).first().click({ timeout: 10000 });
+  // Pick the ASSET search row (each row shows the label + a type label like
+  // "Asset"); the trial row's title also contains "Lanifibranor", so filter on
+  // the type to avoid centering on the trial (which has no competes_with edges).
+  await page.getByRole('button').filter({ hasText: /Lanifibranor/i }).filter({ hasText: /asset/i }).first().click({ timeout: 10000 });
   await page.waitForResponse((x) => x.url().includes('/graph/entity'), { timeout: 20000 }).catch(() => null);
   await page.waitForTimeout(1500);
 

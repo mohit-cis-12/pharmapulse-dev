@@ -15,7 +15,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from typing import Any, Iterable
 
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, case, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.graph import KgEdge, KgNode
@@ -268,10 +268,29 @@ class PostgresTableStore(GraphStore):
         }
 
     def search(self, db: Session, q: str, limit: int = 20) -> list[dict[str, Any]]:
-        ql = f"%{(q or '').strip().lower()}%"
+        term = (q or "").strip().lower()
+        ql = f"%{term}%"
+        # Deterministic, sensible ordering. The bare LIKE scan returned rows in
+        # arbitrary physical order, which reshuffled on every graph rebuild — so
+        # "search resmetirom" could put a trial or catalyst ahead of the asset.
+        # Order: exact label match first, then a node-type priority (the entities
+        # a user usually means — company/asset/indication/MoA — ahead of
+        # trials/catalysts/people), then label.
+        type_rank = case(
+            (KgNode.node_type == "company", 0),
+            (KgNode.node_type == "asset", 1),
+            (KgNode.node_type == "indication", 2),
+            (KgNode.node_type == "moa_class", 3),
+            (KgNode.node_type == "target", 4),
+            (KgNode.node_type == "trial", 5),
+            (KgNode.node_type == "catalyst", 6),
+            (KgNode.node_type == "person", 7),
+            else_=9,
+        )
         rows = db.execute(
             select(KgNode)
             .where(or_(func.lower(KgNode.label).like(ql), func.lower(KgNode.key).like(ql)))
+            .order_by((func.lower(KgNode.label) == term).desc(), type_rank, func.lower(KgNode.label))
             .limit(limit)
         ).scalars().all()
         return [_node_dict(n) for n in rows]
