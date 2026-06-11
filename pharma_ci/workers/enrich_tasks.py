@@ -233,6 +233,20 @@ def enrich_article(self, article_id: str) -> dict:
             content_inds = derive_content_indications(
                 article.title, article.cleaned_text
             )
+            # Slice 2.3 (P070): widen the content guess through the ontology so a
+            # synonym in the body ('NASH'/'NAFLD') resolves to its canonical key
+            # (MASH/MASLD) and survives the vocabulary filter. Registry-optional:
+            # an empty/absent ontology is a no-op; a failed lookup rolls back and
+            # leaves content_inds untouched (behaviour unchanged).
+            try:
+                from app import ontology
+
+                onto_keys = ontology.indication_keys_for(db, content_inds)
+                if onto_keys:
+                    content_inds = list(dict.fromkeys([*content_inds, *onto_keys]))
+            except Exception as exc:  # noqa: BLE001 - ontology optional
+                logger.warning("ontology indication bridge unavailable (%s)", exc)
+                db.rollback()
             vocab = _indication_vocabulary(db)
             valid_content_inds = [i for i in content_inds if i in vocab]
             if valid_content_inds:

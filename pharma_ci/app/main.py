@@ -43,6 +43,7 @@ from app.api import (
     intel_analytics,
     landscape,
     notifications,
+    ontology,
     predict,
     resolution,
     review,
@@ -135,6 +136,7 @@ app.include_router(events.router)
 app.include_router(catalysts.router)
 app.include_router(signals.router)
 app.include_router(resolution.router)
+app.include_router(ontology.router)
 app.include_router(synthesis.router)
 app.include_router(deals.router)
 app.include_router(comments.router)

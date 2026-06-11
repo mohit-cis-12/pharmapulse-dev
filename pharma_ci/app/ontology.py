@@ -1,0 +1,126 @@
+"""Ontology service (D10 — P070 S001/S003 MVP, slice 2.3).
+
+The read API over the ontology store (:mod:`app.models.ontology`):
+
+* ``normalize``        — resolve a free-text label to its canonical term within a
+  dimension (case-insensitive exact match on the canonical label, else on a
+  synonym). The validation/canonicalization primitive enrichment + screening call.
+* ``ancestors`` / ``descendants`` — DAG roll-up traversal (BFS up / down,
+  deduped, multi-parent safe) for "all of cardiometabolic"-style queries.
+* ``indication_keys_for`` — the enrichment bridge: normalize a list of content
+  labels in the 'indication' dimension and return the uppercased canonical keys
+  (e.g. NASH/NAFLD-derived labels → MASH/MASLD).
+
+Flat module (repo convention). Reads only — never commits; the caller owns the
+transaction. All helpers are defensive: an empty/absent ontology returns empty
+results rather than raising.
+"""
+from __future__ import annotations
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.ontology import OntologyRelation, OntologySynonym, OntologyTerm
+
+
+def _norm(text: str | None) -> str:
+    """Lowercase + trim — the identity key used for label/synonym matching."""
+    return (text or "").strip().lower()
+
+
+def normalize(db: Session, text: str, dimension: str):
+    """Resolve ``text`` to its canonical :class:`OntologyTerm` in ``dimension``.
+
+    Case-insensitive exact match on ``label_norm`` first, then on a synonym's
+    ``synonym_norm``. Returns ``None`` when nothing matches.
+    """
+    key = _norm(text)
+    if not key:
+        return None
+
+    term = db.execute(
+        select(OntologyTerm).where(
+            OntologyTerm.dimension == dimension,
+            OntologyTerm.label_norm == key,
+        )
+    ).scalars().first()
+    if term is not None:
+        return term
+
+    # Fall back to a synonym, constrained to the same dimension via the term join.
+    return db.execute(
+        select(OntologyTerm)
+        .join(OntologySynonym, OntologySynonym.term_id == OntologyTerm.id)
+        .where(
+            OntologyTerm.dimension == dimension,
+            OntologySynonym.synonym_norm == key,
+        )
+    ).scalars().first()
+
+
+def ancestors(db: Session, term_id) -> list[OntologyTerm]:
+    """All ancestor terms of ``term_id`` (BFS up the DAG, deduped)."""
+    seen: set = set()
+    out: list[OntologyTerm] = []
+    frontier = [term_id]
+    while frontier:
+        parent_ids = [
+            pid
+            for (pid,) in db.execute(
+                select(OntologyRelation.parent_id).where(
+                    OntologyRelation.child_id.in_(frontier)
+                )
+            )
+        ]
+        nxt = [pid for pid in dict.fromkeys(parent_ids) if pid not in seen]
+        if not nxt:
+            break
+        seen.update(nxt)
+        terms = db.execute(
+            select(OntologyTerm).where(OntologyTerm.id.in_(nxt))
+        ).scalars().all()
+        out.extend(terms)
+        frontier = nxt
+    return out
+
+
+def descendants(db: Session, term_id) -> list[OntologyTerm]:
+    """All descendant terms of ``term_id`` (BFS down the DAG, deduped)."""
+    seen: set = set()
+    out: list[OntologyTerm] = []
+    frontier = [term_id]
+    while frontier:
+        child_ids = [
+            cid
+            for (cid,) in db.execute(
+                select(OntologyRelation.child_id).where(
+                    OntologyRelation.parent_id.in_(frontier)
+                )
+            )
+        ]
+        nxt = [cid for cid in dict.fromkeys(child_ids) if cid not in seen]
+        if not nxt:
+            break
+        seen.update(nxt)
+        terms = db.execute(
+            select(OntologyTerm).where(OntologyTerm.id.in_(nxt))
+        ).scalars().all()
+        out.extend(terms)
+        frontier = nxt
+    return out
+
+
+def indication_keys_for(db: Session, labels: list[str]) -> list[str]:
+    """Normalize ``labels`` in the 'indication' dimension → uppercased canonical keys.
+
+    The enrichment bridge: each content label is resolved through the ontology
+    (label or synonym), and the surviving canonical labels are uppercased into
+    the MASH/AUD/ALD-style keys the therapy-area vocabulary uses. Unresolved
+    labels are dropped. Order-preserving, deduped.
+    """
+    keys: list[str] = []
+    for label in labels or []:
+        term = normalize(db, label, "indication")
+        if term is not None and term.canonical_label:
+            keys.append(term.canonical_label.upper())
+    return list(dict.fromkeys(keys))
