@@ -44,6 +44,7 @@ from app.api import (
     notifications,
     predict,
     review,
+    screening,
     search,
     signals,
     source_allowlist,
@@ -119,6 +120,7 @@ app.include_router(entities.router)
 app.include_router(debrief.router)
 app.include_router(watchlist.router)
 app.include_router(search.router)
+app.include_router(screening.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
 app.include_router(landscape.router)

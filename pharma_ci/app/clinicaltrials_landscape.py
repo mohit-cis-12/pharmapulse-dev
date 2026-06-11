@@ -339,6 +339,9 @@ def resolve_indication_queries(db: Session) -> dict[str, str]:
                     queries[t.key] = q
     except Exception as exc:  # noqa: BLE001 - registry optional
         logger.warning("therapy-area registry unavailable (%s) — using built-in map", exc)
+        # The failed SELECT leaves the txn aborted (InFailedSqlTransaction);
+        # roll back so the caller's session stays usable.
+        db.rollback()
     return queries
 
 

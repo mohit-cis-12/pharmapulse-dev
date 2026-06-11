@@ -1,0 +1,44 @@
+# TRIAL BUILD — Loop State
+> Build state for the clinical-trial end-to-end vertical (scope: DOCS/TRIAL-BUILD-SCOPE.md).
+> Conventions: vertical slice (model → API → worker → UI) + Playwright tests/*-test.mjs per slice; commit per slice on branch `staging`; backend changes → `docker compose build api celery_worker && docker compose up -d`; frontend → `npm run build` (dist is volume-mounted, no container rebuild).
+> Status: ⬜ queued · 🟦 in progress · ✅ done (test green + committed).
+> Test login: staging-admin@ciscientists.com / change-me-staging (pass via PASS env to tests; tests default to an old password).
+> Staging data: 480 CT.gov trials + 212 catalysts synced (MASH 200 / AUD 200 / ALD 80). therapy_areas table created+seeded 2026-06-11 (was missing; also note `resolve_indication_queries` lacks rollback on failure — fix in 1.1).
+
+## Product-owner decisions (locked 2026-06-11)
+- Build ALL phases 1–4. Registries (CTIS→ICTRP) in Phase 4 after surfaces.
+- Alerts: material-only ≥50; terminal/halt immediate; rest in daily digest; preview-before-enable.
+- Keep BOTH: new P026 trial page (embeds change-diff widget) + standalone /trial-changes feed.
+- Defaults: keep current grading thresholds (+phase multiplier/calibration non-breaking later); KOL pages CT.gov-PI-only (no PubMed gate); as-of narrowly (version selector + backtest); nightly change detection (no event bus).
+
+## Phase 1 — Trial terminal MVP
+- ✅ 1.1 Shared screening engine + trial screener (P017-S001, P019-S001) — app/screening/{model,compile,run}.py + POST /screen + GET /screen/schema/{entity} + src/screening/ generic <Screener> + trial config + Trials tab in Intelligence. rollback bugfix in resolve_indication_queries. tests/trial-screener-test.mjs ALL GREEN (21 checks) 2026-06-11.
+- ⬜ 1.2 Trial function page + change-diff widget (P026-S001/S016 over thin page framework) — GET /trials/{nct} composition + src trial page + tests/trial-page-test.mjs.
+- ⬜ 1.3 Catalyst calendar + readout window model (P032/P033) — catalysts date_precision/window/slipped lifecycle + catalyst_sources + <CatalystCalendar> + tests/catalyst-calendar-test.mjs.
+- ⬜ 1.4 Indication-correctness fix (P056-S012) — content-based indication w/ source+confidence; A/B eval before cutover + tests/indication-content-test.mjs.
+
+## Phase 2 — Source of truth
+- ⬜ 2.1 Entity resolution + NCT symbology (P068, P069) — entity_ids/symbology/merged_into + resolve() + review queue UI + false-merge eval.
+- ⬜ 2.2 Trial→entity graph edges + competes_with inference (P075-S012, P073-S007).
+- ⬜ 2.3 Indication ontology DAG (P070) — MeSH-seeded; normalize()/ancestors()/descendants(); feeds facets+matrix.
+- ⬜ 2.4 Indication page + phase×MoA matrix on content-resolved indications (P028).
+- ⬜ 2.5 PoS wired to trial/asset pages + reference class + track record + leakage test (P045/P046/P051).
+
+## Phase 3 — Come-to-you
+- ⬜ 3.1 Monitor builder + saved screens→monitors (P038, P022).
+- ⬜ 3.2 Unified alert rule engine + digest + preview (P039, P043) — materiality≥50 default, terminal immediate.
+- ⬜ 3.3 Catalyst impact + position-watch threat (P037, P042).
+- ⬜ 3.4 Investigator screener + page (P020, P027, P074 centrality).
+
+## Phase 4 — Breadth + extensibility
+- ⬜ 4.1 Multi-registry CTIS then ICTRP + trial_registry_refs + cross-ref dedup (P075-S001).
+- ⬜ 4.2 FDA AdComm/PDUFA authoritative catalysts (P076-S006, P035).
+- ⬜ 4.3 Export engine XLSX/PPTX trial reports (P092).
+- ⬜ 4.4 PQL trial fields + command-bar TRIALS/CHG/FOR + AI run_screen/forecast tools (P089, P001/P002, P009).
+
+## Phase 5 — Full-platform Playwright test & fix loop (user directive)
+- ⬜ 5.1 Drive EVERY platform feature with Playwright (all 9 modes), log bugs.
+- ⬜ 5.2 Fix → re-test → loop until all green.
+
+## Log
+- 2026-06-11: Scope synthesized from all 483 vision files (20-agent workflow). Decisions locked. Staging repaired + populated. Build started.

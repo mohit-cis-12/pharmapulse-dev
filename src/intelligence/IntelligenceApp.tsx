@@ -25,13 +25,15 @@ import { GraphExplorer } from './GraphExplorer';
 import { ForecastPanel } from './ForecastPanel';
 import { ForesightView } from './ForesightView';
 import { EventsView } from './EventsView';
-import { Target, Check, Layers, Handshake, Link2, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History } from 'lucide-react';
+import { TrialScreenerView } from '../screening/TrialScreenerView';
+import { Target, Check, Layers, Handshake, Link2, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope } from 'lucide-react';
 
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
-type SubView = 'landscape' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
+type SubView = 'landscape' | 'trials' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
 
 const SUBS: { id: SubView; label: string; icon: typeof Grid3x3 }[] = [
   { id: 'landscape', label: 'Landscape', icon: FlaskConical },
+  { id: 'trials', label: 'Trials', icon: Microscope },
   { id: 'catalysts', label: 'Catalysts', icon: CalendarDays },
   { id: 'signals', label: 'Signals', icon: Radar },
   { id: 'deals', label: 'Deals', icon: Handshake },
@@ -110,6 +112,7 @@ export function IntelligenceApp() {
 
         {sub === 'landscape' && <LandscapeView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
+        {sub === 'trials' && <TrialScreenerView indication={indication} />}
         {sub === 'catalysts' && <CatalystsView indication={indication} />}
         {sub === 'signals' && <SignalsView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
