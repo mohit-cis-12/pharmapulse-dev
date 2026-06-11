@@ -32,6 +32,7 @@ celery_app = Celery(
         "workers.intelligence_tasks",
         "workers.monitor_tasks",
         "workers.alert_rule_tasks",
+        "workers.regulatory_tasks",
     ],
 )
 
@@ -206,6 +207,15 @@ celery_app.conf.beat_schedule = {
     "alert-digests-flush-daily": {
         "task": "workers.alert_rule_tasks.flush_alert_digests",
         "schedule": crontab(minute=0, hour=7),
+    },
+    # Authoritative regulatory catalysts (slice 4.2 — P076-S006): scrape the
+    # FDA AdComm calendar weekly, Mondays 05:55 UTC — after the 05:10 corpus
+    # catalyst refresh so freshly-guessed dates get superseded the same morning.
+    # The FDA calendar changes slowly; weekly is plenty, and the task degrades
+    # to {'ok': False} on any fetch/parse failure rather than crashing the beat.
+    "fda-adcomm-sync-weekly": {
+        "task": "workers.regulatory_tasks.sync_fda_adcomm",
+        "schedule": crontab(minute=55, hour=5, day_of_week=1),
     },
     # Forecast-ledger outcome resolution (P051-S001): weekly, Mondays 06:40 UTC
     # (quiet window) — after that morning's landscape sync (04:40) and trial-

@@ -39,7 +39,7 @@ PHASE 3 COMPLETE — monitors, alert rules, catalyst impact + position watch, in
 
 ## Phase 4 — Breadth + extensibility
 - ⬜ 4.1 Multi-registry CTIS then ICTRP + trial_registry_refs + cross-ref dedup (P075-S001).
-- ⬜ 4.2 FDA AdComm/PDUFA authoritative catalysts (P076-S006, P035).
+- ✅ 4.2 FDA AdComm/PDUFA authoritative catalysts (P076-S006/P035) — SOURCE_RANK fda>ct_gov>corpus_llm; apply_authoritative (day precision, conf 0.98) supersedes lower-rank same-type/asset rows ±120d (superseded_by column; hidden by default, ?include_superseded=true); FDA AdComm calendar adapter (stealth fetch — Akamai blocks plain httpx; weekly Mon 05:55 beat + POST /catalysts/sync-adcomm); POST /catalysts/authoritative manual PDUFA entry. tests/adcomm-precedence-test.mjs ALL GREEN (10, live FDA sync upserted 2 meetings) 2026-06-11.
 - ⬜ 4.3 Export engine XLSX/PPTX trial reports (P092).
 - ⬜ 4.4 PQL trial fields + command-bar TRIALS/CHG/FOR + AI run_screen/forecast tools (P089, P001/P002, P009).
 

@@ -183,8 +183,16 @@ class Catalyst(Base):
     indication = Column(String(32), nullable=True, index=True)
     nct_id = Column(String(32), nullable=True)
     url = Column(String(1024), nullable=True)
-    source = Column(String(32), nullable=False, default="ct_gov")  # ct_gov | corpus_llm
+    # fda (authoritative, slice 4.2) | ct_gov | corpus_llm — see
+    # app.catalyst_precedence.SOURCE_RANK for the override order.
+    source = Column(String(32), nullable=False, default="ct_gov")
     confidence = Column(Float, nullable=True)
+    # Authoritative precedence (slice 4.2 — P076-S006/P035-S001): when a
+    # confirmed FDA date lands, same-subject catalysts from lower-rank sources
+    # point here instead of being deleted (history kept; list API hides them
+    # by default). Logical reference to catalysts.id (no self-FK by design —
+    # matches the article_id convention above).
+    superseded_by = Column(PGUUID(as_uuid=True), nullable=True, index=True)
     # Logical reference to articles.id (no enforced FK — articles is a
     # TimescaleDB hypertable and can't be an FK target).
     article_id = Column(PGUUID(as_uuid=True), nullable=True, index=True)

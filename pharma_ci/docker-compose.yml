@@ -95,7 +95,8 @@ services:
              python scripts/create_forecast_tables.py &&
              python scripts/create_event_tables.py &&
              python scripts/add_catalyst_window_columns.py &&
-             python scripts/add_catalyst_impact_column.py"
+             python scripts/add_catalyst_impact_column.py &&
+             python scripts/add_catalyst_superseded_column.py"
     depends_on:
       postgres:
         condition: service_healthy
