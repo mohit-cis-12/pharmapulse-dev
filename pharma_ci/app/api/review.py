@@ -253,9 +253,11 @@ def review_queue(
     if indication:
         conditions.append(ArticleAIAnalysis.indications.any(indication))
 
+    # Outer joins: rule-engine alerts (slice 3.2) have no article — they must
+    # still surface in the review queue (the item builder below handles None).
     base = (
         select(Alert, Article, ArticleAIAnalysis)
-        .join(Article, Alert.article_id == Article.id)
+        .outerjoin(Article, Alert.article_id == Article.id)
         .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(*conditions)
     )
@@ -263,7 +265,7 @@ def review_queue(
     total = db.execute(
         select(func.count())
         .select_from(Alert)
-        .join(Article, Alert.article_id == Article.id)
+        .outerjoin(Article, Alert.article_id == Article.id)
         .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(*conditions)
     ).scalar_one()

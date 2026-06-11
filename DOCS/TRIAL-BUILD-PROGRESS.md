@@ -31,7 +31,7 @@ PHASE 2 COMPLETE — resolution, symbology, trial graph + competes_with, ontolog
 
 ## Phase 3 — Come-to-you
 - ✅ 3.1 Monitor builder + saved screens→monitors (P038-S001, P022-S001) — saved_screens + monitors (inline filter copy, cadence hourly/6h/daily) + monitor_state (hash short-circuit) + monitor_events; evaluate() set-diff + tracked-field diff (status/phase/readout date; terminal flips emit monitor_hit Signals); hourly beat sweep (minute=15); /screens + /monitors CRUD + run-now (= preview-before-enable); Screener Save/Monitor buttons + saved-screens dropdown + CreateMonitorModal (preview->enable/cancel-deletes) + Monitors tab. tests/monitors-test.mjs ALL GREEN (12, incl. live TERMINATED flip) 2026-06-11.
-- ⬜ 3.2 Unified alert rule engine + digest + preview (P039, P043) — materiality≥50 default, terminal immediate.
+- ✅ 3.2 Unified alert rule engine + digest + preview (P039-S001/S012, P043) — alert_rules (system rules seeded: material>=50 digest, terminal immediate) + alert_digest_items; engine: normalize_candidates(trial_change/monitor_hit/catalyst_slip) -> matches -> sweep (immediate Alert pending_review w/ 24h subject dedup) / digest queue -> daily flush (one digest Alert per rule); preview = would-have-fired-N-in-30d; alerts.article_id made nullable + review queue outerjoin (rule alerts have no article); hourly sweep :25 + daily flush 07:00 beats; Admin Alert-rules tab w/ preview-gated Create. tests/alert-rules-test.mjs ALL GREEN (16, incl. synthetic terminal flip -> live [Rule] alert) 2026-06-11.
 - ⬜ 3.3 Catalyst impact + position-watch threat (P037, P042).
 - ⬜ 3.4 Investigator screener + page (P020, P027, P074 centrality).
 

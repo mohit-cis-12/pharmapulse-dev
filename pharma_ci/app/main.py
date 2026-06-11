@@ -12,6 +12,7 @@ from app.config import settings
 from app.api import (
     admin,
     ai_settings,
+    alert_rules,
     alerts,
     analytics,
     article_alerts,
@@ -107,6 +108,7 @@ app.include_router(admin.router)
 app.include_router(sources.router)
 app.include_router(articles.router)
 app.include_router(alerts.router)
+app.include_router(alert_rules.router)
 app.include_router(review.router)
 app.include_router(dashboard.router)
 app.include_router(feed.router)

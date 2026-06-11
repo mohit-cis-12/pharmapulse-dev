@@ -31,6 +31,7 @@ celery_app = Celery(
         "workers.health_tasks",
         "workers.intelligence_tasks",
         "workers.monitor_tasks",
+        "workers.alert_rule_tasks",
     ],
 )
 
@@ -192,6 +193,19 @@ celery_app.conf.beat_schedule = {
     "monitors-evaluate-hourly": {
         "task": "workers.monitor_tasks.evaluate_due_monitors",
         "schedule": crontab(minute=15),
+    },
+    # Alert rule engine (slice 3.2): hourly sweep at :25 (after the monitor
+    # sweep at :15 so fresh monitor events are seen the same hour) — immediate
+    # rules fire pending-review alerts, digest rules accumulate. The daily
+    # digest flush at 07:00 UTC rolls each rule's items into one alert (after
+    # the 04:40-06:10 intelligence syncs, so overnight changes make the cut).
+    "alert-rules-sweep-hourly": {
+        "task": "workers.alert_rule_tasks.sweep_alert_rules",
+        "schedule": crontab(minute=25),
+    },
+    "alert-digests-flush-daily": {
+        "task": "workers.alert_rule_tasks.flush_alert_digests",
+        "schedule": crontab(minute=0, hour=7),
     },
     # Forecast-ledger outcome resolution (P051-S001): weekly, Mondays 06:40 UTC
     # (quiet window) — after that morning's landscape sync (04:40) and trial-
