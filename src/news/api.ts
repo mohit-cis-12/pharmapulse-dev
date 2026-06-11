@@ -54,6 +54,11 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 
 export type Priority = 'high' | 'medium' | 'low' | 'ignore';
 
+/** Provenance of an indication assignment (P056-S012). 'feed_prior' means the
+    indication was inherited from feed routing only — unverified against the
+    article content. Older payloads omit the field entirely (legacy). */
+export type IndicationSource = 'content' | 'feed_prior' | 'manual';
+
 export interface RelatedArticle {
   article_id: string;
   title: string;
@@ -73,6 +78,8 @@ export interface FeedNewsItem {
   priority: Priority | null;
   priority_score: number | null;
   indications: string[] | null;
+  indication_source?: IndicationSource | null;
+  indication_confidence?: number | null;
   companies: unknown[] | Record<string, unknown> | null;
   products: string[] | null;
   source_name: string | null;
@@ -179,6 +186,8 @@ export interface ArticleAIAnalysis {
   molecules: string[] | null;
   therapy_areas: string[] | null;
   indications: string[] | null;
+  indication_source?: IndicationSource | null;
+  indication_confidence?: number | null;
   geography: string[] | null;
   regulatory_body: string | null;
   trial_ids: string[] | null;

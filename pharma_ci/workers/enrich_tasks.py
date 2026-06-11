@@ -64,6 +64,36 @@ _DIGEST_SECTIONS: list[tuple[str, set[str]]] = [
 _DIGEST_FALLBACK_SECTION = "Other Watchlist Items"
 
 
+def _indication_vocabulary(db) -> set[str]:
+    """Enabled therapy-area keys — the valid indication vocabulary (B14 registry).
+
+    The content-based indication guess is filtered against this so a stray label
+    can never enter routing. Falls back to the seeded MASH/AUD/ALD defaults if
+    the registry table doesn't exist yet (same defensive pattern as
+    ``clinicaltrials_landscape.resolve_indication_queries``).
+    """
+    try:
+        from app.models.therapy_area import TherapyArea
+
+        keys = {
+            key
+            for (key,) in db.execute(
+                select(TherapyArea.key).where(TherapyArea.enabled.is_(True))
+            )
+            if key
+        }
+        if keys:
+            return keys
+    except Exception as exc:  # noqa: BLE001 - registry optional
+        logger.warning(
+            "therapy-area registry unavailable (%s) — using built-in vocabulary", exc
+        )
+        # The failed SELECT leaves the txn aborted (InFailedSqlTransaction);
+        # roll back so the caller's session stays usable.
+        db.rollback()
+    return {"MASH", "AUD", "ALD"}
+
+
 def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
     """Auto-raise a pending-review real-time alert when the feed's criteria match.
 
@@ -185,11 +215,40 @@ def enrich_article(self, article_id: str) -> dict:
                     "reason": "llm_relevance_false",
                 }
 
-            # Indication = the feed that surfaced this article. We override
-            # the LLM's guess so the feed-page filter is deterministic.
-            indications = [feed_key] if feed_key else (
-                enrichment.get("indications") or []
+            # Content-based indication assignment (S012): the indication is
+            # what the article is actually ABOUT, not which feed surfaced it.
+            # The content guess (title+body vs the indication vocabulary) wins
+            # when it validates against the enabled therapy areas; the feed key
+            # is only a weak, flagged fallback prior — so an off-topic CT.gov
+            # trial surfaced by the MASH feed no longer gets stamped MASH.
+            from app.materiality import (
+                content_indications as derive_content_indications,
+                derive_content_type,
+                derive_source_tier,
+                is_administrative,
+                is_subject,
+                score as materiality_score,
             )
+
+            content_inds = derive_content_indications(
+                article.title, article.cleaned_text
+            )
+            vocab = _indication_vocabulary(db)
+            valid_content_inds = [i for i in content_inds if i in vocab]
+            if valid_content_inds:
+                indications = valid_content_inds
+                indication_source = "content"
+                indication_confidence = float(
+                    enrichment.get("confidence_score") or 0.7
+                )
+            else:
+                # No validated content signal — fall back to the feed key as a
+                # weak prior, flagged via indication_source + low confidence.
+                indications = [feed_key] if feed_key else (
+                    enrichment.get("indications") or []
+                )
+                indication_source = "feed_prior"
+                indication_confidence = 0.3
 
             # Priority — hybrid score (Plan.txt §4.7): sum the weights of
             # every priority rule the article matches, then band it. The
@@ -237,6 +296,9 @@ def enrich_article(self, article_id: str) -> dict:
                 molecules=enrichment.get("molecules"),
                 therapy_areas=enrichment.get("therapy_areas"),
                 indications=indications,
+                indication_source=indication_source,
+                indication_confidence=indication_confidence,
+                feed_prior=feed_key or None,
                 geography=enrichment.get("geography"),
                 regulatory_body=enrichment.get("regulatory_body"),
                 trial_ids=enrichment.get("trial_ids"),
@@ -257,14 +319,6 @@ def enrich_article(self, article_id: str) -> dict:
             )
             # Feed redesign (Phase 0): classify + grade so the feed sorts and the
             # Coverage views/filters work without a separate backfill pass.
-            from app.materiality import (
-                content_indications as derive_content_indications,
-                derive_content_type,
-                derive_source_tier,
-                is_administrative,
-                is_subject,
-                score as materiality_score,
-            )
             # Override the LLM when it mislabels a non-CI administrative filing
             # (equity grants, 10b5-1) as a material event — so materiality drops
             # and the leadership brief / agent exclude it deterministically.
@@ -277,11 +331,10 @@ def enrich_article(self, article_id: str) -> dict:
             analysis.subject_match = is_subject(
                 feed_key, ctype, article.title, indications
             )
-            # What the article is actually ABOUT (content-derived), kept apart from
-            # the feed-stamped `indications`. Off-topic items resolve to [].
-            analysis.content_indications = derive_content_indications(
-                article.title, article.cleaned_text
-            )
+            # What the article is actually ABOUT (content-derived, unfiltered) —
+            # the raw guess behind the assignment above, kept for breakdowns and
+            # audit. Off-topic items resolve to [].
+            analysis.content_indications = content_inds
             analysis.materiality = materiality_score(
                 event_type=analysis.event_type,
                 priority=priority.value if priority else None,

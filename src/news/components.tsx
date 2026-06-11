@@ -123,10 +123,21 @@ export function CategoryTag({ children }: { children: ReactNode }) {
   );
 }
 
-/** Small labelled chip used inside entity cards. */
-export function Chip({ children }: { children: ReactNode }) {
+/** Small labelled chip used inside entity cards. `flagged` renders the
+    low-trust variant (dashed border, muted text) used for feed-prior-only
+    indication assignments; `title` is a plain browser tooltip. */
+export function Chip({
+  children, title, flagged,
+}: { children: ReactNode; title?: string; flagged?: boolean }) {
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded bg-brand-50 text-brand-700 text-[11px] font-medium">
+    <span
+      title={title}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
+        flagged
+          ? 'border border-dashed border-brand-200 bg-brand-50/50 text-brand-700/70'
+          : 'bg-brand-50 text-brand-700'
+      }`}
+    >
       {children}
     </span>
   );

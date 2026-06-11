@@ -33,6 +33,10 @@ class FeedNewsItem(BaseModel):
     priority: Priority | None = None
     priority_score: int | None = None
     indications: list[str] | None = None
+    # Indication provenance (S012): content | feed_prior | manual + confidence,
+    # so the UI can flag feed-routing-only (unverified) assignments.
+    indication_source: str | None = None
+    indication_confidence: float | None = None
     companies: list | dict | None = None
     products: list[str] | None = None
     source_name: str | None = None

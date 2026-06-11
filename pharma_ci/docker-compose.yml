@@ -66,6 +66,7 @@ services:
              python scripts/setup_competition_groups.py &&
              python scripts/create_allowlist_table.py &&
              python scripts/add_article_columns.py &&
+             python scripts/add_indication_provenance_columns.py &&
              python scripts/add_alert_docx_columns.py &&
              python scripts/add_fetch_state_column.py &&
              python scripts/add_source_config_column.py &&

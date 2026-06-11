@@ -165,6 +165,8 @@ def _row_to_item(
         priority=analysis.priority,
         priority_score=analysis.priority_score,
         indications=analysis.indications,
+        indication_source=getattr(analysis, "indication_source", None),
+        indication_confidence=getattr(analysis, "indication_confidence", None),
         companies=analysis.companies,
         products=analysis.products,
         source_name=display_source,
