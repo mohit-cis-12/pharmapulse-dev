@@ -134,6 +134,10 @@ class Catalyst(Base):
     status = Column(String(16), nullable=False, default="scheduled", index=True)
     # The previously stored event_date when the date moved >= 14 days (slip tracking).
     prev_event_date = Column(Date, nullable=True)
+    # Impact assessment (slice 3.3 — D05 P037 S001): {magnitude, severity_tier,
+    # affected_assets, so_what, computed_at} computed by app.catalyst_impact
+    # (rule-based magnitude + competes_with read-through). Null until scored.
+    impact = Column(JSONB, nullable=True)
     # trial_readout | pdufa | conference | data_presentation | earnings | other
     catalyst_type = Column(String(48), nullable=False, index=True)
     title = Column(Text, nullable=False)

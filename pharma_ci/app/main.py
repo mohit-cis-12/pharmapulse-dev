@@ -46,6 +46,7 @@ from app.api import (
     monitors,
     notifications,
     ontology,
+    position_watch,
     predict,
     resolution,
     review,
@@ -139,6 +140,7 @@ app.include_router(foresight.router)
 app.include_router(events.router)
 app.include_router(catalysts.router)
 app.include_router(signals.router)
+app.include_router(position_watch.router)
 app.include_router(resolution.router)
 app.include_router(ontology.router)
 app.include_router(synthesis.router)

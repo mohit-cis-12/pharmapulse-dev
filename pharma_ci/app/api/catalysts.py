@@ -6,6 +6,7 @@ dates, conference presentations, earnings — aggregated into a single calendar.
   GET  /catalysts            — upcoming catalysts (filterable)
   GET  /catalysts/calendar.ics — same set as a downloadable .ics (Outlook/Google)
   POST /catalysts/refresh    — LLM-extract corpus catalysts (admin)
+  POST /catalysts/recompute-impact — re-score catalyst impact (admin, slice 3.3)
 """
 from __future__ import annotations
 
@@ -43,6 +44,9 @@ class CatalystItem(BaseModel):
     window_end: date | None
     status: str  # scheduled | occurred | cancelled | slipped
     prev_event_date: date | None
+    # Impact assessment (slice 3.3 — P037 S001): {magnitude, severity_tier,
+    # affected_assets, so_what, computed_at}. Null until the impact pass scores it.
+    impact: dict | None = None
 
 
 def _query(
@@ -123,6 +127,7 @@ def list_catalysts(
             window_end=c.window_end,
             status=c.status or "scheduled",
             prev_event_date=c.prev_event_date,
+            impact=c.impact,
         )
         for c in rows
     ]
@@ -267,3 +272,19 @@ def refresh_catalysts(
 
     result = extract_corpus_catalysts(db, days=days, limit=limit)
     return {"ok": True, **result}
+
+
+@router.post("/recompute-impact")
+def recompute_impact(
+    days_ahead: int = Query(default=365, ge=1, le=1095),
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Re-score impact for upcoming scheduled catalysts (admin, slice 3.3).
+
+    The landscape sync tail runs this automatically; the endpoint exists for
+    on-demand refreshes after graph/landscape changes.
+    """
+    from app.catalyst_impact import recompute_all
+
+    return {"ok": True, "recomputed": recompute_all(db, days_ahead=days_ahead)}

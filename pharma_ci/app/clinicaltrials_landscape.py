@@ -454,4 +454,14 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
     except Exception as exc:  # noqa: BLE001 — resolution/graph may not be provisioned yet
         logger.warning("resolution/graph pass failed (sync unaffected): %s", exc)
         db.rollback()
+    # Catalyst impact estimation (slice 3.3): score upcoming scheduled catalysts
+    # over the freshly inferred competes_with neighborhood. Same best-effort
+    # contract — a missing impact column or graph must never break the sync.
+    try:
+        from app.catalyst_impact import recompute_all
+
+        out["catalyst_impact"] = {"recomputed": recompute_all(db)}
+    except Exception as exc:  # noqa: BLE001 — impact column may not be provisioned yet
+        logger.warning("catalyst impact pass failed (sync unaffected): %s", exc)
+        db.rollback()
     return out

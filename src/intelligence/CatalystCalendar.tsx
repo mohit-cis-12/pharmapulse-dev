@@ -4,12 +4,12 @@
 // ICS download/subscribe controls that used to live inline in IntelligenceApp.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarDays, ChevronLeft, ChevronRight, Download, ExternalLink, Link2, Loader2, RefreshCw,
+  CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Download, ExternalLink, Link2, Loader2, Radar, RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import {
-  type Catalyst,
-  listCatalysts, refreshCatalysts, downloadCatalystIcs, getCalendarSubscribeUrl,
+  type Catalyst, type PositionWatch,
+  listCatalysts, refreshCatalysts, downloadCatalystIcs, getCalendarSubscribeUrl, positionWatch,
 } from './api';
 
 // ── Type → color vocabulary (badges, day-cell dots, window bands) ─────────────
@@ -142,6 +142,19 @@ function statusBadge(c: Catalyst) {
   return null;
 }
 
+// P037/P042 severity chip — high gets a loud rose chip, medium a quiet amber
+// one (so_what as tooltip on both); low impact renders nothing to keep rows quiet.
+function impactChip(c: Catalyst) {
+  const tier = c.impact?.severity_tier;
+  if (!c.impact || (tier !== 'high' && tier !== 'medium')) return null;
+  const cls = tier === 'high' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+  return (
+    <span title={c.impact.so_what} className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${cls}`}>
+      {tier === 'high' ? 'high impact' : 'impact'}
+    </span>
+  );
+}
+
 // Dashed "est." marker — an imprecise date the extractor isn't confident about.
 function estBadge(c: Catalyst) {
   if (c.date_precision === 'day' || c.confidence == null || c.confidence >= 0.9) return null;
@@ -173,6 +186,7 @@ function AgendaRow({ c, today }: { c: Catalyst; today: Date }) {
           ) : c.title}
         </p>
         <div className="flex flex-wrap items-center gap-1.5 mt-1">
+          {impactChip(c)}
           {c.company && <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">{c.company}</span>}
           {c.asset && <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">{c.asset}</span>}
           {statusBadge(c)}
@@ -356,6 +370,86 @@ function MonthView({ rows, cursor, onNav, today }:
   );
 }
 
+// ── Position watch (P037/P042) — rival catalysts threatening My Assets ────────
+const MAX_THREATS = 8;
+
+function threatScoreBadge(score: number): string {
+  if (score >= 70) return 'bg-rose-100 text-rose-700';
+  if (score >= 45) return 'bg-amber-100 text-amber-700';
+  return 'bg-slate-100 text-slate-600';
+}
+
+// Collapsible threat card above the calendar views. Fetches once on mount,
+// independent of the indication filter — my-asset threats are global.
+// Collapsed by default when quiet; auto-expands when there's something to see.
+function PositionWatchCard() {
+  const [data, setData] = useState<PositionWatch | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    positionWatch(90)
+      .then((d) => { if (!cancelled) { setData(d); setOpen(d.threats.length > 0); } })
+      .catch((e) => { if (!cancelled) setError((e as Error).message); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const threats = data?.threats ?? [];
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl mb-4" data-testid="position-watch">
+      <button onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-slate-50 rounded-xl">
+        <Radar className="w-4 h-4 text-brand shrink-0" />
+        <span className="text-sm font-bold text-slate-700">Position watch — threats to my assets</span>
+        {data && (
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+            threats.length > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500'}`}>
+            {threats.length}
+          </span>
+        )}
+        {!data && !error && <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300" />}
+        <ChevronDown className={`w-4 h-4 text-slate-400 ml-auto shrink-0 transition-transform ${open ? '' : '-rotate-90'}`} />
+      </button>
+      {open && (
+        <div className="border-t border-slate-100">
+          {error ? (
+            <p className="text-xs text-slate-400 px-4 py-3">Position watch unavailable — {error}</p>
+          ) : !data ? (
+            <div className="flex justify-center py-4"><Loader2 className="w-4 h-4 animate-spin text-brand" /></div>
+          ) : data.my_assets.length === 0 ? (
+            <p className="text-xs text-slate-400 px-4 py-3">Set My Assets to enable position watch.</p>
+          ) : threats.length === 0 ? (
+            <p className="text-xs text-slate-400 px-4 py-3">No rival catalysts in the next 90 days.</p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {threats.slice(0, MAX_THREATS).map((t) => (
+                <div key={`${t.catalyst.id}-${t.rival_asset}-${t.my_asset}`} title={t.rationale}
+                  className="flex items-center gap-2 px-4 py-2">
+                  <span className={`shrink-0 w-8 text-center text-[10px] font-bold px-1 py-0.5 rounded ${threatScoreBadge(t.threat_score)}`}>
+                    {Math.round(t.threat_score)}
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-slate-800">
+                    {t.rival_asset} <span className="text-slate-400 font-normal">→</span> {t.my_asset}
+                  </span>
+                  <span className="flex-1 min-w-0 truncate text-xs text-slate-500">{t.catalyst.title}</span>
+                  <span className={`shrink-0 text-[10px] font-semibold ${t.days_until <= 30 ? 'text-amber-600' : 'text-slate-400'}`}>
+                    in {t.days_until}d
+                  </span>
+                </div>
+              ))}
+              {threats.length > MAX_THREATS && (
+                <p className="text-[10px] text-slate-400 px-4 py-1.5">+{threats.length - MAX_THREATS} more threats</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Shell: header (view toggle, type chips, Refresh/ICS) + active view ────────
 export function CatalystCalendar({ indication }: { indication: string }) {
   const { isAdmin } = useAuth();
@@ -473,6 +567,8 @@ export function CatalystCalendar({ indication }: { indication: string }) {
       )}
 
       {error && <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">{error}</div>}
+
+      <PositionWatchCard />
 
       {loading ? (
         <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>

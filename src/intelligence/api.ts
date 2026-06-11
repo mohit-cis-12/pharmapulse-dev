@@ -165,6 +165,15 @@ export function landscapeInvestigators(indication: string): Promise<{ indication
 // ── Catalysts (B2) ────────────────────────────────────────────────────────────
 export type CatalystStatus = 'scheduled' | 'occurred' | 'cancelled' | 'slipped';
 
+// P037/P042 impact scoring — who a catalyst hits and how hard. Optional on the
+// wire (parallel backend build); render defensively until every item carries it.
+export interface CatalystImpact {
+  magnitude: number;
+  severity_tier: 'high' | 'medium' | 'low';
+  affected_assets: { asset: string; relation: string; weight: number }[];
+  so_what: string;
+}
+
 export interface Catalyst {
   id: string;
   event_date: string;
@@ -185,6 +194,8 @@ export interface Catalyst {
   window_end: string | null;
   status: CatalystStatus;
   prev_event_date: string | null;
+  /** P037/P042 — absent/null until the backend ships impact scoring. */
+  impact?: CatalystImpact | null;
 }
 
 export interface CatalystListOpts {
@@ -533,6 +544,34 @@ export function foresightThreats(): Promise<{ my_assets: string[]; threats: Reco
 }
 export function foresightScan(assets: string[] = []): Promise<{ emitted: number; assets: string[]; note?: string }> {
   return req('/foresight/threats/scan', { method: 'POST', body: JSON.stringify({ assets }) });
+}
+
+// ── Position watch (P037/P042) — rival catalysts threatening My Assets ──────────
+export interface PositionWatchThreat {
+  my_asset: string;
+  rival_asset: string;
+  catalyst: {
+    id: string;
+    title: string;
+    catalyst_type: string;
+    event_date: string;
+    date_precision: string;
+    window_start: string | null;
+    window_end: string | null;
+    nct_id: string | null;
+    indication: string | null;
+  };
+  days_until: number;
+  threat_score: number;
+  rationale: string;
+}
+export interface PositionWatch {
+  my_assets: string[];
+  threats: PositionWatchThreat[];
+  generated_at: string;
+}
+export function positionWatch(days = 90): Promise<PositionWatch> {
+  return req<PositionWatch>(`/position-watch?days=${days}`);
 }
 
 // ── Curated event-history + analyst-in-the-loop (T4, the moat) ──────────────────
