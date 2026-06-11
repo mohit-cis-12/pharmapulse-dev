@@ -9,14 +9,17 @@ const NEXT_READOUT_STATUSES = [
   'RECRUITING', 'ACTIVE_NOT_RECRUITING', 'NOT_YET_RECRUITING', 'ENROLLING_BY_INVITATION',
 ];
 
-export function TrialScreenerView({ indication }: { indication: string }) {
+export function TrialScreenerView({ indication, onOpenTrial }: {
+  indication: string;
+  /** P026: open the in-app trial page. When absent, falls back to row.url. */
+  onOpenTrial?: (nct: string) => void;
+}) {
   const fixed: Predicate[] | undefined = indication && indication !== 'ALL'
     ? [{ field: 'indication', op: 'eq', value: indication }]
     : undefined;
 
-  // TODO(P026): open the in-app trial page once it lands — until then a row
-  // click opens the registry record (row.url) in a new tab.
   const openTrial = (row: ScreenRow) => {
+    if (onOpenTrial && typeof row.nct_id === 'string' && row.nct_id) { onOpenTrial(row.nct_id); return; }
     if (typeof row.url === 'string' && row.url) window.open(row.url, '_blank', 'noopener,noreferrer');
   };
 

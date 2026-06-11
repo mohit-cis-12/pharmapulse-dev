@@ -33,6 +33,7 @@ from app.api import (
     feed_config,
     feed_views,
     trial_changes,
+    trial_page,
     filter_config,
     forecast,
     foresight,
@@ -108,6 +109,7 @@ app.include_router(dashboard.router)
 app.include_router(feed.router)
 app.include_router(feed_views.router)
 app.include_router(trial_changes.router)
+app.include_router(trial_page.router)
 app.include_router(feed_config.router)
 app.include_router(filter_config.router)
 app.include_router(source_allowlist.router)

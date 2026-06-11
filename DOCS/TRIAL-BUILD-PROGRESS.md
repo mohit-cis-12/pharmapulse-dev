@@ -13,7 +13,7 @@
 
 ## Phase 1 — Trial terminal MVP
 - ✅ 1.1 Shared screening engine + trial screener (P017-S001, P019-S001) — app/screening/{model,compile,run}.py + POST /screen + GET /screen/schema/{entity} + src/screening/ generic <Screener> + trial config + Trials tab in Intelligence. rollback bugfix in resolve_indication_queries. tests/trial-screener-test.mjs ALL GREEN (21 checks) 2026-06-11.
-- ⬜ 1.2 Trial function page + change-diff widget (P026-S001/S016 over thin page framework) — GET /trials/{nct} composition + src trial page + tests/trial-page-test.mjs.
+- ✅ 1.2 Trial function page + change-diff widget (P026-S001/S016) — GET /trials/{nct} composition (status_history, investigators, latest_version snapshot, changes_summary) + src/trials/{TrialPage,TrialChangeDiffWidget}.tsx + screener row-click wiring. tests/trial-page-test.mjs ALL GREEN (20 checks) 2026-06-11.
 - ⬜ 1.3 Catalyst calendar + readout window model (P032/P033) — catalysts date_precision/window/slipped lifecycle + catalyst_sources + <CatalystCalendar> + tests/catalyst-calendar-test.mjs.
 - ⬜ 1.4 Indication-correctness fix (P056-S012) — content-based indication w/ source+confidence; A/B eval before cutover + tests/indication-content-test.mjs.
 

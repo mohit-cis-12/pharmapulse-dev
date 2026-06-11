@@ -26,6 +26,7 @@ import { ForecastPanel } from './ForecastPanel';
 import { ForesightView } from './ForesightView';
 import { EventsView } from './EventsView';
 import { TrialScreenerView } from '../screening/TrialScreenerView';
+import { TrialPage } from '../trials/TrialPage';
 import { Target, Check, Layers, Handshake, Link2, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope } from 'lucide-react';
 
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
@@ -54,6 +55,10 @@ export function IntelligenceApp() {
   const goAsset = (asset: string, view: SubView) => { setJump(asset); setSub(view); };
   const [areas, setAreas] = useState<TherapyArea[]>([]);
   const [managing, setManaging] = useState(false);
+  // P026: a trial page open inside the Trials sub-view; leaving the trials
+  // context (sub-view or indication switch) closes it.
+  const [openNct, setOpenNct] = useState<string | null>(null);
+  useEffect(() => { setOpenNct(null); }, [sub, indication]);
 
   // Indication filter is driven by the therapy-area registry (B14/A13).
   const loadAreas = async () => {
@@ -112,7 +117,9 @@ export function IntelligenceApp() {
 
         {sub === 'landscape' && <LandscapeView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
-        {sub === 'trials' && <TrialScreenerView indication={indication} />}
+        {sub === 'trials' && (openNct
+          ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} />
+          : <TrialScreenerView indication={indication} onOpenTrial={setOpenNct} />)}
         {sub === 'catalysts' && <CatalystsView indication={indication} />}
         {sub === 'signals' && <SignalsView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
