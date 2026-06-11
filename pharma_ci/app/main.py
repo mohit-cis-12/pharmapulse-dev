@@ -42,6 +42,7 @@ from app.api import (
     graph,
     health,
     intel_analytics,
+    investigators,
     landscape,
     monitors,
     notifications,
@@ -133,6 +134,7 @@ app.include_router(monitors.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
 app.include_router(landscape.router)
+app.include_router(investigators.router)
 app.include_router(graph.router)
 app.include_router(forecast.router)
 app.include_router(predict.router)

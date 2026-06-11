@@ -27,17 +27,20 @@ import { ForecastPanel } from './ForecastPanel';
 import { ForesightView } from './ForesightView';
 import { EventsView } from './EventsView';
 import { TrialScreenerView } from '../screening/TrialScreenerView';
+import { InvestigatorScreenerView } from '../screening/InvestigatorScreenerView';
 import { TrialPage } from '../trials/TrialPage';
+import { InvestigatorPage } from '../investigators/InvestigatorPage';
 import { Target, Check, Layers, Handshake, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope, Bell } from 'lucide-react';
 import { MonitorsView } from './MonitorsView';
 
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
-type SubView = 'landscape' | 'trials' | 'monitors' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
+type SubView = 'landscape' | 'trials' | 'monitors' | 'kols' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
 
 const SUBS: { id: SubView; label: string; icon: typeof Grid3x3 }[] = [
   { id: 'landscape', label: 'Landscape', icon: FlaskConical },
   { id: 'trials', label: 'Trials', icon: Microscope },
   { id: 'monitors', label: 'Monitors', icon: Bell },
+  { id: 'kols', label: 'KOLs', icon: Users },
   { id: 'catalysts', label: 'Catalysts', icon: CalendarDays },
   { id: 'signals', label: 'Signals', icon: Radar },
   { id: 'deals', label: 'Deals', icon: Handshake },
@@ -72,6 +75,21 @@ export function IntelligenceApp() {
   // context (sub-view or indication switch) closes it.
   const [openNct, setOpenNct] = useState<string | null>(null);
   useEffect(() => { setOpenNct(null); }, [sub, indication]);
+  // Slice 3.4 (P020/P027): an investigator page open inside the KOLs sub-view —
+  // reset on sub/indication change like openNct, except when a cross-tab jump
+  // (Landscape KOL row / TrialPage investigator name) just navigated here with
+  // a name in hand: the ref skips that one reset so the jump survives.
+  const [openInvestigator, setOpenInvestigator] = useState<string | null>(null);
+  const investigatorJump = useRef(false);
+  useEffect(() => {
+    if (investigatorJump.current) { investigatorJump.current = false; return; }
+    setOpenInvestigator(null);
+  }, [sub, indication]);
+  const goInvestigator = (name: string) => {
+    investigatorJump.current = true;
+    setOpenInvestigator(name);
+    setSub('kols');
+  };
 
   // Indication filter is driven by the therapy-area registry (B14/A13).
   const loadAreas = async () => {
@@ -130,12 +148,15 @@ export function IntelligenceApp() {
 
         {sub === 'landscape' && <LandscapeView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')}
-          onScreenTrials={goTrials} />}
+          onScreenTrials={goTrials} onOpenInvestigator={goInvestigator} />}
         {sub === 'trials' && (openNct
-          ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} />
+          ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} onOpenInvestigator={goInvestigator} />
           : <TrialScreenerView indication={indication} onOpenTrial={setOpenNct}
               initialFilters={trialSeed ?? undefined} />)}
         {sub === 'monitors' && <MonitorsView />}
+        {sub === 'kols' && (openInvestigator
+          ? <InvestigatorPage name={openInvestigator} onBack={() => setOpenInvestigator(null)} />
+          : <InvestigatorScreenerView indication={indication} onOpenInvestigator={setOpenInvestigator} />)}
         {sub === 'catalysts' && <CatalystCalendar indication={indication} />}
         {sub === 'signals' && <SignalsView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
@@ -226,9 +247,10 @@ function syncFreshness(iso: string | null): { label: string; stale: boolean } | 
   return { label: `as of ${when} · ${ago}`, stale: days > 30 };
 }
 
-function LandscapeView({ indication, onForecast, onGraph, onScreenTrials }:
+function LandscapeView({ indication, onForecast, onGraph, onScreenTrials, onOpenInvestigator }:
   { indication: string; onForecast?: (a: string) => void; onGraph?: (a: string) => void;
-    onScreenTrials?: (moaClass: string, phaseRank: number) => void }) {
+    onScreenTrials?: (moaClass: string, phaseRank: number) => void;
+    onOpenInvestigator?: (name: string) => void }) {
   const { isAdmin } = useAuth();
   const [focus, setFocus] = useState<'competitive' | 'all'>('competitive');
   const [assets, setAssets] = useState<LandscapeAsset[]>([]);
@@ -347,7 +369,7 @@ function LandscapeView({ indication, onForecast, onGraph, onScreenTrials }:
           {white && white.rows.length > 0 && <WhitespacePanel w={white} />}
           {trending && trending.rows.length > 0 && <TrendingPanel t={trending} />}
           {assets.length > 0 && <MoaCrowding assets={assets} />}
-          {kols.length > 0 && <KolPanel kols={kols} />}
+          {kols.length > 0 && <KolPanel kols={kols} onOpen={onOpenInvestigator} />}
           <CrossAssetCompare indication={indication} suggestions={assets.slice(0, 6).map((a) => a.asset)} />
           <AssetTable assets={assets} onForecast={onForecast} onGraph={onGraph} />
         </div>
@@ -387,7 +409,7 @@ function TrendingPanel({ t }: { t: Trending }) {
 }
 
 // ── KOL / investigator intelligence (F87) ─────────────────────────────────────
-function KolPanel({ kols }: { kols: Investigator[] }) {
+function KolPanel({ kols, onOpen }: { kols: Investigator[]; onOpen?: (name: string) => void }) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
       <h3 className="text-sm font-bold text-slate-700 mb-1 flex items-center gap-1.5">
@@ -407,7 +429,16 @@ function KolPanel({ kols }: { kols: Investigator[] }) {
           <tbody>
             {kols.slice(0, 12).map((k) => (
               <tr key={k.name} className="border-t border-slate-100">
-                <td className="py-1 pr-3 font-semibold text-slate-700">{k.name}</td>
+                <td className="py-1 pr-3">
+                  {onOpen ? (
+                    <button onClick={() => onOpen(k.name)} title={`Open ${k.name}`} data-testid="kol-open"
+                      className="font-semibold text-slate-700 hover:text-brand hover:underline text-left">
+                      {k.name}
+                    </button>
+                  ) : (
+                    <span className="font-semibold text-slate-700">{k.name}</span>
+                  )}
+                </td>
                 <td className="py-1 pr-3 text-center text-brand font-bold">{k.trial_count}</td>
                 <td className="py-1 pr-3 text-slate-600 text-[13px]">{k.affiliations[0] || '—'}</td>
                 <td className="py-1 text-slate-500 text-[12px]">{k.indications.join(', ')}</td>

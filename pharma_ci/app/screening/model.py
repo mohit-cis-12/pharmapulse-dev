@@ -3,8 +3,9 @@
 One engine powers every screener: a screener is just a filter schema plus the
 row columns it returns. Predicates are validated against the schema (so a
 request can never touch an arbitrary column) and compiled to parameterized
-SQLAlchemy expressions in ``compile.py``. The first registered entity is
-``trial`` over ``landscape_trials`` (P019-S001).
+SQLAlchemy expressions in ``compile.py``. Registered entities: ``trial`` over
+``landscape_trials`` (P019-S001) and ``investigator`` over the materialized
+``investigator_profiles`` projection (P020-S001, slice 3.4).
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from app.models.intelligence import LandscapeTrial
+from app.models.intelligence import InvestigatorProfile, LandscapeTrial
 
 
 class Predicate(BaseModel):
@@ -58,7 +59,9 @@ class FieldSpec:
     ``column`` is a SQLAlchemy ORM attribute, or a zero-arg callable returning
     one (for lazily-resolved/derived columns). ``values is None`` on an enum
     means the vocab is dynamic and resolved at request time (e.g. indication
-    from the therapy-area registry).
+    from the therapy-area registry). ``array`` marks a Postgres ARRAY column:
+    the compiler switches eq/in to membership semantics (``= ANY`` / ``&&``
+    overlap) instead of scalar comparison.
     """
 
     name: str
@@ -69,6 +72,7 @@ class FieldSpec:
     values: list[str] | None = None
     sortable: bool = False
     facetable: bool = False
+    array: bool = False
     default_visible: bool = True
 
     def col(self) -> Any:
@@ -111,11 +115,34 @@ TRIAL_SCHEMA: dict[str, FieldSpec] = {
     "title": FieldSpec("title", "Title", "string", ["contains"], _T.title),
 }
 
+_I = InvestigatorProfile
+
+# The investigator/KOL filter schema (P020-S001) over the investigator_profiles
+# projection (one row per person — see app/investigator_profiles.py).
+# `max_phase` mirrors the trial screener's `phase`: ordinal over max_phase_rank
+# so gte/lte work. `indication` is membership in the profile's indications
+# ARRAY (any trial in that indication); vocab is dynamic (therapy-area registry).
+INVESTIGATOR_SCHEMA: dict[str, FieldSpec] = {
+    "name": FieldSpec("name", "Name", "string", ["contains", "eq"], _I.display_name),
+    "affiliation": FieldSpec("affiliation", "Affiliation", "string", ["contains"], _I.affiliation),
+    "trial_count": FieldSpec("trial_count", "Trials", "number", ["gte", "lte"], _I.trial_count, sortable=True),
+    "max_phase": FieldSpec("max_phase", "Max phase", "ordinal", ["eq", "gte", "lte"], _I.max_phase_rank, sortable=True, facetable=True),
+    "indication": FieldSpec("indication", "Indication", "enum", ["eq", "in"], _I.indications, array=True),
+    "centrality": FieldSpec("centrality", "Centrality", "number", ["gte"], _I.centrality, sortable=True),
+    "last_trial_start": FieldSpec("last_trial_start", "Last trial start", "date", ["gte", "lte"], _I.last_trial_start, sortable=True),
+}
+
 # entity_type → filter schema. Adding a screener = adding an entry here.
-SCHEMAS: dict[str, dict[str, FieldSpec]] = {"trial": TRIAL_SCHEMA}
+SCHEMAS: dict[str, dict[str, FieldSpec]] = {
+    "trial": TRIAL_SCHEMA,
+    "investigator": INVESTIGATOR_SCHEMA,
+}
 
 # entity_type → ORM model the screen selects/counts over.
-ENTITY_MODELS: dict[str, type] = {"trial": LandscapeTrial}
+ENTITY_MODELS: dict[str, type] = {
+    "trial": LandscapeTrial,
+    "investigator": InvestigatorProfile,
+}
 
 # entity_type → ordered (output name, column) pairs serialized per row.
 ROW_FIELDS: dict[str, list[tuple[str, Any]]] = {
@@ -135,10 +162,22 @@ ROW_FIELDS: dict[str, list[tuple[str, Any]]] = {
         ("primary_completion_date", _T.primary_completion_date),
         ("url", _T.url),
     ],
+    "investigator": [
+        ("name", _I.display_name),
+        ("affiliation", _I.affiliation),
+        ("trial_count", _I.trial_count),
+        ("max_phase_rank", _I.max_phase_rank),
+        ("indications", _I.indications),
+        ("sponsors", _I.sponsors),
+        ("centrality", _I.centrality),
+        ("last_trial_start", _I.last_trial_start),
+    ],
 }
 
 # Default sort when the request doesn't specify one. Trials: next readouts
-# first (P019), with nct_id as a stable pagination tiebreaker.
+# first (P019), with nct_id as a stable pagination tiebreaker. Investigators:
+# most-involved KOLs first (P020), name_norm as the tiebreaker.
 DEFAULT_SORT: dict[str, list[Any]] = {
     "trial": [_T.primary_completion_date.asc().nullslast(), _T.nct_id.asc()],
+    "investigator": [_I.trial_count.desc().nullslast(), _I.name_norm.asc()],
 }

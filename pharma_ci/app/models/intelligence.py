@@ -28,7 +28,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.sql import func
 
@@ -114,6 +114,43 @@ class TrialInvestigator(Base):
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<TrialInvestigator {self.name!r} {self.nct_id}>"
+
+
+class InvestigatorProfile(Base):
+    """Materialized per-person KOL projection (slice 3.4 — P020-S001/P074-S001).
+
+    One row per distinct investigator ``name_norm``, rebuilt from
+    ``trial_investigators`` (+ a ``landscape_trials`` join for phase /
+    indication / sponsor / start) by
+    ``app.investigator_profiles.refresh_investigator_profiles`` — the screening
+    engine runs over single tables, so people need this aggregate to be
+    screenable. CT.gov-PI-only by product decision (no publications gate).
+
+    ``indications`` is a Postgres ARRAY (not JSONB) so the screener compiles
+    membership filters to ``= ANY(...)`` / ``&&`` overlap without JSON
+    operators; ``sponsors`` stays JSONB (display-only, never filtered).
+    ``centrality`` is degree centrality over the shared-trial co-investigator
+    graph (P074-S001 MVP): distinct co-investigators / (N - 1), 0..1.
+    """
+
+    __tablename__ = "investigator_profiles"
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name_norm = Column(String(255), nullable=False, unique=True, index=True)
+    display_name = Column(String(512), nullable=False)
+    affiliation = Column(String(512), nullable=True)  # most frequent affiliation
+    trial_count = Column(Integer, nullable=False, default=0, index=True)
+    max_phase_rank = Column(Integer, nullable=True, index=True)  # 1..4
+    indications = Column(ARRAY(String(32)), nullable=True)  # distinct, e.g. ["MASH"]
+    sponsors = Column(JSONB, nullable=True)  # distinct sponsor_norm, capped at 10
+    last_trial_start = Column(Date, nullable=True, index=True)
+    centrality = Column(Float, nullable=True, index=True)  # degree centrality, 0..1
+    updated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<InvestigatorProfile {self.display_name!r} trials={self.trial_count}>"
 
 
 class Catalyst(Base):

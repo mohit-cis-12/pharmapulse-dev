@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 MONITOR_LIMIT = 200
 
 # entity_type -> the row column that is the stable entity key.
-ENTITY_KEYS: dict[str, str] = {"trial": "nct_id"}
+ENTITY_KEYS: dict[str, str] = {"trial": "nct_id", "investigator": "name"}
 
 # Per-key fields diffed run-over-run (field_change events).
 TRACKED_FIELDS = ("status", "phase_rank", "primary_completion_date")

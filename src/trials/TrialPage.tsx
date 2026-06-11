@@ -57,7 +57,12 @@ function Card({ title, icon: Icon, children }: { title: string; icon: typeof Fil
   );
 }
 
-export function TrialPage({ nct, onBack }: { nct: string; onBack: () => void }) {
+export function TrialPage({ nct, onBack, onOpenInvestigator }: {
+  nct: string;
+  onBack: () => void;
+  /** Slice 3.4 (P020/P027): open the in-app investigator page for a PI name. */
+  onOpenInvestigator?: (name: string) => void;
+}) {
   const [data, setData] = useState<TrialPageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -226,7 +231,14 @@ export function TrialPage({ nct, onBack }: { nct: string; onBack: () => void }) 
             <ul className="space-y-2">
               {data.investigators.map((p, i) => (
                 <li key={`${p.name}-${i}`}>
-                  <span className="text-[13px] font-bold text-slate-700">{p.name}</span>
+                  {onOpenInvestigator ? (
+                    <button onClick={() => onOpenInvestigator(p.name)} title={`Open ${p.name}`} data-testid="trial-investigator-open"
+                      className="text-[13px] font-bold text-slate-700 hover:text-brand hover:underline text-left">
+                      {p.name}
+                    </button>
+                  ) : (
+                    <span className="text-[13px] font-bold text-slate-700">{p.name}</span>
+                  )}
                   {p.role && (
                     <span className="ml-1.5 text-[9px] uppercase font-bold text-slate-500 bg-slate-100 px-1 py-0.5 rounded align-middle">
                       {p.role.replaceAll('_', ' ')}

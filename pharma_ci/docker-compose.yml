@@ -64,6 +64,7 @@ services:
              python scripts/create_intelligence_tables.py &&
              python scripts/create_resolution_tables.py &&
              python scripts/create_monitor_tables.py &&
+             python scripts/create_investigator_profile_table.py &&
              python scripts/create_alert_rule_tables.py &&
              python scripts/seed_ontology.py &&
              python scripts/create_feed_tables.py &&

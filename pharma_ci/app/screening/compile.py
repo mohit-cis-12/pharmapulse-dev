@@ -43,6 +43,23 @@ def _coerce(spec: FieldSpec, value: Any) -> Any:
 
 def _predicate_expr(spec: FieldSpec, p: Predicate) -> Any:
     col = spec.col()
+    if spec.array:
+        # Postgres ARRAY membership (e.g. investigator.indications): scalar
+        # comparison would be array equality, so eq becomes `value = ANY(col)`
+        # and in becomes `col && ARRAY[values]` (overlap) — both parameterized.
+        if p.op == "exists":
+            return col.isnot(None)
+        if p.op == "eq":
+            return col.any(_coerce(spec, p.value))
+        if p.op == "in":
+            if not isinstance(p.value, (list, tuple)) or not p.value:
+                raise ScreenValidationError(
+                    f"op 'in' on field {spec.name!r} needs a non-empty list value"
+                )
+            return col.overlap([_coerce(spec, v) for v in p.value])
+        raise ScreenValidationError(
+            f"op {p.op!r} not supported on array field {spec.name!r}"
+        )
     if p.op == "exists":
         return col.isnot(None)
     if p.op == "in":

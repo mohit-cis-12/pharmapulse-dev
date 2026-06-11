@@ -464,4 +464,15 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
     except Exception as exc:  # noqa: BLE001 — impact column may not be provisioned yet
         logger.warning("catalyst impact pass failed (sync unaffected): %s", exc)
         db.rollback()
+    # Investigator/KOL projection refresh (slice 3.4): rebuild the per-person
+    # aggregate the KOL screener + investigator page read, over the freshly
+    # synced trials + investigators. Same best-effort contract — a missing
+    # projection table must never break the sync.
+    try:
+        from app.investigator_profiles import refresh_investigator_profiles
+
+        out["investigator_profiles"] = {"refreshed": refresh_investigator_profiles(db)}
+    except Exception as exc:  # noqa: BLE001 — projection table may not be provisioned yet
+        logger.warning("investigator profile refresh failed (sync unaffected): %s", exc)
+        db.rollback()
     return out
