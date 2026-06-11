@@ -141,9 +141,12 @@ export function landscapeInvestigators(indication: string): Promise<{ indication
 }
 
 // ── Catalysts (B2) ────────────────────────────────────────────────────────────
+export type CatalystStatus = 'scheduled' | 'occurred' | 'cancelled' | 'slipped';
+
 export interface Catalyst {
   id: string;
   event_date: string;
+  /** 'day' | 'month' | 'quarter' | 'half' | 'year' */
   date_precision: string;
   catalyst_type: string;
   title: string;
@@ -154,6 +157,19 @@ export interface Catalyst {
   url: string | null;
   source: string;
   confidence: number | null;
+  // P032/S001 calendar contract (parallel backend build — render defensively
+  // until the server ships them on every item).
+  window_start: string | null;
+  window_end: string | null;
+  status: CatalystStatus;
+  prev_event_date: string | null;
+}
+
+export interface CatalystListOpts {
+  status?: CatalystStatus;
+  /** Inclusive ISO date (YYYY-MM-DD) range bounds; older servers ignore them. */
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export function listCatalysts(
@@ -162,11 +178,15 @@ export function listCatalysts(
   daysAhead?: number,
   limit = 300,
   upcoming = true,
+  opts: CatalystListOpts = {},
 ): Promise<Catalyst[]> {
   const p = new URLSearchParams({ upcoming: String(upcoming), limit: String(limit) });
   if (indication && indication !== 'ALL') p.set('indication', indication);
   if (catalystType && catalystType !== 'all') p.set('catalyst_type', catalystType);
   if (daysAhead) p.set('days_ahead', String(daysAhead));
+  if (opts.status) p.set('status', opts.status);
+  if (opts.dateFrom) p.set('from', opts.dateFrom);
+  if (opts.dateTo) p.set('to', opts.dateTo);
   return req<Catalyst[]>(`/catalysts?${p.toString()}`);
 }
 

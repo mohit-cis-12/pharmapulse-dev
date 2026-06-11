@@ -14,7 +14,8 @@
 ## Phase 1 — Trial terminal MVP
 - ✅ 1.1 Shared screening engine + trial screener (P017-S001, P019-S001) — app/screening/{model,compile,run}.py + POST /screen + GET /screen/schema/{entity} + src/screening/ generic <Screener> + trial config + Trials tab in Intelligence. rollback bugfix in resolve_indication_queries. tests/trial-screener-test.mjs ALL GREEN (21 checks) 2026-06-11.
 - ✅ 1.2 Trial function page + change-diff widget (P026-S001/S016) — GET /trials/{nct} composition (status_history, investigators, latest_version snapshot, changes_summary) + src/trials/{TrialPage,TrialChangeDiffWidget}.tsx + screener row-click wiring. tests/trial-page-test.mjs ALL GREEN (20 checks) 2026-06-11.
-- ⬜ 1.3 Catalyst calendar + readout window model (P032/P033) — catalysts date_precision/window/slipped lifecycle + catalyst_sources + <CatalystCalendar> + tests/catalyst-calendar-test.mjs.
+- ✅ 1.3 Catalyst calendar + readout window model (P032/P033-S010) — window_start/end + status(scheduled|occurred|cancelled|slipped) + prev_event_date on catalysts; precision/confidence from CT.gov ACTUAL/ESTIMATED flag; 14-day slip detection in sync; <CatalystCalendar> Month+Agenda views (windows lane for imprecise dates); migration script in init chain. tests/catalyst-calendar-test.mjs ALL GREEN (15 checks incl. live slip simulation) 2026-06-11.
+  NOTE for Phase 5: tests/catalyst-past-test.mjs + tests/catalysts-ui-test.mjs target the REPLACED old catalysts list (Upcoming/Past toggle testid=catalyst-when, "yours" badge) — rewrite them against the new calendar (and consider re-adding My-Assets highlighting + explicit Past fetch as features).
 - ⬜ 1.4 Indication-correctness fix (P056-S012) — content-based indication w/ source+confidence; A/B eval before cutover + tests/indication-content-test.mjs.
 
 ## Phase 2 — Source of truth

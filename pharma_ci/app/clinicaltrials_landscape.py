@@ -19,6 +19,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.catalyst_windows import derive_window, lifecycle_status, precision_from_ctgov
 from app.models.intelligence import (
     Catalyst,
     LandscapeTrial,
@@ -147,7 +148,11 @@ def _parse_study(study: dict, indication: str) -> dict | None:
     raw_asset = _lead_asset(arms.get("interventions") or [])
     asset, asset_norm = _clean_asset(raw_asset) if raw_asset else (None, None)
     sponsor = (sponsor_mod.get("leadSponsor") or {}).get("name")
-    pcd, _ = _parse_partial_date(status_mod.get("primaryCompletionDateStruct"))
+    # Keep the raw primary-completion struct: its date string carries the true
+    # precision ('2026-03' vs '2026-03-15') and its type flag (ACTUAL/ESTIMATED)
+    # drives catalyst confidence (S010 P033).
+    pcd_struct = status_mod.get("primaryCompletionDateStruct") or {}
+    pcd, _ = _parse_partial_date(pcd_struct)
     cd, _ = _parse_partial_date(status_mod.get("completionDateStruct"))
     sd, _ = _parse_partial_date(status_mod.get("startDateStruct"))
     enroll = (design.get("enrollmentInfo") or {}).get("count")
@@ -171,6 +176,7 @@ def _parse_study(study: dict, indication: str) -> dict | None:
         "locations_count": len(locations) if locations else None,
         "url": f"https://clinicaltrials.gov/study/{nct}",
         "_investigators": officials,  # popped before the LandscapeTrial upsert
+        "_pcd_struct": pcd_struct,  # popped before the LandscapeTrial upsert
     }
 
 
@@ -238,17 +244,26 @@ def _upsert_trial(db: Session, row: dict) -> LandscapeTrial:
     return existing
 
 
-def _readout_catalyst_from_trial(row: dict) -> dict | None:
-    """A future primary-completion date becomes a 'trial_readout' catalyst."""
+def _readout_catalyst_from_trial(row: dict, pcd_struct: dict | None = None) -> dict | None:
+    """A future primary-completion date becomes a 'trial_readout' catalyst.
+
+    Precision comes from the CT.gov date string ('2026-03' → month), confidence
+    from its ACTUAL/ESTIMATED type flag, and the readout window from the
+    precision — so a month-precise estimate renders as a band, not a fake day.
+    """
     pcd = row.get("primary_completion_date")
     if not pcd or pcd < date.today():
         return None
+    precision, confidence = precision_from_ctgov(
+        (pcd_struct or {}).get("date") or "", (pcd_struct or {}).get("type")
+    )
+    window_start, window_end = derive_window(pcd, precision)
     asset = row.get("asset") or "investigational agent"
     sponsor = row.get("sponsor_raw") or "Unknown sponsor"
     phase = row.get("phase") or ""
     return {
         "event_date": pcd,
-        "date_precision": "month",
+        "date_precision": precision,
         "catalyst_type": "trial_readout",
         "title": f"{asset} {phase} primary completion — {sponsor}".strip(),
         "company": sponsor,
@@ -257,21 +272,45 @@ def _readout_catalyst_from_trial(row: dict) -> dict | None:
         "nct_id": row.get("nct_id"),
         "url": row.get("url"),
         "source": "ct_gov",
-        "confidence": 0.9,
+        "confidence": confidence,
+        "window_start": window_start,
+        "window_end": window_end,
         "dedup_key": f"ctgov:{row['nct_id']}:pcd",
     }
 
 
+# A primary-completion date pushed at least this many days later counts as a
+# slip (S011 P033 lifecycle); smaller wobbles are normal CT.gov record noise.
+_SLIP_DAYS = 14
+
+
 def _upsert_catalyst(db: Session, row: dict) -> None:
+    today = date.today()
     existing = db.execute(
         select(Catalyst).where(Catalyst.dedup_key == row["dedup_key"])
     ).scalar_one_or_none()
     if existing is None:
-        db.add(Catalyst(**row))
-    else:
-        for k, v in row.items():
-            if k != "dedup_key":
-                setattr(existing, k, v)
+        cat = Catalyst(**row)
+        cat.status = lifecycle_status(today, row.get("window_end") or row["event_date"], "scheduled")
+        db.add(cat)
+        return
+    # Slip detection BEFORE the field copy: compare the stored date with the
+    # newly synced one. Pushed >= 14 days later → 'slipped' + keep the old date;
+    # pulled >= 14 days earlier → record the old date but keep the status.
+    old_date, new_date = existing.event_date, row["event_date"]
+    if old_date and new_date:
+        delta_days = (new_date - old_date).days
+        if delta_days >= _SLIP_DAYS:
+            existing.status = "slipped"
+            existing.prev_event_date = old_date
+        elif delta_days <= -_SLIP_DAYS:
+            existing.prev_event_date = old_date
+    for k, v in row.items():
+        if k != "dedup_key":
+            setattr(existing, k, v)
+    existing.status = lifecycle_status(
+        today, existing.window_end or existing.event_date, existing.status or "scheduled"
+    )
 
 
 def _store_investigators(db: Session, nct_id: str, indication: str, officials: list[dict]) -> None:
@@ -302,6 +341,7 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
     cat_count = 0
     for row in rows:
         officials = row.pop("_investigators", [])
+        pcd_struct = row.pop("_pcd_struct", None)
         _upsert_trial(db, row)
         try:
             # Savepoint so a missing investigators table can't poison the txn.
@@ -309,7 +349,7 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
                 _store_investigators(db, row["nct_id"], row["indication"], officials)
         except Exception:  # noqa: BLE001 - investigators table may not exist yet
             pass
-        cat = _readout_catalyst_from_trial(row)
+        cat = _readout_catalyst_from_trial(row, pcd_struct)
         if cat:
             _upsert_catalyst(db, cat)
             cat_count += 1

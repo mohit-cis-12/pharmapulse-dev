@@ -37,6 +37,12 @@ class CatalystItem(BaseModel):
     url: str | None
     source: str
     confidence: float | None
+    # Readout window + lifecycle (S010/S011 P033) — a month/quarter-precise
+    # catalyst renders as a band, and slips carry the previous date.
+    window_start: date | None
+    window_end: date | None
+    status: str  # scheduled | occurred | cancelled | slipped
+    prev_event_date: date | None
 
 
 def _query(
@@ -47,6 +53,9 @@ def _query(
     upcoming: bool,
     days_ahead: int | None,
     limit: int,
+    status: str | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
 ) -> list[Catalyst]:
     conds = []
     if upcoming:
@@ -57,6 +66,12 @@ def _query(
         conds.append(Catalyst.indication == indication.upper())
     if catalyst_type and catalyst_type != "all":
         conds.append(Catalyst.catalyst_type == catalyst_type)
+    if status:
+        conds.append(Catalyst.status == status)
+    if from_date:
+        conds.append(Catalyst.event_date >= from_date)
+    if to_date:
+        conds.append(Catalyst.event_date <= to_date)
     stmt = (
         select(Catalyst)
         .where(*conds)
@@ -73,6 +88,9 @@ def list_catalysts(
     upcoming: bool = Query(default=True),
     days_ahead: int | None = Query(default=None, ge=1, le=1095),
     limit: int = Query(default=300, ge=1, le=1000),
+    status: str | None = Query(default=None, description="scheduled | occurred | cancelled | slipped"),
+    from_: date | None = Query(default=None, alias="from", description="event_date >= this date"),
+    to: date | None = Query(default=None, description="event_date <= this date"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
 ) -> list[CatalystItem]:
@@ -83,6 +101,9 @@ def list_catalysts(
         upcoming=upcoming,
         days_ahead=days_ahead,
         limit=limit,
+        status=status,
+        from_date=from_,
+        to_date=to,
     )
     return [
         CatalystItem(
@@ -98,6 +119,10 @@ def list_catalysts(
             url=c.url,
             source=c.source,
             confidence=c.confidence,
+            window_start=c.window_start,
+            window_end=c.window_end,
+            status=c.status or "scheduled",
+            prev_event_date=c.prev_event_date,
         )
         for c in rows
     ]

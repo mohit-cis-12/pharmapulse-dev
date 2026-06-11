@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.catalyst_windows import derive_window
 from app.entities import load_alias_map, normalize
 from app.llm import classify_json
 from app.models.article import Article
@@ -150,9 +151,12 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
             if company:
                 company = normalize(company, AliasEntityType.company, alias_map)
             asset = str(ev.get("asset") or "").strip() or None
+            window_start, window_end = derive_window(event_date, precision)
             cat = {
                 "event_date": event_date,
                 "date_precision": precision,
+                "window_start": window_start,
+                "window_end": window_end,
                 "catalyst_type": ctype,
                 "title": title,
                 "company": (company or "")[:512] or None,

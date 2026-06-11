@@ -124,8 +124,16 @@ class Catalyst(Base):
 
     id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     event_date = Column(Date, nullable=False, index=True)
-    # How precise event_date is: "day" | "month" | "quarter" | "year".
+    # How precise event_date is: "day" | "month" | "quarter" | "half" | "year".
     date_precision = Column(String(16), nullable=False, default="month")
+    # The honest readout window event_date falls in, derived from date_precision
+    # (S010 P033 — a "Q3 2026" catalyst is a band, never a fake point).
+    window_start = Column(Date, nullable=True)
+    window_end = Column(Date, nullable=True)
+    # Lifecycle: scheduled | occurred | cancelled | slipped (S010/S011 P033).
+    status = Column(String(16), nullable=False, default="scheduled", index=True)
+    # The previously stored event_date when the date moved >= 14 days (slip tracking).
+    prev_event_date = Column(Date, nullable=True)
     # trial_readout | pdufa | conference | data_presentation | earnings | other
     catalyst_type = Column(String(48), nullable=False, index=True)
     title = Column(Text, nullable=False)
