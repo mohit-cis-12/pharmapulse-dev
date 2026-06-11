@@ -144,6 +144,22 @@ def run_resolve(
     return {"ok": True, **resolve_pending(db)}
 
 
+@router.post("/resolve-outcomes")
+def run_resolve_outcomes(
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Status-history-grounded outcome resolution (admin; also weekly from beat).
+
+    Labels pending ledger rows by joining ``trial_status_history`` / the live
+    landscape status strictly AFTER each prediction's date — advanced (1) vs
+    terminated/withdrawn/suspended (0) — and scores their Brier.
+    """
+    from app.forecast.resolve import resolve_outcomes
+
+    return {"ok": True, **resolve_outcomes(db)}
+
+
 @router.post("/predictions/{prediction_id}/resolve")
 def resolve_one(
     prediction_id: str,

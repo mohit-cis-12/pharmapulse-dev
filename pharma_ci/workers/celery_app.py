@@ -185,6 +185,14 @@ celery_app.conf.beat_schedule = {
         "task": "workers.intelligence_tasks.position_watch",
         "schedule": crontab(minute=10, hour=6),
     },
+    # Forecast-ledger outcome resolution (P051-S001): weekly, Mondays 06:40 UTC
+    # (quiet window) — after that morning's landscape sync (04:40) and trial-
+    # change pull (05:40) so predictions are graded against the freshest
+    # statuses. Weekly is plenty: phase advances/terminations move slowly.
+    "forecast-resolve-weekly": {
+        "task": "workers.intelligence_tasks.resolve_forecast_outcomes",
+        "schedule": crontab(minute=40, hour=6, day_of_week=1),
+    },
 }
 
 

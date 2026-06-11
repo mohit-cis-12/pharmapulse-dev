@@ -110,3 +110,49 @@ export function detectChangesNow(nct: string, indication?: string | null): Promi
   const q = p.toString();
   return req(`/trials/${encodeURIComponent(nct)}/detect-changes${q ? `?${q}` : ''}`, { method: 'POST' });
 }
+
+// ── PoS forecast (P045 S002) — GET /trials/{nct}/forecast ────────────────────
+// The output is always probability + reference class + uncertainty — never a
+// bare point estimate.
+export interface ForecastReferenceClass {
+  label: string;
+  n: number;
+  advanced: number;
+  /** Base rate of advancement in the class, 0–1. */
+  rate: number;
+  ci_low: number;
+  ci_high: number;
+  /** 0 = exact class; >0 = levels backed off to find enough comparable trials. */
+  backoff_level: number;
+}
+
+export interface ForecastFeatureAttribution {
+  feature: string;
+  value: number | string | null;
+  weight: number;
+  /** Signed contribution to the forecast (positive pushes probability up). */
+  contribution: number;
+}
+
+export interface ForecastTrackRecord {
+  brier: number;
+  n_resolved: number;
+  last_resolved_at: string | null;
+}
+
+export interface TrialForecast {
+  /** 0–1. */
+  probability: number;
+  uncertainty: { low: number; high: number };
+  reference_class: ForecastReferenceClass;
+  feature_attributions: ForecastFeatureAttribution[];
+  model_version: string;
+  track_record: ForecastTrackRecord | null;
+  /** 'reference_class_fallback' on cold start (no trained model yet). */
+  method?: string;
+}
+
+/** 404 when the trial is unknown to the forecaster. */
+export function getTrialForecast(nct: string): Promise<TrialForecast> {
+  return req<TrialForecast>(`/trials/${encodeURIComponent(nct)}/forecast`);
+}

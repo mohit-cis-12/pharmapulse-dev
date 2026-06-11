@@ -71,6 +71,24 @@ def position_watch(lead_days: int = 120) -> dict:
     return result
 
 
+@celery_app.task(name="workers.intelligence_tasks.resolve_forecast_outcomes")
+def resolve_forecast_outcomes() -> dict:
+    """Weekly outcome resolution for the forecast ledger (P051-S001).
+
+    Labels pending predictions whose subject has since advanced a phase or
+    flipped terminal (joining trial_status_history / landscape status AFTER the
+    prediction date) and scores their Brier — the track record stays honest
+    without anyone clicking resolve.
+    """
+    from app.database import SessionLocal
+    from app.forecast.resolve import resolve_outcomes
+
+    with SessionLocal() as db:
+        result = resolve_outcomes(db)
+    logger.info("resolve_forecast_outcomes done: %s", result)
+    return result
+
+
 @celery_app.task(name="workers.intelligence_tasks.detect_trial_changes")
 def detect_trial_changes(limit: int = 80) -> dict:
     """Pull CT.gov record history for tracked trials and persist graded changes.

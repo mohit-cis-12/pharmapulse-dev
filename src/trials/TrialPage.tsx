@@ -1,12 +1,14 @@
 // Trial function page (P026 S001) — one trial, point-in-time correct: header
-// (NCT/phase/status/sponsor), status timeline, the change-diff widget (S016),
-// latest-version outcomes/eligibility and sites/investigators.
+// (NCT/phase/status/sponsor), status timeline, the PoS forecast card (P045 S002),
+// the change-diff widget (S016), latest-version outcomes/eligibility and
+// sites/investigators.
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowLeft, CalendarDays, ExternalLink, FileText, History, Loader2, MapPin, Users,
 } from 'lucide-react';
 import { getTrialPage, type TrialPageData } from './api';
 import { TrialChangeDiffWidget } from './TrialChangeDiffWidget';
+import { TrialForecastCard } from './TrialForecastCard';
 
 // "ACTIVE_NOT_RECRUITING" → "Active not recruiting"
 function prettyStatus(v: string): string {
@@ -178,10 +180,13 @@ export function TrialPage({ nct, onBack }: { nct: string; onBack: () => void }) 
           )}
         </Card>
 
-        {/* (b) Trial changes — the S016 diff widget (renders its own card) */}
+        {/* (b) Probability of success — the P045 S002 PoS forecast (renders its own card) */}
+        <TrialForecastCard nct={t.nct_id} />
+
+        {/* (c) Trial changes — the S016 diff widget (renders its own card) */}
         <TrialChangeDiffWidget nct={t.nct_id} indication={t.indication} />
 
-        {/* (c) Outcomes & eligibility */}
+        {/* (d) Outcomes & eligibility */}
         <Card title="Outcomes & eligibility" icon={FileText}>
           {!lv ? (
             <p className="text-sm text-slate-400">Not captured yet</p>
@@ -208,7 +213,7 @@ export function TrialPage({ nct, onBack }: { nct: string; onBack: () => void }) 
           )}
         </Card>
 
-        {/* (d) Sites & investigators */}
+        {/* (e) Sites & investigators */}
         <Card title="Sites & investigators" icon={Users}>
           <p className="text-xs text-slate-500 mb-3 inline-flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5 text-slate-400" />

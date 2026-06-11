@@ -5,10 +5,16 @@
     ``trial_versions`` snapshot (outcomes/eligibility/sites) and a summary of
     the trial's change history. Complements GET /trials/{nct}/changes (the
     full diff timeline lives in trial_changes.py).
+  * GET /trials/{nct}/forecast — the explainable PoS payload for one trial
+    (P045-S002): probability + uncertainty band + the reference class it is
+    anchored on + per-feature attributions + the model's track record. Never a
+    bare point estimate.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -173,3 +179,90 @@ def trial_page(
             last_change_date=max(change_dates).isoformat() if change_dates else None,
         ),
     )
+
+
+@router.get("/trials/{nct}/forecast")
+def trial_forecast(
+    nct: str,
+    as_of: date | None = Query(
+        default=None,
+        description="Point-in-time serving (backtest/replay): only data stamped "
+                    "on/before this date contributes — leakage-guarded.",
+    ),
+    db: Session = Depends(get_db),
+    _user: User = Depends(get_current_user),
+) -> dict:
+    """Explainable PoS for one trial (P045-S002) — never a bare point estimate.
+
+    When the trained outcome model can score the trial, the headline is the
+    model probability with per-feature logit attributions (coef × standardized
+    value, sorted by |contribution|) and an uncertainty band that widens with
+    the reference class's Wilson-CI width (thin cohort ⇒ wide band) plus
+    model-vs-base-rate disagreement and any measured calibration gap. On cold
+    start (no trained model yet) it falls back to the matched reference-class
+    base rate (``method='reference_class_fallback'``, uncertainty = the Wilson
+    CI itself). Always anchored: the matched reference class, model version and
+    the ledger's track record ride along. 404 for unknown trials.
+    """
+    from app.forecast.bands import confidence_band
+    from app.forecast.model import (
+        LeakageError, active_backend, assemble_subject, get_outcome_model,
+    )
+    from app.forecast.priors import reference_class as literature_anchor
+    from app.forecast.refclass import match
+    from app.forecast.track_record import track_record_summary
+
+    nct = nct.upper()
+    trial = db.execute(
+        select(LandscapeTrial).where(LandscapeTrial.nct_id == nct)
+    ).scalars().first()
+    if trial is None:
+        raise HTTPException(status_code=404, detail=f"Unknown trial: {nct}")
+
+    try:
+        subject = assemble_subject(db, trial, as_of=as_of)
+    except LeakageError as exc:  # the trial wasn't knowable on as_of — say so
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    ref = match(db, {"moa_class": trial.moa_class, "indication": trial.indication,
+                     "phase_rank": subject.get("phase_rank")})
+    track = track_record_summary(db)
+
+    # cold-start floor: an empty cohort still yields a usable (very wide) anchor
+    if not ref["n"]:
+        anchor = literature_anchor(
+            db, phase_rank=subject.get("phase_rank") or 1,
+            indication=trial.indication, moa=trial.moa_class,
+        )["adjusted_estimate"]["p"]
+        wide = confidence_band(anchor, n_eff=0)
+        ref.update(rate=anchor, ci_low=wide["lo"], ci_high=wide["hi"],
+                   label=ref["label"] + " — literature prior (no resolved comparables)")
+
+    model = get_outcome_model(db)
+    p_model = model.predict_proba(subject) if model.is_trained else None
+    if p_model is not None:
+        attr_fn = getattr(model, "attributions", None)  # torch backend has none
+        attributions = attr_fn(subject) if attr_fn else []
+        band = confidence_band(
+            p_model, base_p=ref["rate"], model_p=p_model, n_eff=ref["n"],
+            calib_gap=(track or {}).get("calibration_gap"),
+        )
+        probability, low, high = p_model, band["lo"], band["hi"]
+        method = "model"
+        model_version = f"{active_backend(db)}-n{(model.meta or {}).get('n_train') or 0}"
+    else:
+        probability, low, high = ref["rate"], ref["ci_low"], ref["ci_high"]
+        attributions = []
+        method = "reference_class_fallback"
+        model_version = "reference-class-v1"
+
+    return {
+        "probability": round(float(probability), 4),
+        "uncertainty": {"low": low, "high": high},
+        "reference_class": ref,
+        "feature_attributions": attributions,
+        "model_version": model_version,
+        "track_record": track,
+        "method": method,
+        "as_of": as_of.isoformat() if as_of else None,
+    }
