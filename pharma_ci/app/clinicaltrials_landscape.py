@@ -440,11 +440,18 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
         except Exception as exc:  # noqa: BLE001
             logger.warning("landscape sync failed for %s: %s", ind, exc)
             out[ind] = {"error": str(exc)}
-    # Canonical-entity resolution pass (slice 2.1). Best-effort by design: a
-    # missing resolution table or a resolver bug must never break the sync.
+    # Canonical-entity resolution pass (slice 2.1), then the trial→entity
+    # knowledge-graph linking + competes_with inference (slice 2.2) over the
+    # freshly resolved names. Best-effort by design: a missing table or a
+    # resolver/graph bug must never break the sync.
     try:
         out["entity_resolution"] = _resolution_pass(db)
-    except Exception as exc:  # noqa: BLE001 — resolution may not be provisioned yet
-        logger.warning("entity-resolution pass failed (sync unaffected): %s", exc)
+        from app.trial_graph import build_trial_graph, infer_competes_with
+
+        graph_summary = build_trial_graph(db)
+        graph_summary["competes_with"] = infer_competes_with(db)
+        out["trial_graph"] = graph_summary
+    except Exception as exc:  # noqa: BLE001 — resolution/graph may not be provisioned yet
+        logger.warning("resolution/graph pass failed (sync unaffected): %s", exc)
         db.rollback()
     return out
