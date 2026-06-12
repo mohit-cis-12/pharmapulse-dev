@@ -4,22 +4,13 @@
 // network. Layout and loading/error idioms follow trials/TrialPage.tsx.
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, Building2, ExternalLink, Loader2, Microscope, Users } from 'lucide-react';
+import { StatusPill, TONE_PILL, phaseBadgeCls, trialStatusTone } from '../components/ui';
 import { getInvestigator, type InvestigatorPageData } from './api';
 
 // "ACTIVE_NOT_RECRUITING" → "Active not recruiting"
 function prettyStatus(v: string): string {
   const s = v.replaceAll('_', ' ');
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-}
-
-// Same color rules as the trial screener config (screening/configs/trial.tsx):
-// halted = rose (the competitive tell), recruiting = emerald, completed = slate.
-function statusPillCls(status: string): string {
-  const s = status.toUpperCase();
-  return s === 'TERMINATED' || s === 'SUSPENDED' || s === 'WITHDRAWN' ? 'bg-rose-100 text-rose-700'
-    : s === 'RECRUITING' || s === 'ENROLLING_BY_INVITATION' ? 'bg-emerald-100 text-emerald-700'
-    : s === 'COMPLETED' ? 'bg-slate-100 text-slate-600'
-    : 'bg-amber-100 text-amber-700';
 }
 
 // "PHASE2" → "Phase 2"; the rank digit drives the dark late-stage badge.
@@ -36,10 +27,8 @@ function phaseRankOf(phase: string | null): number {
 function phaseBadge(phase: string | null) {
   const label = phaseLabel(phase);
   if (!label) return <span className="text-slate-300">—</span>;
-  const late = phaseRankOf(phase) >= 3;
   return (
-    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${
-      late ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+    <span className={`text-meta font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${phaseBadgeCls(phaseRankOf(phase))}`}>
       {label}
     </span>
   );
@@ -101,7 +90,6 @@ export function InvestigatorPage({ name, onBack }: { name: string; onBack: () =>
   }
 
   const p = data.profile;
-  const lateMax = Number(p.max_phase_rank ?? 0) >= 3;
 
   return (
     <div data-testid="investigator-page">
@@ -117,23 +105,22 @@ export function InvestigatorPage({ name, onBack }: { name: string; onBack: () =>
         )}
 
         <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
-          <span className="text-[11px] font-semibold bg-brand-50/60 border border-brand-100 text-brand rounded px-1.5 py-0.5 whitespace-nowrap">
+          <span className="text-meta font-semibold bg-brand-50/60 border border-brand-100 text-brand rounded px-1.5 py-0.5 whitespace-nowrap">
             {p.trial_count.toLocaleString()} trial{p.trial_count === 1 ? '' : 's'}
           </span>
           {Number(p.max_phase_rank ?? 0) >= 1 && (
-            <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${
-              lateMax ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+            <span className={`text-meta font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${phaseBadgeCls(Number(p.max_phase_rank ?? 0))}`}>
               Phase {p.max_phase_rank} max
             </span>
           )}
           {p.centrality != null && Number.isFinite(Number(p.centrality)) && (
-            <span className="text-[11px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5 whitespace-nowrap"
+            <span className={`text-meta rounded px-1.5 py-0.5 whitespace-nowrap ${TONE_PILL.neutral}`}
               title="Co-investigator network centrality">
               centrality <span className="font-mono font-semibold">{Number(p.centrality).toFixed(2)}</span>
             </span>
           )}
           {p.indications.slice(0, 5).map((ind) => (
-            <span key={ind} className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5 whitespace-nowrap">{ind}</span>
+            <span key={ind} className={`text-micro rounded px-1.5 py-0.5 whitespace-nowrap ${TONE_PILL.neutral}`}>{ind}</span>
           ))}
         </div>
       </div>
@@ -147,7 +134,7 @@ export function InvestigatorPage({ name, onBack }: { name: string; onBack: () =>
             <div className="overflow-x-auto">
               <table className="w-full text-sm" data-testid="investigator-trials">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                  <tr className="text-meta uppercase tracking-wider text-slate-400 font-bold">
                     <th className="text-left py-1.5 pr-3">NCT ID</th>
                     <th className="text-left py-1.5 pr-3 min-w-[200px]">Title</th>
                     <th className="text-left py-1.5 pr-3">Phase</th>
@@ -167,23 +154,21 @@ export function InvestigatorPage({ name, onBack }: { name: string; onBack: () =>
                       </td>
                       <td className="py-2 pr-3 align-top">
                         {t.title
-                          ? <p className="line-clamp-2 text-[13px] text-slate-700 leading-snug" title={t.title}>{t.title}</p>
+                          ? <p className="line-clamp-2 text-body text-slate-700 leading-snug" title={t.title}>{t.title}</p>
                           : <span className="text-slate-300">—</span>}
                       </td>
                       <td className="py-2 pr-3 align-top">{phaseBadge(t.phase)}</td>
                       <td className="py-2 pr-3 align-top">
                         {t.status ? (
-                          <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${statusPillCls(t.status)}`}>
-                            {prettyStatus(t.status)}
-                          </span>
+                          <StatusPill tone={trialStatusTone(t.status)} label={prettyStatus(t.status)} className="whitespace-nowrap" />
                         ) : <span className="text-slate-300">—</span>}
                       </td>
                       <td className="py-2 pr-3 align-top">
                         {t.indication
-                          ? <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5 whitespace-nowrap">{t.indication}</span>
+                          ? <span className={`text-micro rounded px-1.5 py-0.5 whitespace-nowrap ${TONE_PILL.neutral}`}>{t.indication}</span>
                           : <span className="text-slate-300">—</span>}
                       </td>
-                      <td className="py-2 align-top text-[13px] text-slate-600 whitespace-nowrap">{fmtDate(t.start_date)}</td>
+                      <td className="py-2 align-top text-body text-slate-600 whitespace-nowrap">{fmtDate(t.start_date)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -200,8 +185,8 @@ export function InvestigatorPage({ name, onBack }: { name: string; onBack: () =>
             <ul className="space-y-1.5" data-testid="investigator-coinvestigators">
               {data.co_investigators.map((c) => (
                 <li key={c.name} className="flex items-center justify-between gap-2 bg-slate-50 rounded-lg px-3 py-1.5">
-                  <span className="text-[13px] font-semibold text-slate-700 truncate" title={c.name}>{c.name}</span>
-                  <span className="text-[11px] text-slate-400 whitespace-nowrap shrink-0">
+                  <span className="text-body font-semibold text-slate-700 truncate" title={c.name}>{c.name}</span>
+                  <span className="text-meta text-slate-400 whitespace-nowrap shrink-0">
                     {c.shared_trials} shared trial{c.shared_trials === 1 ? '' : 's'}
                   </span>
                 </li>

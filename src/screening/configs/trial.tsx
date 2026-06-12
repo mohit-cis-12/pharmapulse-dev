@@ -3,6 +3,7 @@
 // phase_rank, status, enrollment, locations_count, start_date,
 // primary_completion_date, url.
 import { ExternalLink } from 'lucide-react';
+import { StatusPill, TONE_PILL, phaseBadgeCls, trialStatusTone } from '../../components/ui';
 import type { ScreenRow, SortSpec } from '../api';
 import type { ColumnConfig } from '../Screener';
 
@@ -30,7 +31,7 @@ function nctCell(row: ScreenRow) {
 
 function titleCell(row: ScreenRow) {
   if (!row.title) return dash;
-  return <p className="line-clamp-2 text-[13px] text-slate-700 leading-snug" title={String(row.title)}>{row.title}</p>;
+  return <p className="line-clamp-2 text-body text-slate-700 leading-snug" title={String(row.title)}>{row.title}</p>;
 }
 
 function phaseLabel(row: ScreenRow): string {
@@ -43,34 +44,30 @@ function phaseLabel(row: ScreenRow): string {
 function phaseCell(row: ScreenRow) {
   const label = phaseLabel(row);
   if (!label) return dash;
-  const late = Number(row.phase_rank ?? 0) >= 3; // late-stage = the dark badge
+  // Late-stage (rank >= 3) = the dark badge, via the shared phase accessor.
   return (
-    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${
-      late ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+    <span className={`text-meta font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${phaseBadgeCls(Number(row.phase_rank ?? 0))}`}>
       {label}
     </span>
   );
 }
 
-// Terminated/suspended/withdrawn = rose — the high-signal competitive tell.
+// Terminated/suspended/withdrawn = rose — the high-signal competitive tell
+// (color resolved through the shared trialStatusTone accessor).
 function statusCell(row: ScreenRow) {
   const s = String(row.status || '').toUpperCase();
   if (!s) return dash;
-  const cls = s === 'TERMINATED' || s === 'SUSPENDED' || s === 'WITHDRAWN' ? 'bg-rose-100 text-rose-700'
-    : s === 'RECRUITING' || s === 'ENROLLING_BY_INVITATION' ? 'bg-emerald-100 text-emerald-700'
-    : s === 'COMPLETED' ? 'bg-slate-100 text-slate-600'
-    : 'bg-amber-100 text-amber-700';
-  return <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${cls}`}>{prettyStatus(s)}</span>;
+  return <StatusPill tone={trialStatusTone(s)} label={prettyStatus(s)} className="whitespace-nowrap" />;
 }
 
 function sponsorCell(row: ScreenRow) {
   if (!row.sponsor) return dash;
-  return <span className="block text-[13px] text-slate-600 max-w-[180px] truncate" title={String(row.sponsor)}>{row.sponsor}</span>;
+  return <span className="block text-body text-slate-600 max-w-[180px] truncate" title={String(row.sponsor)}>{row.sponsor}</span>;
 }
 
 function enrollmentCell(row: ScreenRow) {
   if (row.enrollment == null) return dash;
-  return <span className="text-[13px] text-slate-700 tabular-nums">{Number(row.enrollment).toLocaleString()}</span>;
+  return <span className="text-body text-slate-700 tabular-nums">{Number(row.enrollment).toLocaleString()}</span>;
 }
 
 // Readout countdown: a primary completion within ~4 months on a live trial is
@@ -85,7 +82,7 @@ function completionCell(row: ScreenRow) {
   const terminal = TERMINAL_STATUSES.has(String(row.status || '').toUpperCase());
   const imminent = !terminal && days >= 0 && days <= 120;
   return (
-    <span className={`text-[13px] whitespace-nowrap ${imminent ? 'text-amber-600 font-semibold' : 'text-slate-600'}`}>
+    <span className={`text-body whitespace-nowrap ${imminent ? 'text-amber-600 font-semibold' : 'text-slate-600'}`}>
       {label}{imminent ? ` · in ${days}d` : ''}
     </span>
   );
@@ -93,7 +90,7 @@ function completionCell(row: ScreenRow) {
 
 function indicationCell(row: ScreenRow) {
   if (!row.indication) return dash;
-  return <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5 whitespace-nowrap">{row.indication}</span>;
+  return <span className={`text-micro rounded px-1.5 py-0.5 whitespace-nowrap ${TONE_PILL.neutral}`}>{row.indication}</span>;
 }
 
 export const TRIAL_COLUMNS: ColumnConfig[] = [

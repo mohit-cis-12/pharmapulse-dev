@@ -16,6 +16,10 @@ export interface BriefSignal {
   signal_type: string;
   score: number;
   url: string | null;
+  // D1 ranking metadata (optional: older payloads predate these fields).
+  industry?: boolean;
+  cluster_key?: string | null;
+  cluster_size?: number;
 }
 export interface BriefCatalyst {
   event_date: string;
@@ -32,6 +36,9 @@ export interface MorningBrief {
   new_articles: BriefArticle[];
   new_signals: BriefSignal[];
   upcoming_catalysts: BriefCatalyst[];
+  // D1: academic/non-industry signal clusters, hidden behind a toggle by default.
+  academic_count?: number;
+  academic_items?: BriefSignal[];
 }
 
 export async function getMorningBrief(): Promise<MorningBrief> {

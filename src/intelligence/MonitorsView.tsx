@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   Bell, ChevronDown, ChevronUp, Loader2, Pause, Play, RefreshCw, Trash2,
 } from 'lucide-react';
+import { Button, Card, EmptyState, StatusPill, monitorEventTone } from '../components/ui';
 import {
   type Monitor, type MonitorEvent,
   deleteMonitor, listMonitors, pauseMonitor, resumeMonitor, runMonitorNow,
@@ -28,17 +29,18 @@ function timeAgo(iso: string | null): string {
 const CADENCE_LABEL: Record<string, string> = { hourly: 'hourly', '6h': 'every 6h', daily: 'daily' };
 
 // Terminal status flips (the high-value competitive tell) get the loudest
-// treatment — same rose vocabulary as the screener's status pills.
+// treatment — color resolved through the shared monitorEventTone accessor.
 const TERMINAL_RE = /TERMINATED|SUSPENDED|WITHDRAWN/i;
 
-function eventBadge(e: MonitorEvent): { label: string; cls: string } {
-  if (e.kind === 'added') return { label: 'added', cls: 'bg-emerald-100 text-emerald-700' };
-  if (e.kind === 'removed') return { label: 'removed', cls: 'bg-slate-200 text-slate-600' };
-  if (e.detail && TERMINAL_RE.test(e.detail)) return { label: 'status flip', cls: 'bg-rose-100 text-rose-700' };
-  return { label: 'change', cls: 'bg-amber-100 text-amber-700' };
+function eventBadge(e: MonitorEvent) {
+  const terminal = e.kind !== 'added' && e.kind !== 'removed' && !!e.detail && TERMINAL_RE.test(e.detail);
+  const label = e.kind === 'added' ? 'added'
+    : e.kind === 'removed' ? 'removed'
+    : terminal ? 'status flip' : 'change';
+  return <StatusPill tone={monitorEventTone(e.kind, terminal)} label={label} className="shrink-0" />;
 }
 
-export function MonitorsView() {
+export function MonitorsView({ onGoToTrials }: { onGoToTrials?: () => void }) {
   const [items, setItems] = useState<Monitor[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -111,10 +113,16 @@ export function MonitorsView() {
       {loading ? (
         <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>
       ) : items.length === 0 ? (
-        <div className="text-center text-sm text-slate-400 bg-white border border-slate-200 rounded-xl p-10" data-testid="monitors-empty">
-          No monitors yet — build a screen in <span className="font-semibold text-slate-600">Trials</span> and
-          click <span className="font-semibold text-slate-600">Monitor</span>.
-        </div>
+        <Card padding="" data-testid="monitors-empty">
+          <EmptyState
+            icon={<Bell className="w-7 h-7" />}
+            title="No monitors yet"
+            hint="Build a screen in Trials and click Monitor to watch it."
+            action={onGoToTrials
+              ? <Button variant="secondary" size="sm" onClick={onGoToTrials}>Go to Trials</Button>
+              : undefined}
+          />
+        </Card>
       ) : (
         <div className="space-y-2">
           {items.map((m) => {
@@ -127,30 +135,30 @@ export function MonitorsView() {
                   <span title={m.status === 'active' ? 'Active' : 'Paused'}
                     className={`w-2 h-2 rounded-full shrink-0 ${m.status === 'active' ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                   <span className={`text-sm font-bold ${m.status === 'active' ? 'text-slate-800' : 'text-slate-400'}`}>{m.name}</span>
-                  <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{m.entity_type}</span>
-                  <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{CADENCE_LABEL[m.cadence] ?? m.cadence}</span>
+                  <span className="text-micro uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{m.entity_type}</span>
+                  <span className="text-micro uppercase tracking-wider font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{CADENCE_LABEL[m.cadence] ?? m.cadence}</span>
                   {m.status === 'paused' && (
-                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">paused</span>
+                    <span className="text-micro uppercase tracking-wider font-bold text-slate-400">paused</span>
                   )}
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-meta text-slate-400">
                     {m.last_run_at ? `last run ${timeAgo(m.last_run_at)}` : 'never run'}
                     {m.last_state ? ` · watching ${m.last_state.total.toLocaleString()} ${noun}` : ''}
                   </span>
                   <span className="flex-1" />
                   <div className="flex items-center gap-1 shrink-0">
                     <button onClick={() => void runNow(m)} disabled={runningId === m.id} title="Run now" data-testid="monitor-run-now"
-                      className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border border-slate-200 text-slate-500 hover:text-brand disabled:opacity-50">
+                      className="flex items-center gap-1 px-2 py-1 rounded-md text-meta font-semibold border border-slate-200 text-slate-500 hover:text-brand disabled:opacity-50">
                       {runningId === m.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />} Run now
                     </button>
                     <button onClick={() => void togglePause(m)} disabled={togglingId === m.id}
                       title={m.status === 'active' ? 'Pause' : 'Resume'} data-testid="monitor-pause-resume"
-                      className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border border-slate-200 text-slate-500 hover:text-brand disabled:opacity-50">
+                      className="flex items-center gap-1 px-2 py-1 rounded-md text-meta font-semibold border border-slate-200 text-slate-500 hover:text-brand disabled:opacity-50">
                       {m.status === 'active' ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                       {m.status === 'active' ? 'Pause' : 'Resume'}
                     </button>
                     {confirmId === m.id ? (
                       <button onClick={() => void remove(m)} data-testid="monitor-delete-confirm"
-                        className="px-2 py-1 rounded-md text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200">
+                        className="px-2 py-1 rounded-md text-meta font-bold text-rose-600 bg-rose-50 border border-rose-200">
                         Delete?
                       </button>
                     ) : (
@@ -162,7 +170,7 @@ export function MonitorsView() {
                     <button onClick={() => toggleExpand(m.id)} disabled={events.length === 0}
                       title={events.length === 0 ? 'No events yet' : isOpen ? 'Hide events' : `${events.length} recent events`}
                       data-testid="monitor-expand"
-                      className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-brand disabled:opacity-40">
+                      className="flex items-center gap-1 px-2 py-1 rounded-md text-meta font-semibold text-slate-400 hover:text-brand disabled:opacity-40">
                       {events.length} event{events.length === 1 ? '' : 's'}
                       {isOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     </button>
@@ -171,17 +179,14 @@ export function MonitorsView() {
 
                 {isOpen && events.length > 0 && (
                   <div className="mt-2.5 pt-2.5 border-t border-slate-100 space-y-1" data-testid="monitor-events">
-                    {events.map((e) => {
-                      const b = eventBadge(e);
-                      return (
-                        <div key={e.id} className="flex items-center gap-2 text-xs rounded-lg px-2 py-1 hover:bg-slate-50">
-                          <span className={`text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded shrink-0 ${b.cls}`}>{b.label}</span>
-                          <span className="font-mono text-[11px] text-slate-600 shrink-0">{e.entity_key}</span>
-                          <span className="flex-1 min-w-0 truncate text-slate-500" title={e.detail ?? undefined}>{e.detail || '—'}</span>
-                          <span className="text-[11px] text-slate-400 shrink-0">{timeAgo(e.run_at)}</span>
-                        </div>
-                      );
-                    })}
+                    {events.map((e) => (
+                      <div key={e.id} className="flex items-center gap-2 text-xs rounded-lg px-2 py-1 hover:bg-slate-50">
+                        {eventBadge(e)}
+                        <span className="font-mono text-meta text-slate-600 shrink-0">{e.entity_key}</span>
+                        <span className="flex-1 min-w-0 truncate text-slate-500" title={e.detail ?? undefined}>{e.detail || '—'}</span>
+                        <span className="text-meta text-slate-400 shrink-0">{timeAgo(e.run_at)}</span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

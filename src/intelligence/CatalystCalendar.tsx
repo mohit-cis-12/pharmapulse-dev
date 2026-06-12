@@ -8,34 +8,24 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import {
+  Badge, StatusPill, TONE_DOT, TONE_PILL, catalystTypeTone, severityTone, type Tone,
+} from '../components/ui';
+import {
   type Catalyst, type PositionWatch,
   listCatalysts, refreshCatalysts, downloadCatalystIcs, getCalendarSubscribeUrl, positionWatch,
 } from './api';
 
-// ── Type → color vocabulary (badges, day-cell dots, window bands) ─────────────
-const TYPE_BADGE: Record<string, string> = {
-  trial_readout: 'bg-emerald-100 text-emerald-700',
-  pdufa: 'bg-rose-100 text-rose-700',
-  conference: 'bg-violet-100 text-violet-700',
-  data_presentation: 'bg-sky-100 text-sky-700',
-  earnings: 'bg-amber-100 text-amber-700',
-  other: 'bg-slate-100 text-slate-600',
-};
-const TYPE_DOT: Record<string, string> = {
-  trial_readout: 'bg-emerald-500',
-  pdufa: 'bg-rose-500',
-  conference: 'bg-violet-500',
-  data_presentation: 'bg-sky-500',
-  earnings: 'bg-amber-500',
-  other: 'bg-slate-400',
-};
-const TYPE_BAND: Record<string, string> = {
-  trial_readout: 'bg-emerald-50 text-emerald-700 border-emerald-300',
-  pdufa: 'bg-rose-50 text-rose-700 border-rose-300',
-  conference: 'bg-violet-50 text-violet-700 border-violet-300',
-  data_presentation: 'bg-sky-50 text-sky-700 border-sky-300',
-  earnings: 'bg-amber-50 text-amber-700 border-amber-300',
-  other: 'bg-slate-50 text-slate-600 border-slate-300',
+// Month-view window lanes — the one band rendering left local to this view.
+// Keyed by Tone so it stays in lockstep with the TONE_DOT hue families
+// (band = the -50 tint + -300 border of the same hue as the tone's dot).
+const TONE_BAND: Record<Tone, string> = {
+  positive: 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800',
+  info: 'bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800',
+  progress: 'bg-cyan-50 text-cyan-700 border-cyan-300 dark:bg-cyan-950 dark:text-cyan-300 dark:border-cyan-800',
+  caution: 'bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800',
+  negative: 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800',
+  neutral: 'bg-slate-50 text-slate-600 border-slate-300 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700',
+  special: 'bg-violet-50 text-violet-700 border-violet-300 dark:bg-violet-950 dark:text-violet-300 dark:border-violet-800',
 };
 
 // Filter chips map onto catalyst_type values seen in the data; "Other" is the
@@ -118,26 +108,20 @@ function countdown(c: Catalyst, today: Date): { text: string; amber: boolean } |
 
 function typeBadge(t: string) {
   return (
-    <span className={`shrink-0 text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded ${TYPE_BADGE[t] || TYPE_BADGE.other}`}>
-      {t.replace(/_/g, ' ')}
-    </span>
+    <Badge tone={catalystTypeTone(t)} className="shrink-0">{t.replace(/_/g, ' ')}</Badge>
   );
 }
 
 function statusBadge(c: Catalyst) {
   const s = c.status || 'scheduled';
   if (s === 'slipped') {
-    return (
-      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
-        slipped{c.prev_event_date ? ` from ${shortDate(c.prev_event_date)}` : ''}
-      </span>
-    );
+    return <StatusPill tone="negative" label={`slipped${c.prev_event_date ? ` from ${shortDate(c.prev_event_date)}` : ''}`} />;
   }
   if (s === 'occurred') {
-    return <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">occurred</span>;
+    return <StatusPill tone="neutral" label="occurred" />;
   }
   if (s === 'cancelled') {
-    return <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 line-through">cancelled</span>;
+    return <StatusPill tone="neutral" label="cancelled" className="line-through" />;
   }
   return null;
 }
@@ -147,11 +131,8 @@ function statusBadge(c: Catalyst) {
 function impactChip(c: Catalyst) {
   const tier = c.impact?.severity_tier;
   if (!c.impact || (tier !== 'high' && tier !== 'medium')) return null;
-  const cls = tier === 'high' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
   return (
-    <span title={c.impact.so_what} className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${cls}`}>
-      {tier === 'high' ? 'high impact' : 'impact'}
-    </span>
+    <StatusPill tone={severityTone(tier)} label={tier === 'high' ? 'high impact' : 'impact'} title={c.impact.so_what} />
   );
 }
 
@@ -159,9 +140,7 @@ function impactChip(c: Catalyst) {
 function estBadge(c: Catalyst) {
   if (c.date_precision === 'day' || c.confidence == null || c.confidence >= 0.9) return null;
   return (
-    <span className="inline-block text-[9px] uppercase tracking-wider font-bold text-slate-400 border border-dashed border-slate-300 rounded px-1 py-px">
-      est.
-    </span>
+    <Badge tone="neutral" className="border border-dashed border-slate-300 dark:border-slate-600">est.</Badge>
   );
 }
 
@@ -172,9 +151,9 @@ function AgendaRow({ c, today }: { c: Catalyst; today: Date }) {
   return (
     <div className="flex items-start gap-3 px-4 py-3">
       <div className="w-24 shrink-0">
-        <span className="text-[13px] font-bold text-slate-700 block leading-tight">{precisionLabel(c)}</span>
+        <span className="text-body font-bold text-slate-700 block leading-tight">{precisionLabel(c)}</span>
         {estBadge(c)}
-        {cd && <span className={`block text-[10px] font-semibold ${cd.amber ? 'text-amber-600' : 'text-slate-400'}`}>{cd.text}</span>}
+        {cd && <span className={`block text-micro font-semibold ${cd.amber ? 'text-amber-600' : 'text-slate-400'}`}>{cd.text}</span>}
       </div>
       {typeBadge(c.catalyst_type)}
       <div className="flex-1 min-w-0">
@@ -187,8 +166,8 @@ function AgendaRow({ c, today }: { c: Catalyst; today: Date }) {
         </p>
         <div className="flex flex-wrap items-center gap-1.5 mt-1">
           {impactChip(c)}
-          {c.company && <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">{c.company}</span>}
-          {c.asset && <span className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5">{c.asset}</span>}
+          {c.company && <span className={`text-micro rounded px-1.5 py-0.5 ${TONE_PILL.neutral}`}>{c.company}</span>}
+          {c.asset && <span className={`text-micro rounded px-1.5 py-0.5 ${TONE_PILL.neutral}`}>{c.asset}</span>}
           {statusBadge(c)}
         </div>
       </div>
@@ -236,7 +215,7 @@ function AgendaView({ rows, today }: { rows: Catalyst[]; today: Date }) {
     <div className="space-y-6">
       {groups.map((g) => (
         <div key={g.key}>
-          <h3 className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">{g.label}</h3>
+          <h3 className="text-meta uppercase tracking-wider text-slate-400 font-bold mb-2">{g.label}</h3>
           <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
             {g.rows.map((c) => <AgendaRow key={c.id} c={c} today={today} />)}
           </div>
@@ -245,7 +224,7 @@ function AgendaView({ rows, today }: { rows: Catalyst[]; today: Date }) {
       {past.length > 0 && (
         <div>
           <button onClick={() => setPastOpen((v) => !v)}
-            className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2 hover:text-brand">
+            className="text-meta uppercase tracking-wider text-slate-400 font-bold mb-2 hover:text-brand">
             Past 30 days ({past.length}) {pastOpen ? '▾' : '▸'}
           </button>
           {pastOpen && (
@@ -321,14 +300,14 @@ function MonthView({ rows, cursor, onNav, today }:
               <div key={c.id} className="grid" style={{ gridTemplateColumns: `repeat(${daysInMonth}, minmax(0, 1fr))` }}>
                 <div style={{ gridColumn: `${s} / ${e + 1}` }}
                   title={`${precisionLabel(c)} — ${c.title}`}
-                  className={`border border-dashed rounded px-1.5 py-0.5 text-[10px] truncate ${TYPE_BAND[c.catalyst_type] || TYPE_BAND.other}`}>
+                  className={`border border-dashed rounded px-1.5 py-0.5 text-micro truncate ${TONE_BAND[catalystTypeTone(c.catalyst_type)]}`}>
                   <span className="font-bold">{precisionLabel(c)}</span> · {c.title}
                 </div>
               </div>
             );
           })}
           {bands.length > MAX_BANDS && (
-            <p className="text-[10px] text-slate-400 px-1">+{bands.length - MAX_BANDS} more windows</p>
+            <p className="text-micro text-slate-400 px-1">+{bands.length - MAX_BANDS} more windows</p>
           )}
         </div>
       )}
@@ -336,7 +315,7 @@ function MonthView({ rows, cursor, onNav, today }:
       {/* Mon–Sun grid */}
       <div className="grid grid-cols-7 border-b border-slate-100">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="text-center text-[10px] uppercase tracking-wider font-bold text-slate-400 py-1.5">{d}</div>
+          <div key={d} className="text-center text-micro uppercase tracking-wider font-bold text-slate-400 py-1.5">{d}</div>
         ))}
       </div>
       <div className="grid grid-cols-7">
@@ -348,15 +327,15 @@ function MonthView({ rows, cursor, onNav, today }:
           const cell = byDay.get(day) || [];
           return (
             <div key={i} className="min-h-[84px] border-t border-r border-slate-100 p-1 space-y-0.5 min-w-0">
-              <span className={`inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-[10px] font-semibold ${
+              <span className={`inline-flex items-center justify-center w-[18px] h-[18px] rounded-full text-micro font-semibold ${
                 isToday ? 'bg-brand text-white' : 'text-slate-400'}`}>
                 {day}
               </span>
               {cell.slice(0, MAX_CHIPS).map((c) => (
                 <div key={c.id} title={c.title}
                   className="flex items-center gap-1 rounded bg-slate-50 hover:bg-slate-100 px-1 py-0.5 min-w-0">
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${TYPE_DOT[c.catalyst_type] || TYPE_DOT.other}`} />
-                  <span className={`text-[10px] truncate ${(c.status || 'scheduled') === 'cancelled' ? 'text-slate-400 line-through' : 'text-slate-600'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${TONE_DOT[catalystTypeTone(c.catalyst_type)]}`} />
+                  <span className={`text-micro truncate ${(c.status || 'scheduled') === 'cancelled' ? 'text-slate-400 line-through' : 'text-slate-600'}`}>
                     {c.title}
                   </span>
                 </div>
@@ -373,10 +352,9 @@ function MonthView({ rows, cursor, onNav, today }:
 // ── Position watch (P037/P042) — rival catalysts threatening My Assets ────────
 const MAX_THREATS = 8;
 
-function threatScoreBadge(score: number): string {
-  if (score >= 70) return 'bg-rose-100 text-rose-700';
-  if (score >= 45) return 'bg-amber-100 text-amber-700';
-  return 'bg-slate-100 text-slate-600';
+// Threat score → severity tier, so the score badge shares the severityTone map.
+function threatTier(score: number): string {
+  return score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low';
 }
 
 // Collapsible threat card above the calendar views. Fetches once on mount,
@@ -404,10 +382,7 @@ function PositionWatchCard() {
         <Radar className="w-4 h-4 text-brand shrink-0" />
         <span className="text-sm font-bold text-slate-700">Position watch — threats to my assets</span>
         {data && (
-          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-            threats.length > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-500'}`}>
-            {threats.length}
-          </span>
+          <StatusPill tone={threats.length > 0 ? 'negative' : 'neutral'} label={String(threats.length)} />
         )}
         {!data && !error && <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-300" />}
         <ChevronDown className={`w-4 h-4 text-slate-400 ml-auto shrink-0 transition-transform ${open ? '' : '-rotate-90'}`} />
@@ -427,20 +402,20 @@ function PositionWatchCard() {
               {threats.slice(0, MAX_THREATS).map((t) => (
                 <div key={`${t.catalyst.id}-${t.rival_asset}-${t.my_asset}`} title={t.rationale}
                   className="flex items-center gap-2 px-4 py-2">
-                  <span className={`shrink-0 w-8 text-center text-[10px] font-bold px-1 py-0.5 rounded ${threatScoreBadge(t.threat_score)}`}>
+                  <Badge tone={severityTone(threatTier(t.threat_score))} className="w-8 justify-center shrink-0">
                     {Math.round(t.threat_score)}
-                  </span>
+                  </Badge>
                   <span className="shrink-0 text-xs font-semibold text-slate-800">
                     {t.rival_asset} <span className="text-slate-400 font-normal">→</span> {t.my_asset}
                   </span>
                   <span className="flex-1 min-w-0 truncate text-xs text-slate-500">{t.catalyst.title}</span>
-                  <span className={`shrink-0 text-[10px] font-semibold ${t.days_until <= 30 ? 'text-amber-600' : 'text-slate-400'}`}>
+                  <span className={`shrink-0 text-micro font-semibold ${t.days_until <= 30 ? 'text-amber-600' : 'text-slate-400'}`}>
                     in {t.days_until}d
                   </span>
                 </div>
               ))}
               {threats.length > MAX_THREATS && (
-                <p className="text-[10px] text-slate-400 px-4 py-1.5">+{threats.length - MAX_THREATS} more threats</p>
+                <p className="text-micro text-slate-400 px-4 py-1.5">+{threats.length - MAX_THREATS} more threats</p>
               )}
             </div>
           )}

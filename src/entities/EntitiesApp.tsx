@@ -20,6 +20,7 @@ import {
   competitiveMomentum, coverageQuality, latestSignal,
 } from './api';
 import { exportToDocx } from '../services/docxExport';
+import { Skeleton, TimedSkeletonStages } from '../components/ui/State';
 import { SoWhatPanel } from '../intelligence/SoWhatPanel';
 import { type Synthesis, synthesizeEntity } from '../intelligence/api';
 import { useAuth } from '../auth/AuthContext';
@@ -503,6 +504,17 @@ function EntityView({
 
             {cardError && (
               <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">{cardError}</div>
+            )}
+            {cardLoading && (
+              // D4: staged skeleton while the ~30s battlecard generation runs —
+              // labeled stages instead of just the button spinner.
+              <div className="bg-white border border-slate-200 rounded-xl p-5 mb-4">
+                <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-2">
+                  <FileText className="w-4 h-4 text-brand" /> Battlecard
+                </h2>
+                <TimedSkeletonStages stages={["Collecting coverage", "Grounding facts", "Writing battlecard"]} />
+                <Skeleton lines={6} className="mt-2" />
+              </div>
             )}
             {card && (
               <div className="bg-white border border-slate-200 rounded-xl p-5 mb-4">

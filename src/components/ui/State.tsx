@@ -1,7 +1,7 @@
 // Async-state primitives (UX overhaul slice A2): Loading, Skeleton,
 // SkeletonStages, EmptyState, ErrorState — the one rendering of the app's
 // 3+ duplicated loading/empty/error idioms.
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, Check, Inbox, Loader2 } from 'lucide-react';
 
 /** Centered spinner. `inline` renders the compact row variant for tight
@@ -63,6 +63,34 @@ export function SkeletonStages({
       })}
     </div>
   );
+}
+
+/** SkeletonStages that advances itself on a wall-clock timer (slice D4) — for
+ *  long generations where the backend reports no real progress. `thresholds[i]`
+ *  is the ms-since-mount at which stage i+1 becomes active (default 2.5s, 8s);
+ *  it caps at the last stage and the interval clears on unmount, so callers
+ *  just mount it while the request is in flight and unmount on completion. */
+export function TimedSkeletonStages({
+  stages, thresholds = [2500, 8000], className = '',
+}: { stages: string[]; thresholds?: number[]; className?: string }) {
+  const [active, setActive] = useState(0);
+  const lastStage = stages.length - 1;
+  useEffect(() => {
+    const start = Date.now();
+    const id = setInterval(() => {
+      const elapsed = Date.now() - start;
+      let next = 0;
+      while (next < thresholds.length && elapsed >= thresholds[next]) next++;
+      if (next > lastStage) next = lastStage;
+      setActive(next);
+      if (next >= lastStage) clearInterval(id); // capped — nothing left to advance
+    }, 500);
+    return () => clearInterval(id);
+    // Mount-only on purpose: call sites pass literal arrays, and restarting the
+    // timer on every identity change would reset the elapsed clock.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <SkeletonStages stages={stages} active={active} className={className} />;
 }
 
 /** Friendly empty placeholder (ported from pipeline/components.tsx, plus

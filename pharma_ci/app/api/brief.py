@@ -19,9 +19,10 @@ from app.dependencies import get_current_user
 from app.models.alert import Alert, AlertStatus
 from app.models.article import Article
 from app.models.enrichment import ArticleAIAnalysis, Priority
-from app.models.intelligence import Catalyst, Signal
+from app.models.intelligence import Catalyst, LandscapeTrial, Signal
 from app.models.source import Source
 from app.models.user import User
+from app.sponsor_class import ACADEMIC, is_industry_sponsor, is_noncommercial
 
 router = APIRouter(prefix="/me", tags=["brief"])
 
@@ -30,6 +31,10 @@ _CATALYST_HORIZON_DAYS = 14
 # Minimum window the brief always covers, so logging in twice in a morning
 # doesn't shrink "since last login" to nothing and hide a real backlog.
 _LOOKBACK_FLOOR_HOURS = 72
+# Over-fetch factor for the signal list: signals are clustered + re-ranked in
+# Python (industry first), so we pull a wider window than the 8 shown.
+_SIGNAL_FETCH = 64
+_SIGNAL_LIMIT = 8
 
 
 def _brief_since(user, now: datetime) -> datetime:
@@ -49,6 +54,73 @@ def _first_indication(an) -> str | None:
     return eff[0] if eff else None
 
 
+def _signal_cluster_key(s: Signal) -> str:
+    """Near-duplicate grouping key: same change-type about the same asset/entity
+    (e.g. four 'Threat to semaglutide' rows) collapse into one cluster."""
+    ent = (s.asset or s.entity_value or s.title or "").strip().lower()
+    return f"{s.signal_type}:{ent}"
+
+
+def _signal_industry(db: Session, s: Signal, cache: dict[str, bool]) -> bool:
+    """Sponsor-class for a signal, reusing the landscape heuristic
+    (``app.sponsor_class``). False only when the signal's org/asset is
+    *positively* academic/government/financial; unknown → True so nothing
+    material is ever hidden."""
+    name = (s.entity_value or "").strip()
+    # The named org (competitor / company / sponsor) looks academic.
+    if name and is_noncommercial(name):
+        return False
+    # Molecule/product signals: classify by the asset's trial sponsors exactly
+    # as landscape._build_assets does (industry sponsors first, lead decides).
+    if (s.entity_type or "") in ("molecule", "product") and name:
+        key = name.lower()
+        if key not in cache:
+            sponsors = list(db.execute(
+                select(LandscapeTrial.sponsor_raw)
+                .where(LandscapeTrial.asset_norm == key)
+                .where(LandscapeTrial.sponsor_raw.isnot(None))
+                .distinct()
+            ).scalars())
+            ordered = sorted(sponsors, key=lambda x: (ACADEMIC.search(x or "") is not None, x))
+            # No landscape record → unknown → industry (never hide).
+            cache[key] = is_industry_sponsor(ordered) if ordered else True
+        return cache[key]
+    return True
+
+
+def _ranked_signal_clusters(db: Session, sig_rows: list[Signal]) -> list[dict]:
+    """Collapse near-duplicate signals and rank: industry desc, score desc,
+    recency desc. Each cluster keeps its best member as the visible head."""
+    cache: dict[str, bool] = {}
+    clusters: dict[str, dict] = {}
+    for s in sig_rows:
+        ind = _signal_industry(db, s, cache)
+        key = _signal_cluster_key(s)
+        cl = clusters.get(key)
+        if cl is None:
+            clusters[key] = {"head": s, "industry": ind, "size": 1, "key": key}
+            continue
+        cl["size"] += 1
+        # Head = best member by the same global rule (industry > score > recency),
+        # so one industry member keeps a mixed cluster out of the academic fold.
+        head = cl["head"]
+        if (ind, s.score or 0.0, s.detected_at or datetime.min.replace(tzinfo=timezone.utc)) > (
+            cl["industry"], head.score or 0.0,
+            head.detected_at or datetime.min.replace(tzinfo=timezone.utc),
+        ):
+            cl["head"], cl["industry"] = s, ind
+    out = list(clusters.values())
+    out.sort(
+        key=lambda c: (
+            c["industry"],
+            c["head"].score or 0.0,
+            c["head"].detected_at or datetime.min.replace(tzinfo=timezone.utc),
+        ),
+        reverse=True,
+    )
+    return out
+
+
 class BriefArticle(BaseModel):
     id: str
     title: str | None
@@ -65,6 +137,11 @@ class BriefSignal(BaseModel):
     signal_type: str
     score: float
     url: str | None
+    # Ranking metadata (D1): sponsor-class + near-duplicate collapse. Additive,
+    # defaulted, so older clients/payloads stay compatible.
+    industry: bool = True
+    cluster_key: str | None = None
+    cluster_size: int = 1
 
 
 class BriefCatalyst(BaseModel):
@@ -83,6 +160,9 @@ class MorningBrief(BaseModel):
     new_articles: list[BriefArticle]
     new_signals: list[BriefSignal]
     upcoming_catalysts: list[BriefCatalyst]
+    # D1: academic/non-industry signal clusters live behind a toggle in the UI.
+    academic_count: int = 0
+    academic_items: list[BriefSignal] = []
 
 
 @router.get("/brief", response_model=MorningBrief)
@@ -122,21 +202,31 @@ def morning_brief(
         .where(Article.created_at >= since, ArticleAIAnalysis.priority == Priority.high)
     ).scalar_one()
 
-    # Fresh signals since last login.
+    # Fresh signals since last login — industry-material first (D1). Near-identical
+    # rows (same change-type about the same asset) collapse into one cluster; the
+    # academic/non-industry remainder ships separately behind a UI toggle.
     sig_rows = list(
         db.execute(
             select(Signal)
             .where(Signal.detected_at >= since)
             .order_by(Signal.score.desc(), Signal.detected_at.desc())
-            .limit(8)
+            .limit(_SIGNAL_FETCH)
         ).scalars()
     )
-    new_signals = [
-        BriefSignal(
-            title=s.title, why=s.why, signal_type=s.signal_type, score=s.score, url=s.url
+    clusters = _ranked_signal_clusters(db, sig_rows)
+
+    def _sig(cl: dict) -> BriefSignal:
+        s = cl["head"]
+        return BriefSignal(
+            title=s.title, why=s.why, signal_type=s.signal_type, score=s.score,
+            url=s.url, industry=cl["industry"], cluster_key=cl["key"],
+            cluster_size=cl["size"],
         )
-        for s in sig_rows
-    ]
+
+    industry_cl = [c for c in clusters if c["industry"]]
+    academic_cl = [c for c in clusters if not c["industry"]]
+    new_signals = [_sig(c) for c in industry_cl[:_SIGNAL_LIMIT]]
+    academic_items = [_sig(c) for c in academic_cl[:_SIGNAL_LIMIT]]
     sig_total = db.execute(
         select(func.count(Signal.id)).where(Signal.detected_at >= since)
     ).scalar_one()
@@ -183,6 +273,8 @@ def morning_brief(
         new_articles=new_articles,
         new_signals=new_signals,
         upcoming_catalysts=upcoming,
+        academic_count=len(academic_cl),
+        academic_items=academic_items,
     )
 
 

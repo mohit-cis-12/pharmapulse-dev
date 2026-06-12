@@ -2,6 +2,7 @@
 // /screen rows for entity_type 'investigator'. CT.gov-PI-only per product
 // decision. Row fields: name, affiliation, trial_count, max_phase_rank,
 // indications: string[], sponsors: string[], centrality, last_trial_start.
+import { Badge, phaseBadgeCls } from '../../components/ui';
 import type { ScreenRow, SortSpec } from '../api';
 import type { ColumnConfig } from '../Screener';
 
@@ -9,13 +10,13 @@ const dash = <span className="text-slate-300">—</span>;
 
 function nameCell(row: ScreenRow) {
   if (!row.name) return dash;
-  return <span className="text-[13px] font-bold text-slate-800 whitespace-nowrap">{row.name}</span>;
+  return <span className="text-body font-bold text-slate-800 whitespace-nowrap">{row.name}</span>;
 }
 
 function affiliationCell(row: ScreenRow) {
   if (!row.affiliation) return dash;
   return (
-    <span className="block text-[13px] text-slate-500 max-w-[220px] truncate" title={String(row.affiliation)}>
+    <span className="block text-body text-slate-500 max-w-[220px] truncate" title={String(row.affiliation)}>
       {row.affiliation}
     </span>
   );
@@ -23,17 +24,17 @@ function affiliationCell(row: ScreenRow) {
 
 function trialCountCell(row: ScreenRow) {
   if (row.trial_count == null) return dash;
-  return <span className="text-[13px] text-slate-700 font-semibold tabular-nums">{Number(row.trial_count).toLocaleString()}</span>;
+  return <span className="text-body text-slate-700 font-semibold tabular-nums">{Number(row.trial_count).toLocaleString()}</span>;
 }
 
 // Max phase reached across the investigator's PI trials — late-stage (rank>=3)
-// gets the dark badge, same convention as the trial screener.
+// gets the dark badge via the shared phase accessor, same convention as the
+// trial screener.
 function maxPhaseCell(row: ScreenRow) {
   const rank = Number(row.max_phase_rank ?? 0);
   if (!(rank >= 1)) return dash;
   return (
-    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${
-      rank >= 3 ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}`}>
+    <span className={`text-meta font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${phaseBadgeCls(rank)}`}>
       Phase {rank}
     </span>
   );
@@ -45,10 +46,10 @@ function indicationsCell(row: ScreenRow) {
   return (
     <span className="inline-flex items-center gap-1 flex-wrap">
       {list.slice(0, 3).map((ind) => (
-        <span key={ind} className="text-[10px] bg-slate-100 text-slate-600 rounded px-1.5 py-0.5 whitespace-nowrap">{ind}</span>
+        <Badge key={ind} tone="neutral" className="whitespace-nowrap">{ind}</Badge>
       ))}
       {list.length > 3 && (
-        <span className="text-[10px] text-slate-400 whitespace-nowrap" title={list.slice(3).join(', ')}>
+        <span className="text-micro text-slate-400 whitespace-nowrap" title={list.slice(3).join(', ')}>
           +{list.length - 3}
         </span>
       )}
@@ -69,7 +70,7 @@ function lastTrialStartCell(row: ScreenRow) {
   const d = new Date(iso.length <= 10 ? `${iso}T00:00:00` : iso);
   if (Number.isNaN(d.getTime())) return dash;
   return (
-    <span className="text-[13px] text-slate-600 whitespace-nowrap">
+    <span className="text-body text-slate-600 whitespace-nowrap">
       {d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
     </span>
   );

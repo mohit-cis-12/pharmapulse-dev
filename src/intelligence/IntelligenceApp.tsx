@@ -206,7 +206,7 @@ export function IntelligenceApp({ deepLink }: { deepLink?: IntelDeepLink | null 
           ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} onOpenInvestigator={goInvestigator} />
           : <TrialScreenerView key={`seed-${trialSeedKey}`} indication={indication} onOpenTrial={setOpenNct}
               initialFilters={trialSeed ?? undefined} />)}
-        {sub === 'monitors' && <MonitorsView />}
+        {sub === 'monitors' && <MonitorsView onGoToTrials={() => setSub('trials')} />}
         {sub === 'kols' && (openInvestigator
           ? <InvestigatorPage name={openInvestigator} onBack={() => setOpenInvestigator(null)} />
           : <InvestigatorScreenerView indication={indication} onOpenInvestigator={setOpenInvestigator} />)}
