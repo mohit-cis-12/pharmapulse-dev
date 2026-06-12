@@ -52,14 +52,17 @@ export function AnalyticsView() {
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <StatCard
               label="Total Articles" value={fmtNumber(data.total_articles)}
+              sub={`last ${days}d`}
               icon={<FileText className="w-4 h-4" />} tone="blue"
             />
             <StatCard
               label="Enriched" value={fmtNumber(data.enriched_articles)}
+              sub={`last ${days}d`}
               icon={<Sparkles className="w-4 h-4" />} tone="violet"
             />
             <StatCard
               label="Duplicates Collapsed" value={fmtNumber(data.duplicate_articles)}
+              sub={`last ${days}d`}
               icon={<Copy className="w-4 h-4" />} tone="slate"
             />
             <StatCard

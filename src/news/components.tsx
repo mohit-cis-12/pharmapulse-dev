@@ -2,6 +2,8 @@
 import { ReactNode, useState } from 'react';
 import { Loader2, Inbox, AlertTriangle, Plus, X } from 'lucide-react';
 import type { Priority } from './api';
+import { priorityTone } from '../components/ui/status';
+import type { Tone } from '../components/ui/tokens';
 
 // ── Formatting helpers ──────────────────────────────────────────────────────
 
@@ -100,14 +102,17 @@ export function PriorityPill({
     );
   }
   if (!priority || priority === 'ignore') return null;
-  const tone: Record<string, string> = {
-    high: 'border-orange-400 text-orange-600',
-    medium: 'border-amber-400 text-amber-600',
-    low: 'border-emerald-400 text-emerald-600',
+  // UX overhaul slice A2 — colors now resolve through the unified
+  // priorityTone accessor (high is rose app-wide; it was orange here).
+  const outline: Partial<Record<Tone, string>> = {
+    negative: 'border-rose-400 text-rose-600 dark:border-rose-700 dark:text-rose-400',
+    caution: 'border-amber-400 text-amber-600 dark:border-amber-700 dark:text-amber-400',
+    neutral: 'border-slate-300 text-slate-500 dark:border-slate-600 dark:text-slate-400',
   };
+  const cls = outline[priorityTone(priority)] ?? outline.neutral;
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border bg-white text-[11px] font-semibold capitalize tracking-tight ${tone[priority]}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border bg-white text-[11px] font-semibold capitalize tracking-tight ${cls}`}
     >
       {priority}
     </span>

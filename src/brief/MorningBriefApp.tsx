@@ -111,10 +111,12 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
           <div className="flex flex-col gap-6">
             {/* Stat strip */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Stat label="High-priority news" value={brief.counts.high_articles} icon={Newspaper} onClick={() => onSwitchMode('news')} />
-              <Stat label="New signals" value={brief.counts.signals} icon={Radar} onClick={() => onSwitchMode('intelligence')} />
-              <Stat label="Catalysts (14d)" value={brief.counts.catalysts_14d} icon={CalendarDays} onClick={() => onSwitchMode('intelligence')} />
-              <Stat label="Awaiting review" value={brief.pending_review} icon={ListChecks} onClick={() => onSwitchMode('pipeline')} accent={brief.pending_review > 0} />
+              {/* Every count names its window (D3) — three different horizons
+                  shown side-by-side were a documented trust-killer. */}
+              <Stat label="High-priority news" sub="since your last visit" value={brief.counts.high_articles} icon={Newspaper} onClick={() => onSwitchMode('news')} />
+              <Stat label="New signals" sub="since your last visit" value={brief.counts.signals} icon={Radar} onClick={() => onSwitchMode('intelligence')} />
+              <Stat label="Catalysts (14d)" sub="next 14 days" value={brief.counts.catalysts_14d} icon={CalendarDays} onClick={() => onSwitchMode('intelligence')} />
+              <Stat label="Awaiting review" sub="current queue depth" value={brief.pending_review} icon={ListChecks} onClick={() => onSwitchMode('pipeline')} accent={brief.pending_review > 0} />
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -174,17 +176,18 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
   );
 }
 
-function Stat({ label, value, icon: Icon, onClick, accent }: {
-  label: string; value: number; icon: typeof Radar; onClick: () => void; accent?: boolean;
+function Stat({ label, sub, value, icon: Icon, onClick, accent }: {
+  label: string; sub?: string; value: number; icon: typeof Radar; onClick: () => void; accent?: boolean;
 }) {
   return (
     <button onClick={onClick}
       className={`text-left bg-white border rounded-xl p-4 hover:shadow-sm transition-shadow ${accent ? 'border-amber-200' : 'border-slate-200'}`}>
       <div className="flex items-center justify-between">
         <Icon className={`w-4 h-4 ${accent ? 'text-amber-500' : 'text-brand'}`} />
-        <span className="text-2xl font-bold text-slate-800">{value}</span>
+        <span className="text-2xl font-bold text-slate-800 tabular-nums">{value}</span>
       </div>
       <p className="text-xs text-slate-400 mt-1">{label}</p>
+      {sub && <p className="text-micro text-slate-400/80 mt-0.5">{sub}</p>}
     </button>
   );
 }
