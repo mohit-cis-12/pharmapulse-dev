@@ -78,9 +78,15 @@ try {
       const top = mergeItem.candidates[0];
       const mergeR = await req.post(`${BASE}/resolution/queue/${mergeItem.id}/decide`, { headers: hdr, data: { action: 'merge', canonical_id: top.canonical_id } });
       check(mergeR.status() === 200, `decide merge 200 (${mergeR.status()})`);
-      // merged mention now resolves (via forwarding) to the canonical survivor
+      // The merged mention and the survivor's own name must resolve to the SAME
+      // canonical cluster. (Asserting equality to top.canonical_id directly is
+      // fragile across repeated runs: if that survivor was itself merged away by
+      // an earlier run, both now forward further down the merged_into chain — so
+      // compare clusters, which is the real invariant.)
       const after = await resolve(mergeItem.mention, mergeItem.entity_type);
-      check(after.entity_id === top.canonical_id, `merged mention forwards to survivor (${after.entity_id})`);
+      const survivorNow = await resolve(top.name, mergeItem.entity_type);
+      check(!!after.entity_id && after.entity_id === survivorNow.entity_id,
+        `merged mention + survivor name resolve to one cluster (${after.entity_id})`);
     } else note('NOTE: no candidate-bearing item to merge-test');
     const remaining = await (await req.get(`${BASE}/resolution/queue?status=pending&limit=200`, { headers: hdr })).json();
     check(remaining.every((q) => q.id !== skipItem.id), 'skipped item left the pending queue');
