@@ -46,11 +46,11 @@ export function DashboardView() {
 
   const f = stats.funnel;
   const funnel: FunnelRow[] = [
-    { label: 'Raw documents ingested', value: f.raw_documents_ingested, tone: 'bg-slate-400' },
-    { label: 'Articles created', value: f.articles_total, tone: 'bg-sky-400' },
-    { label: 'On-topic (subject match)', value: f.on_topic, tone: 'bg-teal-500' },
-    { label: 'AI enriched', value: f.enriched, tone: 'bg-violet-500' },
-    { label: 'Alerts generated', value: f.alerts_generated, tone: 'bg-amber-500' },
+    { label: 'Raw documents ingested', value: f.raw_documents_ingested, tone: 'var(--color-chart-1)' },
+    { label: 'Articles created', value: f.articles_total, tone: 'var(--color-chart-2)' },
+    { label: 'On-topic (subject match)', value: f.on_topic, tone: 'var(--color-chart-3)' },
+    { label: 'AI enriched', value: f.enriched, tone: 'var(--color-chart-6)' },
+    { label: 'Alerts generated', value: f.alerts_generated, tone: 'var(--color-chart-4)' },
   ];
   const funnelMax = Math.max(...funnel.map((r) => r.value), 1);
 
@@ -131,22 +131,30 @@ export function DashboardView() {
         subtitle="Topical feeds enter pre-filtered: raw → articles → on-topic → enriched → alerts"
       >
         <div className="p-6 flex flex-col gap-3">
-          {funnel.map((row) => (
-            <div key={row.label} className="flex items-center gap-4">
-              <span className="w-56 shrink-0 text-xs font-medium text-slate-600">
-                {row.label}
-              </span>
-              <div className="flex-1 h-6 bg-slate-100 rounded overflow-hidden">
-                <div
-                  className={`h-full ${row.tone} transition-all`}
-                  style={{ width: `${Math.max((row.value / funnelMax) * 100, row.value > 0 ? 2 : 0)}%` }}
-                />
+          {funnel.map((row, i) => {
+            const prev = i > 0 ? funnel[i - 1].value : 0;
+            // Stage-over-stage retention — the drop at each gate is the story.
+            const drop = i > 0 && prev > 0 ? Math.round((1 - row.value / prev) * 100) : null;
+            return (
+              <div key={row.label} className="flex items-center gap-4">
+                <span className="w-56 shrink-0 text-meta font-medium text-slate-600">
+                  {row.label}
+                </span>
+                <div className="flex-1 h-6 bg-slate-100 rounded overflow-hidden">
+                  <div
+                    className="h-full rounded transition-all"
+                    style={{ width: `${Math.max((row.value / funnelMax) * 100, row.value > 0 ? 2 : 0)}%`, background: row.tone }}
+                  />
+                </div>
+                <span className="w-12 text-right text-micro font-semibold tabular-nums text-slate-400">
+                  {drop != null ? `−${drop}%` : ''}
+                </span>
+                <span className="w-16 text-right text-body font-bold text-slate-700 tabular-nums">
+                  {fmtNumber(row.value)}
+                </span>
               </div>
-              <span className="w-16 text-right text-sm font-bold text-slate-700 tabular-nums">
-                {fmtNumber(row.value)}
-              </span>
-            </div>
-          ))}
+            );
+          })}
           {f.raw_documents_ingested === 0 && (
             <p className="text-xs text-slate-400 mt-2">
               No documents ingested yet — start the Celery crawl workers to populate the funnel.
