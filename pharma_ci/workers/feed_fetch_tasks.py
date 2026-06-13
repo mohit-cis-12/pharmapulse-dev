@@ -32,6 +32,7 @@ from app.filtering import (
     is_stale,
     load_allowlist,
     load_filter_config,
+    sanitize_published,
     record_fetch_attempt,
 )
 from app.query_builder import feed_queries
@@ -74,7 +75,7 @@ def _parse_published(entry) -> datetime | None:
     if not parsed:
         return None
     try:
-        return datetime(*parsed[:6], tzinfo=timezone.utc)
+        return sanitize_published(datetime(*parsed[:6], tzinfo=timezone.utc))
     except (TypeError, ValueError):
         return None
 

@@ -42,6 +42,7 @@ from app.filtering import (
     is_stale,
     load_allowlist,
     load_filter_config,
+    sanitize_published,
     record_fetch_attempt,
 )
 from app.models.feed_config import KeywordRule
@@ -207,12 +208,18 @@ def _entry_published(entry: dict) -> datetime | None:
     if ts is None:
         return None
     try:
-        # `published` is Unix seconds; `crawlTimeMsec` is milliseconds.
+        # `published` is Unix seconds; `crawlTimeMsec` is milliseconds — but
+        # feeds sometimes ship micro/millisecond values in the seconds field,
+        # which decode to year 4400/8800. Keep dividing by 1000 while the
+        # value is still in the implausible future, then sanity-check.
         ts_int = int(ts)
-        if ts_int > 10**11:  # heuristic: milliseconds
-            ts_int = ts_int // 1000
-        return datetime.fromtimestamp(ts_int, tz=timezone.utc)
-    except (TypeError, ValueError):
+        ceiling = int(datetime.now(timezone.utc).timestamp()) + 48 * 3600
+        for _ in range(3):
+            if ts_int <= ceiling:
+                break
+            ts_int //= 1000
+        return sanitize_published(datetime.fromtimestamp(ts_int, tz=timezone.utc))
+    except (TypeError, ValueError, OSError, OverflowError):
         return None
 
 

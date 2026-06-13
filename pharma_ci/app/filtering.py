@@ -190,6 +190,26 @@ def record_fetch_attempt(db: Session, feed_key: str) -> None:
     db.commit()
 
 
+def sanitize_published(published_at: datetime | None) -> datetime | None:
+    """Drop obviously-bogus publication dates instead of storing them.
+
+    Feeds occasionally claim absurd dates (unit-confused epoch timestamps that
+    decode to year 4400/8800, or future-dated posts). A corrupt future date
+    pins the article to the top of every recency-sorted feed forever, so
+    anything more than 48 h in the future or before 2000 becomes None (the
+    pipeline treats undated items as "never stale" and falls back to fetch
+    time for display).
+    """
+    if published_at is None:
+        return None
+    if published_at.tzinfo is None:
+        published_at = published_at.replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    if published_at > now + timedelta(hours=48) or published_at.year < 2000:
+        return None
+    return published_at
+
+
 def is_stale(published_at: datetime | None, recency_hours: int) -> bool:
     """True if ``published_at`` is older than the recency window.
 

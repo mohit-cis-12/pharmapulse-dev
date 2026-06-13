@@ -22,7 +22,7 @@ export function TopNav({
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(isDark());
   const [compact, setCompact] = useState(isCompact());
-  const { user, isAdmin, logout, can } = useAuth();
+  const { user, isAdmin, logout, can, canViewSection } = useAuth();
   const initial = (user?.name || user?.email || '?').trim().charAt(0).toUpperCase();
   return (
     <header className="h-[57px] shrink-0 bg-white border-b border-slate-200 flex items-center px-6 gap-7 sticky top-0 z-30">
@@ -35,46 +35,59 @@ export function TopNav({
           work (Summarize/Agent/Workflow) · operate (Console). Labels are
           load-bearing test anchors; never rename them. */}
       <nav className="flex items-center gap-1">
-        <NavTab
-          label="Brief"
-          active={appMode === 'brief'}
-          onClick={() => onSwitchMode('brief')}
-        />
-        <NavTab
-          label="News"
-          active={appMode === 'news'}
-          onClick={() => onSwitchMode('news')}
-        />
-        <NavTab
-          label="Intelligence"
-          active={appMode === 'intelligence'}
-          onClick={() => onSwitchMode('intelligence')}
-        />
-        <NavTab
-          label="Competitors"
-          active={appMode === 'competitors'}
-          onClick={() => onSwitchMode('competitors')}
-        />
-        <NavDivider />
-        <NavTab
-          label="Summarize"
-          active={appMode === 'analysis'}
-          onClick={() => onSwitchMode('analysis')}
-        />
-        <NavTab
-          label="Agent"
-          active={appMode === 'agent'}
-          onClick={() => onSwitchMode('agent')}
-        />
-        {can('config.workflows') ? (
+        {canViewSection('brief') && (
           <NavTab
-            label="Workflow"
-            active={appMode === 'workflow'}
-            onClick={() => onSwitchMode('workflow')}
+            label="Brief"
+            active={appMode === 'brief'}
+            onClick={() => onSwitchMode('brief')}
           />
-        ) : (
-          <NavTab label="Workflow" beta />
         )}
+        {canViewSection('news') && (
+          <NavTab
+            label="News"
+            active={appMode === 'news'}
+            onClick={() => onSwitchMode('news')}
+          />
+        )}
+        {canViewSection('intelligence') && (
+          <NavTab
+            label="Intelligence"
+            active={appMode === 'intelligence'}
+            onClick={() => onSwitchMode('intelligence')}
+          />
+        )}
+        {canViewSection('competitors') && (
+          <NavTab
+            label="Competitors"
+            active={appMode === 'competitors'}
+            onClick={() => onSwitchMode('competitors')}
+          />
+        )}
+        <NavDivider />
+        {canViewSection('summarize') && (
+          <NavTab
+            label="Summarize"
+            active={appMode === 'analysis'}
+            onClick={() => onSwitchMode('analysis')}
+          />
+        )}
+        {canViewSection('agent') && (
+          <NavTab
+            label="Agent"
+            active={appMode === 'agent'}
+            onClick={() => onSwitchMode('agent')}
+          />
+        )}
+        {canViewSection('workflow') &&
+          (can('config.workflows') ? (
+            <NavTab
+              label="Workflow"
+              active={appMode === 'workflow'}
+              onClick={() => onSwitchMode('workflow')}
+            />
+          ) : (
+            <NavTab label="Workflow" beta />
+          ))}
         <NavDivider />
         <NavTab
           label="Console"
@@ -163,11 +176,13 @@ export function TopNav({
                 label="Pipeline Console"
                 onClick={() => { setMenuOpen(false); onSwitchMode('pipeline'); }}
               />
-              <MenuItem
-                icon={FlaskConical}
-                label="Summarize Hub"
-                onClick={() => { setMenuOpen(false); onSwitchMode('analysis'); }}
-              />
+              {canViewSection('summarize') && (
+                <MenuItem
+                  icon={FlaskConical}
+                  label="Summarize Hub"
+                  onClick={() => { setMenuOpen(false); onSwitchMode('analysis'); }}
+                />
+              )}
 
               <div className="border-t border-slate-100 mt-1 pt-1">
                 <MenuItem

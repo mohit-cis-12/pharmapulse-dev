@@ -88,6 +88,41 @@ def _retrieve(db: Session, question: str) -> list[tuple]:
     return [(a, an, 1.0 - float(dist)) for a, an, dist in rows]
 
 
+def _retrieve_keyword(db: Session, question: str) -> list[tuple]:
+    """Full-text keyword fallback when no embeddings are available.
+
+    DeepSeek (and other non-OpenAI providers) expose no embeddings API, so the
+    pgvector path in ``_retrieve`` returns nothing. Rather than disable the
+    assistant, fall back to Postgres full-text search over title + AI summary +
+    cleaned body — the Agent still answers with cited sources, lexically rather
+    than semantically. Returns the same ``(Article, analysis, score)`` shape so
+    ``_rerank`` / ``_build_context`` work unchanged.
+    """
+    tsquery = func.websearch_to_tsquery("english", question)
+    haystack = func.to_tsvector(
+        "english",
+        func.coalesce(Article.title, "")
+        + " "
+        + func.coalesce(ArticleAIAnalysis.summary, "")
+        + " "
+        + func.coalesce(Article.cleaned_text, ""),
+    )
+    rank = func.ts_rank(haystack, tsquery)
+    rows = db.execute(
+        select(Article, ArticleAIAnalysis, rank.label("rank"))
+        .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
+        .where(
+            Article.status.notin_(_HIDDEN_STATUSES),
+            ArticleAIAnalysis.subject_match.isnot(False),
+            _not_excluded_event(),
+            haystack.op("@@")(tsquery),
+        )
+        .order_by(rank.desc())
+        .limit(_RETRIEVE_K)
+    ).all()
+    return [(a, an, float(r)) for a, an, r in rows]
+
+
 _PRIORITY_WEIGHT = {Priority.high: 1.0, Priority.medium: 0.6, Priority.low: 0.3}
 
 
@@ -274,10 +309,14 @@ def answer_question(db: Session, question: str) -> dict:
 
     candidates = _retrieve(db, question)
     if not candidates:
+        # No semantic vectors (e.g. provider has no embeddings API) — fall back
+        # to lexical full-text search so the assistant still works.
+        candidates = _retrieve_keyword(db, question)
+    if not candidates:
         return {
             "answer": (
-                "I couldn't search the archive — no embeddings are available. "
-                "Check that an OpenAI key is configured."
+                "I couldn't find anything in the archive matching that "
+                "question. Try rephrasing with a company, drug, or topic name."
             ),
             "sources": [],
             "model": None,

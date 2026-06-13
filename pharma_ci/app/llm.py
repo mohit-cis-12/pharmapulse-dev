@@ -482,7 +482,7 @@ def run_template(
     except Exception as exc:  # noqa: BLE001
         logger.warning("run_template call failed: %s", exc)
         return {
-            "content": _fallback_template_output(article_body),
+            "content": _failed_template_output(cfg, exc, article_body),
             "tokens_used": 0,
             "model": "heuristic-fallback",
         }
@@ -512,6 +512,32 @@ def _fallback_template_output(article_body: str) -> str:
     return (
         "(Alert generation unavailable — no AI model configured for the "
         "alert profile.)\n\n"
+        f"Article preview:\n{preview}"
+    )
+
+
+def _failed_template_output(cfg: dict, exc: Exception, article_body: str) -> str:
+    """Plain text for the UI when the configured model errored on the call.
+
+    Distinct from the "not configured" stub: the model IS configured, so tell
+    the admin what actually failed (quota, auth, network) instead of the
+    misleading "no AI model configured".
+    """
+    reason = str(exc)
+    if "insufficient_quota" in reason or "exceeded your current quota" in reason:
+        reason = (
+            f"the {cfg['provider']} account has no remaining credits/quota. "
+            "Add billing credits, or switch the provider in AI Settings"
+        )
+    elif "401" in reason or "invalid_api_key" in reason or "authentication" in reason.lower():
+        reason = f"the {cfg['provider']} API key was rejected. Check it in AI Settings or .env"
+    else:
+        reason = reason[:300]
+    snippet = (article_body or "").strip().splitlines()[:5]
+    preview = "\n".join(snippet)[:500]
+    return (
+        f"(Alert generation failed — {cfg['provider']}:{cfg['model']} returned an error: "
+        f"{reason}.)\n\n"
         f"Article preview:\n{preview}"
     )
 

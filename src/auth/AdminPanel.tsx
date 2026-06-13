@@ -282,6 +282,7 @@ function CreateUserForm({
         permissions={permissions}
         granted={granted}
         onToggle={toggle}
+        onGranted={setGranted}
       />
 
       <div className="flex justify-end gap-2 mt-4">
@@ -405,6 +406,7 @@ function UserCard({
         permissions={permissions}
         granted={granted}
         onToggle={toggle}
+        onGranted={setGranted}
         disabled={isSelf && user.role === 'admin'}
         disabledNote={
           isSelf && user.role === 'admin'
@@ -455,6 +457,42 @@ function UserCard({
   );
 }
 
+// ── Section-visibility (view.*) toggle helpers ──────────────────────────────────
+
+const VIEW_PREFIX = 'view.';
+
+/**
+ * A section box is checked when the member has that `view.*` key — OR has no
+ * `view.*` keys at all (the full-access default shows every section ticked).
+ */
+function sectionChecked(granted: string[], key: string): boolean {
+  const viewKeys = granted.filter((g) => g.startsWith(VIEW_PREFIX));
+  return viewKeys.length === 0 || viewKeys.includes(key);
+}
+
+/**
+ * Toggle one section. Unchecking a section on a full-access member first makes
+ * the list explicit (all sections), then drops the one. Re-checking the last
+ * missing section collapses back to the clean "no keys = full access" state.
+ * A member must keep at least one section, so removing the final one is a no-op.
+ */
+function toggleSectionKey(
+  granted: string[],
+  key: string,
+  allSectionKeys: string[],
+): string[] {
+  const editPerms = granted.filter((g) => !g.startsWith(VIEW_PREFIX));
+  const viewKeys = granted.filter((g) => g.startsWith(VIEW_PREFIX));
+  const current = viewKeys.length === 0 ? [...allSectionKeys] : viewKeys;
+  let next = current.includes(key)
+    ? current.filter((k) => k !== key)
+    : [...current, key];
+  if (next.length === 0) return granted; // never hide every section
+  if (next.length === allSectionKeys.length) next = []; // all on → full access
+  const ordered = allSectionKeys.filter((k) => next.includes(k));
+  return [...editPerms, ...ordered];
+}
+
 // ── Shared role + permission matrix ────────────────────────────────────────────
 
 function RoleAndPermissions({
@@ -463,6 +501,7 @@ function RoleAndPermissions({
   permissions,
   granted,
   onToggle,
+  onGranted,
   disabled,
   disabledNote,
 }: {
@@ -471,9 +510,15 @@ function RoleAndPermissions({
   permissions: PermissionInfo[];
   granted: string[];
   onToggle: (key: string) => void;
+  onGranted: (next: string[]) => void;
   disabled?: boolean;
   disabledNote?: string;
 }) {
+  const editPerms = permissions.filter((p) => p.kind !== 'section');
+  const sectionDefs = permissions.filter((p) => p.kind === 'section');
+  const allSectionKeys = sectionDefs.map((d) => d.key);
+  const activeViewKeys = granted.filter((g) => g.startsWith(VIEW_PREFIX));
+  const fullAccess = activeViewKeys.length === 0;
   return (
     <div>
       <div className="flex items-center gap-4 mb-3">
@@ -504,26 +549,75 @@ function RoleAndPermissions({
       </div>
 
       {role === 'member' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 bg-slate-50 border border-slate-100 rounded-lg p-3">
-          {permissions.map((p) => (
-            <label
-              key={p.key}
-              className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={granted.includes(p.key)}
-                onChange={() => onToggle(p.key)}
-                disabled={disabled}
-                className="accent-brand"
-              />
-              {p.label}
-            </label>
-          ))}
+        <div className="space-y-3">
+          {/* Section access — which top-nav tabs this member can see. */}
+          {sectionDefs.length > 0 && (
+            <div className="bg-slate-50 border border-slate-100 rounded-lg p-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Section access
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {fullAccess
+                    ? 'Full access — every section visible'
+                    : `Restricted to ${activeViewKeys.length} section${activeViewKeys.length === 1 ? '' : 's'}`}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5">
+                {sectionDefs.map((s) => (
+                  <label
+                    key={s.key}
+                    className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={sectionChecked(granted, s.key)}
+                      onChange={() =>
+                        onGranted(toggleSectionKey(granted, s.key, allSectionKeys))
+                      }
+                      disabled={disabled}
+                      className="accent-brand"
+                    />
+                    {s.label}
+                  </label>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2">
+                Leave all ticked for full access. Untick sections to hide them —
+                e.g. tick only News so this member sees just the News tab.
+              </p>
+            </div>
+          )}
+
+          {/* Edit permissions — extra config powers (members have none by default). */}
+          {editPerms.length > 0 && (
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Permissions
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 bg-slate-50 border border-slate-100 rounded-lg p-3 mt-1">
+                {editPerms.map((p) => (
+                  <label
+                    key={p.key}
+                    className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={granted.includes(p.key)}
+                      onChange={() => onToggle(p.key)}
+                      disabled={disabled}
+                      className="accent-brand"
+                    />
+                    {p.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <p className="text-xs text-slate-400 bg-slate-50 border border-slate-100 rounded-lg p-3">
-          Admins can change every setting and manage team members.
+          Admins can change every setting, see every section, and manage team members.
         </p>
       )}
     </div>

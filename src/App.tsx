@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { NewsInput } from "./components/NewsInput";
@@ -75,7 +75,49 @@ export default function App() {
   // RBAC: the Analysis-Hub config views are gated per permission. A member who
   // lacks a permission can't navigate there (Sidebar hides it) and is bounced
   // to the dashboard if they somehow land on it.
-  const { can, isAdmin } = useAuth();
+  const { user, can, isAdmin, isRestricted, canViewSection } = useAuth();
+
+  // Section-access gating: each top-nav mode maps to a visibility section. A
+  // restricted member can only enter modes their section list allows; every
+  // mode switch funnels through `switchMode`, and an effect bounces them off
+  // any disallowed mode (e.g. the default 'brief') to their first allowed one.
+  const MODE_SECTION: Partial<Record<AppMode, string>> = {
+    brief: 'brief',
+    news: 'news',
+    analysis: 'summarize',
+    competitors: 'competitors',
+    intelligence: 'intelligence',
+    agent: 'agent',
+    workflow: 'workflow',
+  };
+  const canAccessMode = useCallback(
+    (mode: AppMode): boolean => {
+      if (mode === 'admin') return isAdmin;
+      if (mode === 'pipeline') return isAdmin || !isRestricted;
+      const section = MODE_SECTION[mode];
+      return section ? canViewSection(section) : true;
+    },
+    // MODE_SECTION is a stable literal; deps are the auth-derived gates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isAdmin, isRestricted, canViewSection],
+  );
+  const switchMode = useCallback(
+    (mode: AppMode) => {
+      if (canAccessMode(mode)) setAppMode(mode);
+    },
+    [canAccessMode],
+  );
+
+  // If the current mode isn't allowed for this user (e.g. a News-only member
+  // landing on the default 'brief'), redirect to their first allowed section.
+  useEffect(() => {
+    if (!user) return;
+    if (canAccessMode(appMode)) return;
+    const ordered: AppMode[] = [
+      'brief', 'news', 'analysis', 'competitors', 'intelligence', 'agent', 'workflow',
+    ];
+    setAppMode(ordered.find(canAccessMode) ?? 'news');
+  }, [user, appMode, canAccessMode]);
   const viewPermission: Record<string, string | null> = {
     dashboard: null,
     templates: 'content.templates',
@@ -386,9 +428,9 @@ export default function App() {
   // regardless of which workspace is selected.
   return (
     <div className="flex flex-col h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      <TopNav appMode={appMode} onSwitchMode={setAppMode} />
-      <CommandPalette onSwitchMode={setAppMode} onIntelCommand={openIntelLink} />
-      <KeyboardShortcuts onSwitchMode={setAppMode} />
+      <TopNav appMode={appMode} onSwitchMode={switchMode} />
+      <CommandPalette onSwitchMode={switchMode} onIntelCommand={openIntelLink} />
+      <KeyboardShortcuts onSwitchMode={switchMode} />
 
       {appMode === 'news' && <NewsApp />}
 
