@@ -1,7 +1,0 @@
-historical corpus total=1741 phases={"1":396,"2":715,"3":471,"4":159}
-train: backend=logistic n_train=479 acc=0.8476
-model: active_backend=logistic n_train=479
-predict: prob=0.7861 model_p=0.9822 insufficient=false
-UI model-info visible=true
-shot aact-01
-RESULT: hist=true(1741) train=true(n=479) active=true pred=true ui=true => PASS

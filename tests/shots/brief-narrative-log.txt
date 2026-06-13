@@ -1,4 +1,0 @@
-narrative status=200 item_count=13 chars=1258 model=deepseek:deepseek-chat
-brief narrative card visible: true
-shot brief-narrative-01
-RESULT: api=200 text=true items=13 card=true => PASS

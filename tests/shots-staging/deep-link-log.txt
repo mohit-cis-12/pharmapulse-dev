@@ -1,6 +1,0 @@
-first asset = "Resmetirom"
-forecast: panel=true inputPrefilled="Resmetirom"(true) card=true
-shot deep-link-forecast
-graph: explorer=true center=Resmetirom
-shot deep-link-graph
-RESULT: fcPanel=true input=true card=true graph=true => PASS

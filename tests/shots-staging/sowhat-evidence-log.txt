@@ -1,3 +1,0 @@
-UI evidence-strength visible=true text="well-grounded14 cited items · last 30 days · deepseek:deepseek-chat"
-shot sowhat-evidence-01
-RESULT: strength=true => PASS

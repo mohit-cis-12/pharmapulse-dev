@@ -1,4 +1,0 @@
-alert checkboxes: 20
-bulk bar=true approveBtn=true
-shot bulk-review-01
-RESULT: boxes=20 bar=true approve=true => PASS

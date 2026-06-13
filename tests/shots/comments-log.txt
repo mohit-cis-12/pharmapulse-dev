@@ -1,7 +1,0 @@
-article id: 42b0b520-b11a-41d4-b6c3-c50cf8122d8f
-post status=201 is_mine=true author=Dikshant Bhatia
-list count=7 contains_new=true
-empty body status (expect 422): 422
-UI comments heading visible: false
-shot comments-01
-RESULT: post=201 mine=true listed=true empty=422 ui=false => PASS

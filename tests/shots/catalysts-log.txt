@@ -1,8 +1,0 @@
-Catalysts sub-nav visible: true
-catalysts GET status: 200
-catalyst rows rendered: 113
-shot cat-01-timeline
-rows after trial_readout filter: 113
-ics download filename: ci-scientists-catalysts.ics | ok: true
-shot cat-02-after-filter
-RESULT: subNav=true list=200 rows=113 filtered=113 ics=true

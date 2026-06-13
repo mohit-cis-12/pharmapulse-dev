@@ -1,5 +1,0 @@
-assets=97 haltedCount=11
-sort by Trials desc: row1=9 row2=6 ok=true
-halted filter: rows=11 (expect 11) allHalted=true
-shot landscape-sort-01
-RESULT: sort=true halted=true => PASS

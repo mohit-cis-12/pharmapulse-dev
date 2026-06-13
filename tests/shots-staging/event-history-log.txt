@@ -1,6 +1,0 @@
-build created=2 events=14
-validate ok=true status=confirmed confirmed_count=6
-pending=5 resolved brier=0.0007
-UI events-list visible=true
-shot event-history-01
-RESULT: build=true validate=true resolve=true ui=true => PASS

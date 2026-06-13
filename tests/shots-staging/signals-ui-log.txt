@@ -1,4 +1,0 @@
-signals(ALL)=41 withDetectedAt=41
-UI signal-when visible=true
-shot signals-ui-01
-RESULT: count=41 totalAny=41 when=true => PASS

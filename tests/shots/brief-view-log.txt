@@ -1,2 +1,0 @@
-brief synthesis=200 rendered=true
-RESULT: syn=200 rendered=true => PASS

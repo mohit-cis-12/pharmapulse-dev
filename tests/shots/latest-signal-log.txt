@@ -1,4 +1,0 @@
-signal entity: Novo Nordisk
-latest-signal=200 count=1 title=Novo Nordisk: Wegovy® pill (semaglutide tablets) becomes first daily GLP-1 weight-loss pill approved in the UK Read more
-latest-signal chip visible: true
-RESULT: ent=true api=200 count=1 chip=true => PASS

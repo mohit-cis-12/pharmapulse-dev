@@ -1,3 +1,0 @@
-ERROR: locator.click: Timeout 9000ms exceeded.
-Call log:
-[2m  - waiting for getByText(/\bMASH\b/i).first()[22m

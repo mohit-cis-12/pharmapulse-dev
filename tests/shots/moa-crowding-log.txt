@@ -1,3 +1,0 @@
-crowding heading visible: true | MoA rows: 27
-shot moa-01-crowding
-RESULT: crowding=true rows=27 => PASS

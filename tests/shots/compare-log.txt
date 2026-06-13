@@ -1,4 +1,0 @@
-compare status=200 found=2 moas=Incretin agonist (GLP-1 / GIP / glucagon) | THR-β agonist
-comparison table visible: true
-shot compare-01
-RESULT: api=200 found=2 table=true => PASS

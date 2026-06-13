@@ -1,4 +1,0 @@
-momentum=200 rising=1 falling=0
-coverage-quality=200 total=217 dedup=0%
-cqPanel=true momPanel=true explain=true
-RESULT: cq=200 cqPanel=true momPanel=true explain=true => PASS

@@ -1,4 +1,0 @@
-dedup/clusters status=200 clusters=0
-Duplicate clusters heading visible: true
-shot dedup-01
-RESULT: api=200 clusters=0 heading=true => PASS

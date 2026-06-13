@@ -1,4 +1,0 @@
-asset=semaglutide trials=17 moa=Incretin agonist (GLP-1 / GIP / glucagon) catalysts=11 rivals=10
-asset profile panel visible: true | NCT link visible: true
-shot asset-01-profile
-RESULT: asset=semaglutide apiTrials=17 panel=true nct=true => PASS

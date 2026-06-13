@@ -1,6 +1,0 @@
-band(efruxifermin): p=0.6489 lo=0.2826 hi=1 width=0.7174 n_eff=8 drivers=["thin reference class (n=8)","the base rate, model and LLM disagree","the live track record is miscalibrated"] insufficient=false
-class_readthrough: moa=FGF21 analog rate=null
-readthrough endpoint: moa=THR-β agonist rate=null note="Insufficient signal — only 0 resolved THR-β agonist sibling(s) to read"
-UI band visible=true text="[28%–100%]"
-shot bands-readthrough-01
-RESULT: ciOk=true rtOk=true ui=true insufficient=false => PASS

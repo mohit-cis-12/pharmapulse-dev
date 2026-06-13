@@ -1,5 +1,0 @@
-position semaglutide: rank=2/97 ahead=1 behind=4
-position survodutide: rank=8/97 ahead=4 behind=4
-UI panel=true behindShown=true apiAnyBehind=true
-shot foresight-position-01
-RESULT: panel=true behind=true(api=true) => PASS

@@ -1,5 +1,0 @@
-PASS: catalyst calendar view toggle visible
-PASS: agenda renders catalyst groups (42)
-PASS: Past 30 days section expands
-shot catalyst-past-01
-RESULT: PASS

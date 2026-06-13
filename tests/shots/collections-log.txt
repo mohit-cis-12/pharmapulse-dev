@@ -1,6 +1,0 @@
-create=201 id=bdb4432f-d9b3-4b8b-af59-d4e3036b1b55 share_token=c95f5c3b…
-add item status: 201
-shared(no-auth)=200 items=1
-collection visible in UI: true
-shot collections-01
-RESULT: create=201 add=201 shared=200 item=true ui=true => PASS

@@ -1,3 +1,0 @@
-MASH filter btn=true new TA btn(ZTESTIND)=true
-shot ta-filter-01
-RESULT: mash=true new=true => PASS

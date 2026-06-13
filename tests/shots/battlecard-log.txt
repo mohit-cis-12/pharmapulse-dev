@@ -1,6 +1,0 @@
-Battlecard button visible: true
-D4 staged skeleton visible within 2s: true
-battlecard POST status: 200
-battlecard panel visible: true | Download .docx: true
-shot bc-01-battlecard
-RESULT: button=true status=200 panel=true download=true skeleton=true

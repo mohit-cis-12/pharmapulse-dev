@@ -1,5 +1,0 @@
-event note visible: true | schedule hidden: true
-shot evt-01-form
-created workflow shows "Real-time · on match": true | POST 201
-shot evt-02-created
-RESULT: note=true scheduleHidden=true created=true

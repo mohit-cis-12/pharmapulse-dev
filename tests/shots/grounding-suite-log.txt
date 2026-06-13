@@ -1,4 +1,0 @@
-battlecard clean: true
-entity synthesis clean: true
-grounded-or-silent on empty scope: true (article_count=0)
-RESULT: battlecard=true synthesis=true silent=true => PASS

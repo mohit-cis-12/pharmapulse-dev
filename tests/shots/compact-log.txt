@@ -1,2 +1,0 @@
-on=true persisted=compact reload=true off=true
-RESULT: on=true persist=compact reload=true off=true => PASS

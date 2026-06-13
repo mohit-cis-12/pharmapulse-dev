@@ -1,5 +1,0 @@
-FATAL: locator.click: Timeout 10000ms exceeded.
-Call log:
-[2m  - waiting for getByText(/^Summarize$/i).first()[22m
-
-shot hist-99-fatal

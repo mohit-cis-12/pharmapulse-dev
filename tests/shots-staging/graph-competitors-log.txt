@@ -1,4 +1,0 @@
-graph nodes=1680 edges=2940 competes_with=263
-UI competitorsPanel=true chips=14
-shot graph-competitors-01
-RESULT: api=true ui=true(panel=true,chips=14) => PASS

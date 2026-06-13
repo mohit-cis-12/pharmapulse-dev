@@ -1,6 +1,0 @@
-help overlay on "?": true
-shot kbd-01-help
-help closed on Escape: true
-g i -> Intelligence: true
-shot kbd-02-nav
-RESULT: help=true closed=true nav=true => PASS
