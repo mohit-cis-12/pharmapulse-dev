@@ -481,6 +481,25 @@ export default function App() {
               <div className="max-w-5xl mx-auto w-full flex flex-col gap-8">
                 {effectiveView === 'dashboard' ? (
                   <>
+                    {/* Wizard step rail — frames the desk as a clear flow:
+                        pick a category/template, paste a source, generate. */}
+                    <div className="flex items-center gap-2 text-meta font-semibold text-slate-400">
+                      {[
+                        { n: 1, label: 'Choose a category', active: !summary && !skillResult },
+                        { n: 2, label: 'Add your source', active: !summary && !skillResult },
+                        { n: 3, label: 'Generate alert', active: !!(summary || skillResult || isLoading || isRunningSkill) },
+                      ].map((s, i) => (
+                        <div key={s.n} className="flex items-center gap-2">
+                          {i > 0 && <span className="text-slate-300">→</span>}
+                          <span className={`inline-flex items-center gap-1.5 ${s.active ? 'text-brand' : ''}`}>
+                            <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-micro font-bold ${
+                              s.active ? 'bg-brand text-white' : 'bg-slate-200 text-slate-500'}`}>{s.n}</span>
+                            {s.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
                     {/* Intelligence Intake (Top) */}
                     <section className="bg-white border border-slate-200 rounded-xl overflow-hidden flex-shrink-0 shadow-sm">
                       <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex justify-between items-center">
