@@ -16,7 +16,7 @@ import re
 from collections import Counter
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
@@ -142,14 +142,50 @@ def _to_item(art: Article, an: ArticleAIAnalysis | None, source_name: str | None
     )
 
 
+# Obvious non-entities that pollute every entity surface (the prior director
+# review flagged "Colorado" as a tracked company, "Placebo" as an asset). These
+# are hidden by default; the UI exposes a "Show unreviewed" toggle.
+JUNK_ENTITY_NAMES = frozenset({
+    'placebo', 'n/a', 'na', 'none', 'unknown', 'standard of care', 'soc',
+    'prep', 'tbd', 'various', 'other', 'control', 'comparator', 'sham',
+})
+US_STATES = frozenset({
+    'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado',
+    'connecticut', 'delaware', 'florida', 'georgia', 'hawaii', 'idaho',
+    'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine',
+    'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi',
+    'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey',
+    'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio',
+    'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina',
+    'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia',
+    'washington', 'west virginia', 'wisconsin', 'wyoming',
+})
+
+
+def is_junk_entity(name: str | None, et: EntityType) -> bool:
+    """An obvious non-entity that should not surface as a tracked competitor/asset."""
+    n = (name or '').strip().lower()
+    if not n or n in JUNK_ENTITY_NAMES:
+        return True
+    if et == EntityType.company and n in US_STATES:
+        return True
+    return False
+
+
 @router.get("", response_model=list[EntityListItem])
 def list_entities(
+    response: Response,
     type: str = Query(default="company"),
     q: str | None = Query(default=None, description="Case-insensitive name filter"),
     limit: int = Query(default=60, ge=1, le=200),
     include_noncommercial: bool = Query(
         default=False,
         description="Include academic / government / financial orgs in the company list",
+    ),
+    include_unreviewed: bool = Query(
+        default=False,
+        description="Include obvious junk entities (US states, 'placebo', 'N/A'). "
+                    "Hidden by default; the count is returned in X-Unreviewed-Count.",
     ),
     db: Session = Depends(get_db),
 ) -> list[EntityListItem]:
@@ -158,11 +194,15 @@ def list_entities(
     For ``company`` the academic / government / hospital / financial sponsors
     (NIH institutes, NHS trusts, universities, banks/conference hosts) are hidden
     by default — they pollute the competitor view. ``include_noncommercial=true``
-    shows the unfiltered list. Filtering happens in Python (regex), so we
-    over-fetch then truncate to keep the requested ``limit`` of real companies.
+    shows the unfiltered list. Obvious junk entities (US states as "companies",
+    "placebo"/"N/A" as assets) are also hidden unless ``include_unreviewed=true``;
+    how many were hidden is reported in the ``X-Unreviewed-Count`` header.
+    Filtering happens in Python (regex), so we over-fetch then truncate.
     """
     et = _parse_type(type)
     filter_noncommercial = et == EntityType.company and not include_noncommercial
+    filter_junk = not include_unreviewed
+    over_fetch = filter_noncommercial or filter_junk
     conds = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value.isnot(None)]
     if q:
         conds.append(ArticleEntity.normalized_value.ilike(f"%{q}%"))
@@ -174,7 +214,7 @@ def list_entities(
         .where(*conds)
         .group_by(ArticleEntity.normalized_value)
         .order_by(cnt.desc())
-        .limit(min(limit * 4, 200) if filter_noncommercial else limit)
+        .limit(min(limit * 4, 200) if over_fetch else limit)
     )
     rows = db.execute(stmt).all()
     items = [
@@ -183,6 +223,13 @@ def list_entities(
     ]
     if filter_noncommercial:
         items = [it for it in items if not is_noncommercial(it.name)]
+    unreviewed = 0
+    if filter_junk:
+        kept = [it for it in items if not is_junk_entity(it.name, et)]
+        unreviewed = len(items) - len(kept)
+        items = kept
+    response.headers["X-Unreviewed-Count"] = str(unreviewed)
+    response.headers["Access-Control-Expose-Headers"] = "X-Unreviewed-Count"
     return items[:limit]
 
 

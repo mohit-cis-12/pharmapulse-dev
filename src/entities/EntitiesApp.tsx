@@ -12,7 +12,7 @@ import {
   type EntityArticleItem, type EntityDetail, type EntityListItem, type FollowItem,
   type Battlecard, type CompetitiveAnalytics, type SavedSearch,
   addFollow, competitiveAnalytics, createSavedSearch, deleteSavedSearch, downloadCsv,
-  entityDetail, generateBattlecard, listEntities, listFollows, listSavedSearches,
+  entityDetail, generateBattlecard, browseEntities, listFollows, listSavedSearches,
   removeFollow, watchlistFeed, mergeEntities, assetProfile, type AssetProfile,
   type Collection, type CollectionDetail,
   listCollections, createCollection, getCollection, deleteCollection,
@@ -63,6 +63,10 @@ export function EntitiesApp() {
   // Competitor list hides academic/government/financial orgs (NIH, NHS, banks)
   // by default; this toggle reveals the unfiltered roster.
   const [showNonCommercial, setShowNonCommercial] = useState(false);
+  // D2: junk entities (US states as companies, 'placebo'/'N/A') hidden by
+  // default; this reveals them and tracks how many were hidden.
+  const [showUnreviewed, setShowUnreviewed] = useState(false);
+  const [unreviewedCount, setUnreviewedCount] = useState(0);
   const [items, setItems] = useState<EntityListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,8 +113,10 @@ export function EntitiesApp() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const data = await listEntities(type, q, 60, type === 'company' && showNonCommercial);
-        if (active) { setItems(data); setError(null); }
+        const { items: data, unreviewed } = await browseEntities(
+          type, q, 60, type === 'company' && showNonCommercial, showUnreviewed,
+        );
+        if (active) { setItems(data); setUnreviewedCount(unreviewed); setError(null); }
       } catch (e) {
         if (active) setError((e as Error).message);
       } finally {
@@ -118,7 +124,7 @@ export function EntitiesApp() {
       }
     }, 250);
     return () => { active = false; clearTimeout(t); };
-  }, [type, q, mode, showNonCommercial]);
+  }, [type, q, mode, showNonCommercial, showUnreviewed]);
 
   if (selected) {
     return (
@@ -193,6 +199,19 @@ export function EntitiesApp() {
                         : 'border-slate-200 text-slate-500 hover:text-brand'}`}
                   >
                     {showNonCommercial ? 'Showing non-commercial' : 'Companies only'}
+                  </button>
+                )}
+                {(showUnreviewed || unreviewedCount > 0) && (
+                  <button
+                    onClick={() => setShowUnreviewed((v) => !v)}
+                    data-testid="show-unreviewed"
+                    title="Obvious non-entities (US states, 'placebo', 'N/A') are hidden by default"
+                    className={`px-3 py-2 text-xs font-semibold rounded-md border transition-colors ${
+                      showUnreviewed
+                        ? 'border-brand text-brand bg-brand-50'
+                        : 'border-slate-200 text-slate-500 hover:text-brand'}`}
+                  >
+                    {showUnreviewed ? 'Hide unreviewed' : `Show unreviewed (${unreviewedCount})`}
                   </button>
                 )}
                 <div className="relative">

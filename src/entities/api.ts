@@ -87,6 +87,30 @@ export function listEntities(
   return req<EntityListItem[]>(`/entities?${params.toString()}`);
 }
 
+/** Like listEntities, but also surfaces the X-Unreviewed-Count header so the UI
+    can offer a "Show unreviewed (N)" toggle. Junk entities (US states as
+    companies, "placebo"/"N/A") are hidden unless includeUnreviewed is true. */
+export async function browseEntities(
+  type: string,
+  q = '',
+  limit = 60,
+  includeNoncommercial = false,
+  includeUnreviewed = false,
+): Promise<{ items: EntityListItem[]; unreviewed: number }> {
+  const params = new URLSearchParams({ type, limit: String(limit) });
+  if (q.trim()) params.set('q', q.trim());
+  if (includeNoncommercial) params.set('include_noncommercial', 'true');
+  if (includeUnreviewed) params.set('include_unreviewed', 'true');
+  const res = await fetchWithRetry(`${getApiBase()}/entities?${params.toString()}`, {
+    headers: authHeaders(),
+  });
+  if (res.status === 401) notifyAuthExpired();
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  const items = (await res.json()) as EntityListItem[];
+  const unreviewed = Number(res.headers.get('X-Unreviewed-Count') || '0');
+  return { items, unreviewed };
+}
+
 export function entityDetail(type: string, name: string): Promise<EntityDetail> {
   return req<EntityDetail>(`/entities/${type}/${encodeURIComponent(name)}`);
 }
