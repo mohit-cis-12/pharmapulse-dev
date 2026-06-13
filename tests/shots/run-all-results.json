@@ -1,0 +1,117 @@
+{
+  "pass": 17,
+  "fail": 1,
+  "timeout": 0,
+  "total": 18,
+  "done": 18,
+  "results": [
+    {
+      "file": "aact-test.mjs",
+      "status": "fail",
+      "ms": 31563,
+      "tail": "historical corpus total=1741 phases={\"1\":396,\"2\":715,\"3\":471,\"4\":159}\ntrain: backend=logistic n_train=479 acc=0.8476\nmodel: active_backend=logistic n_train=479\npredict: prob=null model_p=undefined insufficient=true\nUI model-info visible=true\nshot aact-01\nRESULT: hist=true(1741) train=true(n=479) active=true pred=false ui=true => FAIL"
+    },
+    {
+      "file": "bands-readthrough-test.mjs",
+      "status": "pass",
+      "ms": 45049,
+      "tail": "band(efruxifermin): p=0.6489 lo=0.2826 hi=1 width=0.7174 n_eff=8 drivers=[\"thin reference class (n=8)\",\"the base rate, model and LLM disagree\",\"the live track record is miscalibrated\"] insufficient=false\nclass_readthrough: moa=FGF21 analog rate=null\nreadthrough endpoint: moa=THR-β agonist rate=null note=\"Insufficient signal — only 0 resolved THR-β agonist sibling(s) to read\"\nUI band visible=true text=\"[28%–100%]\"\nshot bands-readthrough-01\nRESULT: ciOk=true rtOk=true ui=true insufficient=false => PASS"
+    },
+    {
+      "file": "catalyst-impact-test.mjs",
+      "status": "pass",
+      "ms": 23911,
+      "tail": "PASS: catalysts carry impact (115/117)\nPASS: severity tiers valid\nPASS: magnitude in [0,100]\ncatalysts with read-through: 31\nPASS: read-through capped at 8\nPASS: position-watch echoes my assets (Resmetirom,Semaglutide)\nPASS: threats array (14)\nPASS: threats sorted by score desc\nPASS: threat shape ok (top: Semaglutide -> Resmetirom @ 49.2)\nPASS: Position-watch card visible\nshot s33-position-watch\nRESULT: ALL GREEN"
+    },
+    {
+      "file": "catalyst-past-test.mjs",
+      "status": "pass",
+      "ms": 26464,
+      "tail": "PASS: catalyst calendar view toggle visible\nPASS: agenda renders catalyst groups (42)\nPASS: Past 30 days section expands\nshot catalyst-past-01\nRESULT: PASS"
+    },
+    {
+      "file": "catalysts-ui-test.mjs",
+      "status": "pass",
+      "ms": 24525,
+      "tail": "catalysts(MASH)=106\nUI countdownSeen=true\nshot catalysts-ui-01\nRESULT: count=106 countdown=true => PASS"
+    },
+    {
+      "file": "dark-mode-test.mjs",
+      "status": "pass",
+      "ms": 27914,
+      "tail": "after toggle: dark=true persisted=dark bodyBgDark=true\nshot dark-01-on\ndark after reload: true\ncatalysts first card not white in dark: true\nshot dark-02-catalysts\nlight again after second toggle: true\nRESULT: dark=true persist=dark bg=true reload=true catalystCard=true light=true => PASS"
+    },
+    {
+      "file": "deal-kind-test.mjs",
+      "status": "pass",
+      "ms": 25113,
+      "tail": "deals=2 kindsOk=true acquisitions=1 sample=partnership,acquisition\nUI acquisitionBadge=true\nshot deal-kind-01\nRESULT: api=true hasAcq=true badge=true => PASS"
+    },
+    {
+      "file": "deals-test.mjs",
+      "status": "pass",
+      "ms": 25204,
+      "tail": "GET /deals status=200 count=2\n  e.g. NAFLD Risk in Low Birth Weight Individuals Study Recruitment\nDeals sub-nav=true listStatus=200 cards=2\nshot deals-01-list\nRESULT: api=200 n=2 subNav=true list=200 cards=2 => PASS"
+    },
+    {
+      "file": "forecast-sync-test.mjs",
+      "status": "pass",
+      "ms": 32236,
+      "tail": "predicted moa_class=\"FGF21 analog\" refclass-moa input=\"FGF21 analog\" synced=true\nshot forecast-sync-01\nRESULT: moa=\"FGF21 analog\" synced=true => PASS"
+    },
+    {
+      "file": "foresight-agent-test.mjs",
+      "status": "pass",
+      "ms": 74809,
+      "tail": "train: trained=true n=479 brier=0.1077 acc=0.8476\npredict: prob=0.6489 model_p=0.9822 base=0.5902 anchor=0.7862 biology=6\nask(forecast): intent=forecast hasForecast=true\nscenario: grounded=true sources=1 md_len=4379\nUI foresight answer visible=true\nshot foresight-01-ask\nUI scenario result visible=true\nshot foresight-02-scenario\nRESULT: p3=true agent=true scenario=true uiAsk=true uiScenario=true => PASS"
+    },
+    {
+      "file": "graph-competitors-test.mjs",
+      "status": "pass",
+      "ms": 25880,
+      "tail": "graph nodes=1680 edges=2940 competes_with=263\nUI competitorsPanel=true chips=14\nshot graph-competitors-01\nRESULT: api=true ui=true(panel=true,chips=14) => PASS"
+    },
+    {
+      "file": "graph-quality-test.mjs",
+      "status": "pass",
+      "ms": 25360,
+      "tail": "competes_with=263 last_built=2026-06-13T03:17:18.478610+00:00\nresmetirom competitors=11 clean=true -> Aramchol free acid, Denifanstat, Efruxifermin, Lanifibranor, Mazdutide, Pegozafermin, Semaglutide, Survodutide, TGM-312-SC01, Tirzepatide, belapectin\nUI freshness=true competitorsPanel=true\nshot graph-quality-01\nRESULT: api=true(comp=11,clean=true) ui=true => PASS"
+    },
+    {
+      "file": "position-watch-test.mjs",
+      "status": "pass",
+      "ms": 24658,
+      "tail": "position: rank=8/97 ind=MASH ahead=4 threats=6\nthreats: my_assets=2 total=40\nscan emitted=0 (capped); bell threat items=11 badge=100\nUI position-watch visible=true\nshot position-watch-01\nRESULT: pos=true threats=true scan=true(0) panel=true => PASS"
+    },
+    {
+      "file": "prediction-test.mjs",
+      "status": "pass",
+      "ms": 40837,
+      "tail": "efruxifermin: found=true phase=Phase 3 insufficient=false prob=0.7861 base=0.5902 drivers=4 calib=regularised toward an ensemble anchor (base rate + trained model)\ngrounding gate: insufficient=true prob=null\nUI card visible=true probability text=\"95%\"\nshot prediction-01\nRESULT: realOk=true gateOk=true card=true => PASS"
+    },
+    {
+      "file": "priors-test.mjs",
+      "status": "pass",
+      "ms": 25676,
+      "tail": "priors table rows=19 transitions=4\nMASH P3: est=0.5902 next=0.578 loa=0.5237 ta=METABOLIC obs_n=199 cite=true\nPhase-1 LOA — oncology=0.0527 vs MASH=0.1173\nUI estimate visible=true text=\"59.0%\" observed=true\nshot priors-01\nshot priors-02-phase1\nRESULT: rows=19 struct=true taCond=true estVisible=true => PASS"
+    },
+    {
+      "file": "signals-deeplink-test.mjs",
+      "status": "pass",
+      "ms": 32744,
+      "tail": "signal-forecast buttons = 41\nforecast: panel=true inputFilled=\"semaglutide\" card=true\nshot signals-deeplink-01\nRESULT: buttons=41 panel=true input=true card=true => PASS"
+    },
+    {
+      "file": "track-record-test.mjs",
+      "status": "pass",
+      "ms": 31117,
+      "tail": "backtest created=1\nscorecard resolved=124 brier=0.3164 calib_gap=0.304 bins=3\nlive ledger rows=9\nUI track-record scorecard visible=true\nshot track-record-01\nRESULT: backtest=1 scOk=true live=true ui=true => PASS"
+    },
+    {
+      "file": "trial-forecast-test.mjs",
+      "status": "pass",
+      "ms": 26460,
+      "tail": "PASS: reference class well-formed (Phase 3 (any MoA, any indication), n=66)\nPASS: attributions array (16)\nPASS: model_version present (logistic-n479)\nPASS: track_record null or well-formed\nPASS: unknown trial forecast 404 (404)\nPASS: as_of replay handled (200/422, got 422)\nPASS: resolve-outcomes 200 (200)\nPASS: resolve-outcomes reports counts ({\"ok\":true,\"checked\":7,\"resolved\":0,\"brier\":null})\nPASS: Probability-of-success card visible\nPASS: percentage rendered\nshot s25-trial-forecast\nRESULT: ALL GREEN"
+    }
+  ]
+}

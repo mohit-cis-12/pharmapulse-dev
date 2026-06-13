@@ -2,7 +2,7 @@
 ### AGENT
 chat HTTP: 200
 shot p2-01-agent-answer
---- AGENT ANSWER (2669c) ---
+--- AGENT ANSWER (325c) ---
 Brief
 News
 Summarize
@@ -10,31 +10,28 @@ Competitors
 Intelligence
 Agent
 Workflow
-36
+63
 Report an issue
-S
+D
 Search Assistant
 Ask questions about the archive — answers cite the articles they draw from.
 What has Madrigal announced in MASH recently?
-Recently, Madrigal Pharmaceuticals announced several developments in its MASH program:
-1. **Equity Awards**: The company granted inducement equity awards totaling 5,308 restricted stock units to 15 new non-executive employees as part of their employment within the MASH therapeutic area [1].
-2. **Conference Presentations**: Madrigal is actively presenting its MASH program and the Rezdiffra asset at major healthcare conferences, such as the Goldman Sachs Healthcare Conference and EASL 2026, detailing its regulatory status and ongoing clinical trials [2][5][7].
-3. **Clinical Data**: Madrigal presented new clinical and real-world data showcasing the efficacy of Rezdiffra in improving lipid profiles, reducing liver-related biomarkers, and lowering cardiovascular risks in MASH patients [3].
-4. **Pipeline Expansion**: The company has added a clinical-stage siRNA asset targe
+I couldn't search the archive — no embeddings are available. Check that an OpenAI key is configured.
+Ask
 ---
 
 ### FEED LENS COUNTS
-lens "Leadership brief": 4 items
+lens "Leadership brief": ? items
 shot p2-lens-Leadership-brief
-lens "On-topic monitoring": 46 items
+lens "On-topic monitoring": 55 items
 shot p2-lens-On-topic-monitoring
-lens "Everything": 94 items
+lens "Everything": 93 items
 shot p2-lens-Everything
 
 ### ARTICLE DETAIL
 article click failed
 shot p2-02-article
---- ARTICLE DETAIL (62127c) ---
+--- ARTICLE DETAIL (59513c) ---
 Brief
 News
 Summarize
@@ -42,9 +39,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-36
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -56,24 +53,24 @@ Leadership brief
 On-topic monitoring
 Everything
 Filters
-94 items
-27
-H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
-So what: The conference likely generated investor interest in Aligos Therapeutics' NASH pipeline and its potential to compete within the growing MASH market. Increased scrutiny of competing assets and clinical trial data will be a key focus for investors.
+93 items
+47
+Madrigal takes giant inflatable liver on US tour for MASH awareness
+So what: Madrigal's disease awareness campaign may increase patient and physician engagement, potentially accelerating Rezdiffra uptake and strengthening its position in the MASH market against emerging competitors.
 •
-Event hosted by H.C. Wainwright
+20-foot inflatable liver installed in Philadelphia park for Global Fatty Liver Awareness Day.
 •
-Focused on Aligos Therapeutics
+Tour includes stops in Orlando, Washington, San Diego, and Pittsburgh.
 •
-Targeted MASH (NASH) investors
-5 Jun
+Madrigal commissioned a Harris Poll survey showing 35% of Americans think they can live without a liver.
+11 Jun
 •
-Other
+Commercial Launch
 Low
-Posted on investor.aligos.com — Presentations And Events
-27
-H.C. Wainwright Highlights NASH Pipeline Advances at Virtual Conference
-So what: The Wainwright conference provided an opportunity to gauge analyst sentiment toward existing and emerging MASH therapies. While th
+Posted on Fierce Pharma
+95
+Novo Nordisk's Wegovy pill approved in UK for weight management
+So what: This approval advances oral GLP
 ---
 
 CONSOLE/PAGE ERRORS (0 uniq 0):

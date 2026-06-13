@@ -1,0 +1,16 @@
+PASS: logged in
+PASS: screen saved (ea611047-a44e-4be3-908e-b5eb14d72731)
+PASS: screen listed
+PASS: monitor created (e00a8c5e-bfe5-4a1e-a210-78329c024ab8)
+PASS: baseline run (watching 152)
+flipped NCT00666016 COMPLETED -> TERMINATED
+PASS: field_change detected ({"key":"NCT00666016","field":"status","old":"COMPLETED","new":"TERMINATED","terminal":true})
+PASS: flip flagged terminal
+PASS: monitor_hit signal emitted (1)
+PASS: recent_events present (1)
+PASS: pause works
+PASS: monitor card visible in Monitors tab
+PASS: Save screen + Monitor buttons visible on screener
+shot s31-monitors
+
+RESULT: ALL GREEN

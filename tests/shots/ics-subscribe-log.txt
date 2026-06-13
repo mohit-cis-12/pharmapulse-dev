@@ -1,5 +1,5 @@
 subscribe-url status=200 url=http://localhost:8001/catalysts/subscribe/eyJhbGciOiJIUzI1NiIsInR5cCI6…
-no-auth .ics status=200 isCalendar=true bytes=91352
+no-auth .ics status=200 isCalendar=true bytes=93724
 bogus token status (expect 403): 403
 UI subscribe URL shown: true
 shot ics-01-subscribe

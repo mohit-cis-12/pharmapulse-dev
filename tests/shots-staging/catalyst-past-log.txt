@@ -1,4 +1,5 @@
-upcomingGroups=40 pastFetchUpcomingFalse=true pastEmpty=true pastGroups=0
+PASS: catalyst calendar view toggle visible
+PASS: agenda renders catalyst groups (42)
+PASS: Past 30 days section expands
 shot catalyst-past-01
-restored upcoming groups=true
-RESULT: pastFetch=true pastView=true restored=true => PASS
+RESULT: PASS

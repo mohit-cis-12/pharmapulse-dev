@@ -1,0 +1,23 @@
+PASS: logged in
+PASS: screen returns candidate trials
+using trial NCT00962442
+detect-changes status: 200
+PASS: trial payload has matching nct_id
+PASS: trial.title present (or null)
+PASS: status_history is an array (1)
+PASS: investigators is an array (0)
+PASS: changes_summary present (total=0, material=0)
+PASS: latest_version null or well-formed
+PASS: unknown trial returns 404 (got 404)
+PASS: screener grid has rows
+PASS: trial page opened (back control visible)
+PASS: Status timeline card visible
+PASS: Trial changes (diff widget) card visible
+PASS: Outcomes & eligibility card visible
+PASS: Sites & investigators card visible
+PASS: Material-only toggle visible
+PASS: CT.gov source link present
+shot s12-trial-page
+PASS: back returns to the screener grid
+
+RESULT: ALL GREEN

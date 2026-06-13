@@ -1,7 +1,7 @@
 
 ### 01 BRIEF
 shot 01-brief
---- BRIEF (2449c) ---
+--- BRIEF (2443c) ---
 Brief
 News
 Summarize
@@ -9,57 +9,44 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
-Good afternoon, Staging.
+D
+Good morning, Dikshant.
 Here's what changed since 3 days ago.
 The brief
-Writing your brief…
-6
+Generate an AI summary of what changed since your last visit and why it matters.
+Generate brief
+1
 High-priority news
-28
+32
 New signals
 1
 Catalysts (14d)
-9
+31
 Awaiting review
 What changed
 View all →
-TRIAL STATUS CHANGE
-score 4.2
-Trial suspended: Aramchol free acid
-Galmed Research and Development, Ltd. — PHASE3 MASH study NCT04104321 is suspended.
-TRIAL STATUS CHANGE
-score 4.2
-Trial withdrawn: denifanstat
-Sagimet Biosciences Inc. — PHASE3 MASH study NCT06692283 is withdrawn.
-TRIAL STATUS CHANGE
-score 4.2
-Trial suspended: Ethanol
-Lauren Whitehurst — PHASE3 AUD study NCT06143059 is suspended.
-TRIAL STATUS CHANGE
-score 4.2
-Trial terminated: belapectin
-Galectin Therapeutics Inc. — PHASE2/PHASE3 MASH study NCT04365868 is terminated.
-TRIAL STATUS CHANGE
-score 4.2
-Trial terminated: ELAD System
-Vital Therapies, Inc. — PHASE3 ALD study NCT02612428 is terminated.
-TRIAL STATUS CHANGE
-score 4.2
-Trial terminated: ELAD
-Vital Therapies, Inc. — PHASE3 ALD study NCT01829347 is terminated.
-TRIAL STATUS CHANGE
-score 4.2
-Trial withdrawn: ELAD
-Vital Therapies, Inc. — PHASE2/PHASE3 ALD study NCT01452295 is withdrawn.
-TRIAL STATUS CHA
+HIGH IMPACT EVENT
+score 9.6
+Threat to survodutide: Hanmi Pharmaceutical Company Limited — HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited (in 16d)
+Upcoming trial readout could shift survodutide's competitive position.
+HIGH IMPACT EVENT
+score 9.5
+Threat to survodutide: Qilu Pharmaceutical Co., Ltd. — QL2401 PHASE1 primary completion — Qilu Pharmaceutical Co., Ltd. (in 19d)
+Upcoming trial readout could shift survodutide's competitive position.
+HIGH IMPACT EVENT
+score 9.5
+Threat to survodutide: Aristotle University Of Thessaloniki — Denosumab PHASE4 primary completion — Aristotle University Of Thessaloniki (in 20d)
+Upcoming trial readout could shift survodutide's competitive position.
+HIGH IMPACT EVENT
+score 9.5
+Threat to survodutide: Second Affiliated Hospital of Nanchang University — semaglutide PHASE4 primary complet
 ---
 
 ### 02 NEWS home
 shot 02-news-home
---- NEWS HOME (1227c) ---
+--- NEWS HOME (1099c) ---
 Brief
 News
 Summarize
@@ -67,54 +54,58 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Welcome, Dikshant
 Select a news feed to explore
 INTELLIGENCE FEED
 MASH Intelligence
-H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
-5 Jun
+Madrigal takes giant inflatable liver on US tour for MASH awareness
+11 Jun
 •
-Other
+Commercial Launch
 Low
-investor.aligos.com — Presentations And Events
-H.C. Wainwright Highlights NASH Pipeline Advances at Virtual Conference
-5 Jun
+Fierce Pharma
+Novo Nordisk's Wegovy pill approved in UK for weight management
+11 Jun
+•
+Regulatory Approval
+Alert
+Novo Nordisk — Latest News
+H.C. Wainwright 8th Annual MASH Investor Virtual Conference
+11 Jun
 •
 Other
-Low
 investor.aligos.com — Presentations And Events
-Innovent Biologics Mazdutide 9mg Higher Dose Phase 2 in Obesity Clinical Study Update (48 weeks)
-5 Jun
-•
-Other
-Innovent — Webcasts & Presentations
-View all 46 items →
+View all 55 items →
 INTELLIGENCE FEED
 AUD Intelligence
-Social Media Intervention Study Investigates Risky Drinking Behavior
-6 Jun
+Pharma company announces leadership transition
+12 Jun
 •
 Clinical Readout
+Alert
+Madrigal resmetirom Phase 3 MAESTRO-NASH readout in MASH
+12 Jun
+•
+Clinical Readout
+Alert
+Sleep Disturbance and Relapse in Alcohol Dependence: NIH Mixed Methods Study
+11 Jun
+•
+Trial Update
 Low
 CT — AUD — Alcohol Use Disorder
-Clinical Trial Details Sunobinop Study in Alcohol Use Disorder
-6 Jun
-•
-Clinical Readout
-Low
-CT — Sunobinop (AUD)
-[COMPLETED
+View all 15 ite
 ---
 
 ### 03 NEWS feed + lenses
-lens "Leadership brief": 3 items
-lens "On-topic monitoring": 46 items
-lens "Everything": 94 items
+lens "Leadership brief": ? items
+lens "On-topic monitoring": 55 items
+lens "Everything": 93 items
 shot 03-news-feed
---- NEWS FEED (62144c) ---
+--- NEWS FEED (59513c) ---
 Brief
 News
 Summarize
@@ -122,9 +113,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -136,29 +127,29 @@ Leadership brief
 On-topic monitoring
 Everything
 Filters
-94 items
-27
-H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
-So what: The conference likely generated investor interest in Aligos Therapeutics' NASH pipeline and its potential to compete within the growing MASH market. Increased scrutiny of competing assets and clinical trial data will be a key focus for investors.
+93 items
+47
+Madrigal takes giant inflatable liver on US tour for MASH awareness
+So what: Madrigal's disease awareness campaign may increase patient and physician engagement, potentially accelerating Rezdiffra uptake and strengthening its position in the MASH market against emerging competitors.
 •
-Event hosted by H.C. Wainwright
+20-foot inflatable liver installed in Philadelphia park for Global Fatty Liver Awareness Day.
 •
-Focused on Aligos Therapeutics
+Tour includes stops in Orlando, Washington, San Diego, and Pittsburgh.
 •
-Targeted MASH (NASH) investors
-5 Jun
+Madrigal commissioned a Harris Poll survey showing 35% of Americans think they can live without a liver.
+11 Jun
 •
-Other
+Commercial Launch
 Low
-Posted on investor.aligos.com — Presentations And Events
-27
-H.C. Wainwright Highlights NASH Pipeline Advances at Virtual Conference
-So what: The Wainwright conference provided an opportunity to gauge analyst sentiment toward existing and emerging MASH therapies. While th
+Posted on Fierce Pharma
+95
+Novo Nordisk's Wegovy pill approved in UK for weight management
+So what: This approval advances oral GLP
 ---
 
 ### 04 ARTICLE detail
 shot 04-article
---- ARTICLE (7522c) ---
+--- ARTICLE (9583c) ---
 Brief
 News
 Summarize
@@ -166,50 +157,50 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 MASH Intelligence
-H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
-5 Jun
+Madrigal takes giant inflatable liver on US tour for MASH awareness
+11 Jun
 Low
-H.C. Wainwright Highlights NASH Pipeline Advances at Virtual Conference
-5 Jun
-Low
+Novo Nordisk's Wegovy pill approved in UK for weight management
+11 Jun
+Alert
+H.C. Wainwright 8th Annual MASH Investor Virtual Conference
+11 Jun
+H.C. Wainwright Liver Disease Virtual Conference
+11 Jun
+Liver disease research and innovation
+11 Jun
+ADA: Novo CSO says ‘jury still out’ on CagriSema v. retatrutide
+11 Jun
+Innovent Biologics Mazdutide (IBI362) 9mg Higher Dose Phase 2 Clinical Study in Obesity
+11 Jun
 Innovent Biologics Mazdutide 9mg Higher Dose Phase 2 in Obesity Clinical Study Update (48 weeks)
-5 Jun
+11 Jun
 Innovent Biologics General Biomedicines Clinical Data Update-Mazdutide @2024 ADA
-5 Jun
-https://www.biopharmadive.com/news/lilly-cvs-caremark-formulary-zepbound-foundayo-obesity-glp1/821327/
-5 Jun
-Lilly, Boehringer slash investment plans in Germany
-5 Jun
+11 Jun
+Terns CML KOL Event Presentation
+11 Jun
 Terns Interpreting Early CML Datasets
-5 Jun
+11 Jun
 Terns Corporate Presentation March 2026
-5 Jun
+11 Jun
 Viking Therapeutics Reports First Quarter 2026 Financial Results and Provides Corporate Update
-5 Jun
+11 Jun
 Viking Therapeutics Announces Two Poster Presentations at European Congress on Obesity (ECO) 2026
-5 Jun
+11 Jun
+Viking Therapeutics Presents Data from its 13-Week Phase 2 VENTURE-Oral Dosing Trial of VK2735 at European Congress on Obesity (ECO) 2026
+11 Jun
 Viking Therapeutics to Participate at Upcoming Investor Conferences
-5 Jun
-Aligos Therapeutics Announces Ten Abstracts Accepted for Presentation at the EASL Congress 2026
-5 Jun
-Aligos Therapeutics Presents Positive Data at the EASL Congress 2026
-5 Jun
-H.C. Wainwright 8th Annual MASH Virtual Conference
-5 Jun
-89bio Reports Second Quarter 2025 Financial Results and Corporate Updates
-5 Jun
-89bio to Participate in Upcoming Investor Conferences
-5 Jun
-89bio Announces Inducement Gran
+11 Jun
+Aligos Therapeutics Announces Ten Abstracts Accepted for Pr
 ---
 
 ### 05 FEED settings menu
 shot 05-feed-settings-menu
---- FEED SETTINGS MENU (7522c) ---
+--- FEED SETTINGS MENU (9583c) ---
 Brief
 News
 Summarize
@@ -217,36 +208,40 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 MASH Intelligence
-H.C. Wainwright Hosts MASH Investor Conference Featuring Aligos Therapeutics
-5 Jun
+Madrigal takes giant inflatable liver on US tour for MASH awareness
+11 Jun
 Low
-H.C. Wainwright Highlights NASH Pipeline Advances at Virtual Conference
-5 Jun
-Low
+Novo Nordisk's Wegovy pill approved in UK for weight management
+11 Jun
+Alert
+H.C. Wainwright 8th Annual MASH Investor Virtual Conference
+11 Jun
+H.C. Wainwright Liver Disease Virtual Conference
+11 Jun
+Liver disease research and innovation
+11 Jun
+ADA: Novo CSO says ‘jury still out’ on CagriSema v. retatrutide
+11 Jun
+Innovent Biologics Mazdutide (IBI362) 9mg Higher Dose Phase 2 Clinical Study in Obesity
+11 Jun
 Innovent Biologics Mazdutide 9mg Higher Dose Phase 2 in Obesity Clinical Study Update (48 weeks)
-5 Jun
+11 Jun
 Innovent Biologics General Biomedicines Clinical Data Update-Mazdutide @2024 ADA
-5 Jun
-https://www.biopharmadive.com/news/lilly-cvs-caremark-formulary-zepbound-foundayo-obesity-glp1/821327/
-5 Jun
-Lilly, Boehringer slash investment plans in Germany
-5 Jun
+11 Jun
+Terns CML KOL Event Presentation
+11 Jun
 Terns Interpreting Early CML Datasets
-5 Jun
-Terns Corporate Presentation March 2026
-5 Jun
-Viking Therapeutics Reports First Quarter 2026 Financial Results and Provides Corporate Update
-5 Jun
-Viking Therapeutics Announces Two Poster Presentations at European Congress on Obes
+11 Jun
+Terns Corporate Presentation Marc
 ---
 
 ### FEED Manage sources
 shot 06-sources
---- FEED MANAGE SOURCES (25097c) ---
+--- FEED MANAGE SOURCES (25095c) ---
 Brief
 News
 Summarize
@@ -254,9 +249,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -265,12 +260,12 @@ Source manager
 Source Manager
 Every URL the monitor crawls every 30 minutes. Fix a URL, change its feed or AI model, pause it, or crawl it now.
 Add source
-197 active
-5 degraded
+198 active
+8 degraded
 1 failed
 0 stale
 264 monitored
-6 need attention
+9 need attention
 Run health check
 Health counts span all monitored sources. The monitor also emails/Slacks the moment a source breaks.
 All statuses
@@ -305,9 +300,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -342,9 +337,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -385,9 +380,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -404,7 +399,7 @@ Domains or publisher names to keep (e.g. prnewswire.com, fda.gov). An article pa
 
 ### FEED Manage keywords
 shot 10-keywords
---- FEED MANAGE KEYWORDS (1025c) ---
+--- FEED MANAGE KEYWORDS (1026c) ---
 Brief
 News
 Summarize
@@ -412,9 +407,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -424,21 +419,21 @@ Manage Keywords & Priorities
 Create groups of keywords and prioritise them to manage what content shows on MASH Intelligence.
 Import file
 Export table
-94
+104
 FETCHED
-94
+93
 KEPT ON FEED
-0
+11
 FILTERED (OFF-TOPIC)
-100% kept
-Last fetch: 40m ago
+89% kept
+Last fetch: 15m ago
 Run fetch now
 Each fetch pulls fresh items from Google News for every keyword row you saved. An AI relevance check then hides items that aren't genuinely about the indication (e.g. pure stock-price stories) — only "Kept" articles appear on the main feed.
 How our keywords work
 Asset
 Company
 Trial ID
-Must include "Asset" and at least one other 
+Must include "Asset" and at least one other
 ---
 
 ### FEED Set alert criteria
@@ -451,9 +446,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -484,9 +479,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -509,9 +504,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -536,9 +531,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 News
 ›
 MASH Intelligence
@@ -560,9 +555,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Φ
 CI Scientists
 ANALYSIS HUB
@@ -616,9 +611,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Φ
 CI Scientists
 ANALYSIS HUB
@@ -657,9 +652,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Φ
 CI Scientists
 ANALYSIS HUB
@@ -707,9 +702,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Φ
 CI Scientists
 ANALYSIS HUB
@@ -737,7 +732,7 @@ Analyze & extract intel
 
 ### 19 COMPETITORS browse
 shot 19-competitors
---- COMPETITORS (2317c) ---
+--- COMPETITORS (504c) ---
 Brief
 News
 Summarize
@@ -745,9 +740,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -759,38 +754,20 @@ Products
 Molecules
 Companies only
 Save
-Novo Nordisk
-13 articles · last 06/06/2026
-Eli Lilly and Company
-6 articles · last 06/06/2026
-Roche
-4 articles · last 05/06/2026
+SAVED:
+Madrigal
+Madrigal
+Boehringer Ingelheim
+3 articles · last 11/06/2026
 Madrigal Pharmaceuticals
-2 articles · last 05/06/2026
-UW Madison
-2 articles · last 06/06/2026
-Canon Medical Systems
-1 articles · last 05/06/2026
-Chiesi
-1 articles · last 05/06/2026
-Colorado
-1 articles · last 05/06/2026
-Community Health Advocates
-1 articles · last 05/06/2026
-Danaher Corporation
-1 articles · last 06/06/2026
-GKT1190
-1 articles · last 05/06/2026
-GSK
-1 articles · last 05/06/2026
-Gene Therapy Partners
-1 articles · last 05/06/2026
-Innovata Medical
-1 articles · last 05/06/2026
-Janssen 
+1 articles · last 11/06/2026
+Novo Nordisk
+1 articles · last 11/06/2026
+Steno Diabetes Center Copenhagen
+1 articles · last 11/06/2026
 ---
 shot 19b-competitors-noncommercial
---- COMPETITORS (non-commercial shown) (3450c) ---
+--- COMPETITORS (non-commercial shown) (613c) ---
 Brief
 News
 Summarize
@@ -798,9 +775,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -812,24 +789,26 @@ Products
 Molecules
 Showing non-commercial
 Save
+SAVED:
+Madrigal
+Madrigal
+Boehringer Ingelheim
+3 articles · last 11/06/2026
+Aarhus University Hospital
+1 articles · last 11/06/2026
+Lund University
+1 articles · last 11/06/2026
+Madrigal Pharmaceuticals
+1 articles · last 11/06/2026
 Novo Nordisk
-13 articles · last 06/06/2026
-Eli Lilly and Company
-6 articles · last 06/06/2026
-National Library of Medicine (NLM)
-5 articles · last 06/06/2026
-National Institute on Alcohol Abuse and Alcoholism (NIAAA)
-4 articles · last 06/06/2026
-National Institute on Drug Abuse (NIDA)
-4 articles · last 05/06/2026
-Roche
-4 articles · last 05/06/2026
-National Institute of Diabetes and Digestive and Kidney Diseases (NIDD
+1 articles · last 11/06/2026
+Steno Diabetes Center Copenhagen
+1 articles · last 11/06/2026
 ---
 
 ### COMPETITORS Products
 shot 20-products
---- PRODUCTS (2913c) ---
+--- PRODUCTS (521c) ---
 Brief
 News
 Summarize
@@ -837,9 +816,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -850,23 +829,24 @@ Companies
 Products
 Molecules
 Save
-Semaglutide
-12 articles · last 06/06/2026
-Placebo
-8 articles · last 06/06/2026
-PrEP
-2 articles · last 05/06/2026
-Insulin Icodec
-2 articles · last 06/06/2026
-Bofanglutide (GZR18)
-2 articles · last 06/06/2026
-LY3537031 (Brenipatide)
-2 articles ·
+SAVED:
+Madrigal
+Madrigal
+Survodutide
+2 articles · last 11/06/2026
+MARS (Molecular Adsorbent Recirculating System)
+1 articles · last 11/06/2026
+Wegovy pill
+1 articles · last 11/06/2026
+resmetirom
+1 articles · last 11/06/2026
+survodutide
+1 artic
 ---
 
 ### COMPETITORS Molecules
 shot 21-molecules
---- MOLECULES (2777c) ---
+--- MOLECULES (472c) ---
 Brief
 News
 Summarize
@@ -874,9 +854,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -887,18 +867,19 @@ Companies
 Products
 Molecules
 Save
+SAVED:
+Madrigal
+Madrigal
+bi 456906
+3 articles · last 11/06/2026
+pde4b
+1 articles · last 11/06/2026
+pf974
+1 articles · last 11/06/2026
 semaglutide
-11 articles · last 06/06/2026
-glp-1
-5 articles · last 06/06/2026
-resmetirom
-3 articles · last 05/06/2026
-glp-1 receptor agonist
-3 articles · last 06/06/2026
-mrs
-2 articles · last 06/06/2026
-insulin icodec
-2 articles · last 06/06/20
+1 articles · last 11/06/2026
+survodutide
+1 articles · last 11/06/2026
 ---
 
 ### COMPETITORS My Watchlist
@@ -911,9 +892,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -925,7 +906,7 @@ You're not following anything yet. Open a company or asset and hit  Follow.
 
 ### COMPETITORS Insights
 shot 23-insights
---- INSIGHTS (1238c) ---
+--- INSIGHTS (823c) ---
 Brief
 News
 Summarize
@@ -933,9 +914,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -945,35 +926,38 @@ Collections
 Last 90 days across all monitored coverage.
 Coverage quality
 ARTICLES
-211
+217
 DEDUP RATE
-6.2%
+0%
 ENRICHMENT
-97.6%
+90.3%
 FILTERED OUT
-2.4%
+9.7%
 Competitive momentum
 RISING
-Novo Nordisk
-+100%
-Eli Lilly and Company
-+100%
-National Library of Medicine (NLM)
-+100%
-National Institute on Alcohol Abuse and Alcoholism (NIAAA)
-+100%
-Roche
-+100%
-National Institute on Drug Abuse (NIDA)
+Boehringer Ingelheim
 +100%
 COOLING
 —
 Share of voice — companies
+Boehringer Ingelheim
+3 · 37.5%
+Aarhus University Hospital
+1 · 12.5%
+Lund University
+1 · 12.5%
+Madrigal Pharmaceuticals
+1 · 12.5%
 Novo Nordisk
-13 · 28.9%
-Eli Lilly and Company
-6 · 13.3%
-National Library of 
+1 · 12.5%
+Steno Diabetes Center Copenhagen
+1 · 12.5%
+Weekly activity
+1 weeks · peak 217/wk
+By event type
+Other
+178
+Trial
 ---
 
 ### COMPETITORS Collections
@@ -986,9 +970,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Competitors & Assets
 Track companies, drugs and molecules — follow the ones you care about.
 Browse all
@@ -1001,7 +985,7 @@ No collections yet. Create a deck to share read-only.
 
 ### 25 ENTITY detail + battlecard
 shot 25-entity
---- ENTITY DETAIL (9993c) ---
+--- ENTITY DETAIL (2657c) ---
 Brief
 News
 Summarize
@@ -1009,39 +993,46 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Back to all
-semaglutide
+bi 456906
 MOLECULE
-11 articles · last seen 06/06/2026
-Also known as: Ozempic, Rybelsus, Wegovy
+3 articles · last seen 11/06/2026
 So What?
 Battlecard
 Follow
 BY EVENT TYPE
-Clinical Readout 10
-Pipeline Update 1
+Trial Update 3
 BY INDICATION
-MASH 3
+MASH 2
 AUD 1
-Asset profile
-Incretin agonist (GLP-1 / GIP / glucagon)
-· cascade pharmaceuticals, inc, gilead sciences, national institute of diabetes and digestive and kidney diseases (niddk)
-TRIALS (17)
-NCT	PHASE	STATUS	HISTORY	SPONSOR	READOUT
-NCT07272343	PHASE4	RECRUITING	RECRUITING	second affiliated hospital of nanchang university	30/06/2026
-NCT05195944	PHASE4	ENROLLING_BY_INVITATION	ENROLLING_BY_INVITATION	university health network, toronto	01/12/2026
-NCT03919929	PHASE2/PHASE3	COMPLETED	COMPLETED	university of colorado, denver	03/10/2023
-NCT07218354	PHASE3	NOT_YET_RECRUITING	NOT_YET_RECRUITING	va office of research and development	28/04/2028
-NCT04822181	PHASE3	ACTIVE_NOT_RECRUITING	ACTIVE_NOT_RECRUITING	novo nordisk a/s	25/04/2029
-NCT05520775	PHASE2	COMPLETED	COMPLETED	university of north carolina, chapel hill	12/04/2024
-NCT04971785	PHASE2	COMPLETED	COMPLETED	gilead sciences	12/11/2024
-NCT05891587	PH
+ALD 1
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge bi 456906 into
+Merge
+Recent coverage
+Export CSV
+MEDIUM
+Trial Update
+·
+CT — Survodutide
+·
+11/06/2026
+[ACTIVE_NOT_RECRUITING] A Study to Test the Effect of Survodutide (BI 456906) on Cardiovascular Safety in People With Overweight or Obesity (SYNCHRONIZE™ - CVOT)
+The SYNCHRONIZE-CVOT study (NCT06077864) evaluating survodutide (BI 456906) for cardiovascular safety in overweight/obese adults is now active but not recruiting. This Phase 3 trial compares two doses of survodutide vs placebo on time to first MACE, with secondary endpoints including weight change and liver enzymes. The study is relevant for MASH given survodutide's dual GLP-1/glucagon agonist mechanism and ongoing MASH trials, potentially impacting the competitive landscape.
+MEDIUM
+Trial Update
+·
+CT — ALD — Alcohol-Associated Liver Disease
+·
+11/06/2026
+[RECRUITING] LIVERAGE™ - Cirrhosis: A Study to Test Whether Survodutide H
 ---
 shot 26-battlecard
---- BATTLECARD (9993c) ---
+--- BATTLECARD (2657c) ---
 Brief
 News
 Summarize
@@ -1049,42 +1040,47 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Back to all
-semaglutide
+bi 456906
 MOLECULE
-11 articles · last seen 06/06/2026
-Also known as: Ozempic, Rybelsus, Wegovy
+3 articles · last seen 11/06/2026
 So What?
 Battlecard
 Follow
 BY EVENT TYPE
-Clinical Readout 10
-Pipeline Update 1
+Trial Update 3
 BY INDICATION
-MASH 3
+MASH 2
 AUD 1
-Asset profile
-Incretin agonist (GLP-1 / GIP / glucagon)
-· cascade pharmaceuticals, inc, gilead sciences, national institute of diabetes and digestive and kidney diseases (niddk)
-TRIALS (17)
-NCT	PHASE	STATUS	HISTORY	SPONSOR	READOUT
-NCT07272343	PHASE4	RECRUITING	RECRUITING	second affiliated hospital of nanchang university	30/06/2026
-NCT05195944	PHASE4	ENROLLING_BY_INVITATION	ENROLLING_BY_INVITATION	university health network, toronto	01/12/2026
-NCT03919929	PHASE2/PHASE3	COMPLETED	COMPLETED	university of colorado, denver	03/10/2023
-NCT07218354	PHASE3	NOT_YET_RECRUITING	NOT_YET_RECRUITING	va office of research and development	28/04/2028
-NCT04822181	PHASE3	ACTIVE_NOT_RECRUITING	ACTIVE_NOT_RECRUITING	novo nordisk a/s	25/04/2029
-NCT05520775	PHASE2	COMPLETED	COMPLETED	university of north carolina, chapel hill	12/04/2024
-NCT04971785	PHASE2	COMPLETED	COMPLETED	gilead sciences	12/11/2024
-NCT05891587	PHASE2	COMPLETED	COMPLETED	oklahoma state university center for health sciences	30/07/2025
-UPCOMING CATALYSTS
-Jun 2026
-semaglutide PHASE4 primary completion — Second Affiliated Hospital of Nanchang Univ
+ALD 1
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge bi 456906 into
+Merge
+Recent coverage
+Export CSV
+MEDIUM
+Trial Update
+·
+CT — Survodutide
+·
+11/06/2026
+[ACTIVE_NOT_RECRUITING] A Study to Test the Effect of Survodutide (BI 456906) on Cardiovascular Safety in People With Overweight or Obesity (SYNCHRONIZE™ - CVOT)
+The SYNCHRONIZE-CVOT study (NCT06077864) evaluating survodutide (BI 456906) for cardiovascular safety in overweight/obese adults is now active but not recruiting. This Phase 3 trial compares two doses of survodutide vs placebo on time to first MACE, with secondary endpoints including weight change and liver enzymes. The study is relevant for MASH given survodutide's dual GLP-1/glucagon agonist mechanism and ongoing MASH trials, potentially impacting the competitive landscape.
+MEDIUM
+Trial Update
+·
+CT — ALD — Alcohol-Associated Liver Disease
+·
+11/06/2026
+[RECRUITING] LIVERAGE™ - Cirrhosis: A Study to Test Whether Survodutide Helps People With a Liver Disease Called NASH/MASH Who Have Cirrhosis
+Boehringer Ingelheim is recruiting for the LIVERAGE-Cirrhosis Phase 3 trial (NCT06632457) evaluating survodutide (BI 456906, a dual
 ---
 shot 27-entity-sowhat
---- ENTITY SO-WHAT (10013c) ---
+--- ENTITY SO-WHAT (4990c) ---
 Brief
 News
 Summarize
@@ -1092,36 +1088,43 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Back to all
-semaglutide
+bi 456906
 MOLECULE
-11 articles · last seen 06/06/2026
-Also known as: Ozempic, Rybelsus, Wegovy
+3 articles · last seen 11/06/2026
 So What?
 Battlecard
 Follow
 BY EVENT TYPE
-Clinical Readout 10
-Pipeline Update 1
+Trial Update 3
 BY INDICATION
-MASH 3
+MASH 2
 AUD 1
-Asset profile
-Incretin agonist (GLP-1 / GIP / glucagon)
-· cascade pharmaceuticals, inc, gilead sciences, national institute of diabetes and digestive and kidney diseases (niddk)
-TRIALS (17)
-NCT	PHASE	STATUS	HISTORY	SPONSOR	READOUT
-NCT07272343	PHASE4	RECRUITING	RECRUITING	second affiliated hospital of nanchang university	30/06/2026
-NCT05195944	PHASE4	ENROLLING_BY_INVITATION	ENROLLING_BY_INVITATION	university health network, toronto	01/12/2026
-NCT03919929	PHASE2/PHASE3	COMPLETED	COMPLETED	university 
+ALD 1
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge bi 456906 into
+Merge
+So What?
+Regenerate
+Battlecard
+Download .docx
+Snapshot
+Molecule: BI 456906 (survodutide)
+Company: Boehringer Ingelheim
+Mechanism: Dual GLP-1/glucagon receptor agonist
+Indications under investigation: Overweight/obesity, NASH/MASH (including cirrhosis)
+Pipeline phase: Phase 2/3 (MASH fibrosis), Phase 3 (MASH cirrhosis, CVOT in obesity)
+Pipeline & Key Assets
+SYNCHRONIZE-CVOT (NCT06077864) – Phase 3, active not recruiting. Evaluating survodutide vs placebo for cardiovascul
 ---
 
 ### 28 INTELLIGENCE landscape
 shot 28-intel-landscape
---- INTEL LANDSCAPE (MASH) (13294c) ---
+--- INTEL LANDSCAPE (MASH) (13151c) ---
 Brief
 News
 Summarize
@@ -1129,9 +1132,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1139,12 +1142,20 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 Pipeline landscape
-109 assets · 34 academic/repurposing hidden
+97 assets · 45 academic/repurposing hidden
+· as of 12 Jun 2026 · today
 Competitive
 All trials
 Brief this view
@@ -1160,15 +1171,15 @@ De-novo lipogenesis (FASN / DGAT2 / SCD1 / ACC)	0	0	2	0	2
 Genetic medicine (siRNA / ASO)	0	5	0	0	5
 Anti-fibrotic / inflammation	0	0	1	0	1
 Metabolic / mitochondrial	1	4	0	0	5
-Other / undisclosed	24	39	4	7	74
+Other / undisclosed	21	35	3	3	62
 Whitespace vs my assets
-Mechanisms relative to your assets (survodutide) — 2 whitespace.
+Mechanisms relative to your assets (survodutide, semaglutide) — 2 whitespace.
 YOU COMPETE
 Incretin agonist (GLP-1 / GIP / glucagon)
 11 assets
 CROWDED
 Other / undisclosed
-74 assets
+62 assets
 CROWDED
 PPAR agonist
 5 assets
@@ -1191,16 +1202,12 @@ WHITESPACE
 THR-β agonist
 1 asset
 WHITESPACE
-Anti-fibrotic / inflammation
-1 asset
-Trending mechanisms
-3 EMERGING
-Recent trial momentum (last 24 mo) — emerging =
+Anti-fibrotic /
 ---
 
 ### INTEL landscape AUD
 shot 28-landscape-AUD
---- LANDSCAPE AUD (9040c) ---
+--- LANDSCAPE AUD (8374c) ---
 Brief
 News
 Summarize
@@ -1208,9 +1215,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1218,12 +1225,20 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 Pipeline landscape
-69 assets · 60 academic/repurposing hidden
+55 assets · 73 academic/repurposing hidden
+· as of 12 Jun 2026 · today
 Competitive
 All trials
 Brief this view
@@ -1232,17 +1247,15 @@ Phase × Mechanism — active assets
 MECHANISM	PHASE 1	PHASE 2	PHASE 3	PHASE 4	TOTAL
 Incretin agonist (GLP-1 / GIP / glucagon)	0	4	1	0	5
 PPAR agonist	0	1	0	0	1
-Alcohol-use / CNS	4	4	4	5	17
-Other / undisclosed	10	26	8	2	46
+Alcohol-use / CNS	4	3	5	5	17
+Other / undisclosed	7	18	5	2	32
 Whitespace vs my assets
-Mechanisms relative to your assets (survodutide) — 1 whitespace.
-CROWDED
-Other / undisclos
+Mec
 ---
 
 ### INTEL landscape ALD
 shot 28-landscape-ALD
---- LANDSCAPE ALD (5718c) ---
+--- LANDSCAPE ALD (5507c) ---
 Brief
 News
 Summarize
@@ -1250,9 +1263,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1260,12 +1273,20 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 Pipeline landscape
-35 assets · 31 academic/repurposing hidden
+28 assets · 38 academic/repurposing hidden
+· as of 12 Jun 2026 · today
 Competitive
 All trials
 Brief this view
@@ -1276,15 +1297,12 @@ Incretin agonist (GLP-1 / GIP / glucagon)	0	2	0	0	2
 FXR agonist	0	1	0	0	1
 Anti-fibrotic / inflammation	0	1	0	0	1
 Epigenetic / cell-stress modulator	0	1	1	0	2
-Alcohol-use / CNS	0	0	1	0	1
-Other / undisclosed	3	12	11	2	28
-Whitespace vs my assets
-Mechanis
+Alcoh
 ---
 
 ### INTEL landscape ALL
 shot 28-landscape-ALL
---- LANDSCAPE ALL (21490c) ---
+--- LANDSCAPE ALL (20455c) ---
 Brief
 News
 Summarize
@@ -1292,9 +1310,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1302,12 +1320,20 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 Pipeline landscape
-204 assets · 123 academic/repurposing hidden
+172 assets · 153 academic/repurposing hidden
+· as of 12 Jun 2026 · today
 Competitive
 All trials
 Brief this view
@@ -1319,14 +1345,12 @@ THR-β agonist	0	0	0	1	1
 FGF21 analog	0	1	2	0	3
 PPAR agonist	0	2	1	2	5
 FXR agonist	0	2	0	0	2
-De-novo lipogenesis (FASN / DGAT2 / SCD1 / ACC)	0	0	2	0	2
-Genetic medicine (siRNA / ASO)	0	5	0	0	5
-Anti-
+De-novo lipogene
 ---
 
 ### INTEL Catalysts
 shot 29-catalysts
---- INTEL CATALYSTS (33996c) ---
+--- INTEL CATALYSTS (33834c) ---
 Brief
 News
 Summarize
@@ -1334,9 +1358,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1344,41 +1368,51 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 Catalyst calendar
-208 upcoming
+211 upcoming
+Month
+Agenda
 All
-Trial readouts
-PDUFA / regulatory
-Conferences
-Data presentations
-Earnings
+Readouts
+PDUFA
+Conference
+Other
 Add to calendar (.ics)
 Subscribe URL
 Refresh from news
-JUNE 2026
-12 Jun 2026
-CONFERENCE
-47th Annual Global Goldman Sachs Health Care Conference
-Madrigal Pharmaceuticals · Rezdiffra · MASH · news
-Jun 2026
-TRIAL READOUT
-HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited
-Hanmi Pharmaceutical Company Limited · HM15211 · MASH · CT.gov
-Jun 2026
-TRIAL READOUT
-Oral solution PHASE2 primary completion — Centre for Addiction and Mental Health
-Centre for Addiction and Mental Health · Oral solution · AUD · CT.gov
-Jun 2026
-TRIAL RE
+Position watch — threats to my assets
+10
+49
+Semaglutide → survodutide
+semaglutide PHASE4 primary completion — Second Affiliated Hospital of Nanchang University
+in 18d
+39
+Semaglutide → survodutide
+Semaglutide PHASE2 primary completion — University of Virginia
+in 50d
+39
+Semaglutide → survodutide
+Semaglutide PHASE2 primary completion — National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK)
+in 80d
+38
+Efinopegdutide → survodutide
+Efinopegduti
 ---
 
 ### INTEL Signals
 shot 30-signals
---- INTEL SIGNALS (4378c) ---
+--- INTEL SIGNALS (6040c) ---
 Brief
 News
 Summarize
@@ -1386,9 +1420,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1396,47 +1430,46 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 What changed
-28 signals
+32 signals
 All
 High-impact events
 Coverage spikes
 New entrants
 Trial status changes
 Run detection
-TRIAL CHANGE
+HIGH IMPACT
+survodutide
+YOURS
 MASH
-score 4.2
-Trial withdrawn: Denifanstat
-Sagimet Biosciences Inc. — PHASE3 MASH study NCT06594523 is withdrawn.
-TRIAL CHANGE
-ALD
-score 4.2
-Trial withdrawn: ELAD
-Vital Therapies, Inc. — PHASE2/PHASE3 ALD study NCT01452295 is withdrawn.
-TRIAL CHANGE
-AUD
-score 4.2
-Trial suspended: Ethanol
-Lauren Whitehurst — PHASE3 AUD study NCT06143059 is suspended.
-TRIAL CHANGE
+score 9.6
+· 5h ago
+Threat to survodutide: Hanmi Pharmaceutical Company Limited — HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited (in 16d)
+Upcoming trial readout could shift survodutide's competitive position.
+HIGH IMPACT
+survodutide
+YOURS
 MASH
-score 4.2
-Trial terminated: belapectin
-Galectin Therapeutics Inc. — PHASE2/PHASE3 MASH study NCT04365868 is terminated.
-TRIAL CHANGE
-MASH
-score 4.2
-Trial withd
+score 9.5
+· 4m ago
+Threat to survodutide: Qilu Pharmaceutical Co., Ltd. — QL2401 PHASE1 primary completion — Qilu Pharmaceutical Co., Ltd. (in 19d)
+Upcoming trial readout could sh
 ---
 
 ### INTEL Deals
 shot 31-deals
---- INTEL DEALS (875c) ---
+--- INTEL DEALS (1633c) ---
 Brief
 News
 Summarize
@@ -1444,9 +1477,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1454,22 +1487,34 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 Deals & licensing
-1 M&A / partnership / licensing items
-DEAL
+2 items · 1 acquisition
+PARTNERSHIP
+LOW
+Steno Diabetes Center Copenhagen
+Aarhus University Hospital
+Lund University
+MASH
 ·
-05/06/2026
-89bio, Inc. Announces Agreement to be Acquired by Roche
-89bio, Inc. Announces Agreement to be Acquired by Roche | 89bio, Inc. 89bio, Inc. Announces Agreement to be Acquired by Roche – 89bio stockholders to receive up to $20.50 per share in cash, comprised of $14.50 per share in cash at closing and a non-tradeable contingent value right (CVR) to receive up to an aggregate of $6.00 per share in cash; transaction represents total equity value of up to approximately $3.5 billion – – Transaction reflects pegozafermin’s potential best-in-disease profile f
+11/06/2026
+NAFLD Risk in Low Birth Weight Individuals Study Recruitment
+NCT05890365 is a cross-sectional study investigating the increased risk of non-alcoholic fatty liver disease (NAFLD) in healthy men and women with low birth weight. The study will compare liver fat content and fibrosis between 250 low birth weight individuals and 50 normal birth weight controls using FibroScan and MRS, as well as examine body composition, metabolic markers, and 
 ---
 
 ### INTEL So What
 shot 32-sowhat
---- INTEL SO WHAT (559c) ---
+--- INTEL SO WHAT (631c) ---
 Brief
 News
 Summarize
@@ -1477,9 +1522,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Intelligence
 From monitoring to intelligence — the living competitive landscape, catalysts and signals.
 MASH
@@ -1487,9 +1532,16 @@ AUD
 ALD
 ALL
 Landscape
+Trials
+Monitors
+KOLs
 Catalysts
 Signals
 Deals
+Graph
+Forecast
+Foresight
+Event history
 So What?
 So What? synthesis
 grounded implications for a chosen indication
@@ -1502,13 +1554,14 @@ My Assets
 — implications are written relative to your programs
 Save
 survodutide
+semaglutide
 Pick a specific indication (MASH / AUD / ALD) above to synthesize its “what changed → so what” brief.
 ---
 
 ### 33 AGENT chat
 chat HTTP: 200
 shot 33-agent
---- AGENT ANSWER (1708c) ---
+--- AGENT ANSWER (557c) ---
 Brief
 News
 Summarize
@@ -1516,38 +1569,27 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Search Assistant
 Ask questions about the archive — answers cite the articles they draw from.
 Which competitors had Phase 3 readouts this quarter?
-**15** article(s) clinical readout in the last 90 days.
+**2** article(s) clinical readout in the last 90 days.
 Most recent:
-[1] Novo Nordisk’s Zenagamtide Shows Promising HbA1C & Weight Reduction in Type 2 Diabetes Trial (2026-06-05)
-[2] Social Media Intervention Study Investigates Risky Drinking Behavior (2026-06-05)
-[3] Study Investigates Nurse-Led Brief Interventions with Mobile Support for AUD Prevention in India (2026-06-05)
-[4] Clinical Trial Details Sunobinop Study in Alcohol Use Disorder (2026-06-05)
-[5] Clinical Trial Investigates MDMA + Psychotherapy for Veterans with PTSD and Alcohol Use Disorder (2026-06-02)
-[6] Study Investigates Hydrocortisone & NOP Imaging in AUD Patients (2026-06-03)
-[7] Clinical Trial Launched for Brenipatide in Participants with Alcohol Use Disorder (2026-06-03)
-[8] Ibudilast Study Initiated for Alcohol Use Disorder (2026-06-03)
+[1] Pharma company announces leadership transition (2026-06-12)
+[2] Madrigal resmetirom Phase 3 MAESTRO-NASH readout in MASH (2026-06-12)
 SOURCES
 [1]
-Novo Nordisk’s Zenagamtide Shows Promising HbA1C & Weight Reduction in Type 2 Diabetes Trial
+Pharma company announces leadership transition
 [2]
-Social Media Intervention Study Investigates Risky Drinking Behavior
-[3]
-Study Investigates Nurse-Led Brief Interventions with Mobile Support for AUD Prevention in India
-[4]
-Clinical Trial Details Sunobinop Study in Alcohol Use Disorder
-[5]
-C
+Madrigal resmetirom Phase 3 MAESTRO-NASH readout in MASH
+Ask
 ---
 
 ### 34 WORKFLOW
 shot 34-workflow
---- WORKFLOW (299c) ---
+--- WORKFLOW (555c) ---
 Brief
 News
 Summarize
@@ -1555,9 +1597,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Workflows
 Automated digests — pick what to watch, when, and where it goes.
 New workflow
@@ -1565,12 +1607,26 @@ Daily CI Digest
 REVIEW-FIRST
 Daily at 07:00 UTC
 All indications, 24h → no recipients
-Last run: 06/06/2026, 12:30:00
+Last run: 11/06/2026, 12:30:00
+Pause
+Run now
+EVT UI test
+REVIEW-FIRST
+Real-time · on match
+All indications, 24h → no recipients
+Last run: 12/06/2026, 05:50:56
+Pause
+Run now
+EVT UI test
+REVIEW-FIRST
+Real-time · on match
+All indications, 24h → no recipients
+Last run: 12/06/2026, 05:50:56
 Pause
 Run now
 ---
 shot 34b-workflow-new
---- WORKFLOW NEW FORM (1052c) ---
+--- WORKFLOW NEW FORM (1308c) ---
 Brief
 News
 Summarize
@@ -1578,9 +1634,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Workflows
 Automated digests — pick what to watch, when, and where it goes.
 New workflow
@@ -1658,7 +1714,7 @@ Enabled
 
 ### 35 PIPELINE console
 shot 35-pipeline-overview
---- PIPELINE OVERVIEW (921c) ---
+--- PIPELINE OVERVIEW (913c) ---
 Brief
 News
 Summarize
@@ -1666,9 +1722,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -1696,54 +1752,52 @@ connected
 S3 / MinIO
 connected
 ACTIVE SOURCES
-258
+255
 264 total monitored
 ARTICLES · 24H
-36
-36 raw docs ingested
+33
+31 raw docs ingested
 REVIEW QUEUE
-9
+31
 alerts awaiting sign-off
 ALERTS · 24H
-5
-9 all-time
+31
+31 all-time
 Ingestion Funnel
 Topical feeds enter pre-filtered: raw → articles → on-topic → enriched → alerts
 Raw documents ingested
-211
+215
 Articles created
-211
+217
 On-topic (subject match)
-70
+71
 AI enriched
-206
+196
 Alerts generated
-9
+31
 Source Fleet Health
 ACTIVE
-258
+255
 PAUSED
 0
 DEGRADED
-5
+8
 FAILED
 1
 FAILED · 24H
-1
+0
 TOTAL
 264
 Articles by Status
-processed
-193
-duplicate
-13
 filtered out
-5
+21
+processed
+196
 ---
 
 ### PIPELINE Analytics
 shot 36-analytics
---- PIPELINE ANALYTICS (1279c) ---
+--- PIPELINE ANALYTICS (1049c) ---
 Brief
 News
 Summarize
@@ -1751,9 +1805,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -1774,96 +1828,87 @@ Last 7 days
 Last 30 days
 Last 90 days
 TOTAL ARTICLES
-211
+217
 ENRICHED
-206
+196
 DUPLICATES COLLAPSED
-13
+0
 INGEST PASS RATE
-97%
+90%
 passed the ingest gate
 ON-TOPIC RATE
-34%
+36%
 on-topic for their feed
 Daily Ingest
 Articles scraped per day — last 30 days
-06-05
+06-10
+06-11
+06-12
 By Feed
 MASH
-106
+104
 AUD
-86
+85
 ALD
-19
+28
 By Priority
 Ignore
-95
+186
 Low
-90
-Medium
-15
-High
 6
-By Event Type
-Clinical Readout
-106
-Other
-78
-Administrative
-7
-Pipeline Update
-2
-Commercial Launch
+Medium
+3
+High
 1
-Regulatory Action
+By Event Type
+Other
+178
+Trial Update
+7
+Administrative
+6
+Clinical Readout
+3
+Regulatory Approval
+1
+Commercial Launch
 1
 Top Companies
 By article mentions (normalized)
 1
-Novo Nordisk
-13
-2
-Eli Lilly and Company
-6
+Boehringer Ingelheim
 3
-Roche
-4
-4
-UW Madison
 2
-5
+Steno Diabetes Center Copenhagen
+1
+3
+Novo Nordisk
+1
+4
 Madrigal Pharmaceuticals
-2
-6
-Janssen Research & Development, LLC
-1
-7
-Takeda
-1
-8
-Merck & Co.
-1
-9
-AP-HP
-1
-10
-N/A
 1
 Top Molecules
 By article mentions (normalized)
 1
-semaglutide
-11
-2
-glp-1
-5
+bi 456906
 3
-glp-1 receptor agon
+2
+pf974
+1
+3
+pde4b
+1
+4
+survodutide
+1
+5
+semaglutide
+1
 ---
 
 ### PIPELINE Review Queue
 shot 37-review
---- PIPELINE REVIEW QUEUE (11470c) ---
+--- PIPELINE REVIEW QUEUE (5774c) ---
 Brief
 News
 Summarize
@@ -1871,9 +1916,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -1889,22 +1934,22 @@ Alerts
 BACKEND ONLINE
 http://localhost:8001
 Review Queue
-9 alerts awaiting sign-off · no alert is sent without human approval
+31 alerts awaiting sign-off · no alert is sent without human approval
 Refresh
 Pending Alerts
-low
-score 44
+high
+score 91
 digest
-Daily CI Digest — 33 items (2026-06-06)
-https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=916559
-6 Jun, 12:30
-Novo Nordisk presented phase 2 data for their investigational GLP-1/amylin agonist, zenagamtide, demonstrating significant reductions in HbA1c (up to 14.6% weight loss) in adults with type 2 diabetes compared to placebo. The study observed statistically significant changes in both glycemic control and body weight, bolstering the rationale for advancing the drug into phase 3 clinical trials. Novo Nordisk plans initiate a phase 3 development program with zenagamtide for adults with type 2 diabetes.
-Implications: The positive results for zenagamtide represent a pot
+TEST intel digest (auto) — 25 changes, 25 upcoming (2026-06-12)
+https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=916570
+12 Jun, 05:52
+The UK MHRA approved Novo Nordisk's semaglutide tablets (Wegovy pill) as a once-daily oral GLP-1 therapy for weight management in adults with obesity or overweight with weight-related conditions. Approval based on Phase 3 OASIS 4 trial showing ~14% weight loss vs ~2% placebo. This marks the first daily GLP-1 weight-loss pill approved in the UK, offering an alternative to weekly injections. The pill is expected to be available via private prescription within weeks.
+Implications: This approval advances oral GLP-1 therapy for obesity, pot
 ---
 
 ### PIPELINE Sources
 shot 38-sources
---- PIPELINE SOURCES (3997c) ---
+--- PIPELINE SOURCES (4022c) ---
 Brief
 News
 Summarize
@@ -1912,9 +1957,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -1954,22 +1999,22 @@ playwright
 NAME	TYPE	METHOD	TRUST	STATUS	LAST SUCCESS	
 EMA — CHMP
 https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp
-	regulator	scrapy	10	active	6 Jun, 16:18	
+	regulator	scrapy	10	active	12 Jun, 06:02	
 Pause
 EMA — News
 https://www.ema.europa.eu/en/news
-	regulator	scrapy	10	active	6 Jun, 16:05	
+	regulator	scrapy	10	active	12 Jun, 05:35	
 Pause
 EMA — What's New
 https://www.ema.europa.eu/en/news-events/whats-new
-	regulator	scrapy	10	active	6 Jun, 16:05	
+	regulator	scrapy	10	active	12 Jun, 05:35	
 Pause
 FDA — Notable Approvals
 https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs
-	regulator	scrapy	10	active	6 Jun, 16:17	
+	regulator	scrapy	10	active	12 Jun, 05:46	
 Pause
 FDA — Press Announcements
-https://www.fda.gov/news-events/fda-newsroom/p
+https://www.fda.gov/news-events/fda-newsro
 ---
 
 ### PIPELINE Search Archive
@@ -1982,9 +2027,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -2010,7 +2055,7 @@ Keyword search matches exact text in titles and summaries.
 
 ### PIPELINE Alerts
 shot 40-alerts
---- PIPELINE ALERTS (19657c) ---
+--- PIPELINE ALERTS (39443c) ---
 Brief
 News
 Summarize
@@ -2018,9 +2063,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -2036,7 +2081,7 @@ Alerts
 BACKEND ONLINE
 http://localhost:8001
 Alerts
-9 alerts · generated competitive-intelligence alerts
+31 alerts · generated competitive-intelligence alerts
 Refresh
 Alert Log
 All statuses
@@ -2049,13 +2094,13 @@ All types
 real time
 newsletter
 digest
-Daily CI Digest — 33 items (2026-06-06)
-Clinical Trial Updates (24) - Novo Nordisk’s investigational zenagamtide shows significant HbA1C reductions with up to 14.6% weight loss in adults with type 2 diabetes - presented at ADA 2026 Read more https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=916559 - [COMPLETED] The Impact of Trauma-Informed Sports-Based Intervention on Emotion Regulation, Self-Esteem, and Peer Relationships in Adolescents With Substance Use Disorder https://clinicaltrials.gov/study/NCT07597447 - [NOT_YET_RECRUITING] Testing STAR and TextSTAR: A Randomized Controlled Trial https://clinicaltrials.gov/study/
+TEST intel digest (auto) — 25 changes, 25 upcoming (2026-06-12)
+WHAT CHANGED (25) - Threat to survodutide: Hanmi Pharmaceutical Company Limited — HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited (in 16d) Upcoming trial readout could shift survodutide's competitive position. - Threat to survodutide: University of California, Davis — 18F-DPA-714 EARLY_PHASE1 primary completion — University of California, Davis (in 20d) Upcoming trial readout could shift survodutide's competitive position. - Threat to survodutide: Visirna Therapeutics HK Limited — VSA006 PHASE2 primary completion — Visirna Therapeutics HK Limited (in 20d) Upcoming tria
 ---
 
 ### PIPELINE Articles
 shot 41-articles
---- PIPELINE ARTICLES (5379c) ---
+--- PIPELINE ARTICLES (5148c) ---
 Brief
 News
 Summarize
@@ -2063,9 +2108,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -2081,7 +2126,7 @@ Alerts
 BACKEND ONLINE
 http://localhost:8001
 Articles
-211 articles · crawled, filtered & enriched content
+217 articles · crawled, filtered & enriched content
 Refresh
 Article Stream
 All statuses
@@ -2096,22 +2141,28 @@ a keyword
 b ner
 c llm
 passed all
-Novo Nordisk’s investigational zenagamtide shows significant HbA1C reductions with up to 14.6% weight loss in adults with type 2 diabetes - presented at ADA 2026 Read more
-https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=916559
+Pharma company announces leadership transition
+https://test.local/s012-b
 processed
-6 Jun, 05:17
-[COMPLETED] Physiological Investigations of Movement Disorders
-https://clinicaltrials.gov/study/NCT01019343
+12 Jun, 05:50
+Madrigal resmetirom Phase 3 MAESTRO-NASH readout in MASH
+https://test.local/s012-a
 processed
-6 Jun, 00:38
-[RECRUITING] MYELOMATCH: A Screening Study to Assign People With Myeloid Cancer to a Treatment Study or Standard of Care Treatment Within myeloMATCH (MyeloMATCH Screening Trial)
-https://clinicaltrials.gov/study/NCT05564390
-p
+12 Jun, 05:50
+https://www.biopharmadive.com/news/ada-2026-lilly-retatrutide-pfizer-berobenatide-roche-enicepatide/822208/
+https://www.biopharmadive.com/news/ada-2026-lilly-retatrutide-pfizer-berobenatide-roche-enicepatide/822208/
+filtered out
+11 Jun, 22:02
+[COMPLETED] ACHIEVE Hearing Intervention Follow-Up Study
+https://clinicaltrials.gov/study/NCT05070429
+filtered out
+11 Jun, 21:18
+[ACTIVE_NOT_RECRUITING] A Study of Inclisiran to Prevent Cardiovasc
 ---
 
 ### PIPELINE LLM Costs
 shot 42-costs
---- PIPELINE LLM COSTS (581c) ---
+--- PIPELINE LLM COSTS (600c) ---
 Brief
 News
 Summarize
@@ -2119,9 +2170,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -2142,22 +2193,23 @@ Token usage + estimated spend across enrichment & alert generation. Estimates on
 30d
 90d
 EST. SPEND (30D)
-$0.38
+$0.01
 TOTAL TOKENS
-381,595
+28,881
 LLM CALLS
-206
+196
 By model
 Estimated blended pricing per 1M tokens
 MODEL	CALLS	TOKENS	EST. COST
-ollama:gemma3:4b	124	381,595	$0.38
-heuristic-fallback	82	0	$0.00
+deepseek:deepseek-chat	10	28,881	$0.01
+heuristic-fallback	184	0	$0.00
+stub	2	0	$0.00
 Tokens per day
 ---
 
 ### PIPELINE Duplicates
 shot 43-duplicates
---- PIPELINE DUPLICATES (2945c) ---
+--- PIPELINE DUPLICATES (383c) ---
 Brief
 News
 Summarize
@@ -2165,9 +2217,9 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -2183,31 +2235,13 @@ Alerts
 BACKEND ONLINE
 http://localhost:8001
 Duplicate clusters
-Republished / paraphrased coverage collapsed into one primary. 10 clusters.
-PRIMARY
-Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
-3 duplicates
-SEMANTIC 90%
-Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
-SEMANTIC 90%
-Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
-SEMANTIC 91%
-Madrigal Pharmaceuticals Announces Grants of Inducement Awards under Nasdaq Listing Rule 5635(c)(4)
-PRIMARY
-EASL Congress 2026 - Poster Presentations
-2 duplicates
-SEMANTIC 90%
-EASL Congress 2026 - Oral Presentation
-SEMANTIC 88%
-EASL Congress 2026 - Late-Breaking Poster
-PRIMARY
-Viking Therapeutics Announces Two Poster Presentations at European Congress on Obesity (ECO) 2026
-1 duplic
+Republished / paraphrased coverage collapsed into one primary. 0 clusters.
+No duplicate clusters found.
 ---
 
 ### 44 ADMIN team
 shot 44-admin-team
---- ADMIN TEAM (373c) ---
+--- ADMIN TEAM (2347c) ---
 Brief
 News
 Summarize
@@ -2215,16 +2249,18 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Team & Access
 AI Models
+Resolution
+Alert rules
 New user
-Staging Admin
+Dikshant Bhatia
 ADMIN
 (you)
-staging-admin@ciscientists.com
+dikshant.b@ciscientists.com
 ROLE
 Member
 Admin (full access)
@@ -2233,10 +2269,30 @@ Admins can change every setting and manage team members.
 Reset password
 Save changes
 Admin audit log
-No admin actions recorded yet.
+resolve_prediction
+765b5607-fbb0-4c02-bf3b-4bba0fd535a4 · outcome=1
+dikshant.b@ciscientists.com
+12/06/2026, 05:43:45
+validate_event
+d1fb5402-7163-4beb-8765-567ed863d2d7 · confirm — verified
+dikshant.b@ciscientists.com
+12/06/2026, 05:43:35
+entity.merge
+ZZ Test Variant Co (merge-test) -> Boehringer Ingelheim · 0 article links
+dikshant.b@ciscientists.com
+12/06/2026, 05:43:11
+therapy_area.delete
+AUDITTEST
+dikshant.b@ciscientists.com
+12/06/2026, 05:25:59
+therapy_area.create
+AUDITTEST
+dikshant.b@ciscientists.com
+12/06/2026, 05:25:58
+re
 ---
 shot 45-admin-aimodels
---- ADMIN AI MODELS (3621c) ---
+--- ADMIN AI MODELS (2992c) ---
 Brief
 News
 Summarize
@@ -2244,17 +2300,21 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Report an issue
-S
+D
 Team & Access
 AI Models
+Resolution
+Alert rules
 Choose which AI model powers each process. News collation runs on every article — keep it on a local model to avoid API credits. The Alert Generation model powers all generation features (alerts, the Summarize hub, the morning brief, battlecards, synthesis and the agent).
 News Collation
 Relevance check + article summary — runs on every ingested article.
 Provider
 Anthropic Claude
 Cloud API. Uses your Anthropic key. e.g. claude-haiku-4-5.
+DeepSeek
+Cloud API. Uses your DeepSeek key (DEEPSEEK_API_KEY when blank). e.g. deepseek-chat.
 Google Gemini
 Cloud API. Uses your Gemini key. e.g. gemini-2.0-flash.
 Local model (Ollama)
@@ -2262,16 +2322,12 @@ Free — runs on your PC via Ollama. No API credits used.
 OpenAI
 Cloud API. Uses your OpenAI key. e.g. gpt-4o-mini, gpt-4o.
 Model
-GPT-5.5 — latest, highest quality
-GPT-5.4 — high quality
-GPT-4o — strong, mid cost
-GPT-4o mini — fast & cheap (default)
-o3-mini — reas
+DeepSeek Chat — f
 ---
 
 ### 46 NOTIFICATIONS bell
 shot 46-notifications
---- NOTIFICATIONS (5620c) ---
+--- NOTIFICATIONS (5321c) ---
 Brief
 News
 Summarize
@@ -2279,21 +2335,16 @@ Competitors
 Intelligence
 Agent
 Workflow
-37
+63
 Notifications
-37 items
-9 alerts awaiting review
+63 items
+31 alerts awaiting review
 Open the review queue to approve or edit
-Trial withdrawn: Denifanstat
-Sagimet Biosciences Inc. — PHASE3 MASH study NCT06594523 is withdrawn.
-Trial withdrawn: ELAD
-Vital Therapies, Inc. — PHASE2/PHASE3 ALD study NCT01452295 is withdrawn.
-Trial suspended: Ethanol
-Lauren Whitehurst — PHASE3 AUD study NCT06143059 is suspended.
-Trial terminated: belapectin
-Galectin Therapeutics Inc. — PHASE2/PHASE3 MASH study NCT04365868 is terminated.
-Trial withdrawn: denifanstat
-Sagimet Biosciences Inc.
+Threat to survodutide: Hanmi Pharmaceutical Company Limited — HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited (in 16d)
+Upcoming trial readout could shift survodutide's competitive position.
+Threat to survodutide: Qilu Pharmaceutical Co., Ltd. — QL2401 PHASE1 primary completion — Qilu Pharmaceutical Co., Ltd. (in 19d)
+Upcoming trial readout could shift survodutide's competitive position.
+Threat to survodutide: Aristotl
 ---
 
 
@@ -2301,10 +2352,8 @@ Sagimet Biosciences Inc.
 HTTP>=400 (0):
   none
 
-SLOW>4s (3):
-13040ms GET /me/brief/narrative
-4049ms GET /feed/MASH?view=fab0209e-5d7f-41d1-9f28-7e8be8c17910&limit=100
-32031ms POST /entities/molecule/semaglutide/battlecard
+SLOW>4s (1):
+7682ms POST /entities/molecule/bi%20456906/battlecard
 
 PAGE ERRORS (0):
   none

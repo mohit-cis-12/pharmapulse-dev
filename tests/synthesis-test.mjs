@@ -14,8 +14,8 @@ const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 // Defaults target the STAGING stack + its seeded admin (override via env for prod).
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
-const PASS = process.env.PASS || 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
 
 // Akero's asset + pivotal trial — must never appear in a NOVO battlecard.
 const FORBIDDEN = ['efruxifermin', 'synchrony'];

@@ -1,4 +1,4 @@
-assets=109 withStatus=109 withTermFlag=109 last_synced=2026-06-06T04:40:10.631780+00:00 halted=[belapectin, Denifanstat, Aramchol free acid, Saroglitazar Magnesium, Vonafexor]
+assets=97 withStatus=97 withTermFlag=97 last_synced=2026-06-12T18:22:30.533638+00:00 halted=[Denifanstat, belapectin, Aramchol free acid, Saroglitazar Magnesium, Vonafexor]
 UI statusHeader=true freshnessTag=true sampleChip="Recruiting"
 shot landscape-01
 RESULT: api=true ui=true => PASS

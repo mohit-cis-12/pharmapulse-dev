@@ -1,0 +1,12 @@
+PASS: logged in
+PASS: screen.xlsx 200 (200)
+PASS: xlsx content type
+PASS: attachment filename
+PASS: xlsx is a real zip (PK, 32021 bytes)
+PASS: investigator screen.xlsx 200 (200)
+PASS: trial-report.pptx 200 (200)
+PASS: pptx content type
+PASS: pptx is a real zip (PK, 36289 bytes)
+PASS: bad entity rejected (422)
+
+RESULT: ALL GREEN

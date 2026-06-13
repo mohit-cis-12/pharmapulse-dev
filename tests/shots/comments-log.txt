@@ -1,6 +1,6 @@
-article id: db3ae36d-05eb-4a49-a6dc-aff988925fce
-post status=201 is_mine=true author=Staging Admin
-list count=1 contains_new=true
+article id: 42b0b520-b11a-41d4-b6c3-c50cf8122d8f
+post status=201 is_mine=true author=Dikshant Bhatia
+list count=7 contains_new=true
 empty body status (expect 422): 422
 UI comments heading visible: false
 shot comments-01

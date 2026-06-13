@@ -1,5 +1,5 @@
-competes_with=179 last_built=2026-06-06T19:17:48.002318+00:00
-resmetirom competitors=11 clean=true -> Aramchol free acid, Efinopegdutide, Efruxifermin, Lanifibranor, Mazdutide, Pegozafermin, Semaglutide, Survodutide, Tirzepatide, belapectin, denifanstat
+competes_with=263 last_built=2026-06-13T03:17:18.478610+00:00
+resmetirom competitors=11 clean=true -> Aramchol free acid, Denifanstat, Efruxifermin, Lanifibranor, Mazdutide, Pegozafermin, Semaglutide, Survodutide, TGM-312-SC01, Tirzepatide, belapectin
 UI freshness=true competitorsPanel=true
 shot graph-quality-01
 RESULT: api=true(comp=11,clean=true) ui=true => PASS

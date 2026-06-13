@@ -1,0 +1,16 @@
+PASS: tab "Brief" visible
+PASS: tab "News" visible
+PASS: tab "Intelligence" visible
+PASS: tab "Competitors" visible
+PASS: tab "Summarize" visible
+PASS: tab "Agent" visible
+PASS: tab "Workflow" visible
+PASS: tab "Console" visible
+PASS: Console tab opens the Pipeline console
+PASS: active tab carries aria-current=page (page)
+PASS: avatar menu still lists Pipeline Console (compat)
+PASS: avatar Summarize Hub entry navigates (aria-current moved)
+PASS: nav renders in one row (h=37)
+shot b1-topnav
+
+RESULT: ALL GREEN

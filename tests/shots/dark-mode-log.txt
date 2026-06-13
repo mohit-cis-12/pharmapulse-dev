@@ -1,5 +1,7 @@
 after toggle: dark=true persisted=dark bodyBgDark=true
 shot dark-01-on
 dark after reload: true
+catalysts first card not white in dark: true
+shot dark-02-catalysts
 light again after second toggle: true
-RESULT: dark=true persist=dark bg=true reload=true light=true => PASS
+RESULT: dark=true persist=dark bg=true reload=true catalystCard=true light=true => PASS

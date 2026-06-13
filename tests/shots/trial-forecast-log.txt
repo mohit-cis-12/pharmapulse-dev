@@ -1,0 +1,19 @@
+PASS: logged in
+using NCT00962442 (N-Acetylcysteine / PHASE3)
+forecast: p=0.3903 method=model ref=Phase 3 (any MoA, any indication)
+PASS: probability in [0,1] (0.3903)
+PASS: uncertainty band sane (0.1716-0.609)
+PASS: never a bare point estimate (band has width)
+PASS: reference class well-formed (Phase 3 (any MoA, any indication), n=66)
+PASS: attributions array (16)
+PASS: model_version present (logistic-n479)
+PASS: track_record null or well-formed
+PASS: unknown trial forecast 404 (404)
+PASS: as_of replay handled (200/422, got 422)
+PASS: resolve-outcomes 200 (200)
+PASS: resolve-outcomes reports counts ({"ok":true,"checked":7,"resolved":0,"brier":null})
+PASS: Probability-of-success card visible
+PASS: percentage rendered
+shot s25-trial-forecast
+
+RESULT: ALL GREEN

@@ -1,0 +1,18 @@
+PASS: logged in
+PASS: PQL trial query honored (50 rows)
+PASS: PQL investigator query (5 rows)
+PASS: PQL default-entity contains query (10 rows)
+PASS: bad field 422 (422)
+PASS: error names the bad field + lists valid ones
+PASS: pql help payload
+PASS: registries sync 200 (200)
+registry sync: {"ok":true,"areas":["MASH","AUD","ALD"],"by_registry":{"ctis":{"fetched":21,"upserted":21,"linked":0,"ok":true},"ictrp":{"fetched":0,"upserted":0,"linked":0,"ok":true}}}
+PASS: summary covers both registries
+PASS: linked ref served with CTIS url (https://euclinicaltrials.eu/ctis-public/view/TEST-CTIS-0001)
+PASS: palette TRIAL NCT00962442 opens the trial page
+PASS: Registries card visible on trial page
+PASS: forged CTIS ref row renders
+PASS: PQL bar compiled caption shown
+shots s44-*
+
+RESULT: ALL GREEN

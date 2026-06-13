@@ -1,0 +1,20 @@
+PASS: logged in
+PASS: idempotent resolve (e844cf6a-632d-4099-8c9b-6a2bfef21935)
+PASS: suffix variant resolves to same canonical (conf 1, exact_alias)
+PASS: Akero != Madrigal (no false merge)
+PASS: semaglutide != tirzepatide (no false merge)
+PASS: resmetirom != rencofilstat (no false merge)
+PASS: symbology NCT lookup 200 for NCT00962442
+PASS: symbology returns canonical trial
+PASS: unknown NCT symbology 404
+pending queue items: 39
+PASS: queue lists
+PASS: decide skip 200 (200)
+PASS: decide merge 200 (200)
+PASS: merged mention + survivor name resolve to one cluster (64a94eec-ac60-49ab-bd84-fc2604777917)
+PASS: skipped item left the pending queue
+PASS: Resolution queue panel opens
+PASS: Test resolve tool visible
+shot s21-resolution
+
+RESULT: ALL GREEN

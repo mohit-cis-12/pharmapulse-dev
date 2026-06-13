@@ -38,19 +38,31 @@ import { trialStatusTone } from '../components/ui/status';
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
 type SubView = 'landscape' | 'trials' | 'monitors' | 'kols' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
 
-const SUBS: { id: SubView; label: string; icon: typeof Grid3x3 }[] = [
-  { id: 'landscape', label: 'Landscape', icon: FlaskConical },
-  { id: 'trials', label: 'Trials', icon: Microscope },
-  { id: 'monitors', label: 'Monitors', icon: Bell },
-  { id: 'kols', label: 'KOLs', icon: Users },
-  { id: 'catalysts', label: 'Catalysts', icon: CalendarDays },
-  { id: 'signals', label: 'Signals', icon: Radar },
-  { id: 'deals', label: 'Deals', icon: Handshake },
-  { id: 'graph', label: 'Graph', icon: Network },
-  { id: 'forecast', label: 'Forecast', icon: Gauge },
-  { id: 'foresight', label: 'Foresight', icon: Brain },
-  { id: 'events', label: 'Event history', icon: History },
-  { id: 'synthesis', label: 'So What?', icon: Sparkles },
+// The 12 views organized into 4 meaning groups. Every view button stays
+// rendered at its exact label (test anchors), just clustered under a group
+// heading with dividers between — which both fixes the 12-tab wrap and gives
+// the module real information architecture.
+const SUB_GROUPS: { group: string; items: { id: SubView; label: string }[] }[] = [
+  { group: 'Landscape', items: [
+    { id: 'landscape', label: 'Landscape' },
+    { id: 'trials', label: 'Trials' },
+    { id: 'kols', label: 'KOLs' },
+  ] },
+  { group: 'Calendar', items: [
+    { id: 'catalysts', label: 'Catalysts' },
+    { id: 'events', label: 'Event history' },
+  ] },
+  { group: 'Sentinels', items: [
+    { id: 'monitors', label: 'Monitors' },
+    { id: 'signals', label: 'Signals' },
+  ] },
+  { group: 'Analysis', items: [
+    { id: 'graph', label: 'Graph' },
+    { id: 'forecast', label: 'Forecast' },
+    { id: 'foresight', label: 'Foresight' },
+    { id: 'deals', label: 'Deals' },
+    { id: 'synthesis', label: 'So What?' },
+  ] },
 ];
 
 // Slice 4.1 (P002): app-level deep link from the command palette — lands the
@@ -187,18 +199,28 @@ export function IntelligenceApp({ deepLink }: { deepLink?: IntelDeepLink | null 
           <TherapyAreaManager areas={areas} onChange={loadAreas} />
         )}
 
-        {/* Sub-view nav */}
-        <div className="flex items-center gap-1 border-b border-slate-200 mb-5">
-          {SUBS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <button key={s.id} onClick={() => { setSub(s.id); setJump(null); setTrialSeed(null); }}
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors ${
-                  sub === s.id ? 'border-brand text-brand' : 'border-transparent text-slate-400 hover:text-brand'}`}>
-                <Icon className="w-4 h-4" /> {s.label}
-              </button>
-            );
-          })}
+        {/* Sub-view nav — grouped: each cluster carries a small group label
+            and its view tabs, divided from the next group. All 12 stay one
+            click away. */}
+        <div className="flex items-end flex-wrap gap-x-1 gap-y-2 border-b border-slate-200 mb-5">
+          {SUB_GROUPS.map((g, gi) => (
+            <div key={g.group} className="flex items-end">
+              {gi > 0 && <span aria-hidden className="w-px h-5 bg-slate-200 mx-2 mb-2" />}
+              <div className="flex flex-col">
+                <span className="text-micro uppercase tracking-wider text-slate-300 font-bold px-3 mb-0.5">{g.group}</span>
+                <div className="flex items-center">
+                  {g.items.map((s) => (
+                    <button key={s.id} onClick={() => { setSub(s.id); setJump(null); setTrialSeed(null); }}
+                      aria-current={sub === s.id ? 'page' : undefined}
+                      className={`px-3 py-2 text-meta font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
+                        sub === s.id ? 'border-brand text-brand' : 'border-transparent text-slate-400 hover:text-brand'}`}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {sub === 'landscape' && <LandscapeView indication={indication}

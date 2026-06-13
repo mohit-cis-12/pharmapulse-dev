@@ -1,13 +1,13 @@
 login status: 200
 shot wl-01-after-login
-entity cards: 40
+entity cards: 4
 shot wl-02-competitors
-opening entity: Novo Nordisk
+opening entity: Boehringer Ingelheim
 entity detail "Recent coverage" visible: true
 shot wl-03-entity-detail
 follow POST status: 201
 button now shows "Following": true
 shot wl-04-following
-watchlist feed rows: 8
+watchlist feed rows: 3
 shot wl-05-my-watchlist
-RESULT: cards=40 detail=true followOk=true following=true feedRows=8
+RESULT: cards=4 detail=true followOk=true following=true feedRows=3

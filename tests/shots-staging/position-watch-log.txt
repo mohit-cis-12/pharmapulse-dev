@@ -1,6 +1,6 @@
-position: rank=18/109 ind=MASH ahead=4 threats=6
+position: rank=8/97 ind=MASH ahead=4 threats=6
 threats: my_assets=2 total=40
-scan emitted=0 (capped); bell threat items=5 badge=42
+scan emitted=0 (capped); bell threat items=11 badge=100
 UI position-watch visible=true
 shot position-watch-01
 RESULT: pos=true threats=true scan=true(0) panel=true => PASS

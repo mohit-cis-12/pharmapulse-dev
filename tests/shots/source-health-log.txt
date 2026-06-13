@@ -1,7 +1,5 @@
-Source Manager visible: true
-"need attention" pill visible: true
-"Run health check" button visible: true
-shot sh-01-source-manager
-Run health check POST status: 200
-shot sh-02-after-check
-RESULT: manager=true attention=true runBtn=true checkStatus=200
+FATAL: locator.click: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText(/\bMASH\b/i).first()[22m
+
+shot sh-99-fatal

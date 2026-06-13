@@ -1,0 +1,19 @@
+PASS: logged in
+PASS: system rules seeded (2)
+PASS: terminal system rule present
+PASS: preview works (227 in 30d)
+sweep: {"rules":2,"candidates":2,"fired_immediate":1,"queued_digest":1,"errors":0}
+PASS: sweep fired immediate (1)
+PASS: [Rule] alert row created for NCT99999321 (1)
+PASS: digest flush ran (1 digests, 1 items)
+PASS: own rule created
+PASS: own rule disable 200
+PASS: system rule delete blocked (got 403)
+PASS: Alert rules panel opens
+PASS: System rule chip visible
+PASS: Create disabled before preview (name filled)
+PASS: preview verdict shown
+PASS: Create enabled after preview
+shot s32-alert-rules
+
+RESULT: ALL GREEN

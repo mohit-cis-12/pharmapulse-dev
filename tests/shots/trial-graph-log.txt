@@ -1,0 +1,15 @@
+PASS: logged in
+PASS: graph rebuild 200 (200)
+stats after rebuild: {"node_count":1678,"edge_count":2927,"nodes_by_type":{"asset":325,"catalyst":211,"company":247,"indication":3,"moa_class":11,"person":406,"trial":475},"edges_by_type":{"competes_with":256,"develops":399,"for_indication":336,"has_moa":57,"investigates":499,"read_out":415,"sponsored_by":488,"studies":
+PASS: stats mention trial nodes
+PASS: graph search finds NCT00962442
+PASS: trial neighborhood has sponsored_by edge
+PASS: trial neighborhood has studies edge
+semaglutide competes_with: 13 total, 0 inferred
+PASS: every inferred competes_with edge carries a rationale
+PASS: inferred fan-out capped (<=12, got 0)
+PASS: second rebuild 200
+PASS: third rebuild 200
+PASS: rebuild idempotent at steady state (node/edge counts stable)
+
+RESULT: ALL GREEN

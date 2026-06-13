@@ -1,87 +1,46 @@
 login status: 200
 shot rv-01-news-home
 --- NEWS HOME (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Welcome, Dikshant
-Select a news feed to explore
-INTELLIGENCE FEED
-MASH Intelligence
-FB-7033 demonstrates efficacy in MASH management
-4 Jun
-•
-Pipeline Update
-Low
-BioWorld — Steatohepatitis
-Clinical Trial to Assess Multiple Agents for MASLD Outcomes
-4 Jun
-•
-Clinical Readout
-Low
-CT — Tirzepatide (MASH)
-Pegozafermin Study for MASH and Fibrosis Enrolling Participants
-4 Jun
-•
-Clinical Readout
-Low
-CT — Pegozafermin
-View all 178 items →
-INTELLIGENCE FEED
-AUD Intelligence
-Study Tests Intervention for Alcohol Use in Hospitalized Young Adults
-4 Jun
-•
-Trial Update
-Alert
-ClinicalTrials.gov — Alcohol Use Disorder
-Study on AAT for A
+Good morning, Dikshant.
+Here's what changed since 3 days ago.
+The brief
+Generate an AI summary of what changed since your last visit and why it matters.
+Generate brief
+1
+High-priority news
+32
+New signals
+1
+Catalysts (14d)
+32
+Awaiting review
+What changed
+View all →
+HIGH IMPACT EVENT
+score 9.6
+Threat to survodutide: Hanmi Pharmaceutical Company Limited — HM15211 PHASE2 primary completion — Hanmi Pharmaceutical Company Limited (in 16d)
+Upcoming trial readout could shift survodutide's competitive position.
+HIGH IMPACT EVENT
+score 9.5
+Threat to survodutide: Qilu Pharmaceutical Co., Ltd. — QL2401 PHASE1 primary compl
 ---
 
 ### STEP: news-feed
-shot rv-02-news-mash-feed
---- MASH FEED (innerText 700) ---
-PharmaPulse CI
-News
-Summarize
-Competitors
-Agent
-Workflow
-Report an issue
-D
-News
-›
-MASH Intelligence
-News on MASH Intelligence
-Feed settings
-Metabolic dysfunction-associated steatohepatitis (MASH / MASLD / NASH) — regulatory actions, clinical readouts, pipeline moves and the competitive landscape.
-Filters
-178 items
-FB-7033 demonstrates efficacy in MASH management
-•
-FB-7033 targets HSD17B13 and CIDEB
-•
-Designed for MASH management
-•
-Utilizes bispecific siRNA technology
-4 Jun
-•
-Pipeline Update
-Low
-Posted on BioWorld — Steatohepatitis
-Clinical Trial to Assess Multiple Agents for MASLD Outcomes
-•
-Study identifier: NCT07165028
-•
-Approximately 4,500 participants to be enrolled
-•
-Study duration: App
----
+STEP news-feed ERR: locator.click: Timeout 9000ms exceeded.
+Call log:
+[2m  - waiting for getByText(/\bMASH\b/i).first()[22m
+
+shot rv-err-news-feed
 
 ### STEP: article
 STEP article ERR: locator.click: Timeout 8000ms exceeded.
@@ -93,12 +52,14 @@ shot rv-err-article
 ### STEP: summarize
 shot rv-04-summarize
 --- SUMMARIZE (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
 Φ
@@ -108,7 +69,7 @@ Intelligence Desk
 SYSTEMS & LOGIC
 Categories & Templates
 Background Intel
-AI Settings
+Alert Debrief
 CI Pipeline
 1000-source automation
 SYNC HISTORY
@@ -117,7 +78,7 @@ Awaiting first synthesis...
 ENGINE ONLINE
 LLM Temperature: 0.1 (Strict)
 SUMMARIZATION ENGINE
-Vertex-Alpha 0.9 Strict Context Protocol
+CI Scientists 0.9 Strict Context Protocol
 Manual Import
 CI Analyst
 Competitive Intelligence
@@ -133,18 +94,20 @@ Market Access Alert
 Partnerships Alert
 Pipeline Alert
 Regulatory Alert
-Generates the firm's branded .docx from the skill's closed 
+Generates the firm's branded .docx from the skill
 ---
 
 ### STEP: competitors
 shot rv-05-competitors
 --- COMPETITORS (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
 Competitors & Assets
@@ -152,107 +115,107 @@ Track companies, drugs and molecules — follow the ones you care about.
 Browse all
 My Watchlist (0)
 Insights
+Collections
 Companies
 Products
 Molecules
-Novo Nordisk
-56 articles · last 04/06/2026
+Companies only
+Save
+SAVED:
+Madrigal
+Madrigal
+Boehringer Ingelheim
+3 articles · last 11/06/2026
 Madrigal Pharmaceuticals
-43 articles · last 04/06/2026
-Eli Lilly and Company
-29 articles · last 04/06/2026
-Inventiva
-28 articles · last 04/06/2026
-D&D Pharmatech
-28 articles · last 04/06/2026
-Inipharm
-16 articles · last 04/06/2026
-89bio, Inc.
-12 articles · last 04/06/2026
-Altimmune
-9 articles · last 02/06/2026
-Arrowhead Pharmaceuticals
-8 articles · last 02/06/2026
-Madrigal Pharmaceuticals, Inc.
-8 articles · last 27/05/20
+1 articles · last 11/06/2026
+Novo Nordisk
+1 articles · last 11/06/2026
+Steno Diabetes Center Copenhagen
+1 articles · last 11/06/2026
 ---
 
 ### STEP: entity-detail
 shot rv-06-entity-detail
 --- ENTITY DETAIL (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
 Back to all
-Novo Nordisk
+Boehringer Ingelheim
 COMPANY
-56 articles · last seen 04/06/2026
-Also known as: NVO, Novo, Novo Nordisk A/S
+3 articles · last seen 11/06/2026
+Also known as: Boehringer, ZZ Test Variant Co (merge-test)
+So What?
 Battlecard
 Follow
 BY EVENT TYPE
-Clinical Readout 31
-Regulatory Approval 9
-Other 6
-Pipeline Update 5
-Commercial Launch 3
-Trial Update 1
-Regulatory Action 1
+Trial Update 3
 BY INDICATION
-MASH 54
-AUD 2
+MASH 2
+AUD 1
+ALD 1
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge Boehringer Ingelheim into
+Merge
 Recent coverage
+Export CSV
 MEDIUM
 Trial Update
 ·
-CT — Semaglutide (MASH)
+CT — Survodutide
 ·
-04/06/2026
-[RECRUITING] Randomized Double Blinded Placebo-Controlled w/Semaglutide to Prevent Weight Gain After Liver Transplant
-A new clinical trial is investigating the use of semaglutide to prevent weight gain and the development of nonalcoholic fatty liver diseas
+11/06/2026
+[ACTIVE_NOT_RECRUITING] A Study to Test the Effect of Survodutide (BI 456906) on Cardiovascular Safety in People With Overweight or Obesity (SYNCHRONIZE™ - CVOT)
+The SYNCHRONIZE-CVOT study (NCT06077864) evaluating s
 ---
 shot rv-07-battlecard
 --- BATTLECARD (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
 Back to all
-Novo Nordisk
+Boehringer Ingelheim
 COMPANY
-56 articles · last seen 04/06/2026
-Also known as: NVO, Novo, Novo Nordisk A/S
+3 articles · last seen 11/06/2026
+Also known as: Boehringer, ZZ Test Variant Co (merge-test)
+So What?
 Battlecard
 Follow
 BY EVENT TYPE
-Clinical Readout 31
-Regulatory Approval 9
-Other 6
-Pipeline Update 5
-Commercial Launch 3
-Trial Update 1
-Regulatory Action 1
+Trial Update 3
 BY INDICATION
-MASH 54
-AUD 2
+MASH 2
+AUD 1
+ALD 1
+Merge / resolve
+— fold a duplicate name into the canonical one
+Merge Boehringer Ingelheim into
+Merge
 Recent coverage
+Export CSV
 MEDIUM
 Trial Update
 ·
-CT — Semaglutide (MASH)
+CT — Survodutide
 ·
-04/06/2026
-[RECRUITING] Randomized Double Blinded Placebo-Controlled w/Semaglutide to Prevent Weight Gain After Liver Transplant
-A new clinical trial is investigating the use of semaglutide to prevent weight gain and the development of nonalcoholic fatty liver diseas
+11/06/2026
+[ACTIVE_NOT_RECRUITING] A Study to Test the Effect of Survodutide (BI 456906) on Cardiovascular Safety in People With Overweight or Obesity (SYNCHRONIZE™ - CVOT)
+The SYNCHRONIZE-CVOT study (NCT06077864) evaluating s
 ---
 
 ### STEP: agent
@@ -266,12 +229,14 @@ shot rv-err-agent
 ### STEP: workflow
 shot rv-10-workflow
 --- WORKFLOW (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
 Workflows
@@ -281,7 +246,21 @@ Daily CI Digest
 REVIEW-FIRST
 Daily at 07:00 UTC
 All indications, 24h → no recipients
-Last run: 04/06/2026, 12:30:00
+Last run: 11/06/2026, 12:30:00
+Pause
+Run now
+EVT UI test
+REVIEW-FIRST
+Real-time · on match
+All indications, 24h → no recipients
+Last run: 12/06/2026, 05:50:56
+Pause
+Run now
+EVT UI test
+REVIEW-FIRST
+Real-time · on match
+All indications, 24h → no recipients
+Last run: 12/06/2026, 05:50:56
 Pause
 Run now
 ---
@@ -289,16 +268,16 @@ Run now
 ### STEP: pipeline
 shot rv-11-pipeline-dashboard
 --- PIPELINE DASHBOARD (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -307,10 +286,12 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Pipeline Overview
 Distributed crawl → 3-stage filter → AI enrichment → human review
 Refresh
@@ -324,37 +305,37 @@ connected
 S3 / MinIO
 connected
 ACTIVE SOURCES
-253
-1,278 total monitored
+254
+264 total monitored
 ARTICLES · 24H
-126
-126 raw docs ingested
+33
+31 raw docs ingested
 REVIEW QUEUE
-23
+32
 alerts awaiting sign-off
 ALERTS · 24H
-12
-30 all-time
-Filtering Funnel
-Aggressive 3-stage filtering — target ~10k ingested down to ~150 enriched
+32
+32 all-time
+Ingestion Funnel
+Topical feeds enter pre-filtered: raw → articles → on-topic → enriched → alerts
 Raw documents ingested
-3,093
-Articles created
+215
+Artic
 ---
 
 ### STEP: pipeline-Analytics
 shot rv-12-analytics
 --- PIPELINE ANALYTICS (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -363,72 +344,69 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Analytics
 Ingest trends, coverage distribution and the most-tracked entities.
 Last 7 days
 Last 30 days
 Last 90 days
 TOTAL ARTICLES
-2,989
+217
 ENRICHED
-652
+196
 DUPLICATES COLLAPSED
-240
-RELEVANCE RATE
-8%
-kept vs filtered out
+0
+INGEST PASS RATE
+89%
+passed the ingest gate
+ON-TOPIC RATE
+36%
+on-topic for their feed
 Daily Ingest
 Articles scraped per day — last 30 days
-05-20
-05-21
-05-22
-05-25
-05-27
-06-01
-06-02
-06-03
-06-04
+06-10
+06-11
+06-12
 By Feed
 MASH
-2659
+104
 AUD
-242
+85
 ALD
-77
+28
 By Priority
-Medium
-543
-Low
-49
-High
-41
 Ignore
-19
+186
+Low
+6
+Medium
+3
+High
+1
 By Event Type
-Clinical Readout
-259
 Other
-191
-Tri
+178
+Trial Updat
 ---
 
 ### STEP: pipeline-Review
 shot rv-13-review-queue
 --- PIPELINE REVIEW (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -437,36 +415,45 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Review Queue
-23 alerts awaiting sign-off · no alert is sent without human approval
+32 alerts awaiting sign-off · no alert is sent without human approval
 Refresh
 Pending Alerts
-medium
-score 44
 digest
-TEST watchlist — 8 items (2026-06-04)
-https://eureka.patsnap.com/blog/life-science/zsp-1601-competitive-landscape-analysis/
-4 Jun, 20:23
-ZSP-1601, a Phase 2 oral PDE inhibitor from Guangdong Zhongsheng Pharmaceutical, targets MASH. It is positioned to compete against the first FDA-approved MASH therapy, Madrigal's Rezdi
+[Digest] Material trial changes: 1 items
+12 Jun, 06:32
+Approve
+Reject
+Edit
+Escalate
+high
+score 91
+digest
+TEST intel digest (auto) — 25 changes, 25 upcoming (2026-06-12)
+https://www.novonordisk.com/news-and-media/news-and-ir-materials/news-details.html?id=916570
+12 Jun, 05:52
+The UK MHRA approved Novo Nordisk's semaglutide ta
 ---
 
 ### STEP: pipeline-Sources
 shot rv-14-sources
 --- PIPELINE SOURCES (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -475,12 +462,14 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Sources
-1,278 sources · monitored intelligence feeds
+264 sources · monitored intelligence feeds
 Add Source
 Refresh
 Source Registry
@@ -502,27 +491,27 @@ rss
 scrapy
 playwright
 NAME	TYPE	METHOD	TRUST	STATUS	LAST SUCCESS	
-EMA News RSS
-https://www.ema.europa.eu/en/news-events/news/rss
-	regulator	rss	10	degraded	—	
-Activate
 EMA — CHMP
-https://www.ema.europa.eu/en/committees/committee-medicinal-produc
+https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp
+	regulator	scrapy	10	active	12 Jun, 06:17	
+Pause
+EMA — News
+https://www.ema
 ---
 
 ### STEP: pipeline-Search
 shot rv-15-search
 --- PIPELINE SEARCH (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -531,10 +520,12 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Search Archive
 Search every ingested article — by keyword, or by meaning with semantic search.
 Query
@@ -547,16 +538,16 @@ Keyword search matches exact text in titles and summaries.
 ### STEP: pipeline-Alerts
 shot rv-16-alerts
 --- PIPELINE ALERTS (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -565,12 +556,14 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Alerts
-30 alerts · generated competitive-intelligence alerts
+32 alerts · generated competitive-intelligence alerts
 Refresh
 Alert Log
 All statuses
@@ -583,23 +576,28 @@ All types
 real time
 newsletter
 digest
-TEST watchlist — 8 items (2026-06-04)
-Clinical Trial Updates (4) - Kurs akcji Madrigal Pharmaceuticals (MDGL), notowania, wykresy i wiadomości - Invezz https://invezz.com/pl/rynki/akcje/mdgl-nasdaq/ - Madrigal Presents Data Demonstrating Rezdiffra Reduced Markers of Cardiova
+[Digest] Material trial changes: 1 items
+• NCT99999321 (s32-test-asset) status: RECRUITING → TERMINATED (materiality 95)
+digest
+pending review
+12 Jun, 06:32
+TEST intel digest (auto) — 25 changes, 25 upcoming (2026-06-12)
+WHAT CHANGED (25) - Threat to survodutide: 
 ---
 
 ### STEP: pipeline-Articles
 shot rv-17-articles
 --- PIPELINE ARTICLES (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
-Φ
-PharmaPulse CI
 Pipeline Operations
 Back to Analysis Hub
 PIPELINE
@@ -608,12 +606,14 @@ Sources
 Articles
 Search Archive
 Analytics
+Duplicates
+LLM Costs
 Review Queue
 Alerts
 BACKEND ONLINE
-http://127.0.0.1:8000
+http://localhost:8001
 Articles
-2,989 articles · crawled, filtered & enriched content
+217 articles · crawled, filtered & enriched content
 Refresh
 Article Stream
 All statuses
@@ -628,63 +628,77 @@ a keyword
 b ner
 c llm
 passed all
-M*A*S*H Bell 47 Helicopter History Tour | San Antonio
-https://helicopterexperts.com/mash-helicopter-history-tour
+Pharma company announces leadership transition
+https://test.local/s012-b
 filtered out
-4 Jun, 22:55
-Scientists Are Taking Improv Classes So People Will Trust Them More - WSJ
-https://www.wsj.com/lifestyle/scientist
+12 Jun, 05:50
+Madrigal resmetirom Phase 3 MAESTRO-NASH readout in MASH
+https://test.local/s012-a
+filtered out
+12 Jun, 05:50
+https://www.biopharmadive.com/new
 ---
 
 ### STEP: admin
 shot rv-18-admin
 --- ADMIN (innerText 700) ---
-PharmaPulse CI
+Brief
 News
 Summarize
 Competitors
+Intelligence
 Agent
 Workflow
+64
 Report an issue
 D
 Team & Access
-Create accounts and choose what each person can change.
+AI Models
+Resolution
+Alert rules
 New user
-Default Reviewer
-reviewer@pharma-ci.local
-Disable
+Dikshant Bhatia
+ADMIN
+(you)
+dikshant.b@ciscientists.com
 ROLE
 Member
 Admin (full access)
-Change AI provider / model / API keys
-Add, edit, pause or crawl sources
-Manage keyword rules
-Manage alert criteria & competition groups
-Manage include/exclude filters
-Manage the trusted-source allowlist
-Manage alert email recipients
-Create/edit summary & humanization templates
-Create/edit drug backgrounds & doc overrides
-Create & manage automated workflows (digests)
+You can't change your own admin role.
+Admins can change every setting and manage team members.
 Reset password
 Save changes
-Test Teammate
-teammate@example.com
-Disable
-ROLE
-Member
-Admin (full 
+Admin audit log
+therapy_area.delete
+AUDITTEST
+dikshant.b@ciscientists.com
+12/06/2026, 06:34:06
+therapy_area.create
+AUDITTEST
+dikshant.b@ciscientists.com
+12/06/2026, 06:34:06
+therapy_area.delete
+TESTTA
+dikshant.b@ciscientists.com
+12/06/2026, 06:17:38
+therapy_area.create
+TESTTA
+dikshant.b@ciscientists.com
+12/06/2026, 06:17:35
+therapy_area.delete
+ZTEST
 ---
 
 ===== API CALLS (last 60) =====
 200 POST /auth/login
 200 GET /me
-200 GET /feed/home
-200 GET /feed/MASH?limit=100
+200 GET /me/brief
+200 GET /me/searches
 200 GET /me/follows
 200 GET /entities?type=company&limit=60
-200 GET /entities/company/Novo%20Nordisk
-200 POST /entities/company/Novo%20Nordisk/battlecard
+200 GET /entities/company/Boehringer%20Ingelheim/latest-signal
+200 GET /entities/company/Boehringer%20Ingelheim
+200 POST /entities/company/Boehringer%20Ingelheim/battlecard
 200 GET /workflows
 200 GET /dashboard/stats
 200 GET /analytics/overview?days=30

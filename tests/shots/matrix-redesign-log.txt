@@ -1,0 +1,11 @@
+PASS: matrix renders
+PASS: Other/undisclosed collapse toggle present
+PASS: Other bucket collapsed by default ("Other / undisclosed mechanisms (62 assets) — show")
+PASS: matrix has cells (16)
+distinct visible cell backgrounds: 4 (oklab(0.497247 -0.00741452 -0.188974 / 0.25) | rgb(53, 84, 204) | oklab(0.497247 -0.00741452 -0.188974 / 0.45) | oklab(0.497247 -0.00741452 -0.188974 / 0.75))
+PASS: >=3 distinct heat shades among real cells (got 4)
+PASS: Other toggle expands to "hide"
+PASS: cell drill-down panel opens
+shots c1-matrix*
+
+RESULT: ALL GREEN

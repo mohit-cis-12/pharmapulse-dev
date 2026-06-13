@@ -1,5 +1,5 @@
-efruxifermin: found=true phase=Phase 3 insufficient=true prob=null base=0.5902 drivers=0 calib=none
+efruxifermin: found=true phase=Phase 3 insufficient=false prob=0.7861 base=0.5902 drivers=4 calib=regularised toward an ensemble anchor (base rate + trained model)
 grounding gate: insufficient=true prob=null
-UI card visible=true probability text=""
+UI card visible=true probability text="95%"
 shot prediction-01
-RESULT: realOk=false gateOk=true card=true => FAIL
+RESULT: realOk=true gateOk=true card=true => PASS

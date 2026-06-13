@@ -1,5 +1,5 @@
-create status=201 id=c5d6d054-5168-48a7-b317-9dbfec48055d action=intel_digest
-run status=200 runState=ok item_count=29
+create status=201 id=d55380d9-fb20-4c12-93e5-96e3d4e9da9f action=intel_digest
+run status=200 runState=ok item_count=50
 intel digest radio visible: true
 shot intel-digest-01
-RESULT: create=201 run=200 items=29 state=ok radio=true => PASS
+RESULT: create=201 run=200 items=50 state=ok radio=true => PASS

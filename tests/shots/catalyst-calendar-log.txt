@@ -1,0 +1,18 @@
+PASS: logged in
+PASS: catalysts returned (84)
+PASS: every item has window_start/window_end/status
+PASS: all items have non-null windows (84/84)
+PASS: month-precision windows span the full month
+PASS: day-precision windows collapse to a single day
+PASS: status=scheduled filter honored
+shifted ctgov:NCT03827460:pcd back 45 days; resyncing...
+PASS: landscape resync ok (200)
+PASS: moved readout marked slipped (got 'slipped')
+PASS: prev_event_date recorded (2026-07-17)
+PASS: Month|Agenda toggle visible
+PASS: type filter chips visible
+PASS: agenda rows render with precision labels
+PASS: month grid renders
+shots s13-agenda + s13-month
+
+RESULT: ALL GREEN
