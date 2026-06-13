@@ -30,8 +30,10 @@ import { TrialScreenerView } from '../screening/TrialScreenerView';
 import { InvestigatorScreenerView } from '../screening/InvestigatorScreenerView';
 import { TrialPage } from '../trials/TrialPage';
 import { InvestigatorPage } from '../investigators/InvestigatorPage';
-import { Target, Check, Layers, Handshake, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope, Bell } from 'lucide-react';
+import { Target, Check, Layers, Handshake, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope, Bell, ChevronDown, ChevronRight } from 'lucide-react';
 import { MonitorsView } from './MonitorsView';
+import { StatusPill } from '../components/ui';
+import { trialStatusTone } from '../components/ui/status';
 
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
 type SubView = 'landscape' | 'trials' | 'monitors' | 'kols' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
@@ -664,22 +666,22 @@ function MoaCrowding({ assets }: { assets: LandscapeAsset[] }) {
   );
 }
 
+// 5-step sequential heat ramp for the Phase×Mechanism cells. This encodes
+// MAGNITUDE (asset count), not status — so it deliberately uses an indigo
+// brightness ramp, never the semantic status palette. `max` must be computed
+// over the REAL mechanism rows only (the giant "Other / undisclosed" bucket is
+// excluded by the caller) or every real cell collapses to the palest tint.
 function cellColor(n: number, max: number): string {
-  if (n === 0) return 'bg-slate-50 text-slate-300';
+  if (n === 0) return 'bg-slate-50 text-slate-300 dark:bg-slate-800/40 dark:text-slate-600';
   const t = max > 0 ? n / max : 0;
-  if (t > 0.66) return 'bg-brand text-white';
-  if (t > 0.33) return 'bg-brand/60 text-white';
-  return 'bg-brand/20 text-brand-dark';
+  if (t > 0.8) return 'bg-brand text-white';
+  if (t > 0.55) return 'bg-brand/75 text-white';
+  if (t > 0.3) return 'bg-brand/45 text-white';
+  if (t > 0.12) return 'bg-brand/25 text-brand-dark dark:text-brand-100';
+  return 'bg-brand/10 text-brand-dark dark:text-brand-100';
 }
 
-// Trial-status pill style for the matrix drill panel — halted states (the
-// high-value competitive tell) rose, recruiting emerald, everything else slate.
-function cellStatusCls(status: string): string {
-  const s = status.toUpperCase();
-  if (s === 'TERMINATED' || s === 'SUSPENDED' || s === 'WITHDRAWN') return 'bg-rose-100 text-rose-700';
-  if (s === 'RECRUITING' || s === 'ENROLLING_BY_INVITATION') return 'bg-emerald-100 text-emerald-700';
-  return 'bg-slate-100 text-slate-500';
-}
+const OTHER_MOA = 'Other / undisclosed';
 
 // "Phase 2" → 2; falls back to column index + 1 if the label carries no digit.
 function phaseRankOf(label: string, idx: number): number {
@@ -689,7 +691,18 @@ function phaseRankOf(label: string, idx: number): number {
 
 function PhaseMatrix({ matrix, onScreenTrials }:
   { matrix: LandscapeMatrix; onScreenTrials?: (moaClass: string, phaseRank: number) => void }) {
-  const max = Math.max(1, ...matrix.rows.flatMap((r) => Object.values(r.cells)));
+  // Split the catch-all "Other / undisclosed" bucket out: it dwarfs every real
+  // mechanism (often >half the assets), so including it flattened the heat ramp
+  // AND buried the rows a user actually scans. Real rows sort by total desc;
+  // the Other bucket collapses behind a footer toggle.
+  const realRows = matrix.rows
+    .filter((r) => r.moa_class !== OTHER_MOA)
+    .slice()
+    .sort((a, b) => b.total - a.total);
+  const otherRow = matrix.rows.find((r) => r.moa_class === OTHER_MOA) || null;
+  const [showOther, setShowOther] = useState(false);
+  // Heat is normalized over the REAL rows only.
+  const max = Math.max(1, ...realRows.flatMap((r) => Object.values(r.cells)));
   // P028-S010 — clicked-cell drill-down: which cell is open + its asset detail.
   const [sel, setSel] = useState<{ moa: string; phase: string; rank: number } | null>(null);
   const [cell, setCell] = useState<MatrixCellDetail | null>(null);
@@ -713,47 +726,77 @@ function PhaseMatrix({ matrix, onScreenTrials }:
       .catch((e) => { if (seq.current === id) { setCellError((e as Error).message); setCellLoading(false); } });
   };
 
+  const renderRow = (r: LandscapeMatrix['rows'][number], muted = false) => (
+    <tr key={r.moa_class} className="border-t border-slate-100">
+      <td className={`py-1.5 pr-3 font-semibold text-body ${muted ? 'text-slate-400' : 'text-slate-700'}`}>{r.moa_class}</td>
+      {matrix.phases.map((p, idx) => {
+        const n = r.cells[p] || 0;
+        const rank = phaseRankOf(p, idx);
+        const isSel = sel !== null && sel.moa === r.moa_class && sel.rank === rank;
+        return (
+          <td key={p} className="px-1 py-1 text-center">
+            {n > 0 ? (
+              <button onClick={() => openCell(r.moa_class, p, rank)} data-testid="matrix-cell"
+                title={`${r.moa_class} · ${p} — see the ${n} asset${n === 1 ? '' : 's'}`}
+                className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-body font-bold cursor-pointer transition-shadow hover:ring-2 hover:ring-brand/50 focus:outline-none focus:ring-2 focus:ring-brand/50 ${
+                  isSel ? 'ring-2 ring-brand' : ''} ${cellColor(n, max)}`}>
+                {n}
+              </button>
+            ) : (
+              <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-body font-bold ${cellColor(0, max)}`}>0</span>
+            )}
+          </td>
+        );
+      })}
+      <td className="px-2 py-1.5 text-center font-bold text-slate-800 tabular-nums">{r.total}</td>
+    </tr>
+  );
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto">
-      <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-        <Grid3x3 className="w-4 h-4 text-brand" /> Phase × Mechanism — active assets
-      </h3>
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h3 className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+          <Grid3x3 className="w-4 h-4 text-brand" /> Phase × Mechanism — active assets
+        </h3>
+        {/* heat legend — fewer → more assets */}
+        <div className="hidden sm:flex items-center gap-1.5 text-micro uppercase tracking-wider text-slate-400 font-bold">
+          <span>fewer</span>
+          <span className="w-4 h-3 rounded-sm bg-brand/10" />
+          <span className="w-4 h-3 rounded-sm bg-brand/25" />
+          <span className="w-4 h-3 rounded-sm bg-brand/45" />
+          <span className="w-4 h-3 rounded-sm bg-brand/75" />
+          <span className="w-4 h-3 rounded-sm bg-brand" />
+          <span>more</span>
+        </div>
+      </div>
       <table className="w-full text-sm border-collapse">
         <thead>
           <tr>
-            <th className="text-left text-[11px] uppercase tracking-wider text-slate-400 font-bold py-1.5 pr-3">Mechanism</th>
+            <th className="text-left text-micro uppercase tracking-wider text-slate-400 font-bold py-1.5 pr-3">Mechanism</th>
             {matrix.phases.map((p) => (
-              <th key={p} className="text-center text-[11px] uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-20">{p}</th>
+              <th key={p} className="text-center text-micro uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-20">{p}</th>
             ))}
-            <th className="text-center text-[11px] uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-14">Total</th>
+            <th className="text-center text-micro uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-14">Total</th>
           </tr>
         </thead>
         <tbody>
-          {matrix.rows.map((r) => (
-            <tr key={r.moa_class} className="border-t border-slate-100">
-              <td className="py-1.5 pr-3 font-semibold text-slate-700 text-[13px]">{r.moa_class}</td>
-              {matrix.phases.map((p, idx) => {
-                const n = r.cells[p] || 0;
-                const rank = phaseRankOf(p, idx);
-                const isSel = sel !== null && sel.moa === r.moa_class && sel.rank === rank;
-                return (
-                  <td key={p} className="px-1 py-1 text-center">
-                    {n > 0 ? (
-                      <button onClick={() => openCell(r.moa_class, p, rank)} data-testid="matrix-cell"
-                        title={`${r.moa_class} · ${p} — see the ${n} asset${n === 1 ? '' : 's'}`}
-                        className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-[13px] font-bold cursor-pointer transition-shadow hover:ring-2 hover:ring-brand/50 focus:outline-none focus:ring-2 focus:ring-brand/50 ${
-                          isSel ? 'ring-2 ring-brand' : ''} ${cellColor(n, max)}`}>
-                        {n}
-                      </button>
-                    ) : (
-                      <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-[13px] font-bold ${cellColor(0, max)}`}>0</span>
-                    )}
-                  </td>
-                );
-              })}
-              <td className="px-2 py-1.5 text-center font-bold text-slate-800">{r.total}</td>
-            </tr>
-          ))}
+          {realRows.map((r) => renderRow(r))}
+          {/* The catch-all bucket is collapsed by default — it's noise that
+              dwarfs the real mechanisms. */}
+          {otherRow && (
+            <>
+              <tr className="border-t border-slate-100">
+                <td colSpan={matrix.phases.length + 2} className="py-1.5 pr-3">
+                  <button onClick={() => setShowOther((v) => !v)} data-testid="matrix-other-toggle"
+                    className="inline-flex items-center gap-1 text-meta font-semibold text-slate-400 hover:text-brand">
+                    {showOther ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                    Other / undisclosed mechanisms ({otherRow.total} assets) — {showOther ? 'hide' : 'show'}
+                  </button>
+                </td>
+              </tr>
+              {showOther && renderRow(otherRow, true)}
+            </>
+          )}
         </tbody>
       </table>
 
@@ -791,9 +834,7 @@ function PhaseMatrix({ matrix, onScreenTrials }:
                       {a.trial_count} trial{a.trial_count === 1 ? '' : 's'}
                     </span>
                     {a.statuses.map((s) => (
-                      <span key={s} className={`text-[9px] uppercase tracking-wider font-bold px-1 py-0.5 rounded shrink-0 ${cellStatusCls(s)}`}>
-                        {s.replaceAll('_', ' ')}
-                      </span>
+                      <StatusPill key={s} tone={trialStatusTone(s)} label={s} className="shrink-0" />
                     ))}
                     <span className="text-[11px] shrink-0">{readoutCell(a.nearest_readout)}</span>
                   </div>
