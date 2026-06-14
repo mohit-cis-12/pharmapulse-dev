@@ -29,7 +29,7 @@ from app.database import SessionLocal
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis
 
-def stub_enrich(title, body, feed_topic=None):
+def stub_enrich(title, body, feed_topic=None, tracked_areas=None, **_kw):
     return {
         "relevant": True, "headline": title[:80], "summary": body[:200],
         "key_facts": [], "event_type": "clinical_readout", "companies": [],
