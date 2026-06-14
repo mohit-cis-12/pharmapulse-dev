@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -232,3 +233,76 @@ def delete_therapy_area(
     record(db, _admin, "therapy_area.delete", target=t.key)
     bump_registry_version()                        # A3
     return {"ok": True}
+
+
+# ─────────────────────── A7' — non-destructive rename / merge ───────────────────────
+# The key is the immutable join token across the whole corpus, so rename/merge are
+# METADATA ops (alias insert + label flip), NEVER an UPDATE-key + corpus re-stamp
+# (G4 / supersedes the original P1-A7). Read paths resolve any historical key to the
+# current one via app.indications.resolve_indication_key over therapy_area_aliases.
+
+class RenameRequest(BaseModel):
+    new_key: str
+
+
+class MergeRequest(BaseModel):
+    into: str   # the surviving destination key
+
+
+def _upsert_alias(db: Session, ta_id, alias_key: str, kind: str) -> None:
+    db.execute(text(
+        "INSERT INTO therapy_area_aliases (alias_key, therapy_area_id, kind) "
+        "VALUES (:ak, :tid, :kind) "
+        "ON CONFLICT (alias_key) DO UPDATE SET therapy_area_id = EXCLUDED.therapy_area_id, kind = EXCLUDED.kind"
+    ), {"ak": alias_key, "tid": str(ta_id), "kind": kind})
+
+
+@router.post("/{key}/rename", response_model=TAItem)
+def rename_therapy_area(
+    key: str, payload: RenameRequest, db: Session = Depends(get_db), _admin=Depends(require_admin)
+) -> TAItem:
+    """Rename = record the old key as an alias of THIS TA, then flip the key (one row).
+    Zero corpus rewrite; content tagged with the old key still resolves here."""
+    t = _get(db, key)
+    try:
+        new_key = validate_key(payload.new_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if new_key == t.key:
+        return _item(t)
+    if db.execute(select(TherapyArea).where(TherapyArea.key == new_key)).scalar_one_or_none():
+        raise HTTPException(status_code=409, detail=f"Therapy area {new_key} already exists; use merge instead.")
+    old_key = t.key
+    _upsert_alias(db, t.id, old_key, "rename")     # the old key now resolves to this TA
+    t.key = new_key                                # flip the slug — single row, NO corpus rewrite
+    db.commit()
+    db.refresh(t)
+    from app.audit import record
+    record(db, _admin, "therapy_area.rename", target=new_key,
+           detail=json.dumps({"from": old_key, "to": new_key}))
+    bump_registry_version()
+    return _item(t)
+
+
+@router.post("/{key}/merge", response_model=TAItem)
+def merge_therapy_area(
+    key: str, payload: MergeRequest, db: Session = Depends(get_db), _admin=Depends(require_admin)
+) -> TAItem:
+    """Merge src INTO dst: point src's key + all of src's existing aliases at dst, then
+    disable-not-delete src. Both histories resolve to dst; nothing is rewritten."""
+    src = _get(db, key)
+    dst = _get(db, payload.into)
+    if src.id == dst.id:
+        raise HTTPException(status_code=422, detail="Cannot merge a therapy area into itself.")
+    _upsert_alias(db, dst.id, src.key, "merge")    # src's key now resolves to dst
+    db.execute(text("UPDATE therapy_area_aliases SET therapy_area_id = :dst WHERE therapy_area_id = :src"),
+               {"dst": str(dst.id), "src": str(src.id)})   # src's prior aliases follow to dst
+    src.enabled = False                            # disable-not-delete: history preserved, resolves to dst
+    src.status = "deprecated"
+    src.deprecated_at = datetime.now(timezone.utc)
+    db.commit()
+    from app.audit import record
+    record(db, _admin, "therapy_area.merge", target=dst.key,
+           detail=json.dumps({"src": src.key, "dst": dst.key}))
+    bump_registry_version()
+    return _item(dst)

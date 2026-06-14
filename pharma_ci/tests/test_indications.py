@@ -18,6 +18,7 @@ Exit 0 = all pass; non-zero = a failure (with the failing assertion printed).
 from __future__ import annotations
 
 import sys
+import uuid
 
 from sqlalchemy import text
 
@@ -92,6 +93,25 @@ def main() -> int:
         finally:
             ind._redis_client, ind._redis_init = saved_client, saved_init
             ind.clear_cache()
+
+        # ── A7': alias resolution (resolve_indication_key over therapy_area_aliases) ──
+        print("A7' — alias resolution:")
+        tid, tkey, akey = str(uuid.uuid4()), "ZZALIASTGT", "ZZALIASOLD"
+        db.execute(text("DELETE FROM therapy_areas WHERE key=:k"), {"k": tkey})
+        db.execute(text("INSERT INTO therapy_areas (id,key,label,enabled,is_default,position) "
+                        "VALUES (:id,:k,:l,true,false,999)"), {"id": tid, "k": tkey, "l": "alias tgt"})
+        db.execute(text("INSERT INTO therapy_area_aliases (alias_key, therapy_area_id, kind) "
+                        "VALUES (:ak,:tid,'rename') ON CONFLICT (alias_key) DO UPDATE "
+                        "SET therapy_area_id=EXCLUDED.therapy_area_id"), {"ak": akey, "tid": tid})
+        db.commit()
+        ind.clear_cache()
+        check("alias key resolves to the current TA key",
+              ind.resolve_indication_key(db, akey) == tkey,
+              f"{akey} -> {ind.resolve_indication_key(db, akey)}")
+        check("a live (non-alias) key resolves to itself",
+              ind.resolve_indication_key(db, tkey) == tkey)
+        db.execute(text("DELETE FROM therapy_areas WHERE id=:id"), {"id": tid})  # cascades the alias
+        db.commit()
     finally:
         db.close()
 
