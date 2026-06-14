@@ -45,7 +45,7 @@ INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 # wired; the hygiene check below FAILS if you forget. When this set is empty, §A wiring
 # is complete.
 SCOPE_WIRING_PENDING = {
-    "article_alerts.py", "articles.py", "brief.py",
+    "articles.py", "brief.py",
     "dashboard.py", "deals.py", "entities.py", "export.py", "feed.py",
     "intel_analytics.py", "landscape.py",
     "review.py", "search.py", "therapy_areas.py", "watchlist.py",
