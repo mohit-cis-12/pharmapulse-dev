@@ -17,6 +17,8 @@ from app.fleet_coordinator import acquire_planes, assert_holds_plane, register_r
 
 _TRIAL_BACKFILL = "trial_indications_1to1"
 _TRIAL_PLANE = "plane3_trials"
+_ARTICLE_BACKFILL = "article_feeds_content"
+_ARTICLE_PLANE = "plane2_feeds"
 
 
 def backfill_trial_indications(db: Session, *, requested_by: str | None = None,
@@ -62,6 +64,62 @@ def backfill_trial_indications(db: Session, *, requested_by: str | None = None,
 
     db.execute(text("UPDATE backfill_runs SET status='done', rows_done=:n, updated_at=now() WHERE name=:bn"),
                {"n": rows_done, "bn": _TRIAL_BACKFILL})
+    db.execute(text("UPDATE corpus_rewrite_runs SET state='done' WHERE id=:id"), {"id": run.id})
+    db.commit()
+    return {"run_id": run.id, "rows": rows_done, "status": "done"}
+
+
+def backfill_article_feeds(db: Session, *, requested_by: str | None = None,
+                           restore_point: str | None = None) -> dict:
+    """Seed ``article_feeds`` from ``ArticleAIAnalysis.content_indications`` under the
+    coordinator (``plane2_feeds``). FK-safe — only indications present in ``therapy_areas``
+    are inserted (``article_feeds.feed_key`` FKs the registry); deduped + idempotent via
+    ``ON CONFLICT (article_id, feed_key) DO NOTHING``. ``routing_basis='content_scan'``.
+
+    ADDITIVE: this seeds the article-membership plane from the current derived array; the
+    rule-matcher PROMOTE (live writer, 2.4) and the N1.05 DERIVE (2.5) come later. Returns
+    ``{"run_id", "rows", "status"}``."""
+    run = register_rewrite(db, "backfill_article_feeds", [_ARTICLE_PLANE], requested_by=requested_by)
+    db.execute(
+        text(
+            "INSERT INTO backfill_runs (name, status, restore_point, rows_done) "
+            "VALUES (:n, 'running', :rp, 0) "
+            "ON CONFLICT (name) DO UPDATE SET status='running', restore_point=:rp, "
+            "rows_done=0, started_at=now(), updated_at=now()"
+        ),
+        {"n": _ARTICLE_BACKFILL, "rp": restore_point},
+    )
+    db.commit()
+
+    rows_done = 0
+    try:
+        with acquire_planes(db, run):
+            assert_holds_plane(db, _ARTICLE_PLANE)
+            res = db.execute(text(
+                "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis) "
+                "SELECT gen_random_uuid(), x.article_id, x.ind, 'content_backfill', 'content_scan' "
+                "FROM ("
+                "  SELECT DISTINCT a.article_id, ind "
+                "  FROM article_ai_analysis a "
+                "  CROSS JOIN LATERAL unnest(a.content_indications) AS ind "
+                "  WHERE a.content_indications IS NOT NULL AND a.article_id IS NOT NULL"
+                ") x "
+                # FK safety: only feed keys present in the registry (article_feeds.feed_key FK)
+                "JOIN therapy_areas ta ON ta.key = x.ind "
+                "ON CONFLICT (article_id, feed_key) DO NOTHING"
+            ))
+            rows_done = res.rowcount or 0
+        db.commit()
+    except Exception:
+        db.rollback()
+        db.execute(text("UPDATE backfill_runs SET status='failed', updated_at=now() WHERE name=:n"),
+                   {"n": _ARTICLE_BACKFILL})
+        db.execute(text("UPDATE corpus_rewrite_runs SET state='failed' WHERE id=:id"), {"id": run.id})
+        db.commit()
+        raise
+
+    db.execute(text("UPDATE backfill_runs SET status='done', rows_done=:n, updated_at=now() WHERE name=:bn"),
+               {"n": rows_done, "bn": _ARTICLE_BACKFILL})
     db.execute(text("UPDATE corpus_rewrite_runs SET state='done' WHERE id=:id"), {"id": run.id})
     db.commit()
     return {"run_id": run.id, "rows": rows_done, "status": "done"}

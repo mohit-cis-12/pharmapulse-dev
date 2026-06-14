@@ -14,7 +14,7 @@ import sys
 from sqlalchemy import text
 
 from app import membership
-from app.backfill import backfill_trial_indications
+from app.backfill import backfill_article_feeds, backfill_trial_indications
 from app.database import SessionLocal
 from app.fleet_coordinator import assert_holds_plane
 
@@ -69,6 +69,42 @@ def main() -> int:
             inds = membership.indications_for_trial(db, sample["nct_id"])
             check("indications_for_trial reflects the seeded membership",
                   sample["indication"] in inds, f"{sample['indication']} in {inds}")
+
+        # ── article_feeds backfill (2.3b) — from content_indications, FK-safe ──
+        raised_af = False
+        try:
+            assert_holds_plane(db, "plane2_feeds")
+        except RuntimeError:
+            raised_af = True
+        check("assert_holds_plane('plane2_feeds') raises outside acquire_planes", raised_af)
+
+        expected_af = db.execute(text(
+            "SELECT count(*) FROM ("
+            "  SELECT DISTINCT a.article_id, ind "
+            "  FROM article_ai_analysis a "
+            "  CROSS JOIN LATERAL unnest(a.content_indications) AS ind "
+            "  JOIN therapy_areas ta ON ta.key = ind "
+            "  WHERE a.content_indications IS NOT NULL AND a.article_id IS NOT NULL"
+            ") x"
+        )).scalar_one()
+        ra1 = backfill_article_feeds(db, requested_by="test_backfill")
+        check("article_feeds backfill completed (status=done)", ra1.get("status") == "done", str(ra1))
+        seeded_af = db.execute(text(
+            "SELECT count(*) FROM article_feeds WHERE routing_basis='content_scan'"
+        )).scalar_one()
+        check("article_feeds seeded from content_indications (FK-safe registry keys)",
+              seeded_af == expected_af, f"seeded={seeded_af} expected={expected_af}")
+        ra2 = backfill_article_feeds(db, requested_by="test_backfill")
+        check("article_feeds re-run is idempotent (0 new rows)", ra2.get("rows") == 0, str(ra2))
+        # accessor consistency: a sample seeded article's feeds == its registry-valid content indications
+        sample_af = db.execute(text(
+            "SELECT DISTINCT a.article_id FROM article_ai_analysis a "
+            "CROSS JOIN LATERAL unnest(a.content_indications) AS ind "
+            "JOIN therapy_areas ta ON ta.key = ind LIMIT 1"
+        )).scalar_one_or_none()
+        if sample_af is not None:
+            fk = membership.feed_keys_for(db, sample_af)
+            check("feed_keys_for reflects the seeded article membership", len(fk) >= 1, str(fk))
     finally:
         db.close()
 
@@ -76,8 +112,8 @@ def main() -> int:
     if FAILURES:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
         return 1
-    print("RESULT: PASS — trial_indications backfill seeds the plane under the coordinator, "
-          "idempotently (P2-2.3)")
+    print("RESULT: PASS — trial_indications + article_feeds backfills seed both membership "
+          "planes under the coordinator, idempotently + FK-safe (P2-2.3)")
     return 0
 
 
