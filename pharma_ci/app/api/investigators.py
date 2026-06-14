@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.investigator_profiles import refresh_investigator_profiles
 from app.models.intelligence import (
     InvestigatorProfile,
@@ -41,12 +42,18 @@ def investigator_page(
     name: str,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """The composed investigator-page payload for one person (404 if unknown).
 
     ``name`` matches the display name or the normalized name,
     case-insensitively, so both screener rows (display_name) and graph keys
     (name_norm) drill straight in.
+
+    Tenant-scoped (mechanism #1): the trials this KOL runs, the co-investigator
+    counts and the profile's indication list are all filtered to ``visible`` — a
+    tenant sees only the entitled slice of the investigator's footprint, never
+    that they also run trials in unentitled indications. No-op for ALL.
     """
     needle = (name or "").strip().lower()
     profile = db.execute(
@@ -65,10 +72,12 @@ def investigator_page(
     # Their trials, newest first (delete-then-insert in the sync keeps one row
     # per (nct, person); the seen-set is belt-and-braces against re-sync races).
     trial_rows = db.execute(
-        select(TrialInvestigator, LandscapeTrial)
-        .join(LandscapeTrial, LandscapeTrial.nct_id == TrialInvestigator.nct_id)
-        .where(TrialInvestigator.name_norm == profile.name_norm)
-        .order_by(LandscapeTrial.start_date.desc().nullslast(), LandscapeTrial.nct_id.asc())
+        scope_trials(
+            select(TrialInvestigator, LandscapeTrial)
+            .join(LandscapeTrial, LandscapeTrial.nct_id == TrialInvestigator.nct_id)
+            .where(TrialInvestigator.name_norm == profile.name_norm),
+            visible,
+        ).order_by(LandscapeTrial.start_date.desc().nullslast(), LandscapeTrial.nct_id.asc())
     ).all()
     seen: set[str] = set()
     trials = []
@@ -91,6 +100,13 @@ def investigator_page(
     my_ncts = select(TrialInvestigator.nct_id).where(
         TrialInvestigator.name_norm == profile.name_norm
     )
+    if visible is not ALL:
+        # Count co-investigators only over the entitled trials (join to the scoped
+        # LandscapeTrial so a shared trial in an unentitled indication isn't counted).
+        my_ncts = scope_trials(
+            my_ncts.join(LandscapeTrial, LandscapeTrial.nct_id == TrialInvestigator.nct_id),
+            visible,
+        )
     shared = func.count(func.distinct(TrialInvestigator.nct_id))
     co_rows = db.execute(
         select(TrialInvestigator.name_norm, func.max(TrialInvestigator.name), shared)
@@ -110,7 +126,10 @@ def investigator_page(
             "affiliation": profile.affiliation,
             "trial_count": profile.trial_count,
             "max_phase_rank": profile.max_phase_rank,
-            "indications": profile.indications or [],
+            "indications": [
+                i for i in (profile.indications or [])
+                if visible is ALL or i in visible
+            ],
             "sponsors": profile.sponsors or [],
             "centrality": profile.centrality,
             "last_trial_start": (

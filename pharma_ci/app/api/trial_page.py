@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import get_visible_indications, scope_trials
 from app.models.intelligence import LandscapeTrial, TrialInvestigator, TrialStatusHistory
 from app.models.trial_change import TrialChange, TrialVersion
 from app.models.user import User
@@ -104,11 +105,17 @@ def trial_page(
     nct: str,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> TrialPageOut:
-    """The composed trial-page payload for one NCT (404 if untracked)."""
+    """The composed trial-page payload for one NCT (404 if untracked).
+
+    Tenant-scoped (mechanism #1): the trial load is wrapped in scope_trials, so a
+    trial outside the caller's entitlement resolves to None → the same 404 as an
+    untracked NCT (no cross-indication trial-page disclosure, no NCT existence
+    oracle). No-op for platform-internal/admin (``visible is ALL``)."""
     nct = nct.upper()
     trial = db.execute(
-        select(LandscapeTrial).where(LandscapeTrial.nct_id == nct)
+        scope_trials(select(LandscapeTrial).where(LandscapeTrial.nct_id == nct), visible)
     ).scalars().first()
     if trial is None:
         raise HTTPException(status_code=404, detail=f"Unknown trial: {nct}")
@@ -191,8 +198,14 @@ def trial_forecast(
     ),
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Explainable PoS for one trial (P045-S002) — never a bare point estimate.
+
+    Tenant-scoped (mechanism #1): the trial load is wrapped in scope_trials, so a
+    trial outside the caller's entitlement resolves to None → 404 (the reference-
+    class cohort the PoS is computed against stays market-wide by design). No-op for
+    platform-internal/admin (``visible is ALL``).
 
     When the trained outcome model can score the trial, the headline is the
     model probability with per-feature logit attributions (coef × standardized
@@ -214,7 +227,7 @@ def trial_forecast(
 
     nct = nct.upper()
     trial = db.execute(
-        select(LandscapeTrial).where(LandscapeTrial.nct_id == nct)
+        scope_trials(select(LandscapeTrial).where(LandscapeTrial.nct_id == nct), visible)
     ).scalars().first()
     if trial is None:
         raise HTTPException(status_code=404, detail=f"Unknown trial: {nct}")

@@ -62,6 +62,11 @@ def _rival_pos(db: Session, rival_low: str, cache: dict[str, float | None]) -> f
     try:
         from app.forecast.refclass import match
 
+        # scope: internal — this LandscapeTrial read is a forecast PoS computation
+        # (the rival's lead trial feeds refclass.match's market-wide reference class);
+        # it derives a single PoS number and exposes NO trial rows/fields to the
+        # response, so it is intentionally not tenant-scoped (a reviewed decision —
+        # scoping it would corrupt the reference-class prior). Mechanism #1 / r4.
         lead = db.execute(
             select(LandscapeTrial)
             .where(func.lower(LandscapeTrial.asset_norm) == rival_low)

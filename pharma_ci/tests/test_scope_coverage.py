@@ -47,8 +47,8 @@ INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 SCOPE_WIRING_PENDING = {
     "article_alerts.py", "articles.py", "brief.py",
     "dashboard.py", "deals.py", "entities.py", "export.py", "feed.py",
-    "intel_analytics.py", "investigators.py", "landscape.py", "position_watch.py",
-    "review.py", "search.py", "therapy_areas.py", "trial_page.py", "watchlist.py",
+    "intel_analytics.py", "landscape.py",
+    "review.py", "search.py", "therapy_areas.py", "watchlist.py",
 }
 
 API_DIR = pathlib.Path(__file__).resolve().parents[1] / "app" / "api"
