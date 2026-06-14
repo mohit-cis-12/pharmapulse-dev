@@ -15,13 +15,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.indications import is_valid_feed
 from app.materiality import EVENT_WEIGHT
 from app.models.feed_view import FeedMute, FeedView
 from app.models.user import User
 
 router = APIRouter(prefix="/feed", tags=["feed-views"])
-
-_FEEDS = {"MASH", "AUD", "ALD"}
 
 
 # ----------------------------- schemas -------------------------------------
@@ -62,9 +61,10 @@ class MuteCreate(BaseModel):
     reason: str | None = None
 
 
-def _key(indication: str) -> str:
+def _key(db: Session, indication: str) -> str:
+    """Validate a feed key against the live registry (P1-C3)."""
     k = indication.upper()
-    if k not in _FEEDS:
+    if not is_valid_feed(db, k):
         raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
     return k
 
@@ -72,7 +72,7 @@ def _key(indication: str) -> str:
 # ------------------------------ views --------------------------------------
 @router.get("/{indication}/views", response_model=list[ViewOut])
 def list_views(indication: str, db: Session = Depends(get_db)) -> list[ViewOut]:
-    key = _key(indication)
+    key = _key(db, indication)
     rows = db.execute(
         select(FeedView)
         .where(FeedView.feed_key == key)
@@ -88,7 +88,7 @@ def create_view(
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
 ) -> ViewOut:
-    key = _key(indication)
+    key = _key(db, indication)
     if body.is_default:
         _clear_default(db, key)
     maxpos = db.execute(
@@ -118,7 +118,7 @@ def update_view(
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
 ) -> ViewOut:
-    key = _key(indication)
+    key = _key(db, indication)
     v = db.get(FeedView, view_id)
     if v is None or v.feed_key != key:
         raise HTTPException(status_code=404, detail="View not found")
@@ -141,7 +141,7 @@ def delete_view(
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
 ) -> dict:
-    key = _key(indication)
+    key = _key(db, indication)
     v = db.get(FeedView, view_id)
     if v is None or v.feed_key != key:
         raise HTTPException(status_code=404, detail="View not found")
@@ -156,7 +156,7 @@ def delete_view(
 @router.get("/{indication}/criteria-options")
 def criteria_options(indication: str, db: Session = Depends(get_db)) -> dict:
     """Catalogue the toggle options the Coverage console renders."""
-    _key(indication)
+    _key(db, indication)
     return {
         "content_types": [
             {"value": "news", "label": "News / press"},
@@ -177,7 +177,7 @@ def criteria_options(indication: str, db: Session = Depends(get_db)) -> dict:
 # ------------------------------ mutes --------------------------------------
 @router.get("/{indication}/muted", response_model=list[MuteOut])
 def list_mutes(indication: str, db: Session = Depends(get_db)) -> list[MuteOut]:
-    key = _key(indication)
+    key = _key(db, indication)
     rows = db.execute(
         select(FeedMute)
         .where(FeedMute.feed_key == key)
@@ -199,7 +199,7 @@ def create_mute(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> MuteOut:
-    key = _key(indication)
+    key = _key(db, indication)
     if body.target_kind not in {"article", "source", "event_type", "entity"}:
         raise HTTPException(status_code=400, detail="Bad target_kind")
     m = FeedMute(
@@ -225,7 +225,7 @@ def delete_mute(
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
 ) -> dict:
-    key = _key(indication)
+    key = _key(db, indication)
     m = db.get(FeedMute, mute_id)
     if m is None or m.feed_key != key:
         raise HTTPException(status_code=404, detail="Mute not found")

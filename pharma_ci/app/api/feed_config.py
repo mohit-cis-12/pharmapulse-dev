@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_permission
+from app.indications import is_valid_feed
 from app.models.article import Article, ArticleStatus
 from app.models.feed_config import (
     AlertTopic,
@@ -40,14 +41,17 @@ from app.schemas.feed_config import (
 
 router = APIRouter(prefix="/feeds", tags=["feed-config"])
 
-VALID_FEEDS = {"MASH", "AUD", "ALD"}
 VALID_TABS = {"asset", "company", "trial_id"}
 
 
-def _feed(feed_key: str) -> str:
-    """Normalise + validate a feed key."""
+def _feed(db: Session, feed_key: str) -> str:
+    """Normalise + validate a feed key against the live registry (P1-C1).
+
+    Was a hardcoded ``{MASH,AUD,ALD}`` set; now tracks the registry exactly, so a
+    newly-enabled indication's config pages work within the cache window and a
+    disabled one's 404 — both with no deploy."""
     key = feed_key.upper()
-    if key not in VALID_FEEDS:
+    if not is_valid_feed(db, key):
         raise HTTPException(status_code=404, detail=f"Unknown feed: {feed_key}")
     return key
 
@@ -57,7 +61,7 @@ def _feed(feed_key: str) -> str:
 
 @router.get("/{feed_key}/recipients", response_model=list[RecipientRead])
 def list_recipients(feed_key: str, db: Session = Depends(get_db)) -> list[RecipientRead]:
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     rows = db.execute(
         select(FeedRecipient)
         .where(FeedRecipient.feed_key == key)
@@ -74,7 +78,7 @@ def list_recipients(feed_key: str, db: Session = Depends(get_db)) -> list[Recipi
 def add_recipient(
     feed_key: str, payload: RecipientCreate, db: Session = Depends(get_db),
 ) -> RecipientRead:
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     email = payload.email.strip().lower()
     if not email or "@" not in email:
         raise HTTPException(status_code=422, detail="A valid email is required")
@@ -101,7 +105,7 @@ def add_recipient(
 def delete_recipient(
     feed_key: str, recipient_id: uuid.UUID, db: Session = Depends(get_db),
 ) -> dict:
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     row = db.get(FeedRecipient, recipient_id)
     if row is None or row.feed_key != key:
         raise HTTPException(status_code=404, detail="Recipient not found")
@@ -119,7 +123,7 @@ def list_keyword_rules(
     tab: str = Query(default="asset"),
     db: Session = Depends(get_db),
 ) -> KeywordRulesList:
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     if tab not in VALID_TABS:
         raise HTTPException(status_code=422, detail=f"Unknown tab: {tab}")
     rows = db.execute(
@@ -145,7 +149,7 @@ def save_keyword_rules(
     db: Session = Depends(get_db),
 ) -> KeywordRulesList:
     """Full replace of one tab's keyword rules — the 'Save changes' action."""
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     if tab not in VALID_TABS:
         raise HTTPException(status_code=422, detail=f"Unknown tab: {tab}")
     db.execute(
@@ -168,7 +172,7 @@ def save_keyword_rules(
 
 @router.get("/{feed_key}/alert-criteria", response_model=AlertCriteriaState)
 def get_alert_criteria(feed_key: str, db: Session = Depends(get_db)) -> AlertCriteriaState:
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     topics = db.execute(
         select(AlertTopic).order_by(AlertTopic.position.asc())
     ).scalars().all()
@@ -214,7 +218,7 @@ def save_alert_criteria(
     feed_key: str, payload: AlertCriteriaSave, db: Session = Depends(get_db),
 ) -> AlertCriteriaState:
     """Replace a feed's checked criteria cells and its additional filters."""
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     db.execute(delete(FeedAlertCriterion).where(FeedAlertCriterion.feed_key == key))
     seen: set[tuple[uuid.UUID, int]] = set()
     for cell in payload.selections:
@@ -265,7 +269,7 @@ def feed_stats(feed_key: str, db: Session = Depends(get_db)) -> dict:
     Powers the visibility panel above the Manage-Keywords table so the user
     can see the relevance gate working without digging into the DB.
     """
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     counts = dict(
         db.execute(
             select(Article.status, func.count())
@@ -306,7 +310,7 @@ def feed_stats(feed_key: str, db: Session = Depends(get_db)) -> dict:
 
 
 @router.post("/{feed_key}/fetch")
-def trigger_fetch(feed_key: str) -> dict:
+def trigger_fetch(feed_key: str, db: Session = Depends(get_db)) -> dict:
     """Enqueue an on-demand fetch for one feed — the 'Update feed' action.
 
     Queues **both** ingestion paths: the Google News RSS sweep
@@ -315,7 +319,7 @@ def trigger_fetch(feed_key: str) -> dict:
     cover both — otherwise the FreshRSS publisher feeds would only be
     consumed by the periodic Beat schedule, never on demand.
     """
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     from workers.feed_fetch_tasks import fetch_feed
     from workers.freshrss_fetch_tasks import fetch_publisher_feed
 
@@ -339,7 +343,7 @@ def add_alert_topic(
     feed_key: str, payload: AlertTopicCreate, db: Session = Depends(get_db),
 ) -> AlertTopicRead:
     """Add a custom Key-Intelligence-Topic ('Add Topic and Question')."""
-    _feed(feed_key)
+    _feed(db, feed_key)
     label = payload.label.strip()
     section = payload.section.strip() or "Custom"
     if not label:

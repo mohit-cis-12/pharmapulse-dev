@@ -13,17 +13,16 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import require_permission
 from app.filtering import load_filter_config
+from app.indications import is_valid_feed
 from app.models.feed_filter import FeedFilterConfig
 from app.schemas.filter_config import FilterConfigRead, FilterConfigUpdate
 
 router = APIRouter(prefix="/feeds", tags=["filter"])
 
-VALID_FEEDS = {"MASH", "AUD", "ALD"}
-
-
-def _feed(feed_key: str) -> str:
+def _feed(db: Session, feed_key: str) -> str:
+    """Validate a feed key against the live registry (P1-C2)."""
     key = feed_key.upper()
-    if key not in VALID_FEEDS:
+    if not is_valid_feed(db, key):
         raise HTTPException(status_code=404, detail=f"Unknown feed: {feed_key}")
     return key
 
@@ -44,7 +43,7 @@ def _clean_list(values: list[str]) -> list[str]:
 @router.get("/{feed_key}/filter", response_model=FilterConfigRead)
 def get_filter(feed_key: str, db: Session = Depends(get_db)) -> FilterConfigRead:
     """Return a feed's filter configuration (seeded defaults if no row)."""
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     cfg = load_filter_config(db, key)
     return FilterConfigRead(feed_key=key, **cfg)
 
@@ -60,7 +59,7 @@ def update_filter(
     db: Session = Depends(get_db),
 ) -> FilterConfigRead:
     """Upsert a feed's filter configuration."""
-    key = _feed(feed_key)
+    key = _feed(db, feed_key)
     row = db.get(FeedFilterConfig, key)
     if row is None:
         row = FeedFilterConfig(feed_key=key)
