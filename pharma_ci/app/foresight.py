@@ -49,8 +49,8 @@ Write scannable Markdown with EXACTLY these sections:
 Rules:
 - This is a HYPOTHETICAL — reason about consequences, but ground every factual
   claim about the current landscape in a numbered source [n] or the graph context.
-- Reason relative to MY ASSETS. If none are given, frame for a MASH / obesity-
-  cardiometabolic CI team.
+- Reason relative to MY ASSETS. If none are given, frame for a pharmaceutical
+  competitive-intelligence team.
 - Attribute assets to the CORRECT company; never assign a rival's asset to another.
 - Be specific: name competitors, mechanisms, trials, readouts.
 - If there is no relevant grounded context at all, reply EXACTLY:

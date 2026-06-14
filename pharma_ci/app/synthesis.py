@@ -64,7 +64,7 @@ Rules:
   mentioned in passing inside the subject's coverage, do NOT present it as the
   subject's own pipeline.
 - "Implications for Us" must reason relative to MY ASSETS. If no assets are
-  given, frame implications for a MASH / obesity-cardiometabolic CI team.
+  given, frame implications for a pharmaceutical competitive-intelligence team.
 - "Recommended Actions" are concrete CI next steps (e.g. monitor a named
   readout, brief leadership on a specific risk, refresh a battlecard).
 - Be specific and data-dense: drug / molecule names, mechanisms, trial names and
