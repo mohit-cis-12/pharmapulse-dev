@@ -174,6 +174,30 @@ def main() -> int:
             db.commit()
             ind.bump_registry_version()
             ind.clear_cache()
+
+        # ── D3: the RAG structured planner resolves a free-text indication via the ──
+        #        ontology to the same enabled key (so the agent answers about any
+        #        enabled indication by name/synonym). _structured_answer takes a plain
+        #        plan dict — no LLM — so the resolution is deterministically testable.
+        print("D3 — rag structured-answer resolves free-text indications:")
+        import re as _re
+        from app.rag import _structured_answer
+
+        def _cnt(plan):
+            r = _structured_answer(db, plan)
+            if not r:
+                return None
+            mm = _re.search(r"\*\*(\d+)\*\*", r.get("answer", ""))
+            return int(mm.group(1)) if mm else None
+
+        mash_key = _cnt({"mode": "count", "indication": "MASH", "days": 0})
+        mash_syn = _cnt({"mode": "count", "indication": "NASH", "days": 0})
+        check("a synonym (NASH) yields the same structured count as the key (MASH)",
+              mash_key is not None and mash_key == mash_syn, f"MASH={mash_key} NASH={mash_syn}")
+        aud_key = _cnt({"mode": "count", "indication": "AUD", "days": 0})
+        aud_free = _cnt({"mode": "count", "indication": "alcohol use disorder", "days": 0})
+        check("a free-text name ('alcohol use disorder') resolves to AUD's count",
+              aud_key is not None and aud_key == aud_free, f"AUD={aud_key} free={aud_free}")
     finally:
         db.close()
 

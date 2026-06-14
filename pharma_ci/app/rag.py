@@ -207,7 +207,7 @@ def _plan(question: str) -> dict:
         '  "event_type": one of regulatory_approval, regulatory_action, '
         'clinical_readout, trial_update, pipeline_update, ma_licensing, '
         'commercial_launch, safety_signal, or ""\n'
-        '  "indication": one of MASH, AUD, ALD, Other, or ""\n'
+        '  "indication": the disease/condition name in the question, else ""\n'
         '  "days": integer lookback (0 = all; "this year" ~= 365, "this quarter" ~= 90)\n'
         'Use "count" for "how many"/"number of", "list" for "which"/"list"/"show all" '
         'with a concrete filter, otherwise "narrative".'
@@ -238,17 +238,27 @@ def _structured_answer(db: Session, plan: dict) -> dict | None:
     if event_type:
         filters.append(ArticleAIAnalysis.event_type == event_type)
     if indication:
-        # Match on the content indication, falling back to the feed-stamped value
-        # only when it is NULL (not yet classified).
-        filters.append(
-            indication
-            == any_(
-                func.coalesce(
-                    ArticleAIAnalysis.content_indications,
-                    ArticleAIAnalysis.indications,
-                )
+        # P1-D3: the planner emits a free-text disease name; resolve it to the enabled
+        # registry keys via the ontology (synonym-aware) before filtering. Match on
+        # the content indication, falling back to the feed-stamped value only when it
+        # is NULL. Unresolvable/disabled -> no indication filter (graceful — never
+        # silently returns zero just because the name didn't map to a key).
+        from app import indications as _ind
+        from app import ontology
+        try:
+            resolved = [k for k in ontology.indication_keys_for(db, [indication])
+                        if _ind.is_valid_feed(db, k)]
+        except Exception:  # noqa: BLE001 - ontology optional
+            db.rollback()
+            resolved = []
+        if not resolved and _ind.is_valid_feed(db, indication.upper()):
+            resolved = [indication.upper()]
+        if resolved:
+            eff = func.coalesce(
+                ArticleAIAnalysis.content_indications,
+                ArticleAIAnalysis.indications,
             )
-        )
+            filters.append(or_(*[k == any_(eff) for k in resolved]))
     if days > 0:
         filters.append(Article.scraped_at >= datetime.now(timezone.utc) - timedelta(days=days))
     if entity:
