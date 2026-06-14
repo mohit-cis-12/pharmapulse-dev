@@ -35,7 +35,7 @@ import sys
 SCOPED_MODELS = {"ArticleAIAnalysis", "LandscapeTrial", "TherapyArea"}  # the P1-live row-scoped tables
 GATEWAY_MARKERS = (
     "scope_gateway", "scope_query", "scope_clause", "scope_articles",
-    "scope_trials", "scope_feed_key", "scoped_node_dict",
+    "scope_trials", "scope_feed_key", "scoped_node_dict", "require_article_visible",
 )
 INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 
@@ -45,7 +45,7 @@ INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 # wired; the hygiene check below FAILS if you forget. When this set is empty, §A wiring
 # is complete.
 SCOPE_WIRING_PENDING = {
-    "articles.py", "brief.py",
+    "brief.py",
     "dashboard.py", "entities.py", "export.py", "feed.py",
     "landscape.py",
     "review.py", "search.py", "therapy_areas.py", "watchlist.py",

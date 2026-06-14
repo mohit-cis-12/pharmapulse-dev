@@ -14,8 +14,8 @@ The ``scope_*`` clause helpers compose into the query builders and the scope-gat
 """
 from __future__ import annotations
 
-from fastapi import Depends
-from sqlalchemy import text
+from fastapi import Depends, HTTPException
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -84,3 +84,24 @@ def scope_feed_key(stmt, model, visible):
     if visible is ALL:
         return stmt
     return stmt.where(model.feed_key.in_(list(visible)))
+
+
+def require_article_visible(db, article_id, visible) -> None:
+    """404 a caller acting on an article outside its entitlement (mechanism #1).
+
+    The single-row analogue of ``scope_articles``: an article is visible iff its AI
+    analysis's ``content_indications`` overlaps ``visible``. Used by the by-id article
+    endpoints (detail, audit, fetch, mark) where there is no list query to filter.
+    No-op for platform-internal/admin (``visible is ALL``). An un-enriched article
+    (no analysis row) is not visible to a tenant — fail-closed. Raises 404 (never 403)
+    so the endpoint is not an article-id existence oracle."""
+    if visible is ALL:
+        return
+    ok = db.execute(
+        select(ArticleAIAnalysis.article_id).where(
+            ArticleAIAnalysis.article_id == article_id,
+            ArticleAIAnalysis.content_indications.op("&&")(list(visible)),
+        )
+    ).first()
+    if ok is None:
+        raise HTTPException(status_code=404, detail="Article not found")
