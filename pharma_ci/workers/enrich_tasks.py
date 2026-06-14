@@ -233,7 +233,7 @@ def enrich_article(self, article_id: str) -> dict:
             )
 
             content_inds = derive_content_indications(
-                article.title, article.cleaned_text
+                db, article.title, article.cleaned_text
             )
             # Slice 2.3 (P070): widen the content guess through the ontology so a
             # synonym in the body ('NASH'/'NAFLD') resolves to its canonical key
@@ -345,7 +345,7 @@ def enrich_article(self, article_id: str) -> dict:
             article.source_tier = derive_source_tier(article.url, article.publisher)
             article.event_date = article.published_at or article.scraped_at
             analysis.subject_match = is_subject(
-                feed_key, ctype, article.title, indications
+                db, feed_key, ctype, article.title, indications
             )
             # What the article is actually ABOUT (content-derived, unfiltered) —
             # the raw guess behind the assignment above, kept for breakdowns and

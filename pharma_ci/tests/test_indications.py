@@ -136,6 +136,18 @@ def main() -> int:
               "{tracked_areas}" in RELEVANCE_CRITERIA)
         check("formatted relevance criteria embed the enabled registry keys",
               all(k in crit for k in ("MASH", "AUD", "ALD")) and "{tracked_areas}" not in crit)
+
+        # ── C5: content tagging via the registry keyword vocab (registry-driven) ──
+        print("C5 — content_indications / is_subject via registry keyword_terms:")
+        from app.materiality import content_indications as _ci, is_subject as _isubj
+        check("a MASH-about title tags MASH",
+              "MASH" in _ci(db, "New NASH steatohepatitis trial readout", ""))
+        check("an off-topic title tags nothing",
+              _ci(db, "Quarterly earnings beat for a tech company", "") == [])
+        check("is_subject true for a trial whose title carries the feed's term",
+              _isubj(db, "MASH", "trial_update", "A phase 2 NASH steatohepatitis study"))
+        check("is_subject false for an off-topic trial title in the feed",
+              not _isubj(db, "MASH", "trial_update", "A myeloma study with no liver terms"))
     finally:
         db.close()
 
