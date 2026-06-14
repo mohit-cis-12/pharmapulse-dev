@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.background_intel import find_matching_company
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.entity_intel import intel_context, intel_for_entity
 from app.llm import run_template
 from app.models.article import Article, ArticleEntity, EntityType
@@ -31,6 +32,7 @@ from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal, TrialStatusHistory
 from app.models.source import Source
 from app.models.user import AliasEntityType, EntityAlias
+from app.scope_gateway import scope_clause
 from app.sponsor_class import is_noncommercial
 from app.schemas.entity import (
     EntityArticleItem,
@@ -123,7 +125,12 @@ def merge_entities(
     }
 
 
-def _to_item(art: Article, an: ArticleAIAnalysis | None, source_name: str | None) -> EntityArticleItem:
+def _to_item(
+    art: Article, an: ArticleAIAnalysis | None, source_name: str | None, visible
+) -> EntityArticleItem:
+    raw_inds = (
+        (an.content_indications if an.content_indications is not None else an.indications) or []
+    ) if an else []
     return EntityArticleItem(
         id=str(art.id),
         title=art.title,
@@ -135,9 +142,8 @@ def _to_item(art: Article, an: ArticleAIAnalysis | None, source_name: str | None
         created_at=art.created_at,
         priority=(an.priority.value if (an and isinstance(an.priority, Priority)) else None),
         event_type=(an.event_type if an else None),
-        indications=list(
-            (an.content_indications if an.content_indications is not None else an.indications) or []
-        ) if an else [],
+        # Value-scoped: drop a co-occurring unentitled indication (mechanism #1).
+        indications=[i for i in raw_inds if visible is ALL or i in visible],
         summary=(an.summary if an else None),
     )
 
@@ -308,21 +314,27 @@ def asset_profile(
     entity_value: str,
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Asset/molecule profile (Plan.txt A7): trials + catalysts + competitive set.
 
     Joins the Tier-2 landscape (ClinicalTrials.gov spine) and catalyst calendar
     for one asset, so a molecule/product page shows where it is in development,
     what's coming, and which same-mechanism rivals it competes with.
-    """
+
+    Tenant-scoped (mechanism #1): the asset's trials and the same-MoA competitive
+    set are filtered to the caller's entitled indications (scope_trials). No-op for ALL."""
     et = _parse_type(entity_type)
     name = entity_value.strip()
     like = f"%{name}%"
 
     trials = list(
         db.execute(
-            select(LandscapeTrial)
-            .where(or_(LandscapeTrial.asset_norm.ilike(like), LandscapeTrial.asset.ilike(like)))
+            scope_trials(
+                select(LandscapeTrial)
+                .where(or_(LandscapeTrial.asset_norm.ilike(like), LandscapeTrial.asset.ilike(like))),
+                visible,
+            )
             .order_by(
                 LandscapeTrial.phase_rank.desc().nullslast(),
                 LandscapeTrial.primary_completion_date.asc().nullslast(),
@@ -336,12 +348,15 @@ def asset_profile(
     competitive_set: list[dict] = []
     if moa:
         rows = db.execute(
-            select(
-                LandscapeTrial.asset,
-                func.max(LandscapeTrial.phase_rank),
-                func.max(LandscapeTrial.sponsor_norm),
+            scope_trials(
+                select(
+                    LandscapeTrial.asset,
+                    func.max(LandscapeTrial.phase_rank),
+                    func.max(LandscapeTrial.sponsor_norm),
+                )
+                .where(LandscapeTrial.moa_class == moa, LandscapeTrial.asset.isnot(None)),
+                visible,
             )
-            .where(LandscapeTrial.moa_class == moa, LandscapeTrial.asset.isnot(None))
             .group_by(LandscapeTrial.asset)
             .order_by(func.max(LandscapeTrial.phase_rank).desc().nullslast())
         ).all()
@@ -412,16 +427,27 @@ def asset_profile(
 
 @router.get("/{entity_type}/{entity_value:path}", response_model=EntityDetail)
 def entity_detail(
-    entity_type: str, entity_value: str, db: Session = Depends(get_db)
+    entity_type: str,
+    entity_value: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> EntityDetail:
-    """One entity: recent news + event-type/indication breakdown + aliases."""
+    """One entity: recent news + event-type/indication breakdown + aliases.
+
+    Tenant-scoped (mechanism #1): the recent-coverage rows, the total article count
+    and the by-indication breakdown are filtered to the caller's entitlement (the
+    article's analysis content_indications ∩ visible). No-op for ALL."""
     et = _parse_type(entity_type)
     name = entity_value.strip()
     base = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value == name]
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
 
-    total = db.execute(
-        select(func.count(func.distinct(ArticleEntity.article_id))).where(*base)
-    ).scalar_one()
+    total_stmt = select(func.count(func.distinct(ArticleEntity.article_id))).where(*base)
+    if art_clause is not None:
+        total_stmt = total_stmt.join(
+            ArticleAIAnalysis, ArticleAIAnalysis.article_id == ArticleEntity.article_id
+        ).where(art_clause)
+    total = db.execute(total_stmt).scalar_one()
 
     aliases = sorted(
         {
@@ -436,11 +462,14 @@ def entity_detail(
     rows: list = []
     if total:
         art_ids = select(ArticleEntity.article_id).where(*base).distinct().subquery()
+        rows_where = [Article.id.in_(select(art_ids.c.article_id))]
+        if art_clause is not None:
+            rows_where.append(art_clause)
         rows = db.execute(
             select(Article, ArticleAIAnalysis, Source.name)
             .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id, isouter=True)
             .join(Source, Source.id == Article.source_id, isouter=True)
-            .where(Article.id.in_(select(art_ids.c.article_id)))
+            .where(*rows_where)
             .order_by(Article.created_at.desc())
             .limit(_STATS_SAMPLE)
         ).all()
@@ -454,9 +483,11 @@ def entity_detail(
             # Content indication (what the article is about); fall back to the
             # feed-stamped value only when not yet classified (NULL). An empty
             # list means "off-topic" and correctly counts toward no indication.
+            # Value-scoped: a co-occurring unentitled indication isn't tallied.
             eff = an.content_indications if an.content_indications is not None else an.indications
             for i in (eff or []):
-                ind[i] += 1
+                if visible is ALL or i in visible:
+                    ind[i] += 1
 
     intel_rows = intel_for_entity(db, et.value, name)
 
@@ -561,17 +592,28 @@ def _scrub_rival_assets(markdown: str, rival_assets: set[str]) -> str:
 
 @router.post("/{entity_type}/{entity_value:path}/battlecard")
 def battlecard(
-    entity_type: str, entity_value: str, db: Session = Depends(get_db)
+    entity_type: str,
+    entity_value: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """Generate a competitor battlecard (Markdown) from this entity's coverage."""
+    """Generate a competitor battlecard (Markdown) from this entity's coverage.
+
+    Tenant-scoped (mechanism #1): the coverage feeding the card is restricted to the
+    caller's entitled indications (the article's analysis content_indications ∩ visible).
+    Rival-company grounding is over company entities (not gateway-scoped). No-op for ALL."""
     et = _parse_type(entity_type)
     name = entity_value.strip()
     base = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value == name]
     art_ids = select(ArticleEntity.article_id).where(*base).distinct().subquery()
+    rows_where = [Article.id.in_(select(art_ids.c.article_id))]
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        rows_where.append(art_clause)
     rows = db.execute(
         select(Article, ArticleAIAnalysis)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id, isouter=True)
-        .where(Article.id.in_(select(art_ids.c.article_id)))
+        .where(*rows_where)
         .order_by(Article.created_at.desc())
         .limit(25)
     ).all()

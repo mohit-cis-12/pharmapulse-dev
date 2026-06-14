@@ -18,8 +18,10 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import get_visible_indications, require_indication_visible
 from app.indications import bump_registry_version, validate_key
 from app.models.therapy_area import TherapyArea
+from app.scope_gateway import scope_query
 
 router = APIRouter(prefix="/therapy-areas", tags=["therapy-areas"])
 
@@ -92,8 +94,14 @@ def list_therapy_areas(
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> list[TAItem]:
-    """Paginated + filtered list (A4) — bounded regardless of registry size."""
+    """Paginated + filtered list (A4) — bounded regardless of registry size.
+
+    Tenant-scoped (mechanism #1): a tenant sees only its granted therapy areas
+    (the gateway's TherapyArea rule, key ∈ visible); admin/platform-internal see all.
+    Registry MUTATIONS (create/patch/delete/rename/merge) are require_admin = always
+    ALL, so they are unaffected."""
     stmt = select(TherapyArea)
     if enabled_only:
         stmt = stmt.where(TherapyArea.enabled.is_(True))
@@ -104,6 +112,7 @@ def list_therapy_areas(
         stmt = stmt.where(TherapyArea.activity_tier == tier.strip().lower())
     if onboarding_status:
         stmt = stmt.where(TherapyArea.onboarding_status == onboarding_status.strip().lower())
+    stmt = scope_query(stmt, "TherapyArea", visible)   # tenant -> key ∈ visible; ALL -> unchanged
     stmt = stmt.order_by(TherapyArea.position.asc(), TherapyArea.key.asc()).limit(limit).offset(offset)
     return [_item(t) for t in db.execute(stmt).scalars()]
 
@@ -119,8 +128,15 @@ def _get(db: Session, key: str) -> TherapyArea:
 
 @router.get("/{key}", response_model=TAItem)
 def get_therapy_area(
-    key: str, db: Session = Depends(get_db), _user=Depends(get_current_user)
+    key: str,
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> TAItem:
+    # Tenant scope (mechanism #1): a non-entitled key 404s identically to a missing
+    # one (no registry-existence oracle). resolve_indication_key would map an alias,
+    # but the canonical key is what's gated; admin/platform-internal see all.
+    require_indication_visible(visible, key.strip().upper())
     return _item(_get(db, key))
 
 

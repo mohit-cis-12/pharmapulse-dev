@@ -46,9 +46,8 @@ INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 # wired; the hygiene check below FAILS if you forget. When this set is empty, §A wiring
 # is complete.
 SCOPE_WIRING_PENDING = {
-    "entities.py", "export.py",
+    "export.py",
     "landscape.py",
-    "therapy_areas.py",
 }
 
 API_DIR = pathlib.Path(__file__).resolve().parents[1] / "app" / "api"
