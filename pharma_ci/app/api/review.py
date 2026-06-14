@@ -239,7 +239,7 @@ def review_queue(
     db: Session = Depends(get_db),
     indication: str | None = Query(
         default=None,
-        description="Filter to one indication the AI tagged, e.g. MASH / AUD / ALD",
+        description="Filter to one indication the AI tagged (a registry key)",
     ),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),

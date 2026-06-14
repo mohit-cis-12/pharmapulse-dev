@@ -33,7 +33,7 @@ def list_articles(
     filter_stage: FilterStage | None = Query(default=None),
     source_id: uuid.UUID | None = Query(default=None),
     indication: str | None = Query(
-        default=None, description="Filter by AI-tagged indication (MASH / AUD / ALD)"
+        default=None, description="Filter by AI-tagged indication key"
     ),
     search: str | None = Query(default=None, description="Case-insensitive title search"),
     limit: int = Query(default=50, ge=1, le=200),

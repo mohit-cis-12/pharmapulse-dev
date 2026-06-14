@@ -27,7 +27,7 @@ router = APIRouter(prefix="/forecast", tags=["forecast"])
 @router.get("/priors")
 def get_priors(
     phase: int = Query(default=3, ge=1, le=4, description="Current phase (1–4)"),
-    indication: str | None = Query(default=None, description="Therapy-area key (MASH/AUD/…)"),
+    indication: str | None = Query(default=None, description="Therapy-area key"),
     moa: str | None = Query(default=None, description="Mechanism class (optional)"),
     biomarker: bool = Query(default=False, description="Uses a selection biomarker?"),
     db: Session = Depends(get_db),

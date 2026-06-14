@@ -181,7 +181,7 @@ def _build_assets(
 
 @router.get("/assets")
 def landscape_assets(
-    indication: str | None = Query(default=None, description="MASH / AUD / ALD; omit for all"),
+    indication: str | None = Query(default=None, description="Indication key; omit for all"),
     focus: str = Query(default="competitive", pattern="^(competitive|all)$"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),

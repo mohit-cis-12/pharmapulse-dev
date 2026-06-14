@@ -21,7 +21,7 @@ def list_alerts(
     status: AlertStatus | None = Query(default=None),
     alert_type: AlertType | None = Query(default=None),
     indication: str | None = Query(
-        default=None, description="Filter by AI-tagged indication (MASH / AUD / ALD)"
+        default=None, description="Filter by AI-tagged indication key"
     ),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
