@@ -251,12 +251,14 @@ def entity_synthesis(
     ),
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Grounded "So What?" brief for one entity (step A2).
 
     Convenience GET mirroring ``POST /synthesis`` with ``scope_type=entity``, so
     entity pages can render the brief without composing a request body. When no
     ``my_assets`` are passed, the caller's saved "My Assets" list is used (A5).
+    Tenant-scoped (K5.01): generated only from entitled coverage.
     """
     from app.api.watchlist import get_user_assets
     from app.synthesis import synthesize
@@ -272,6 +274,7 @@ def entity_synthesis(
         entity_type=et.value,
         days=days,
         my_assets=assets,
+        visible=visible,
     )
 
 

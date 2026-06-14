@@ -21,11 +21,21 @@ from sqlalchemy import any_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.embeddings import embed_text
+from app.entitlements import ALL
 from app.llm import classify_json, run_template
 from app.models.article import Article, ArticleEntity, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, ArticleEmbedding, Priority
+from app.scope_gateway import scope_clause
 
 logger = logging.getLogger(__name__)
+
+
+def _scope_arts(visible) -> list:
+    """The ArticleAIAnalysis tenant-scope clause for ``visible`` as a splat-able list
+    ([] for ALL). Threaded into every RAG retrieval/structured read so the assistant
+    answers only from the caller's entitled corpus (mechanism #1 / K5.01 service-egress)."""
+    clause = scope_clause("ArticleAIAnalysis", visible)
+    return [] if clause is None else [clause]
 
 # Candidates pulled from pgvector before reranking, and kept after.
 _RETRIEVE_K = 30
@@ -59,7 +69,7 @@ Rules:
 """
 
 
-def _retrieve(db: Session, question: str) -> list[tuple]:
+def _retrieve(db: Session, question: str, visible=ALL) -> list[tuple]:
     """Return ``[(Article, ArticleAIAnalysis|None, similarity)]`` for a query."""
     vec = embed_text(question)
     if vec is None:
@@ -76,11 +86,12 @@ def _retrieve(db: Session, question: str) -> list[tuple]:
         )
         # Exclude off-topic items (subject_match=False) and non-CI administrative
         # filings so the assistant never cites e.g. a Nasdaq inducement-award
-        # filing as a "MASH development".
+        # filing as a "MASH development". The N4.04 ANN scope: entitled content only.
         .where(
             Article.status.notin_(_HIDDEN_STATUSES),
             ArticleAIAnalysis.subject_match.isnot(False),
             _not_excluded_event(),
+            *_scope_arts(visible),
         )
         .order_by("dist")
         .limit(_RETRIEVE_K)
@@ -88,7 +99,7 @@ def _retrieve(db: Session, question: str) -> list[tuple]:
     return [(a, an, 1.0 - float(dist)) for a, an, dist in rows]
 
 
-def _retrieve_keyword(db: Session, question: str) -> list[tuple]:
+def _retrieve_keyword(db: Session, question: str, visible=ALL) -> list[tuple]:
     """Full-text keyword fallback when no embeddings are available.
 
     DeepSeek (and other non-OpenAI providers) expose no embeddings API, so the
@@ -116,6 +127,7 @@ def _retrieve_keyword(db: Session, question: str) -> list[tuple]:
             ArticleAIAnalysis.subject_match.isnot(False),
             _not_excluded_event(),
             haystack.op("@@")(tsquery),
+            *_scope_arts(visible),
         )
         .order_by(rank.desc())
         .limit(_RETRIEVE_K)
@@ -215,7 +227,7 @@ def _plan(question: str) -> dict:
     return classify_json(_PLAN_SYSTEM, user)
 
 
-def _structured_answer(db: Session, plan: dict) -> dict | None:
+def _structured_answer(db: Session, plan: dict, visible=ALL) -> dict | None:
     """Answer count/list questions straight from the structured DB."""
     mode = (plan.get("mode") or "").lower()
     if mode not in ("count", "list"):
@@ -234,6 +246,7 @@ def _structured_answer(db: Session, plan: dict) -> dict | None:
         Article.status.notin_(_HIDDEN_STATUSES),
         ArticleAIAnalysis.subject_match.isnot(False),
         _not_excluded_event(),
+        *_scope_arts(visible),   # tenant scope (K5.01): entitled content only
     ]
     if event_type:
         filters.append(ArticleAIAnalysis.event_type == event_type)
@@ -304,8 +317,12 @@ def _structured_answer(db: Session, plan: dict) -> dict | None:
     return {"answer": answer, "sources": sources, "model": "structured-query"}
 
 
-def answer_question(db: Session, question: str) -> dict:
-    """Answer a question from the archive. Returns ``{answer, sources, model}``."""
+def answer_question(db: Session, question: str, visible=ALL) -> dict:
+    """Answer a question from the archive. Returns ``{answer, sources, model}``.
+
+    ``visible`` (set | ALL) scopes every retrieval + structured read to the caller's
+    entitlement (K5.01 service-egress) so the assistant can only cite entitled content.
+    No-op for ALL (platform-internal/admin — today's behavior)."""
     question = (question or "").strip()
     if not question:
         return {"answer": "Please ask a question.", "sources": [], "model": None}
@@ -313,15 +330,15 @@ def answer_question(db: Session, question: str) -> dict:
     # Agentic step: count/list questions are answered from the structured DB.
     plan = _plan(question)
     if plan:
-        structured = _structured_answer(db, plan)
+        structured = _structured_answer(db, plan, visible)
         if structured is not None:
             return structured
 
-    candidates = _retrieve(db, question)
+    candidates = _retrieve(db, question, visible)
     if not candidates:
         # No semantic vectors (e.g. provider has no embeddings API) — fall back
         # to lexical full-text search so the assistant still works.
-        candidates = _retrieve_keyword(db, question)
+        candidates = _retrieve_keyword(db, question, visible)
     if not candidates:
         return {
             "answer": (

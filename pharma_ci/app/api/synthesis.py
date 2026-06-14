@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.api.watchlist import get_user_assets
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import get_visible_indications
 from app.models.user import User
 from app.synthesis import synthesize
 
@@ -38,12 +39,13 @@ def create_synthesis(
     payload: SynthesisRequest,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Generate a grounded "So What?" brief for the requested scope.
 
     When the request omits ``my_assets``, the caller's saved "My Assets" list
     (Plan.txt A5) is used so implications are framed against their programs.
-    """
+    Tenant-scoped (K5.01): the brief is generated only from entitled coverage."""
     assets = payload.my_assets if payload.my_assets else get_user_assets(db, user.id)
     return synthesize(
         db,
@@ -52,4 +54,5 @@ def create_synthesis(
         entity_type=payload.entity_type,
         days=payload.days,
         my_assets=assets,
+        visible=visible,
     )

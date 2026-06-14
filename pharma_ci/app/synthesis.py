@@ -26,10 +26,12 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.entitlements import ALL
 from app.llm import run_template
 from app.models.article import Article, ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis
 from app.rag import HIDDEN_STATUSES, PRIORITY_WEIGHT, build_numbered_context
+from app.scope_gateway import scope_clause
 
 logger = logging.getLogger(__name__)
 
@@ -102,15 +104,20 @@ def _retrieve(
     scope_value: str,
     et: EntityType,
     days: int,
+    visible=ALL,
 ) -> list[tuple]:
     """Recent, scope-matching articles scored by priority + recency.
 
     Returns ``[(rank, Article, ArticleAIAnalysis|None, score)]`` — the tuple
-    shape ``app.rag.build_numbered_context`` consumes.
+    shape ``app.rag.build_numbered_context`` consumes. Tenant-scoped (K5.01): only
+    the caller's entitled content feeds the brief. No-op for ALL.
     """
     cutoff = datetime.now(timezone.utc).timestamp() - days * 86400
 
     filters = [Article.status.notin_(HIDDEN_STATUSES)]
+    _art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if _art_clause is not None:
+        filters.append(_art_clause)
     if scope_type == SCOPE_ENTITY:
         art_ids = (
             select(ArticleEntity.article_id)
@@ -161,6 +168,7 @@ def synthesize(
     entity_type: str | None = None,
     days: int = 30,
     my_assets: list[str] | None = None,
+    visible=ALL,
 ) -> dict:
     """Generate a grounded "So What?" brief for one scope.
 
@@ -191,7 +199,8 @@ def synthesize(
         return {**base, "markdown": _INSUFFICIENT, "sources": [], "model": None, "article_count": 0}
 
     reranked = _retrieve(
-        db, scope_type=scope_type, scope_value=scope_value, et=et or EntityType.company, days=days
+        db, scope_type=scope_type, scope_value=scope_value, et=et or EntityType.company,
+        days=days, visible=visible,
     )
     if not reranked:
         return {**base, "markdown": _INSUFFICIENT, "sources": [], "model": None, "article_count": 0}
