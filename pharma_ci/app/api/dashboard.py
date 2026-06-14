@@ -4,10 +4,11 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import any_, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.indications import get_enabled_keys
 from app.models.alert import Alert, AlertStatus
 from app.models.article import Article
 from app.models.document import RawDocument
@@ -93,18 +94,26 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
     _eff_ind = func.coalesce(
         ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications
     )
-    review_queue_by_indication = {
-        ind: db.execute(
-            select(func.count())
-            .select_from(Alert)
-            .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Alert.article_id)
-            .where(
-                Alert.status == AlertStatus.pending_review,
-                ind == any_(_eff_ind),
-            )
-        ).scalar_one()
-        for ind in ("MASH", "AUD", "ALD")
+    # P1-C4: de-hardcoded + collapsed from a per-indication round-trip loop into ONE
+    # grouped query, projected onto the enabled registry keys — so disabling an
+    # indication drops it from the breakdown with no deploy, and the cost is O(1)
+    # queries regardless of indication count. The count basis stays the content array
+    # until article_feeds is the populated authority (P2; the X3 supersession).
+    _eff_sub = (
+        select(func.unnest(_eff_ind).label("ind"))
+        .select_from(Alert)
+        .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Alert.article_id)
+        .where(Alert.status == AlertStatus.pending_review)
+        .subquery()
+    )
+    _counts = {
+        row[0]: row[1]
+        for row in db.execute(
+            select(_eff_sub.c.ind, func.count()).group_by(_eff_sub.c.ind)
+        ).all()
+        if row[0]
     }
+    review_queue_by_indication = {k: _counts.get(k, 0) for k in get_enabled_keys(db)}
 
     return DashboardStats(
         funnel=funnel,

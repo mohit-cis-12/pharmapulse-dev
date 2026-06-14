@@ -18,25 +18,18 @@ from app.models.therapy_area import TherapyArea
 from app.models.user import User
 from app.pql import PqlError, help_payload, parse_pql
 from app.screening.compile import ScreenValidationError
-from app.screening.model import FALLBACK_INDICATIONS, SCHEMAS, ScreenRequest
+from app.screening.model import SCHEMAS, ScreenRequest
 from app.screening.run import run_screen
 
 router = APIRouter(tags=["screening"])
 
 
 def _indication_values(db: Session) -> list[str]:
-    """Enabled therapy-area keys (B14 registry); MASH/AUD/ALD if empty/missing."""
-    try:
-        keys = db.execute(
-            select(TherapyArea.key)
-            .where(TherapyArea.enabled.is_(True))
-            .order_by(TherapyArea.position.asc(), TherapyArea.key.asc())
-        ).scalars().all()
-        if keys:
-            return list(keys)
-    except Exception:  # noqa: BLE001 - registry table may not exist yet
-        db.rollback()
-    return list(FALLBACK_INDICATIONS)
+    """Enabled therapy-area keys via the single cached registry accessor (P1-C7) —
+    the screener's ``indication`` facet vocab follows the registry, so a newly-enabled
+    indication is filterable and a disabled one drops out, with no deploy."""
+    from app import indications
+    return indications.get_enabled_keys(db)
 
 
 @router.post("/screen")
