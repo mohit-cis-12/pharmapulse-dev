@@ -48,7 +48,7 @@ SCOPE_WIRING_PENDING = {
     "brief.py",
     "dashboard.py", "entities.py", "export.py", "feed.py",
     "landscape.py",
-    "review.py", "search.py", "therapy_areas.py", "watchlist.py",
+    "therapy_areas.py", "watchlist.py",
 }
 
 API_DIR = pathlib.Path(__file__).resolve().parents[1] / "app" / "api"

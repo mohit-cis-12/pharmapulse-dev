@@ -10,12 +10,14 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_permission
+from app.entitlements import ALL, get_visible_indications, require_article_visible
 from app.email_sender import send_email, smtp_configured, text_to_html, wrap_html
+from app.scope_gateway import scope_clause
 from app.slack_sender import send_slack, slack_configured
 from app.models.alert import (
     Alert,
@@ -237,6 +239,7 @@ def test_delivery(
 @router.get("/queue", response_model=ReviewQueueList)
 def review_queue(
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
     indication: str | None = Query(
         default=None,
         description="Filter to one indication the AI tagged (a registry key)",
@@ -248,10 +251,24 @@ def review_queue(
 
     Pass ``indication`` to return only the alerts whose article the AI tagged
     for that indication — this powers the per-indication review sections.
+
+    Tenant-scoped (mechanism #1): article-backed alerts are filtered to those whose
+    analysis content_indications overlaps ``visible``; article-less rule-engine alerts
+    pass through (they have no indication column). No-op for ALL.
     """
     conditions = [Alert.status == AlertStatus.pending_review]
     if indication:
         conditions.append(ArticleAIAnalysis.indications.any(indication))
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        conditions.append(
+            or_(
+                Alert.article_id.is_(None),
+                Alert.article_id.in_(
+                    select(ArticleAIAnalysis.article_id).where(art_clause)
+                ),
+            )
+        )
 
     # Outer joins: rule-engine alerts (slice 3.2) have no article — they must
     # still surface in the review queue (the item builder below handles None).
@@ -294,7 +311,10 @@ def review_queue(
                 article_title=article.title if article else None,
                 article_url=article.url if article else None,
                 article_published_at=article.published_at if article else None,
-                indications=analysis.indications if analysis else None,
+                indications=(
+                    [i for i in (analysis.indications or []) if visible is ALL or i in visible]
+                    if analysis else None
+                ),
                 priority=analysis.priority if analysis else None,
                 priority_score=analysis.priority_score if analysis else None,
                 summary=analysis.summary if analysis else None,
@@ -317,6 +337,7 @@ def submit_review_action(
     alert_id: uuid.UUID,
     payload: ReviewActionCreate,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ReviewActionResult:
     """Record a reviewer decision on an alert and update its status.
 
@@ -324,10 +345,16 @@ def submit_review_action(
     reject    -> alert becomes ``rejected``
     edit      -> subject/body updated, alert stays ``pending_review``
     escalate  -> alert stays ``pending_review`` (flagged for a senior reviewer)
+
+    Tenant-scoped (mechanism #1): a reviewer may only act on an article-backed alert
+    whose analysis content_indications overlaps their entitlement (404 otherwise);
+    article-less rule-engine alerts are not article-scoped. No-op for ALL.
     """
     alert = db.get(Alert, alert_id)
     if alert is None:
         raise HTTPException(status_code=404, detail="Alert not found")
+    if alert.article_id is not None:
+        require_article_visible(db, alert.article_id, visible)
 
     # Resolve the acting user.
     if payload.user_id is not None:
