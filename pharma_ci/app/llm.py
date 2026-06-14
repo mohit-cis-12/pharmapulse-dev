@@ -44,15 +44,22 @@ _MAX_TEMPLATE_BODY_CHARS = 16000
 # --------------------------------------------------------------------------
 # RELEVANCE CRITERIA — the single place to swap in the detailed criteria form.
 # --------------------------------------------------------------------------
-RELEVANCE_CRITERIA = """\
-You are filtering news for a pharmaceutical COMPETITIVE INTELLIGENCE team that
-tracks these therapeutic areas:
+# P1-D1: the tracked-areas list is INJECTED at call time from the registry
+# (indications.llm_vocab_block), so a newly-onboarded indication's articles pass
+# relevance with no prompt edit. _DEFAULT_TRACKED_AREAS is the no-DB fallback
+# (the seeded defaults + the obesity/cardiometabolic competitive adjacency note).
+_DEFAULT_TRACKED_AREAS = """\
   - MASH  (metabolic dysfunction-associated steatohepatitis; also MASLD / NASH / NAFLD / fatty liver)
   - AUD   (alcohol use disorder)
   - ALD   (alcohol-associated / alcoholic liver disease, incl. alcoholic hepatitis)
   - Obesity / cardiometabolic — GLP-1, GIP and amylin agonists and weight-management
     drugs (e.g. semaglutide, tirzepatide, retatrutide). Tracked because these assets
-    compete directly in, and are pipeline-adjacent to, MASH.
+    compete directly in, and are pipeline-adjacent to, MASH."""
+
+RELEVANCE_CRITERIA = """\
+You are filtering news for a pharmaceutical COMPETITIVE INTELLIGENCE team that
+tracks these therapeutic areas:
+{tracked_areas}
 
 An article is RELEVANT only if its PRIMARY SUBJECT is a substantive scientific,
 clinical, regulatory, or strategic-pharma development such as:
@@ -62,8 +69,8 @@ clinical, regulatory, or strategic-pharma development such as:
   - M&A, licensing, or partnership deals that change the competitive landscape
   - commercial launches, label expansions, or market-access decisions
   - safety signals
-AND it relates to MASH, AUD, ALD, obesity/cardiometabolic, or a company/asset
-competing in those areas.
+AND it relates to one of the tracked therapeutic areas above, or a company/asset
+competing in or pipeline-adjacent to them.
 
 NOT relevant (set relevant=false even when the indication or a drug name appears):
   - Stock-price / valuation / "what this means for shareholders" / target-price commentary
@@ -319,7 +326,7 @@ def classify_json(
 # --------------------------------------------------------------------------
 # Stage C — relevance gate (collation profile)
 # --------------------------------------------------------------------------
-def relevance_gate(title: str, body: str) -> dict:
+def relevance_gate(title: str, body: str, *, tracked_areas: str | None = None) -> dict:
     """Decide whether an article is worth full enrichment.
 
     Returns ``{"relevant": bool, "reason": str, "model": str}``.
@@ -334,7 +341,7 @@ def relevance_gate(title: str, body: str) -> dict:
             "Reply with a single JSON object and nothing else."
         )
         user = (
-            f"{RELEVANCE_CRITERIA}\n\n"
+            f"{RELEVANCE_CRITERIA.format(tracked_areas=tracked_areas or _DEFAULT_TRACKED_AREAS)}\n\n"
             'Return JSON exactly: {"relevant": <true|false>, '
             '"reason": "<one short sentence>"}\n\n'
             f"TITLE: {title}\n\nARTICLE:\n{(body or '')[:_MAX_BODY_CHARS]}"
@@ -362,7 +369,8 @@ _ENRICH_KEYS = (
 )
 
 
-def enrich(title: str, body: str, *, feed_topic: str | None = None) -> dict:
+def enrich(title: str, body: str, *, feed_topic: str | None = None,
+           tracked_areas: str | None = None) -> dict:
     """Produce the structured CI analysis for one article.
 
     Always returns a dict carrying every key in ``_ENRICH_KEYS`` plus
@@ -385,8 +393,9 @@ def enrich(title: str, body: str, *, feed_topic: str | None = None) -> dict:
             else "The 'relevant' field reflects whether the article is genuinely "
             "on-topic for the surfacing feed."
         )
+        crit = RELEVANCE_CRITERIA.format(tracked_areas=tracked_areas or _DEFAULT_TRACKED_AREAS)
         user = f"""\
-{RELEVANCE_CRITERIA}
+{crit}
 
 {topic_line}
 

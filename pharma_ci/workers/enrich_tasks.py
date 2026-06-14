@@ -194,8 +194,10 @@ def enrich_article(self, article_id: str) -> dict:
                 return {"article_id": article_id, "status": "not_found"}
 
             feed_key = article.feed_key
+            from app import indications
             enrichment = llm_enrich(
                 article.title, article.cleaned_text or "", feed_topic=feed_key,
+                tracked_areas=indications.llm_vocab_block(db),  # P1-D1: registry-injected relevance vocab
             )
             elapsed_ms = int((time.perf_counter() - started) * 1000)
 

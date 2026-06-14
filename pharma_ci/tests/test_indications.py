@@ -127,6 +127,15 @@ def main() -> int:
         print("C8 — registry default key:")
         check("default_key returns an enabled key", ind.default_key(db) in set(ind.get_enabled_keys(db)),
               str(ind.default_key(db)))
+
+        # ── D1: the relevance criteria inject the registry vocab (not a frozen list) ──
+        print("D1 — relevance vocab injection:")
+        from app.llm import RELEVANCE_CRITERIA
+        crit = RELEVANCE_CRITERIA.format(tracked_areas=ind.llm_vocab_block(db))
+        check("relevance criteria template has the {tracked_areas} injection slot",
+              "{tracked_areas}" in RELEVANCE_CRITERIA)
+        check("formatted relevance criteria embed the enabled registry keys",
+              all(k in crit for k in ("MASH", "AUD", "ALD")) and "{tracked_areas}" not in crit)
     finally:
         db.close()
 
