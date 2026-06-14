@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app import indications
 from app.api.catalysts import _query as _catalyst_query
 from app.api.landscape import _build_assets, build_matrix
 from app.database import get_db
@@ -123,7 +124,7 @@ def export_screen_xlsx(
 # ── Trial report → PPTX ───────────────────────────────────────────────────────
 @router.get("/trial-report.pptx")
 def export_trial_report_pptx(
-    indication: str = Query(default="MASH", description="Indication key, e.g. MASH"),
+    indication: str | None = Query(default=None, description="Indication key; defaults to the registry default"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
 ) -> StreamingResponse:
@@ -134,7 +135,15 @@ def export_trial_report_pptx(
     the next 90 days of scheduled catalysts (``/catalysts`` list logic) and the
     top assets by CI score (``/landscape/assets`` aggregation).
     """
-    ind = indication.upper()
+    # P1-C8: default to the registry's default indication (not a hardcoded 'MASH'),
+    # and validate the supplied key against the registry (clean 404, not an empty deck).
+    ind = (indication or "").strip().upper()
+    if not ind:
+        ind = indications.default_key(db) or ""
+        if not ind:
+            raise HTTPException(status_code=422, detail="No indication specified and the registry has no default.")
+    if not indications.is_valid_feed(db, ind):
+        raise HTTPException(status_code=404, detail=f"Unknown indication: {indication}")
     assets = [a for a in _build_assets(db, ind) if a["competitive"]]
 
     # 1. Phase × MoA landscape — the same grid /landscape/matrix serves.

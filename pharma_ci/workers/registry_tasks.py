@@ -46,24 +46,15 @@ def _registry_search_text(key: str, ct_gov_query: str | None) -> str:
 
 
 def _enabled_areas(db) -> list[tuple[str, str]]:
-    """Enabled therapy areas as ``(key, search_text)``. Falls back to the
-    built-in indication map if the therapy_areas table isn't there yet."""
-    try:
-        from sqlalchemy import select
+    """Enabled therapy areas as ``(key, search_text)`` via the single cached registry
+    accessor (P1-C6) — the per-key query fallback lives inside app.indications, so the
+    parallel SELECT + built-in-map fallback this used to carry are gone."""
+    from app import indications
 
-        from app.models.therapy_area import TherapyArea
-
-        rows = db.execute(
-            select(TherapyArea).where(TherapyArea.enabled.is_(True))
-        ).scalars().all()
-        if rows:
-            return [(t.key, _registry_search_text(t.key, t.ct_gov_query)) for t in rows]
-    except Exception as exc:  # noqa: BLE001 — registry optional, never crash
-        logger.warning("registry sync: therapy_areas unavailable (%s) — using built-ins", exc)
-        db.rollback()
-    from app.clinicaltrials_landscape import INDICATION_QUERIES
-
-    return [(k, _registry_search_text(k, v)) for k, v in INDICATION_QUERIES.items()]
+    return [
+        (k, _registry_search_text(k, indications.ctgov_query_for(db, k)))
+        for k in indications.get_enabled_keys(db)
+    ]
 
 
 def _known_nct_ids(db) -> set[str]:

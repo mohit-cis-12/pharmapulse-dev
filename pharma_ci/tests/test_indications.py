@@ -112,6 +112,21 @@ def main() -> int:
               ind.resolve_indication_key(db, tkey) == tkey)
         db.execute(text("DELETE FROM therapy_areas WHERE id=:id"), {"id": tid})  # cascades the alias
         db.commit()
+
+        # ── C6: ctgov queries via the single cached accessor (de-hardcoded sync read) ──
+        print("C6 — ctgov query consolidation:")
+        ind.clear_cache()
+        cq = ind.ctgov_queries(db)
+        check("ctgov_queries includes a query for each enabled default",
+              all(k in cq and cq[k] for k in ("MASH", "AUD", "ALD")), f"keys={sorted(cq)}")
+        from app.clinicaltrials_landscape import resolve_indication_queries
+        check("resolve_indication_queries delegates to the accessor (identical result)",
+              resolve_indication_queries(db) == cq)
+
+        # ── C8: registry default key (replaces the hardcoded export default='MASH') ──
+        print("C8 — registry default key:")
+        check("default_key returns an enabled key", ind.default_key(db) in set(ind.get_enabled_keys(db)),
+              str(ind.default_key(db)))
     finally:
         db.close()
 

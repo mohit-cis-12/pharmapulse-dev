@@ -188,6 +188,23 @@ def is_valid_feed(db: Session, key: str) -> bool:
     return (key or "").strip().upper() in set(get_enabled_keys(db))
 
 
+def default_key(db: Session) -> str | None:
+    """The registry's default indication (P1-C8): the ``is_default`` enabled key with
+    the lowest position, else the first enabled key, else None. Replaces the hardcoded
+    ``default='MASH'`` on the trial-report export and any other 'pick a default' site."""
+    def fetch() -> str | None:
+        row = _safe_query(db, lambda: db.execute(
+            select(TherapyArea.key)
+            .where(TherapyArea.enabled.is_(True))
+            .order_by(TherapyArea.is_default.desc(), TherapyArea.position.asc(), TherapyArea.key.asc())
+        ).scalars().first())
+        if row:
+            return row
+        keys = get_enabled_keys(db)
+        return keys[0] if keys else None
+    return _cached("default_key", fetch)
+
+
 def ctgov_query_for(db: Session, key: str) -> str | None:
     """The CT.gov condition query for a key (registry value, else the fallback map)."""
     k = (key or "").strip().upper()

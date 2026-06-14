@@ -16,7 +16,7 @@ import re
 from datetime import date, datetime, timezone
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.catalyst_windows import derive_window, lifecycle_status, precision_from_ctgov
@@ -180,9 +180,12 @@ def _parse_study(study: dict, indication: str) -> dict | None:
     }
 
 
-def fetch_landscape_studies(indication: str, max_results: int = 200) -> list[dict]:
-    """Fetch interventional Phase 1-4 studies for an indication, parsed to dicts."""
-    query = INDICATION_QUERIES.get(indication.upper())
+def fetch_landscape_studies(query: str | None, max_results: int = 200) -> list[dict]:
+    """Fetch interventional Phase 1-4 studies for a CT.gov condition query (P1-C6).
+
+    Takes the resolved query string (the caller resolves it via the registry
+    accessor), so any enabled indication — not just the 3 built-ins — fetches."""
+    query = (query or "").strip()
     if not query:
         return []
     out: list[dict] = []
@@ -337,7 +340,8 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
 
     Returns ``{"trials": n, "catalysts": m}``. Commits inside.
     """
-    rows = fetch_landscape_studies(indication, max_results=max_results)
+    from app import indications
+    rows = fetch_landscape_studies(indications.ctgov_query_for(db, indication), max_results=max_results)
     cat_count = 0
     for row in rows:
         officials = row.pop("_investigators", [])
@@ -354,6 +358,16 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
             _upsert_catalyst(db, cat)
             cat_count += 1
     db.commit()
+    # P1-C9: stamp per-indication sync freshness so a stale/failed sync is visible at
+    # the registry level (never silent), and clear a prior 'error' on a clean run.
+    try:
+        db.execute(text(
+            "UPDATE therapy_areas SET last_synced_at = now(), "
+            "onboarding_status = CASE WHEN onboarding_status = 'error' THEN 'active' ELSE onboarding_status END "
+            "WHERE key = :k"), {"k": indication.upper()})
+        db.commit()
+    except Exception:  # noqa: BLE001 — freshness stamp must never break the sync
+        db.rollback()
     return {"trials": len(rows), "catalysts": cat_count}
 
 
@@ -364,25 +378,11 @@ def resolve_indication_queries(db: Session) -> dict[str, str]:
     ``INDICATION_QUERIES`` remain the fallback for the seeded defaults. Falls back
     entirely to the hardcoded map if the registry table doesn't exist yet.
     """
-    queries = dict(INDICATION_QUERIES)
-    try:
-        from app.models.therapy_area import TherapyArea
-
-        rows = db.execute(
-            select(TherapyArea).where(TherapyArea.enabled.is_(True))
-        ).scalars().all()
-        if rows:
-            queries = {}
-            for t in rows:
-                q = (t.ct_gov_query or INDICATION_QUERIES.get(t.key) or "").strip()
-                if q:
-                    queries[t.key] = q
-    except Exception as exc:  # noqa: BLE001 - registry optional
-        logger.warning("therapy-area registry unavailable (%s) — using built-in map", exc)
-        # The failed SELECT leaves the txn aborted (InFailedSqlTransaction);
-        # roll back so the caller's session stays usable.
-        db.rollback()
-    return queries
+    # P1-C6: delegate to the single cached registry accessor. The per-key fallback
+    # to INDICATION_QUERIES now lives inside app.indications (one fallback home), so
+    # this is just the cached read; the literal here is seed/fallback only.
+    from app import indications
+    return indications.ctgov_queries(db)
 
 
 def _resolution_pass(db: Session) -> dict:
@@ -440,6 +440,15 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
         except Exception as exc:  # noqa: BLE001
             logger.warning("landscape sync failed for %s: %s", ind, exc)
             out[ind] = {"error": str(exc)}
+            # P1-C9: record the failure on the registry (visible, never silent) — and
+            # never let one indication's failure break the batch of the other 2,999.
+            try:
+                db.rollback()
+                db.execute(text("UPDATE therapy_areas SET onboarding_status = 'error' WHERE key = :k"),
+                           {"k": ind.upper()})
+                db.commit()
+            except Exception:  # noqa: BLE001
+                db.rollback()
     # Canonical-entity resolution pass (slice 2.1), then the trial→entity
     # knowledge-graph linking + competes_with inference (slice 2.2) over the
     # freshly resolved names. Best-effort by design: a missing table or a
