@@ -198,6 +198,17 @@ def main() -> int:
         aud_free = _cnt({"mode": "count", "indication": "alcohol use disorder", "days": 0})
         check("a free-text name ('alcohol use disorder') resolves to AUD's count",
               aud_key is not None and aud_key == aud_free, f"AUD={aud_key} free={aud_free}")
+
+        # ── D5: skill indication vocabulary is registry + ontology driven (not a literal) ──
+        print("D5 — skills_runtime indication vocabulary:")
+        from app.skills_runtime import _indication_tokens, _skill_indications
+        keys5, toks5 = _indication_tokens()
+        check("D5 keys include the enabled registry indications",
+              {"MASH", "AUD", "ALD"} <= set(keys5), str(sorted(keys5)))
+        check("D5 tokens include an ontology synonym (nash -> MASH)",
+              "nash" in toks5, str(sorted(toks5))[:80])
+        check("D5 _skill_indications detects an enabled key from text",
+              "AUD" in _skill_indications({}, "a skill scoped to AUD"))
     finally:
         db.close()
 

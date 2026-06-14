@@ -89,7 +89,53 @@ _TRIGGER_STOP = {
     "green", "grey", "teal", "masthead", "labels", "hyperlinks", "boehringer",
     "ingelheim", "client", "competitive", "intelligence",
 }
+# P1-D5: the indication vocabulary is registry + ontology driven; _INDICATIONS is the
+# offline/no-DB fallback only (the seeded keys + their common synonyms).
 _INDICATIONS = ("MASH", "MASLD", "AUD", "ALD", "NASH")
+_IND_TOKENS: tuple[frozenset, frozenset] | None = None
+_IND_TOKENS_VER: int | None = None
+
+
+def _indication_tokens() -> tuple[frozenset, frozenset]:
+    """``(enabled_keys_UPPER, tokens_lower)`` — the enabled registry keys plus their
+    ontology synonyms, lowercased (P1-D5). The lower set is the stop-set that SCOPES a
+    skill (indication tokens are excluded from trigger scoring); the upper set is what
+    ``_skill_indications`` detects. Cached per registry-version (invalidated when an
+    indication is enabled/disabled); opens its own short-lived session because skills
+    parse at import time; falls back to the literal ``_INDICATIONS`` when the
+    registry/ontology is unavailable."""
+    global _IND_TOKENS, _IND_TOKENS_VER
+    from app import indications as _ind
+    ver = _ind._registry_version()
+    if _IND_TOKENS is not None and _IND_TOKENS_VER == ver:
+        return _IND_TOKENS
+    keys: set[str] = set()
+    toks: set[str] = set()
+    try:
+        from sqlalchemy import select
+
+        from app.database import SessionLocal
+        from app.models.ontology import OntologySynonym
+        from app.ontology import normalize
+        with SessionLocal() as db:
+            for k in _ind.get_enabled_keys(db):
+                keys.add(k.upper())
+                toks.add(k.lower())
+                term = normalize(db, k, "indication")
+                if term is not None:
+                    for (syn,) in db.execute(
+                        select(OntologySynonym.synonym).where(OntologySynonym.term_id == term.id)
+                    ).all():
+                        if syn:
+                            toks.add(syn.strip().lower())
+    except Exception:  # noqa: BLE001 - registry/ontology optional; fall back to the literal
+        keys, toks = set(), set()
+    if not keys:
+        keys = {i.upper() for i in _INDICATIONS}
+        toks = {i.lower() for i in _INDICATIONS}
+    _IND_TOKENS = (frozenset(keys), frozenset(toks))
+    _IND_TOKENS_VER = ver
+    return _IND_TOKENS
 
 
 def _trigger_vocab(meta: dict, description: str) -> tuple[str, ...]:
@@ -109,7 +155,7 @@ def _trigger_vocab(meta: dict, description: str) -> tuple[str, ...]:
         # … teal masthead … green-header data tables") is not a firing signal —
         # cut it so only the *when to fire* vocabulary feeds routing.
         source = re.split(r"\bproduces\b", description, flags=re.I)[0]
-    ind_low = {i.lower() for i in _INDICATIONS}
+    ind_low = _indication_tokens()[1]
     toks = re.findall(r"[a-z][a-z\-]{2,}", source.lower())
     seen: list[str] = []
     for t in toks:
@@ -126,7 +172,7 @@ def _skill_indications(meta: dict, text: str) -> tuple[str, ...]:
     if isinstance(ind, (list, tuple)) and ind:
         return tuple(str(i).upper() for i in ind)
     up = text.upper()
-    return tuple(i for i in _INDICATIONS if i in up)
+    return tuple(i for i in _indication_tokens()[0] if i in up)
 
 
 def _parse_skill(skill_dir: Path) -> Skill | None:
