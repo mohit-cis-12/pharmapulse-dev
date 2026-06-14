@@ -1,0 +1,107 @@
+"""Backend acceptance test for the registry read-layer (P1-A2 + P1-A3).
+
+A self-contained, self-cleaning assertion script (no pytest dependency — the image
+doesn't ship it). Run it in-container against a live DB + Redis:
+
+    docker compose -p pharmaci_staging run --rm --no-deps api python tests/test_indications.py
+
+Covers the parts a UI test can't prove:
+  - A2: the single accessor reads the registry correctly (enabled keys, membership,
+        CT.gov query, keyword terms, alias resolution, key validation).
+  - A3: the Redis-version-stamped cache INVALIDATES on a write+bump (a disable is
+        reflected on the next read within the same/another process), and FAILS OPEN
+        when Redis is down (still serves from the DB on TTL-only).
+
+It mutates one row transiently (disable/re-enable AUD) and always restores it.
+Exit 0 = all pass; non-zero = a failure (with the failing assertion printed).
+"""
+from __future__ import annotations
+
+import sys
+
+from sqlalchemy import text
+
+import app.indications as ind
+from app.database import SessionLocal
+
+FAILURES: list[str] = []
+
+
+def check(name: str, cond: bool, detail: str = "") -> None:
+    status = "PASS" if cond else "FAIL"
+    print(f"  [{status}] {name}" + (f"  ({detail})" if detail else ""))
+    if not cond:
+        FAILURES.append(name)
+
+
+def main() -> int:
+    db = SessionLocal()
+    try:
+        # ── A2: accessor reads ──
+        print("A2 — accessor reads:")
+        enabled = ind.get_enabled_keys(db)
+        check("get_enabled_keys includes the 3 defaults",
+              all(k in enabled for k in ("MASH", "AUD", "ALD")), str(enabled))
+        check("is_valid_feed true for enabled, false for unknown",
+              ind.is_valid_feed(db, "AUD") and not ind.is_valid_feed(db, "FOO_NOPE"))
+        check("ctgov_query_for returns a query for MASH",
+              bool((ind.ctgov_query_for(db, "MASH") or "").strip()))
+        check("keyword_terms_for returns terms for MASH",
+              len(ind.keyword_terms_for(db, "MASH")) > 0)
+        check("resolve_indication_key is identity for a live key",
+              ind.resolve_indication_key(db, "MASH") == "MASH")
+        check("validate_key accepts BREAST_CANCER",
+              ind.validate_key("BREAST_CANCER") == "BREAST_CANCER")
+        for bad in ("ALL", "breast cancer", "1ABC", ""):
+            try:
+                ind.validate_key(bad)
+                check(f"validate_key rejects {bad!r}", False)
+            except ValueError:
+                check(f"validate_key rejects {bad!r}", True)
+
+        # ── A3: cache invalidation on write+bump (self-cleaning) ──
+        print("A3 — cache invalidation on write+bump:")
+        redis_up = ind._registry_version() != -1
+        check("Redis reachable (version-stamped path active)", redis_up,
+              f"version={ind._registry_version()}")
+        if redis_up:
+            ind.clear_cache()
+            v1 = ind.get_enabled_keys(db)              # warm the cache
+            db.execute(text("UPDATE therapy_areas SET enabled=false WHERE key=:k"), {"k": "AUD"})
+            db.commit()
+            ind.bump_registry_version()
+            v2 = ind.get_enabled_keys(db)              # must refetch (version changed)
+            db.execute(text("UPDATE therapy_areas SET enabled=true WHERE key=:k"), {"k": "AUD"})
+            db.commit()
+            ind.bump_registry_version()
+            v3 = ind.get_enabled_keys(db)
+            check("disable+bump drops AUD on next read; restore brings it back",
+                  ("AUD" in v1) and ("AUD" not in v2) and ("AUD" in v3),
+                  f"{v1} -> {v2} -> {v3}")
+
+        # ── A3: fail-open when Redis is down ──
+        print("A3 — fail-open when Redis is down:")
+        saved_client, saved_init = ind._redis_client, ind._redis_init
+        try:
+            ind._redis_init, ind._redis_client = True, None   # simulate Redis unreachable
+            ind.clear_cache()
+            check("version is -1 when Redis is down", ind._registry_version() == -1)
+            keys = ind.get_enabled_keys(db)
+            check("accessor still serves from DB when Redis is down",
+                  all(k in keys for k in ("MASH", "AUD", "ALD")), str(keys))
+        finally:
+            ind._redis_client, ind._redis_init = saved_client, saved_init
+            ind.clear_cache()
+    finally:
+        db.close()
+
+    print()
+    if FAILURES:
+        print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
+        return 1
+    print("RESULT: PASS — registry read-layer (A2 + A3) acceptance holds")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

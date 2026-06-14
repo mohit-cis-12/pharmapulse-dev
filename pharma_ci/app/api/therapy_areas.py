@@ -84,6 +84,8 @@ def create_therapy_area(
     db.refresh(t)
     from app.audit import record
     record(db, _admin, "therapy_area.create", target=key)
+    from app.indications import bump_registry_version
+    bump_registry_version()  # drop stale registry caches fleet-wide (P1-A3)
     return _item(t)
 
 
@@ -111,6 +113,8 @@ def update_therapy_area(
         t.position = payload.position
     db.commit()
     db.refresh(t)
+    from app.indications import bump_registry_version
+    bump_registry_version()  # drop stale registry caches fleet-wide (P1-A3)
     return _item(t)
 
 
@@ -125,4 +129,6 @@ def delete_therapy_area(
     db.commit()
     from app.audit import record
     record(db, _admin, "therapy_area.delete", target=t.key)
+    from app.indications import bump_registry_version
+    bump_registry_version()  # drop stale registry caches fleet-wide (P1-A3)
     return {"ok": True}
