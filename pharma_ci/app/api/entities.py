@@ -502,7 +502,7 @@ def entity_detail(
         aliases=aliases,
         by_event_type=[EntityStat(label=k, count=v) for k, v in ev.most_common()],
         by_indication=[EntityStat(label=k, count=v) for k, v in ind.most_common()],
-        recent_articles=[_to_item(a, an, src) for (a, an, src) in rows[:25]],
+        recent_articles=[_to_item(a, an, src, visible) for (a, an, src) in rows[:25]],
         intel=[
             EntityIntelItem(
                 id=str(r.id),
