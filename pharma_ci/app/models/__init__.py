@@ -27,6 +27,7 @@ from app.models.article import (
     EntityType,
     FilterStage,
 )
+from app.models.article_feed import ArticleFeed
 from app.models.document import (
     ExtractionMethod,
     ExtractionStatus,
@@ -103,6 +104,8 @@ __all__ = [
     "DedupLevel",
     "EntityType",
     "EntitySource",
+    # article→feed membership (P2-A1, authoritative plane)
+    "ArticleFeed",
     # enrichment
     "ArticleFilterLog",
     "ArticleAIAnalysis",
