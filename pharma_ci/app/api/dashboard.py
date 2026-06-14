@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.entitlements import ALL, get_visible_indications
 from app.indications import get_enabled_keys
 from app.models.alert import Alert, AlertStatus
 from app.models.article import Article
@@ -32,8 +33,20 @@ def _count(db: Session, model, *filters) -> int:
 
 
 @router.get("/stats", response_model=DashboardStats)
-def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
-    """Return the 3-stage funnel, 24h activity and fleet health in one payload."""
+def dashboard_stats(
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> DashboardStats:
+    """Return the 3-stage funnel, 24h activity and fleet health in one payload.
+
+    # scope: internal — the funnel (raw→articles→on-topic→enriched→alerts), 24h
+    # activity, source fleet-health and status breakdowns are platform pipeline-
+    # OPERATIONAL metrics, intentionally fleet-wide (numerators/denominators span
+    # the whole corpus; scoping a subset would corrupt the funnel ratios). A
+    # tenant-scoped landing dashboard is separate future work. As a conservative
+    # extra, the one per-indication element (review_queue_by_indication) is still
+    # filtered to the caller's entitlement below. Mechanism #1 / r4.
+    """
     cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
 
     # --- Funnel: the real ingestion path ----------------------------------
@@ -113,7 +126,11 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
         ).all()
         if row[0]
     }
-    review_queue_by_indication = {k: _counts.get(k, 0) for k in get_enabled_keys(db)}
+    review_queue_by_indication = {
+        k: _counts.get(k, 0)
+        for k in get_enabled_keys(db)
+        if visible is ALL or k in visible
+    }
 
     return DashboardStats(
         funnel=funnel,
