@@ -43,11 +43,15 @@ try {
   const dash = await api.get(`${BASE}/dashboard/stats`, { headers: auth }).then((r) => r.json());
   const dashOk = Object.keys(dash.review_queue_by_indication || {}).includes(KEY);
 
-  note(`registry=${inRegistry} config(recip/filter/views)=${cfgCodes.join('/')} facet=${facetOk} dashboard=${dashOk}`);
+  // The Home screen feed set is registry-driven — the new indication must get a card.
+  const home = await api.get(`${BASE}/feed/home`, { headers: auth }).then((r) => r.json());
+  const feedOk = (home.feeds || []).some((f) => f.indication === KEY);
 
-  fail = !(created.status() === 201 && inRegistry && cfgOk && facetOk && dashOk);
+  note(`registry=${inRegistry} config(recip/filter/views)=${cfgCodes.join('/')} facet=${facetOk} dashboard=${dashOk} feedHome=${feedOk}`);
+
+  fail = !(created.status() === 201 && inRegistry && cfgOk && facetOk && dashOk && feedOk);
   note(`RESULT: created=${created.status() === 201} registry=${inRegistry} config=${cfgOk} ` +
-       `facet=${facetOk} dashboard=${dashOk} => ${fail ? 'FAIL' : 'PASS'}`);
+       `facet=${facetOk} dashboard=${dashOk} feedHome=${feedOk} => ${fail ? 'FAIL' : 'PASS'}`);
 } catch (e) {
   fail = true;
   note('FATAL: ' + (e && e.message ? e.message : String(e)));

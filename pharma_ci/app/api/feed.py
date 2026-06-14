@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.entitlements import ALL, get_visible_indications, require_indication_visible
+from app.indications import all_areas, is_valid_feed
 from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
@@ -115,9 +116,12 @@ def _mute_conditions(db: Session, feed_key: str) -> list:
         )
     return conds
 
-# Indication feeds shown on the Home screen. Keeping this here (vs the DB)
-# until user-created feeds land — see the build plan.
-INDICATION_FEEDS: dict[str, tuple[str, str]] = {
+# The home-screen feed SET is registry-driven (P1 indication-agnostic): every ENABLED
+# therapy area gets a card, so onboarding a new indication surfaces it with no deploy.
+# This dict supplies only the curated (label, description) for the seeded defaults — a
+# newly-onboarded indication gets a generated card from its registry label
+# (``_feed_label_desc``). Keyed by indication key.
+_CURATED_FEED: dict[str, tuple[str, str]] = {
     "MASH": (
         "MASH Intelligence",
         "Metabolic dysfunction-associated steatohepatitis (MASH / MASLD / NASH) "
@@ -135,6 +139,19 @@ INDICATION_FEEDS: dict[str, tuple[str, str]] = {
         "clinical, regulatory and pipeline news.",
     ),
 }
+
+
+def _feed_label_desc(ta) -> tuple[str, str]:
+    """(label, description) for a therapy-area feed card — curated for the seeded
+    defaults, generated from the registry label for any newly-onboarded indication."""
+    curated = _CURATED_FEED.get(ta.key)
+    if curated:
+        return curated
+    return (
+        f"{ta.label} Intelligence",
+        f"{ta.label} — regulatory actions, clinical readouts, pipeline moves and "
+        "the competitive landscape.",
+    )
 
 # An article is flagged as an alert when an Alert row exists for it.
 _ALERT_EXISTS = (
@@ -295,11 +312,14 @@ def feed_home(
     """Home screen — one card per indication feed with its latest items.
 
     Tenant-scoped (mechanism #1): only the feeds (indications) the caller is entitled
-    to are shown. No-op for platform-internal/admin (``visible is ALL``)."""
+    to are shown. No-op for platform-internal/admin (``visible is ALL``). The feed set
+    is registry-driven — a newly-enabled therapy area appears here with no deploy."""
     feeds: list[FeedSummary] = []
-    for indication, (label, description) in INDICATION_FEEDS.items():
+    for ta in all_areas(db, enabled_only=True):
+        indication = ta.key
         if visible is not ALL and indication not in visible:
             continue
+        label, description = _feed_label_desc(ta)
         _view, criteria = resolve_view(db, indication, None)
         total, items = _feed_rows(db, indication, criteria=criteria, limit=4)
         alert_count = sum(1 for it in items if it.is_alert)
@@ -340,10 +360,11 @@ def feed_detail(
     Tenant-scoped (mechanism #1): a tenant may only open a feed (indication) it is
     entitled to — an unentitled key 404s identically to an unknown feed."""
     key = indication.upper()
-    if key not in INDICATION_FEEDS:
+    if not is_valid_feed(db, key):   # registry-driven (was: key in the hardcoded dict)
         raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
     require_indication_visible(visible, key)
-    label, description = INDICATION_FEEDS[key]
+    ta = next((a for a in all_areas(db, enabled_only=True) if a.key == key), None)
+    label, description = _feed_label_desc(ta) if ta else (f"{key} Intelligence", key)
     _view, criteria = resolve_view(db, key, view)
     total, items = _feed_rows(
         db, key, search=search, priority=priority, event_type=event_type,
