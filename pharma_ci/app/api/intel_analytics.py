@@ -68,7 +68,15 @@ def coverage_quality(
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
 ) -> dict:
-    """Live coverage-quality metrics (H120): dedup rate, enrichment coverage."""
+    """Live coverage-quality metrics (H120): dedup rate, enrichment coverage.
+
+    # scope: internal — a fleet-wide pipeline-HEALTH view (dedup/enrichment/filter
+    # rates over the whole Article corpus). The ArticleAIAnalysis counts are ratio
+    # numerators against the unscoped Article total, so scoping them alone would
+    # corrupt the rates; this is an ops/quality metric, intentionally not tenant-
+    # scoped (a reviewed per-endpoint decision — mechanism #1 / r4). /momentum, the
+    # other endpoint, reads only ArticleEntity/Article (no scoped model).
+    """
     total = db.execute(select(func.count(Article.id))).scalar_one()
     duplicates = db.execute(
         select(func.count(Article.id)).where(Article.duplicate_of.isnot(None))

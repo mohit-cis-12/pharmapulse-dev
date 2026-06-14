@@ -46,8 +46,8 @@ INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 # is complete.
 SCOPE_WIRING_PENDING = {
     "articles.py", "brief.py",
-    "dashboard.py", "deals.py", "entities.py", "export.py", "feed.py",
-    "intel_analytics.py", "landscape.py",
+    "dashboard.py", "entities.py", "export.py", "feed.py",
+    "landscape.py",
     "review.py", "search.py", "therapy_areas.py", "watchlist.py",
 }
 
