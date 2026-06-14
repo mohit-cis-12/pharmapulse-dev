@@ -99,7 +99,59 @@ services:
              python scripts/add_catalyst_impact_column.py &&
              python scripts/add_catalyst_superseded_column.py &&
              python scripts/create_orphan_tables.py &&
-             python scripts/create_missing_tables.py"
+             python scripts/create_missing_tables.py &&
+             python scripts/create_config_templates_table.py &&
+             python scripts/add_config_template_is_default.py &&
+             python scripts/seed_therapy_areas.py &&
+             python scripts/add_therapy_area_scaling_columns.py &&
+             python scripts/add_therapy_area_lifecycle_columns.py &&
+             python scripts/add_therapy_area_routing_columns.py &&
+             python scripts/create_tenant_tables.py &&
+             python scripts/create_source_feeds_table.py &&
+             python scripts/add_source_feeds_link_columns.py &&
+             python scripts/create_article_feeds_table.py &&
+             python scripts/add_article_feeds_routing_columns.py &&
+             python scripts/create_user_indication_assignment_table.py &&
+             python scripts/create_therapy_area_aliases.py &&
+             python scripts/create_llm_usage_table.py &&
+             python scripts/create_attribution_tables.py &&
+             python scripts/create_sync_cycles_table.py &&
+             python scripts/create_indication_sync_health_table.py &&
+             python scripts/add_change_coverage_columns.py &&
+             python scripts/create_backfill_runs_table.py &&
+             python scripts/create_dr_drill_runs_table.py &&
+             python scripts/create_corpus_rewrite_runs_table.py &&
+             python scripts/create_graph_build_runs_table.py &&
+             python scripts/create_reembed_runs_table.py &&
+             python scripts/create_trial_indication_table.py &&
+             python scripts/create_pii_tables.py &&
+             python scripts/create_compliance_erasure_log_table.py &&
+             python scripts/create_export_budget_table.py &&
+             python scripts/create_retag_status_table.py &&
+             python scripts/create_quality_tables.py &&
+             python scripts/create_source_discovery_tables.py &&
+             python scripts/create_feed_fetch_state_tables.py &&
+             python scripts/create_aact_sync_state_table.py &&
+             python scripts/create_change_backfill_queue.py &&
+             python scripts/create_external_request_log_table.py &&
+             python scripts/create_contract_probes_table.py &&
+             python scripts/create_contract_probe_status_table.py &&
+             python scripts/create_artifact_registry_tables.py &&
+             python scripts/add_content_indications_proposed_column.py &&
+             python scripts/add_article_lang_columns.py &&
+             python scripts/add_embedding_v2_columns.py &&
+             python scripts/add_embedding_provenance_columns.py &&
+             python scripts/add_kg_edge_columns.py &&
+             python scripts/add_ontology_obsoletion_columns.py &&
+             python scripts/add_audit_chain_columns.py &&
+             python scripts/add_landscape_trial_state_columns.py &&
+             python scripts/add_quality_language_columns.py &&
+             python scripts/add_quality_judge_columns.py &&
+             python scripts/add_judge_columns.py &&
+             python scripts/add_gold_label_tenant.py &&
+             python scripts/add_keyword_alert_slug_columns.py &&
+             python scripts/create_ctgov_contract_status_view.py &&
+             python scripts/add_phase0_indexes.py"
     depends_on:
       postgres:
         condition: service_healthy
