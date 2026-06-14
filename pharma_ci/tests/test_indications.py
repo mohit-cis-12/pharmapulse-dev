@@ -239,6 +239,37 @@ def main() -> int:
             db.execute(text("DELETE FROM users WHERE id=:u"), {"u": uid})   # cascades the assignment
             db.execute(text("DELETE FROM tenants WHERE id=:t"), {"t": tt})  # cascades the grant
             db.commit()
+
+        # ── §A gateway: scope_gateway fail-closed clause registry (mechanism #1 egress) ──
+        print("§A — scope_gateway (fail-closed scope_clause):")
+        from app.scope_gateway import (ScopeError, SCOPE_RULES, scope_clause,
+                                       require_visible, ALL as G_ALL)
+        from app.entitlements import ALL as E_ALL
+
+        def _raises(fn):
+            try:
+                fn()
+                return False
+            except ScopeError:
+                return True
+
+        check("gateway re-exports the entitlements ALL sentinel (same object)", G_ALL is E_ALL)
+        check("ALL -> no clause (None) for a registered model",
+              scope_clause("ArticleAIAnalysis", G_ALL) is None)
+        check("a tenant set -> a non-None WHERE clause (articles)",
+              scope_clause("ArticleAIAnalysis", {"MASH"}) is not None)
+        check("a tenant set -> a non-None WHERE clause (trials)",
+              scope_clause("LandscapeTrial", {"MASH"}) is not None)
+        check("a tenant set -> a non-None WHERE clause (registry)",
+              scope_clause("TherapyArea", {"MASH"}) is not None)
+        check("fail-closed: visible=None is denied (ScopeError)",
+              _raises(lambda: scope_clause("ArticleAIAnalysis", None)))
+        check("fail-closed: an unregistered scoped model is denied (ScopeError)",
+              _raises(lambda: scope_clause("SomeFutureScopedTable", {"MASH"})))
+        check("the three P1-live scoped models are all registered",
+              {"ArticleAIAnalysis", "LandscapeTrial", "TherapyArea"} <= set(SCOPE_RULES))
+        check("require_visible(None) raises; require_visible(ALL) passes through",
+              _raises(lambda: require_visible(None)) and require_visible(G_ALL) is G_ALL)
     finally:
         db.close()
 
