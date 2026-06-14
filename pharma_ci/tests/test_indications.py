@@ -209,6 +209,36 @@ def main() -> int:
               "nash" in toks5, str(sorted(toks5))[:80])
         check("D5 _skill_indications detects an enabled key from text",
               "AUD" in _skill_indications({}, "a skill scoped to AUD"))
+
+        # ── §A: entitlements — visible_indications scoping (mechanism #1 accessor) ──
+        print("§A — entitlements (visible_indications):")
+        from types import SimpleNamespace
+        from app.entitlements import ALL, visible_indications
+        from app.models.user import UserRole
+        check("platform-internal user (tenant_id None) sees ALL",
+              visible_indications(db, SimpleNamespace(id=str(uuid.uuid4()), role=UserRole.member, tenant_id=None)) is ALL)
+        check("admin sees ALL even with a tenant",
+              visible_indications(db, SimpleNamespace(id=str(uuid.uuid4()), role=UserRole.admin, tenant_id=str(uuid.uuid4()))) is ALL)
+        tt, uid = str(uuid.uuid4()), str(uuid.uuid4())
+        try:
+            db.execute(text("INSERT INTO tenants (id,name) VALUES (:t,'ZZTenant')"), {"t": tt})
+            db.execute(text("INSERT INTO tenant_indication_grant (tenant_id,indication) "
+                            "VALUES (:t,'MASH'),(:t,'AUD'),(:t,'ALD')"), {"t": tt})
+            db.execute(text("INSERT INTO users (id,email,role,tenant_id,is_active) "
+                            "VALUES (:u,:e,'member',:t,true)"),
+                       {"u": uid, "e": f"zz-{uid[:8]}@test.local", "t": tt})
+            db.commit()
+            tu = SimpleNamespace(id=uid, role=UserRole.member, tenant_id=tt)
+            check("tenant user sees the tenant grant", visible_indications(db, tu) == {"MASH", "AUD", "ALD"})
+            db.execute(text("INSERT INTO user_indication_assignment (user_id,indication,role) "
+                            "VALUES (:u,'MASH','analyst')"), {"u": uid})
+            db.commit()
+            check("a user assignment narrows within the tenant grant (intersection)",
+                  visible_indications(db, tu) == {"MASH"})
+        finally:
+            db.execute(text("DELETE FROM users WHERE id=:u"), {"u": uid})   # cascades the assignment
+            db.execute(text("DELETE FROM tenants WHERE id=:t"), {"t": tt})  # cascades the grant
+            db.commit()
     finally:
         db.close()
 
