@@ -1,0 +1,67 @@
+"""Membership-plane backfills (P2 build-order item 2.3) — seed the authoritative planes
+from the legacy 1:1 columns, under the fleet coordinator.
+
+These run UNDER ``fleet_coordinator.acquire_planes`` holding the plane's advisory lock,
+call ``assert_holds_plane`` (the K3.01 write-mutex guard), and record a ``backfill_runs``
+row as the N4.02 restore-point — the same discipline as the §B re-tag (``app/retag.py``).
+They are ADDITIVE: they populate the new membership tables; nothing reads them for
+authority yet (the PROMOTE/DERIVE switch lands in 2.4/2.5), so behavior is unchanged.
+Idempotent via the tables' UNIQUE constraints, so re-running is safe.
+"""
+from __future__ import annotations
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.fleet_coordinator import acquire_planes, assert_holds_plane, register_rewrite
+
+_TRIAL_BACKFILL = "trial_indications_1to1"
+_TRIAL_PLANE = "plane3_trials"
+
+
+def backfill_trial_indications(db: Session, *, requested_by: str | None = None,
+                               restore_point: str | None = None) -> dict:
+    """Seed ``trial_indications`` from the 1:1 ``landscape_trials.indication`` under the
+    coordinator (``plane3_trials``). Set-based ``INSERT ... SELECT`` with ``ON CONFLICT
+    (nct_id, indication) DO NOTHING`` so it is idempotent. ``source='landscape_1to1'``.
+
+    Returns ``{"run_id", "rows", "status"}``. This is the trial-membership seed; making
+    ``trial_indications`` authoritative for reads is a later step (2.5)."""
+    run = register_rewrite(db, "backfill_trial_indications", [_TRIAL_PLANE], requested_by=requested_by)
+    db.execute(
+        text(
+            "INSERT INTO backfill_runs (name, status, restore_point, rows_done) "
+            "VALUES (:n, 'running', :rp, 0) "
+            "ON CONFLICT (name) DO UPDATE SET status='running', restore_point=:rp, "
+            "rows_done=0, started_at=now(), updated_at=now()"
+        ),
+        {"n": _TRIAL_BACKFILL, "rp": restore_point},
+    )
+    db.commit()
+
+    rows_done = 0
+    try:
+        with acquire_planes(db, run):
+            assert_holds_plane(db, _TRIAL_PLANE)   # K3.01 guard: refuse uncoordinated plane writes
+            res = db.execute(text(
+                "INSERT INTO trial_indications (id, nct_id, indication, source) "
+                "SELECT gen_random_uuid(), nct_id, indication, 'landscape_1to1' "
+                "FROM landscape_trials "
+                "WHERE nct_id IS NOT NULL AND indication IS NOT NULL "
+                "ON CONFLICT (nct_id, indication) DO NOTHING"
+            ))
+            rows_done = res.rowcount or 0
+        db.commit()   # locks released; persist the seed
+    except Exception:
+        db.rollback()
+        db.execute(text("UPDATE backfill_runs SET status='failed', updated_at=now() WHERE name=:n"),
+                   {"n": _TRIAL_BACKFILL})
+        db.execute(text("UPDATE corpus_rewrite_runs SET state='failed' WHERE id=:id"), {"id": run.id})
+        db.commit()
+        raise
+
+    db.execute(text("UPDATE backfill_runs SET status='done', rows_done=:n, updated_at=now() WHERE name=:bn"),
+               {"n": rows_done, "bn": _TRIAL_BACKFILL})
+    db.execute(text("UPDATE corpus_rewrite_runs SET state='done' WHERE id=:id"), {"id": run.id})
+    db.commit()
+    return {"run_id": run.id, "rows": rows_done, "status": "done"}
