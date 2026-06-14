@@ -1,19 +1,23 @@
-"""Therapy-area registry API (Plan.txt B14).
+"""Therapy-area registry API (Plan.txt B14; scaling P1 Group A).
 
-  GET    /therapy-areas         — list (read-open; drives the Intelligence filter, A13)
-  POST   /therapy-areas         — add a TA (admin)
-  PATCH  /therapy-areas/{key}   — edit / enable-disable (admin)
-  DELETE /therapy-areas/{key}   — remove a non-default TA (admin)
+  GET    /therapy-areas         — list (read-open; paginated/filtered, A4)
+  GET    /therapy-areas/{key}   — single fetch (A4; the UI selector needs it)
+  POST   /therapy-areas         — add a TA (admin; key-validated A6, created as a draft A8)
+  PATCH  /therapy-areas/{key}   — edit / enable-disable / retier (admin; audited A5)
+  DELETE /therapy-areas/{key}   — remove an EMPTY DRAFT only (admin; disable-vs-delete A8)
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.indications import bump_registry_version, validate_key
 from app.models.therapy_area import TherapyArea
 
 router = APIRouter(prefix="/therapy-areas", tags=["therapy-areas"])
@@ -26,6 +30,15 @@ class TAItem(BaseModel):
     enabled: bool
     is_default: bool
     position: int
+    # ── scaling columns (A4 surfaces them) ──
+    activity_tier: str | None = None
+    onboarding_status: str | None = None
+    status: str | None = None
+    last_synced_at: str | None = None
+    keyword_terms: list[str] | None = None
+    config_template_key: str | None = None
+    ontology_term_id: str | None = None
+    parent_key: str | None = None
 
 
 class TACreate(BaseModel):
@@ -33,6 +46,11 @@ class TACreate(BaseModel):
     label: str | None = None
     ct_gov_query: str | None = None
     enabled: bool = True
+    activity_tier: str | None = None
+    keyword_terms: list[str] | None = None
+    config_template_key: str | None = None
+    ontology_term_id: str | None = None
+    parent_key: str | None = None
 
 
 class TAUpdate(BaseModel):
@@ -40,53 +58,53 @@ class TAUpdate(BaseModel):
     ct_gov_query: str | None = None
     enabled: bool | None = None
     position: int | None = None
+    activity_tier: str | None = None
+    onboarding_status: str | None = None
+    status: str | None = None
+    keyword_terms: list[str] | None = None
+    config_template_key: str | None = None
+    ontology_term_id: str | None = None
+    parent_key: str | None = None
 
 
 def _item(t: TherapyArea) -> TAItem:
     return TAItem(
         key=t.key, label=t.label, ct_gov_query=t.ct_gov_query,
         enabled=t.enabled, is_default=t.is_default, position=t.position,
+        activity_tier=t.activity_tier, onboarding_status=t.onboarding_status,
+        status=t.status,
+        last_synced_at=t.last_synced_at.isoformat() if t.last_synced_at else None,
+        keyword_terms=list(t.keyword_terms) if t.keyword_terms else None,
+        config_template_key=t.config_template_key,
+        ontology_term_id=str(t.ontology_term_id) if t.ontology_term_id else None,
+        parent_key=t.parent_key,
     )
 
 
 @router.get("", response_model=list[TAItem])
 def list_therapy_areas(
     enabled_only: bool = False,
+    q: str | None = None,
+    tier: str | None = None,
+    onboarding_status: str | None = None,
+    limit: int = Query(default=100, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
 ) -> list[TAItem]:
-    stmt = select(TherapyArea).order_by(TherapyArea.position.asc(), TherapyArea.key.asc())
+    """Paginated + filtered list (A4) — bounded regardless of registry size."""
+    stmt = select(TherapyArea)
     if enabled_only:
         stmt = stmt.where(TherapyArea.enabled.is_(True))
+    if q:
+        like = f"%{q.strip()}%"
+        stmt = stmt.where(or_(TherapyArea.key.ilike(like), TherapyArea.label.ilike(like)))
+    if tier:
+        stmt = stmt.where(TherapyArea.activity_tier == tier.strip().lower())
+    if onboarding_status:
+        stmt = stmt.where(TherapyArea.onboarding_status == onboarding_status.strip().lower())
+    stmt = stmt.order_by(TherapyArea.position.asc(), TherapyArea.key.asc()).limit(limit).offset(offset)
     return [_item(t) for t in db.execute(stmt).scalars()]
-
-
-@router.post("", response_model=TAItem, status_code=201)
-def create_therapy_area(
-    payload: TACreate, db: Session = Depends(get_db), _admin=Depends(require_admin)
-) -> TAItem:
-    key = (payload.key or "").strip().upper()
-    if not key:
-        raise HTTPException(status_code=422, detail="key is required.")
-    if db.execute(select(TherapyArea).where(TherapyArea.key == key)).scalar_one_or_none():
-        raise HTTPException(status_code=409, detail=f"Therapy area {key} already exists.")
-    n = db.execute(select(TherapyArea)).scalars().all()
-    t = TherapyArea(
-        key=key,
-        label=(payload.label or key).strip(),
-        ct_gov_query=(payload.ct_gov_query or None),
-        enabled=payload.enabled,
-        is_default=False,
-        position=len(n),
-    )
-    db.add(t)
-    db.commit()
-    db.refresh(t)
-    from app.audit import record
-    record(db, _admin, "therapy_area.create", target=key)
-    from app.indications import bump_registry_version
-    bump_registry_version()  # drop stale registry caches fleet-wide (P1-A3)
-    return _item(t)
 
 
 def _get(db: Session, key: str) -> TherapyArea:
@@ -98,37 +116,119 @@ def _get(db: Session, key: str) -> TherapyArea:
     return t
 
 
+@router.get("/{key}", response_model=TAItem)
+def get_therapy_area(
+    key: str, db: Session = Depends(get_db), _user=Depends(get_current_user)
+) -> TAItem:
+    return _item(_get(db, key))
+
+
+@router.post("", response_model=TAItem, status_code=201)
+def create_therapy_area(
+    payload: TACreate, db: Session = Depends(get_db), _admin=Depends(require_admin)
+) -> TAItem:
+    try:
+        key = validate_key(payload.key)            # A6: charset/length/reserved-word gate
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if db.execute(select(TherapyArea).where(TherapyArea.key == key)).scalar_one_or_none():
+        raise HTTPException(status_code=409, detail=f"Therapy area {key} already exists.")
+    n = db.execute(select(TherapyArea)).scalars().all()
+    t = TherapyArea(
+        key=key,
+        label=(payload.label or key).strip(),
+        ct_gov_query=(payload.ct_gov_query or None),
+        enabled=payload.enabled,
+        is_default=False,
+        position=len(n),
+        # A8: a brand-new TA is a DRAFT (deletable until activated); the wizard activates it.
+        onboarding_status="draft",
+        activity_tier=(payload.activity_tier or "standard"),
+        keyword_terms=payload.keyword_terms,
+        config_template_key=payload.config_template_key,
+        ontology_term_id=payload.ontology_term_id,
+        parent_key=payload.parent_key,
+    )
+    db.add(t)
+    db.commit()
+    db.refresh(t)
+    from app.audit import record
+    record(db, _admin, "therapy_area.create", target=key)
+    bump_registry_version()                        # drop stale registry caches fleet-wide (A3)
+    return _item(t)
+
+
 @router.patch("/{key}", response_model=TAItem)
 def update_therapy_area(
     key: str, payload: TAUpdate, db: Session = Depends(get_db), _admin=Depends(require_admin)
 ) -> TAItem:
     t = _get(db, key)
-    if payload.label is not None:
-        t.label = payload.label.strip() or t.label
-    if payload.ct_gov_query is not None:
-        t.ct_gov_query = payload.ct_gov_query or None
-    if payload.enabled is not None:
-        t.enabled = payload.enabled
-    if payload.position is not None:
-        t.position = payload.position
+    before_enabled, before_tier = t.enabled, t.activity_tier
+    changed: dict[str, object] = {}
+    for field in ("label", "ct_gov_query", "enabled", "position", "activity_tier",
+                  "onboarding_status", "status", "keyword_terms", "config_template_key",
+                  "ontology_term_id", "parent_key"):
+        val = getattr(payload, field)
+        if val is None:
+            continue
+        if field == "label":
+            val = (val.strip() or t.label)
+        if field == "ct_gov_query":
+            val = (val or None)
+        if getattr(t, field) != val:
+            setattr(t, field, val)
+            changed[field] = val
     db.commit()
     db.refresh(t)
-    from app.indications import bump_registry_version
-    bump_registry_version()  # drop stale registry caches fleet-wide (P1-A3)
+    # ── A5: audit every mutation, with distinct enable/disable/retier actions ──
+    from app.audit import record
+    if "enabled" in changed and t.enabled != before_enabled:
+        record(db, _admin, "therapy_area.enable" if t.enabled else "therapy_area.disable", target=t.key)
+    if "activity_tier" in changed and t.activity_tier != before_tier:
+        record(db, _admin, "therapy_area.retier", target=t.key,
+               detail=json.dumps({"from": before_tier, "to": t.activity_tier}))
+    other = {k: v for k, v in changed.items() if k not in ("enabled", "activity_tier")}
+    if other:
+        record(db, _admin, "therapy_area.update", target=t.key,
+               detail=json.dumps({k: (v if isinstance(v, (str, int, bool)) else str(v)) for k, v in other.items()}))
+    bump_registry_version()                        # A3
     return _item(t)
+
+
+def _dependent_row_count(db: Session, key: str) -> int:
+    """How many corpus rows are keyed on this indication (across the membership planes)."""
+    return int(db.execute(text(
+        "SELECT "
+        "  (SELECT count(*) FROM landscape_trials WHERE indication = :k) "
+        "+ (SELECT count(*) FROM article_feeds   WHERE feed_key   = :k) "
+        "+ (SELECT count(*) FROM trial_indications WHERE indication = :k)"
+    ), {"k": key}).scalar() or 0)
 
 
 @router.delete("/{key}")
 def delete_therapy_area(
     key: str, db: Session = Depends(get_db), _admin=Depends(require_admin)
 ) -> dict:
+    """A8 — hard-delete is reserved for EMPTY DRAFTS. A default, an active/paused TA,
+    or any TA with corpus rows can be DISABLED but not deleted (409 'disable instead')
+    so historical data is never orphaned."""
     t = _get(db, key)
     if t.is_default:
         raise HTTPException(status_code=422, detail="Default therapy areas can be disabled but not deleted.")
+    if (t.onboarding_status or "active") != "draft":
+        raise HTTPException(
+            status_code=409,
+            detail="Only draft therapy areas can be deleted; disable this one instead (it is active/onboarded).",
+        )
+    deps = _dependent_row_count(db, t.key)
+    if deps > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Therapy area {t.key} has {deps} dependent corpus row(s); disable it instead of deleting.",
+        )
     db.delete(t)
     db.commit()
     from app.audit import record
     record(db, _admin, "therapy_area.delete", target=t.key)
-    from app.indications import bump_registry_version
-    bump_registry_version()  # drop stale registry caches fleet-wide (P1-A3)
+    bump_registry_version()                        # A3
     return {"ok": True}
