@@ -400,8 +400,8 @@ def enrich(title: str, body: str, *, feed_topic: str | None = None,
 {topic_line}
 
 Analyse the article below and return JSON with EXACTLY these keys:
-  "relevant": true|false — is this article genuinely about the feed's therapeutic
-       area (MASH / AUD / ALD), set false for unrelated lifestyle, generic
+  "relevant": true|false — is this article genuinely about one of the tracked
+       therapeutic areas listed above, set false for unrelated lifestyle, generic
        health, off-topic finance or other-indication content
   "headline": concise headline, max 18 words
   "summary": 2-4 sentence factual summary for a CI analyst
@@ -413,7 +413,9 @@ Analyse the article below and return JSON with EXACTLY these keys:
   "products": array of drug/brand names
   "molecules": array of molecule/compound names
   "therapy_areas": array of therapy areas
-  "indications": array, each one of "MASH","AUD","ALD","Other"
+  "indications": array of the disease/condition NAMES the article is about, as free
+       text (e.g. "MASH", "breast cancer", "alcohol use disorder"); [] if none — the
+       platform resolves these names to its tracked indications post-hoc
   "geography": array of countries/regions
   "regulatory_body": e.g. "FDA","EMA","MHRA" or null
   "trial_ids": array of trial identifiers (e.g. NCT numbers)

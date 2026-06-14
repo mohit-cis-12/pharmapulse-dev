@@ -158,6 +158,38 @@ def content_indications(db, title: str | None, text: str | None = None) -> list[
     ]
 
 
+def tag_indications(db, title: str | None, body: str | None = None,
+                    llm_labels=None) -> list[str]:
+    """The single content -> enabled-key tagging brain (P1-D4).
+
+    Union of (a) a keyword scan of title+body against each enabled indication's
+    registry ``keyword_terms`` (``content_indications``, P1-C5), and (b) ontology
+    resolution (label/synonym) of those hits PLUS any FREE-TEXT disease labels the
+    LLM extracted (P1-D2, e.g. "fatty liver disease" -> MASH, "alcoholism" -> AUD);
+    intersected with the enabled registry keys and deduped. Off-topic content -> [].
+
+    This centralizes tagging so enrichment, dashboard, RAG and brief all resolve
+    content the same way, and so the LLM emits free text (not a frozen enum) that a
+    graph lookup turns into keys — onboarding an indication makes its content
+    auto-tag with no code. The single-row enrich write to ``content_indications``
+    stays direct (the mechanism-#2 carve-out); the bulk re-tag writes the staging
+    column instead.
+    """
+    from app import indications as _ind
+    enabled = set(_ind.get_enabled_keys(db))
+    keys = list(content_indications(db, title, body))          # (a) keyword scan (already enabled-only)
+    seed = [*keys, *(list(llm_labels) if llm_labels else [])]  # (b) resolve hits + LLM free-text labels
+    if seed:
+        try:
+            from app import ontology
+            for k in ontology.indication_keys_for(db, seed):
+                if k in enabled:
+                    keys.append(k)
+        except Exception:  # noqa: BLE001 - ontology optional; never break tagging
+            db.rollback()
+    return list(dict.fromkeys(keys))
+
+
 def _host(url: str | None) -> str:
     try:
         return (urlparse(url or "").hostname or "").lower()

@@ -148,6 +148,32 @@ def main() -> int:
               _isubj(db, "MASH", "trial_update", "A phase 2 NASH steatohepatitis study"))
         check("is_subject false for an off-topic trial title in the feed",
               not _isubj(db, "MASH", "trial_update", "A myeloma study with no liver terms"))
+
+        # ── D4: tag_indications resolves keyword hits + ontology(free-text labels) -> enabled keys ──
+        print("D4 — tag_indications (content + LLM free-text -> enabled keys):")
+        from app.materiality import tag_indications as _tag
+        check("a keyword hit in the title tags the indication",
+              "MASH" in _tag(db, "NASH steatohepatitis readout", ""))
+        check("an LLM free-text label resolves via the ontology to a key",
+              "AUD" in _tag(db, "an interventional study", "", llm_labels=["alcohol use disorder"]))
+        check("off-topic content + off-topic label resolves to []",
+              _tag(db, "tech earnings beat", "", llm_labels=["semiconductors"]) == [])
+        # D2/D4: disable propagates through the tagging brain — a disabled
+        # indication stops resolving (tag_indications ∩ get_enabled_keys). Self-
+        # cleaning: AUD is always re-enabled, even if the assertion throws.
+        try:
+            db.execute(text("UPDATE therapy_areas SET enabled=false WHERE key=:k"), {"k": "AUD"})
+            db.commit()
+            ind.bump_registry_version()
+            ind.clear_cache()
+            check("disabling an indication drops it from tag_indications",
+                  "AUD" not in _tag(db, "an alcoholism study", "",
+                                    llm_labels=["alcohol use disorder"]))
+        finally:
+            db.execute(text("UPDATE therapy_areas SET enabled=true WHERE key=:k"), {"k": "AUD"})
+            db.commit()
+            ind.bump_registry_version()
+            ind.clear_cache()
     finally:
         db.close()
 

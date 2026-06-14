@@ -224,31 +224,21 @@ def enrich_article(self, article_id: str) -> dict:
             # is only a weak, flagged fallback prior — so an off-topic CT.gov
             # trial surfaced by the MASH feed no longer gets stamped MASH.
             from app.materiality import (
-                content_indications as derive_content_indications,
                 derive_content_type,
                 derive_source_tier,
                 is_administrative,
                 is_subject,
                 score as materiality_score,
+                tag_indications,
             )
 
-            content_inds = derive_content_indications(
-                db, article.title, article.cleaned_text
+            # P1-D4: one tagging brain — a registry keyword scan widened by ontology
+            # resolution of both the keyword hits AND the LLM's free-text disease
+            # labels (P1-D2), intersected with the enabled keys. Off-topic -> [].
+            content_inds = tag_indications(
+                db, article.title, article.cleaned_text,
+                llm_labels=enrichment.get("indications"),
             )
-            # Slice 2.3 (P070): widen the content guess through the ontology so a
-            # synonym in the body ('NASH'/'NAFLD') resolves to its canonical key
-            # (MASH/MASLD) and survives the vocabulary filter. Registry-optional:
-            # an empty/absent ontology is a no-op; a failed lookup rolls back and
-            # leaves content_inds untouched (behaviour unchanged).
-            try:
-                from app import ontology
-
-                onto_keys = ontology.indication_keys_for(db, content_inds)
-                if onto_keys:
-                    content_inds = list(dict.fromkeys([*content_inds, *onto_keys]))
-            except Exception as exc:  # noqa: BLE001 - ontology optional
-                logger.warning("ontology indication bridge unavailable (%s)", exc)
-                db.rollback()
             vocab = _indication_vocabulary(db)
             valid_content_inds = [i for i in content_inds if i in vocab]
             if valid_content_inds:
@@ -258,11 +248,11 @@ def enrich_article(self, article_id: str) -> dict:
                     enrichment.get("confidence_score") or 0.7
                 )
             else:
-                # No validated content signal — fall back to the feed key as a
-                # weak prior, flagged via indication_source + low confidence.
-                indications = [feed_key] if feed_key else (
-                    enrichment.get("indications") or []
-                )
+                # No validated content signal — fall back to the feed key as a weak
+                # prior, flagged via indication_source + low confidence. (The LLM's
+                # raw free-text labels were already resolved by tag_indications above;
+                # they are NOT written here as keys — P1-D2.)
+                indications = [feed_key] if feed_key else []
                 indication_source = "feed_prior"
                 indication_confidence = 0.3
 
