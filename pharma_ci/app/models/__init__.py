@@ -50,6 +50,7 @@ from app.models.feed_config import (
     KeywordRule,
 )
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.trial_indication import TrialIndication
 from app.models.registry_refs import TrialRegistryRef
 from app.models.resolution import (
     CanonicalEntity,
@@ -154,6 +155,8 @@ __all__ = [
     "LandscapeTrial",
     "Catalyst",
     "Signal",
+    # trial→indication membership (P2-A7, authoritative trial plane)
+    "TrialIndication",
     # multi-registry coverage (D11 P075-S001)
     "TrialRegistryRef",
     # entity resolution + symbology (D10 P068/P069)

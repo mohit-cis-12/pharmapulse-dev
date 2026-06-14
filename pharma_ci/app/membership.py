@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.article_feed import ArticleFeed
+from app.models.trial_indication import TrialIndication
 
 
 def feed_keys_for(db: Session, article_id) -> list[str]:
@@ -43,3 +44,25 @@ def member_count(db: Session, feed_key: str) -> int:
         select(func.count(func.distinct(ArticleFeed.article_id)))
         .where(ArticleFeed.feed_key == feed_key)
     ).scalar_one())
+
+
+# ── trial membership (P2-A7) — the multi-indication plane for landscape trials ──
+def indications_for_trial(db: Session, nct_id: str) -> list[str]:
+    """The distinct indications a trial covers (the authoritative trial-membership plane),
+    sorted. Supersedes the single ``LandscapeTrial.indication`` scalar. Empty when the
+    trial has no membership row yet."""
+    rows = db.execute(
+        select(TrialIndication.indication)
+        .where(TrialIndication.nct_id == nct_id)
+        .distinct()
+    ).scalars().all()
+    return sorted(k for k in rows if k)
+
+
+def trial_ncts_in_indication(db: Session, indication: str) -> list[str]:
+    """Distinct trial NCT ids that are members of ``indication`` (authoritative plane)."""
+    return list(db.execute(
+        select(TrialIndication.nct_id)
+        .where(TrialIndication.indication == indication)
+        .distinct()
+    ).scalars().all())

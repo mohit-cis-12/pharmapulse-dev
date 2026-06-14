@@ -16,9 +16,11 @@ from sqlalchemy import text
 from app import membership
 from app.database import SessionLocal
 from app.models.article_feed import ArticleFeed
+from app.models.trial_indication import TrialIndication
 
 FAILURES: list[str] = []
 _K1, _K2 = "ZZMEMTEST", "ZZMEMTEST2"
+_N1, _N2 = "ZZNCTMEM1", "ZZNCTMEM2"
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -68,10 +70,28 @@ def main() -> int:
 
             check("an unknown feed has no members (empty, not an error)",
                   membership.member_count(db, "ZZNOPE") == 0 and membership.feed_keys_for(db, "00000000-0000-0000-0000-000000000000") == [])
+
+            # ── trial membership (P2-A7) — trial_indications has no FKs (logical refs) ──
+            db.add_all([
+                TrialIndication(nct_id=_N1, indication="ZZTI_A", source="test"),
+                TrialIndication(nct_id=_N1, indication="ZZTI_B", source="test"),
+                TrialIndication(nct_id=_N2, indication="ZZTI_A", source="test"),
+            ])
+            db.commit()
+            check("indications_for_trial returns a trial's distinct indications, sorted",
+                  membership.indications_for_trial(db, _N1) == ["ZZTI_A", "ZZTI_B"],
+                  str(membership.indications_for_trial(db, _N1)))
+            check("indications_for_trial for a single-indication trial",
+                  membership.indications_for_trial(db, _N2) == ["ZZTI_A"])
+            tn = set(membership.trial_ncts_in_indication(db, "ZZTI_A"))
+            check("trial_ncts_in_indication returns the member trials", tn == {_N1, _N2}, str(tn))
+            check("a trial with no membership returns []",
+                  membership.indications_for_trial(db, "ZZNCTNOPE") == [])
         finally:
             db.rollback()   # clear any pending-rollback state so cleanup always runs
             db.execute(text("DELETE FROM article_feeds WHERE feed_key IN (:k1, :k2)"), {"k1": _K1, "k2": _K2})
             db.execute(text("DELETE FROM therapy_areas WHERE key IN (:k1, :k2)"), {"k1": _K1, "k2": _K2})
+            db.execute(text("DELETE FROM trial_indications WHERE nct_id IN (:n1, :n2)"), {"n1": _N1, "n2": _N2})
             db.commit()
     finally:
         db.close()
@@ -80,7 +100,8 @@ def main() -> int:
     if FAILURES:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
         return 1
-    print("RESULT: PASS — article_feeds ORM model + membership read-path (P2-A1) acceptance holds")
+    print("RESULT: PASS — article_feeds (P2-A1) + trial_indications (P2-A7) ORM models + "
+          "membership read-path acceptance holds")
     return 0
 
 
