@@ -16,12 +16,14 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, get_visible_indications
 from app.models.alert import Alert, AlertStatus
 from app.models.article import Article
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
 from app.models.source import Source
 from app.models.user import User
+from app.scope_gateway import scope_clause
 from app.sponsor_class import ACADEMIC, is_industry_sponsor, is_noncommercial
 
 router = APIRouter(prefix="/me", tags=["brief"])
@@ -45,13 +47,22 @@ def _brief_since(user, now: datetime) -> datetime:
     return min(user.previous_login_at, now - timedelta(hours=_LOOKBACK_FLOOR_HOURS))
 
 
-def _first_indication(an) -> str | None:
+def _first_indication(an, visible) -> str | None:
     """The article's primary indication — content-derived when classified, else
-    the feed-stamped value (NULL → fall back, [] → off-topic → None)."""
+    the feed-stamped value (NULL → fall back, [] → off-topic → None). Value-scoped:
+    for a tenant, the first ENTITLED indication (a co-occurring unentitled one that
+    rode in on an overlapping article is not surfaced). No-op for ALL."""
     if an is None:
         return None
     eff = an.content_indications if an.content_indications is not None else an.indications
-    return eff[0] if eff else None
+    if not eff:
+        return None
+    if visible is ALL:
+        return eff[0]
+    for i in eff:
+        if i in visible:
+            return i
+    return None
 
 
 def _signal_cluster_key(s: Signal) -> str:
@@ -75,6 +86,9 @@ def _signal_industry(db: Session, s: Signal, cache: dict[str, bool]) -> bool:
     if (s.entity_type or "") in ("molecule", "product") and name:
         key = name.lower()
         if key not in cache:
+            # scope: internal — a market-wide sponsor-class lookup (industry vs
+            # academic) over an asset's trials; derives a bool, exposes no trial
+            # rows, so intentionally not tenant-scoped (cf. position_watch._rival_pos).
             sponsors = list(db.execute(
                 select(LandscapeTrial.sponsor_raw)
                 .where(LandscapeTrial.asset_norm == key)
@@ -169,20 +183,28 @@ class MorningBrief(BaseModel):
 def morning_brief(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> MorningBrief:
     now = datetime.now(timezone.utc)
     since = _brief_since(user, now)
     is_first = user.previous_login_at is None
+    # Tenant scope (mechanism #1): the article-derived sections (high-priority coverage)
+    # are filtered to the caller's entitlement. Signals/catalysts are not gateway-scoped
+    # models. No-op for ALL.
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
 
     # New high-priority coverage since last login.
-    art_rows = db.execute(
+    art_stmt = (
         select(Article, ArticleAIAnalysis, Source.name)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .join(Source, Source.id == Article.source_id, isouter=True)
         .where(Article.created_at >= since)
         .where(ArticleAIAnalysis.priority == Priority.high)
-        .order_by(Article.created_at.desc())
-        .limit(10)
+    )
+    if art_clause is not None:
+        art_stmt = art_stmt.where(art_clause)
+    art_rows = db.execute(
+        art_stmt.order_by(Article.created_at.desc()).limit(10)
     ).all()
     new_articles = [
         BriefArticle(
@@ -191,16 +213,19 @@ def morning_brief(
             url=a.canonical_url or a.url,
             source_name=src or a.publisher,
             event_type=an.event_type if an else None,
-            indication=_first_indication(an),
+            indication=_first_indication(an, visible),
             created_at=a.created_at,
         )
         for a, an, src in art_rows
     ]
-    high_total = db.execute(
+    high_total_stmt = (
         select(func.count(Article.id))
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(Article.created_at >= since, ArticleAIAnalysis.priority == Priority.high)
-    ).scalar_one()
+    )
+    if art_clause is not None:
+        high_total_stmt = high_total_stmt.where(art_clause)
+    high_total = db.execute(high_total_stmt).scalar_one()
 
     # Fresh signals since last login — industry-material first (D1). Near-identical
     # rows (same change-type about the same asset) collapse into one cluster; the
@@ -300,8 +325,12 @@ class BriefNarrative(BaseModel):
 def brief_narrative(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> BriefNarrative:
-    """Autonomous "what changed & why" narrative for the morning brief (F82)."""
+    """Autonomous "what changed & why" narrative for the morning brief (F82).
+
+    The article items feeding the narrative are tenant-scoped (mechanism #1); signals/
+    catalysts are not gateway-scoped models. No-op for ALL."""
     from app.llm import run_template
 
     now = datetime.now(timezone.utc)
@@ -316,11 +345,16 @@ def brief_narrative(
         select(Catalyst).where(Catalyst.event_date >= now.date(), Catalyst.event_date <= horizon)
         .order_by(Catalyst.event_date.asc()).limit(8)
     ).scalars())
-    arts = db.execute(
+    art_stmt = (
         select(Article, ArticleAIAnalysis)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(Article.created_at >= since, ArticleAIAnalysis.priority == Priority.high)
-        .order_by(Article.created_at.desc()).limit(8)
+    )
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        art_stmt = art_stmt.where(art_clause)
+    arts = db.execute(
+        art_stmt.order_by(Article.created_at.desc()).limit(8)
     ).all()
 
     items: list[str] = []

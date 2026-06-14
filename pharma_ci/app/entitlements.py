@@ -105,3 +105,16 @@ def require_article_visible(db, article_id, visible) -> None:
     ).first()
     if ok is None:
         raise HTTPException(status_code=404, detail="Article not found")
+
+
+def require_indication_visible(visible, key) -> None:
+    """404 a caller requesting an indication outside its entitlement (mechanism #1).
+
+    For endpoints keyed by a single indication (a feed, a trial-report export, an
+    indication landscape view): the indication is visible iff ``key`` is in
+    ``visible``. No-op for platform-internal/admin (``visible is ALL``). 404 (never
+    403) so it is not an indication-existence oracle."""
+    if visible is ALL:
+        return
+    if key not in visible:
+        raise HTTPException(status_code=404, detail="Unknown indication")

@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.entitlements import ALL, get_visible_indications, require_indication_visible
 from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
@@ -287,10 +288,18 @@ def _feed_rows(
 
 
 @router.get("/home", response_model=FeedHome)
-def feed_home(db: Session = Depends(get_db)) -> FeedHome:
-    """Home screen — one card per indication feed with its latest items."""
+def feed_home(
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> FeedHome:
+    """Home screen — one card per indication feed with its latest items.
+
+    Tenant-scoped (mechanism #1): only the feeds (indications) the caller is entitled
+    to are shown. No-op for platform-internal/admin (``visible is ALL``)."""
     feeds: list[FeedSummary] = []
     for indication, (label, description) in INDICATION_FEEDS.items():
+        if visible is not ALL and indication not in visible:
+            continue
         _view, criteria = resolve_view(db, indication, None)
         total, items = _feed_rows(db, indication, criteria=criteria, limit=4)
         alert_count = sum(1 for it in items if it.is_alert)
@@ -318,6 +327,7 @@ def feed_home(db: Session = Depends(get_db)) -> FeedHome:
 def feed_detail(
     indication: str,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
     search: str | None = Query(default=None),
     priority: Priority | None = Query(default=None),
     event_type: str | None = Query(default=None),
@@ -325,10 +335,14 @@ def feed_detail(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> FeedNewsList:
-    """Full paginated news list for one indication feed, through the active view."""
+    """Full paginated news list for one indication feed, through the active view.
+
+    Tenant-scoped (mechanism #1): a tenant may only open a feed (indication) it is
+    entitled to — an unentitled key 404s identically to an unknown feed."""
     key = indication.upper()
     if key not in INDICATION_FEEDS:
         raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
+    require_indication_visible(visible, key)
     label, description = INDICATION_FEEDS[key]
     _view, criteria = resolve_view(db, key, view)
     total, items = _feed_rows(
