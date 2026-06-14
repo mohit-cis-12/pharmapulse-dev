@@ -32,11 +32,10 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 def main() -> int:
     db = SessionLocal()
     try:
-        arts = db.execute(text("SELECT id FROM articles ORDER BY created_at LIMIT 2")).scalars().all()
-        if len(arts) < 2:
-            print("RESULT: SKIP — need >=2 articles in the corpus to exercise membership")
-            return 0
-        a0, a1 = str(arts[0]), str(arts[1])
+        import uuid as _uuid
+        # Throwaway article ids — article_feeds.article_id has no FK, so this isolates the
+        # read from the corpus's real (backfilled) memberships and is fully self-cleaning.
+        a0, a1 = str(_uuid.uuid4()), str(_uuid.uuid4())
         try:
             # article_feeds.feed_key FKs therapy_areas.key — create two throwaway draft TAs
             # so membership never touches a real indication's feed.
@@ -87,6 +86,22 @@ def main() -> int:
             check("trial_ncts_in_indication returns the member trials", tn == {_N1, _N2}, str(tn))
             check("a trial with no membership returns []",
                   membership.indications_for_trial(db, "ZZNCTNOPE") == [])
+
+            # ── PROMOTE (P2-2.4) — single-row content-derived membership write ──
+            import uuid as _uuid
+            paid = str(_uuid.uuid4())   # article_feeds.article_id has no FK → throwaway ok
+            n = membership.promote_article_feeds(db, paid, [_K1, _K2, "ZZNOTAREGKEY"])
+            db.commit()
+            check("promote writes FK-valid content_scan rows (drops the non-registry key)",
+                  n == 2 and set(membership.feed_keys_for(db, paid)) == {_K1, _K2}, f"n={n}")
+            membership.promote_article_feeds(db, paid, [_K1])
+            db.commit()
+            check("re-promote replaces the content_scan membership (sync)",
+                  membership.feed_keys_for(db, paid) == [_K1])
+            membership.promote_article_feeds(db, paid, [])
+            db.commit()
+            check("empty promote clears the content_scan membership",
+                  membership.feed_keys_for(db, paid) == [])
         finally:
             db.rollback()   # clear any pending-rollback state so cleanup always runs
             db.execute(text("DELETE FROM article_feeds WHERE feed_key IN (:k1, :k2)"), {"k1": _K1, "k2": _K2})

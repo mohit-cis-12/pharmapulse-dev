@@ -10,11 +10,42 @@ reads happens here, not scattered across endpoints (the same single-accessor dis
 """
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models.article_feed import ArticleFeed
 from app.models.trial_indication import TrialIndication
+
+_PROMOTE_BASIS = "content_scan"   # routing_basis for content-derived (PROMOTE) memberships
+
+
+def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
+    """PROMOTE one article's content-derived membership into the authoritative
+    ``article_feeds`` plane (P2-2.4). This is the SINGLE-ROW ingest carve-out (mechanism #2
+    / r4-fleet-coordinator.md:134) — NOT a fleet rewrite, so no plane lock: the ingest path
+    calls it per article. Replaces this article's ``content_scan`` rows with the current
+    FK-valid ``feed_keys`` (so re-enrich updates membership), preserving any other-basis rows
+    (keyword_rule/manual). FK-safe (only keys present in ``therapy_areas`` are inserted) +
+    idempotent (ON CONFLICT). Returns rows inserted. Caller should isolate in a SAVEPOINT —
+    article_feeds is not authoritative yet, so a hiccup must never fail ingestion."""
+    db.execute(
+        text("DELETE FROM article_feeds WHERE article_id = :aid AND routing_basis = :b"),
+        {"aid": str(article_id), "b": _PROMOTE_BASIS},
+    )
+    keys = [k for k in (feed_keys or []) if k]
+    if not keys:
+        return 0
+    res = db.execute(
+        text(
+            "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis) "
+            "SELECT gen_random_uuid(), :aid, k, 'enrich_promote', :b "
+            "FROM unnest(CAST(:keys AS text[])) AS k "
+            "JOIN therapy_areas ta ON ta.key = k "
+            "ON CONFLICT (article_id, feed_key) DO NOTHING"
+        ),
+        {"aid": str(article_id), "b": _PROMOTE_BASIS, "keys": keys},
+    )
+    return res.rowcount or 0
 
 
 def feed_keys_for(db: Session, article_id) -> list[str]:

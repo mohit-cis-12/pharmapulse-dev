@@ -348,6 +348,18 @@ def enrich_article(self, article_id: str) -> dict:
                 subject_match=analysis.subject_match,
             )
             db.add(analysis)
+            # PROMOTE (P2-2.4): dual-write the content-derived membership to the
+            # authoritative article_feeds plane, alongside the content_indications array
+            # above (which stays the read authority until the post-PROMOTE cutover). This
+            # is the single-row ingest carve-out (mechanism #2 / r4-fleet-coordinator.md:134)
+            # — not a fleet rewrite, no plane lock. Isolated in a SAVEPOINT + best-effort:
+            # article_feeds is not authoritative yet, so a hiccup must never fail enrichment.
+            try:
+                from app.membership import promote_article_feeds
+                with db.begin_nested():
+                    promote_article_feeds(db, article.id, content_inds)
+            except Exception as promo_exc:  # noqa: BLE001
+                logger.warning("article_feeds PROMOTE failed for %s: %s", article.id, promo_exc)
             # Persist the LLM-extracted entities as queryable, alias-normalized
             # article_entities rows (Plan.txt §6).
             persist_article_entities(
