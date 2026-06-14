@@ -24,6 +24,7 @@ from app.api.catalysts import _query as _catalyst_query
 from app.api.landscape import _build_assets, build_matrix
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, get_visible_indications, require_indication_visible
 from app.export.content import Document, heading, prose, table
 from app.export.pptx import render_pptx
 from app.export.xlsx import render_xlsx
@@ -80,15 +81,19 @@ def export_screen_xlsx(
     req: ExportScreenRequest,
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> StreamingResponse:
-    """Run a screen and stream the result as a provenance-stamped .xlsx."""
+    """Run a screen and stream the result as a provenance-stamped .xlsx.
+
+    Tenant-scoped (mechanism #1): the screen runs through run_screen with the caller's
+    entitlement, so a 'trial' export carries only entitled-indication rows. No-op for ALL."""
     # ScreenRequest validates limit ≤ 200 (the grid's page cap); the export cap
     # is deliberately deeper, so it's applied after validation via model_copy.
     screen_req = ScreenRequest(
         entity_type=req.entity_type, filter=req.filter, sort=req.sort
     ).model_copy(update={"limit": _EXPORT_ROW_LIMIT})
     try:
-        result = run_screen(db, screen_req)
+        result = run_screen(db, screen_req, visible)
     except ScreenValidationError as exc:
         raise HTTPException(status_code=422, detail=exc.detail)
 
@@ -127,6 +132,7 @@ def export_trial_report_pptx(
     indication: str | None = Query(default=None, description="Indication key; defaults to the registry default"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> StreamingResponse:
     """One indication's competitive trial report as a 16:9 deck.
 
@@ -134,6 +140,10 @@ def export_trial_report_pptx(
     parallel re-implementation): the Phase × MoA matrix (``/landscape/matrix``),
     the next 90 days of scheduled catalysts (``/catalysts`` list logic) and the
     top assets by CI score (``/landscape/assets`` aggregation).
+
+    Tenant-scoped (mechanism #1): a tenant may only export a deck for an indication it
+    is entitled to (require_indication_visible), and the asset/landscape data is built
+    through the entitlement (_build_assets visible). No-op for ALL.
     """
     # P1-C8: default to the registry's default indication (not a hardcoded 'MASH'),
     # and validate the supplied key against the registry (clean 404, not an empty deck).
@@ -144,7 +154,8 @@ def export_trial_report_pptx(
             raise HTTPException(status_code=422, detail="No indication specified and the registry has no default.")
     if not indications.is_valid_feed(db, ind):
         raise HTTPException(status_code=404, detail=f"Unknown indication: {indication}")
-    assets = [a for a in _build_assets(db, ind) if a["competitive"]]
+    require_indication_visible(visible, ind)   # a non-entitled indication 404s (no cross-indication deck)
+    assets = [a for a in _build_assets(db, ind, visible=visible) if a["competitive"]]
 
     # 1. Phase × MoA landscape — the same grid /landscape/matrix serves.
     phases, matrix_rows = build_matrix(assets)

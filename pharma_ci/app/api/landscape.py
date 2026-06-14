@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from app.clinicaltrials_landscape import sync_all
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.models.article import ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis
 from app.models.intelligence import LandscapeTrial, TrialInvestigator, TrialStatusHistory
@@ -53,6 +54,8 @@ def _corpus_counts(db: Session, keys: set[str] | None = None) -> dict[str, int]:
     inflating an asset's MASH buzz. ``keys is None`` keeps the original global,
     cross-indication count (the ALL scope).
     """
+    if keys is not None and not keys:
+        return {}   # explicitly-empty scope → no corpus (never fall through to global)
     cnt = func.count(func.distinct(ArticleEntity.article_id))
     stmt = (
         select(ArticleEntity.normalized_value, cnt)
@@ -86,7 +89,8 @@ def _match_corpus(asset: str, corpus: dict[str, int]) -> int:
 
 
 def _build_assets(
-    db: Session, indication: str | None, *, indication_keys: set[str] | None = None
+    db: Session, indication: str | None, *, indication_keys: set[str] | None = None,
+    visible=ALL,
 ) -> list[dict]:
     """Aggregate landscape_trials into ranked, CI-scored asset rows.
 
@@ -95,17 +99,29 @@ def _build_assets(
     for trial selection). When ``None`` the original single-indication path runs.
     Corpus mentions are scoped to the same indication(s) via the content-resolved
     gate (``_corpus_counts``); the unscoped (ALL) path stays global.
+
+    Tenant scope (mechanism #1): ``visible`` (set | ALL) further restricts trials AND
+    the corpus-mention scope to the caller's entitled indications, so every endpoint
+    routed through this helper (assets, matrix, cell, whitespace, compare) inherits
+    scoping. No-op for ALL. Because trials are row-filtered to entitled indications,
+    each asset's ``indications`` field is already entitled-only.
     """
     conds = [LandscapeTrial.asset_norm.isnot(None)]
     if indication_keys is not None:
         conds.append(LandscapeTrial.indication.in_(sorted(indication_keys)))
     elif indication:
         conds.append(LandscapeTrial.indication == indication.upper())
-    trials = db.execute(select(LandscapeTrial).where(*conds)).scalars().all()
+    trials = db.execute(
+        scope_trials(select(LandscapeTrial).where(*conds), visible)
+    ).scalars().all()
     corpus_keys = (
         indication_keys if indication_keys is not None
         else ({indication.upper()} if indication else None)
     )
+    if visible is not ALL:
+        # Intersect the corpus scope with the entitlement (empty → no corpus, handled
+        # by _corpus_counts; never falls through to the global count).
+        corpus_keys = (set(corpus_keys) & set(visible)) if corpus_keys else set(visible)
     corpus = _corpus_counts(db, corpus_keys)
     today = date.today()
 
@@ -185,18 +201,21 @@ def landscape_assets(
     focus: str = Query(default="competitive", pattern="^(competitive|all)$"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Assets in the pipeline, grouped by drug, ranked by CI relevance.
 
     ``focus=competitive`` (default) hides investigator-initiated / repurposing
     noise (no known MoA, academic sponsor, no news coverage). ``focus=all``
-    returns every interventional asset.
+    returns every interventional asset. Tenant-scoped via _build_assets (no-op for ALL).
     """
-    all_assets = _build_assets(db, indication)
+    all_assets = _build_assets(db, indication, visible=visible)
     shown = [a for a in all_assets if a["competitive"]] if focus == "competitive" else all_assets
     # Data-freshness: a landscape you can't date, you can't trust. Surface the most
     # recent CT.gov sync for this scope (falling back to row update time).
     fconds = [LandscapeTrial.indication == indication.upper()] if indication else []
+    if visible is not ALL:
+        fconds.append(LandscapeTrial.indication.in_(list(visible)))
     last_synced = db.execute(
         select(func.max(LandscapeTrial.last_synced_at)).where(*fconds)
     ).scalar() or db.execute(
@@ -279,15 +298,17 @@ def landscape_matrix(
     focus: str = Query(default="competitive", pattern="^(competitive|all)$"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Phase × Mechanism grid — distinct asset counts per cell.
 
     Built from the same CI-scored asset aggregation as /assets so the matrix
     shows the real competitive pipeline, not academic repurposing noise. With
     ``rollup`` the grid spans every descendant indication of the ontology term.
+    Tenant-scoped via _build_assets (a rollup is intersected with the entitlement).
     """
     label, keys = _resolve_scope(db, indication, rollup)
-    assets = _build_assets(db, indication, indication_keys=keys)
+    assets = _build_assets(db, indication, indication_keys=keys, visible=visible)
     if focus == "competitive":
         assets = [a for a in assets if a["competitive"]]
     phases, rows = build_matrix(assets)
@@ -315,15 +336,17 @@ def landscape_matrix_cell(
     focus: str = Query(default="competitive", pattern="^(competitive|all)$"),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Matrix drill-down — the assets that make up one Phase × MoA cell.
 
     Cell membership mirrors /landscape/matrix exactly: same ``_build_assets``
     aggregation, same ``focus`` filter, same ``(moa_class, max_phase_rank)``
     grouping. Where the matrix shows a count, this returns each asset's detail.
+    Tenant-scoped via _build_assets.
     """
     label, keys = _resolve_scope(db, indication, rollup)
-    assets = _build_assets(db, indication, indication_keys=keys)
+    assets = _build_assets(db, indication, indication_keys=keys, visible=visible)
     if focus == "competitive":
         assets = [a for a in assets if a["competitive"]]
     members = [
@@ -358,16 +381,18 @@ def whitespace(
     indication: str | None = Query(default=None),
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Pipeline-gap / whitespace vs My Assets (Plan.txt F86).
 
     Groups the competitive landscape by mechanism and overlays the caller's
     "My Assets": which mechanisms they're already in (crowded for them) and which
-    are sparse and unoccupied by them (whitespace to consider).
+    are sparse and unoccupied by them (whitespace to consider). Tenant-scoped via
+    _build_assets.
     """
     from app.api.watchlist import get_user_assets
 
-    assets = [a for a in _build_assets(db, indication) if a.get("competitive")]
+    assets = [a for a in _build_assets(db, indication, visible=visible) if a.get("competitive")]
     my = [a.lower() for a in get_user_assets(db, user.id)]
 
     def _is_mine(name: str) -> bool:
@@ -411,11 +436,17 @@ def investigators(
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """KOL / investigator intelligence (Plan.txt F87) — PIs ranked by trial count."""
+    """KOL / investigator intelligence (Plan.txt F87) — PIs ranked by trial count.
+
+    Tenant-scoped (mechanism #1): restricted to the caller's entitled indications via
+    the trial-investigator indication column. No-op for ALL."""
     conds = []
     if indication and indication.upper() != "ALL":
         conds.append(TrialInvestigator.indication == indication.upper())
+    if visible is not ALL:
+        conds.append(TrialInvestigator.indication.in_(list(visible)))
     rows = db.execute(select(TrialInvestigator).where(*conds)).scalars().all()
 
     by_name: dict[str, dict] = {}
@@ -449,18 +480,22 @@ def trending_mechanisms(
     months: int = Query(default=24, ge=3, le=120),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Trending mechanisms / emerging-target detection (Plan.txt F91).
 
     Ranks MoA classes by recent trial activity (studies started in the window),
     and flags 'emerging' mechanisms — recent momentum on a still-small asset base.
+    Tenant-scoped to the caller's entitled indications (no-op for ALL).
     """
     from datetime import timedelta
 
     conds = [LandscapeTrial.moa_class.isnot(None), LandscapeTrial.moa_class != MOA_OTHER]
     if indication:
         conds.append(LandscapeTrial.indication == indication.upper())
-    trials = db.execute(select(LandscapeTrial).where(*conds)).scalars().all()
+    trials = db.execute(
+        scope_trials(select(LandscapeTrial).where(*conds), visible)
+    ).scalars().all()
     cutoff = date.today() - timedelta(days=months * 30)
 
     by_moa: dict[str, dict] = {}
@@ -503,10 +538,11 @@ def compare_assets(
     indication: str | None = Query(default=None),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """Cross-asset comparison table on demand (Plan.txt F89)."""
+    """Cross-asset comparison table on demand (Plan.txt F89). Tenant-scoped via _build_assets."""
     wanted = [a.strip() for a in (assets or "").split(",") if a.strip()][:6]
-    built = _build_assets(db, indication)
+    built = _build_assets(db, indication, visible=visible)
     keys = ("asset", "moa_class", "lead_sponsor", "max_phase", "max_phase_rank",
             "trial_count", "nearest_readout", "corpus_mentions", "indications", "is_recruiting")
     out: list[dict] = []
@@ -532,12 +568,19 @@ def trial_history(
     nct_id: str,
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """Status timeline for one trial (Plan.txt A10) — oldest→newest snapshots."""
+    """Status timeline for one trial (Plan.txt A10) — oldest→newest snapshots.
+
+    Tenant-scoped: snapshots are filtered to the caller's entitled indications, so a
+    trial outside the entitlement yields an empty history (no cross-indication leak)."""
+    conds = [TrialStatusHistory.nct_id == nct_id]
+    if visible is not ALL:
+        conds.append(TrialStatusHistory.indication.in_(list(visible)))
     rows = list(
         db.execute(
             select(TrialStatusHistory)
-            .where(TrialStatusHistory.nct_id == nct_id)
+            .where(*conds)
             .order_by(TrialStatusHistory.recorded_at.asc())
         ).scalars()
     )
@@ -559,10 +602,16 @@ def status_changes(
     limit: int = Query(default=50, ge=1, le=200),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> list[dict]:
-    """Trials whose status actually changed (≥2 distinct snapshots), newest first."""
+    """Trials whose status actually changed (≥2 distinct snapshots), newest first.
+
+    Tenant-scoped: only trials in the caller's entitled indications (no-op for ALL)."""
+    counts_stmt = select(TrialStatusHistory.nct_id, func.count().label("n"))
+    if visible is not ALL:
+        counts_stmt = counts_stmt.where(TrialStatusHistory.indication.in_(list(visible)))
     counts = (
-        select(TrialStatusHistory.nct_id, func.count().label("n"))
+        counts_stmt
         .group_by(TrialStatusHistory.nct_id)
         .having(func.count() >= 2)
         .subquery()
@@ -570,10 +619,13 @@ def status_changes(
     nct_ids = [r[0] for r in db.execute(select(counts.c.nct_id)).all()]
     out: list[dict] = []
     for nct in nct_ids:
+        hist_conds = [TrialStatusHistory.nct_id == nct]
+        if visible is not ALL:
+            hist_conds.append(TrialStatusHistory.indication.in_(list(visible)))
         hist = list(
             db.execute(
                 select(TrialStatusHistory)
-                .where(TrialStatusHistory.nct_id == nct)
+                .where(*hist_conds)
                 .order_by(TrialStatusHistory.recorded_at.desc())
                 .limit(2)
             ).scalars()

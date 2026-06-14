@@ -45,10 +45,7 @@ INTERNAL_MARK = ("# scope: internal", "# scope-coverage: internal")
 # DOCS/scaling-plan/wiring-plan-p1a.md). Remove a router from this set the moment it is
 # wired; the hygiene check below FAILS if you forget. When this set is empty, §A wiring
 # is complete.
-SCOPE_WIRING_PENDING = {
-    "export.py",
-    "landscape.py",
-}
+SCOPE_WIRING_PENDING: set = set()   # burn-down COMPLETE — every scoped router is wired or annotated-internal
 
 API_DIR = pathlib.Path(__file__).resolve().parents[1] / "app" / "api"
 

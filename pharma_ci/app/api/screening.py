@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models.therapy_area import TherapyArea
+from app.entitlements import ALL, get_visible_indications
 from app.models.user import User
 from app.pql import PqlError, help_payload, parse_pql
 from app.screening.compile import ScreenValidationError
@@ -24,12 +24,14 @@ from app.screening.run import run_screen
 router = APIRouter(tags=["screening"])
 
 
-def _indication_values(db: Session) -> list[str]:
+def _indication_values(db: Session, visible=ALL) -> list[str]:
     """Enabled therapy-area keys via the single cached registry accessor (P1-C7) —
     the screener's ``indication`` facet vocab follows the registry, so a newly-enabled
-    indication is filterable and a disabled one drops out, with no deploy."""
+    indication is filterable and a disabled one drops out, with no deploy. Tenant-scoped
+    (mechanism #1): a tenant's filter builder only offers its entitled keys (no-op for ALL)."""
     from app import indications
-    return indications.get_enabled_keys(db)
+    keys = indications.get_enabled_keys(db)
+    return keys if visible is ALL else [k for k in keys if k in visible]
 
 
 @router.post("/screen")
@@ -37,9 +39,10 @@ def screen(
     req: ScreenRequest,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     try:
-        return run_screen(db, req)
+        return run_screen(db, req, visible)
     except ScreenValidationError as exc:
         raise HTTPException(status_code=422, detail=exc.detail)
 
@@ -55,6 +58,7 @@ def run_pql(
     body: PqlBody,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Parse PQL → ScreenRequest, run it, return both (the compiled request is
     the teaching tool: callers see exactly what their query became)."""
@@ -63,7 +67,7 @@ def run_pql(
     except PqlError as exc:
         raise HTTPException(status_code=422, detail={"message": exc.message, "position": exc.position})
     try:
-        result = run_screen(db, req)
+        result = run_screen(db, req, visible)
     except ScreenValidationError as exc:
         raise HTTPException(status_code=422, detail=exc.detail)
     return {"request": req.model_dump(mode="json"), "result": result}
@@ -80,6 +84,7 @@ def screen_schema(
     entity_type: str,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     schema = SCHEMAS.get(entity_type)
     if schema is None:
@@ -87,9 +92,11 @@ def screen_schema(
     fields = []
     for spec in schema.values():
         values = spec.values
-        # The only dynamic enum vocab today is indication (therapy-area registry).
+        # The only dynamic enum vocab today is indication (therapy-area registry),
+        # scoped to the caller's entitlement so the filter builder can't offer keys
+        # the tenant can't see (mechanism #1; no-op for ALL).
         if spec.type == "enum" and values is None:
-            values = _indication_values(db)
+            values = _indication_values(db, visible)
         fields.append({
             "name": spec.name,
             "label": spec.label,
