@@ -69,7 +69,7 @@ def select_due_sync(db: Session, now: datetime | None = None) -> list[str]:
     now = now or datetime.now(timezone.utc)
     rows = db.execute(
         select(TherapyArea.key, TherapyArea.activity_tier, TherapyArea.last_synced_at)
-        .where(TherapyArea.enabled.is_(True))
+        .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
     ).all()
     return [key for key, tier, last in rows if is_sync_due(tier, last, now)]
 
@@ -123,7 +123,7 @@ def select_overdue_sync(db: Session, now: datetime | None = None) -> list[str]:
     now = now or datetime.now(timezone.utc)
     rows = db.execute(
         select(TherapyArea.key, TherapyArea.activity_tier, TherapyArea.last_synced_at)
-        .where(TherapyArea.enabled.is_(True))
+        .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
     ).all()
     return [key for key, tier, last in rows if is_sync_overdue(tier, last, now)]
 
@@ -167,7 +167,7 @@ def select_due_indications(db: Session, channel: str, now: datetime | None = Non
     rows = db.execute(
         select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
         .outerjoin(FeedFilterConfig, FeedFilterConfig.feed_key == TherapyArea.key)
-        .where(TherapyArea.enabled.is_(True))
+        .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
     ).all()
     return [key for key, tier, last in rows if is_due(tier, channel, last, now)]
 
@@ -203,7 +203,7 @@ def scheduling_health(db: Session, channel: str = "publisher", now: datetime | N
     rows = db.execute(
         select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
         .outerjoin(FeedFilterConfig, FeedFilterConfig.feed_key == TherapyArea.key)
-        .where(TherapyArea.enabled.is_(True))
+        .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
     ).all()
     out: dict[str, dict] = {}
     never: dict[str, int] = {}

@@ -27,7 +27,7 @@ SUITE = [
     "test_scheduler_observability", "test_freshness_sla", "test_sync_groupb_core", "test_sync_chord",
     "test_cost_guardrails", "test_catalyst_tier_weight", "test_signals_position_global",
     "test_alert_sweep_cadence", "test_alert_cap", "test_cross_indication_dedup", "test_brief_scope",
-    "test_digest_rollup", "test_monitor_cadence", "test_notifications_scope",
+    "test_digest_rollup", "test_monitor_cadence", "test_notifications_scope", "test_deprecate_excluded",
     # P5 — onboarding engine + generators + draft store + live-graph skills
     "test_onboarding_state_machine", "test_onboarding_activate", "test_competition_suggest",
     "test_config_drafts", "test_onboarding_generate", "test_live_background",
