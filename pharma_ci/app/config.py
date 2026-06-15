@@ -173,6 +173,13 @@ class Settings(BaseSettings):
     # Read at task RUNTIME.
     digest_rollup_by_indication: bool = False
 
+    # P4-C2 tier-aware monitor cadence. OFF by default = today's behavior (a monitor is due by its own
+    # hourly/6h/daily cadence). ON = a minimum re-run FLOOR is added by the monitor's indication tier
+    # (standard ≥6h, longtail ≥24h; hot none), derived from the indication predicate(s) in the
+    # monitor's filter (no indication → hot, no floor) — so longtail monitors don't all run on the
+    # hourly floor at scale. Read at task RUNTIME.
+    tier_monitor_cadence: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
