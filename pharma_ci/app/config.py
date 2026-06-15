@@ -123,6 +123,13 @@ class Settings(BaseSettings):
     # Read at request/task RUNTIME (settings is @lru_cache'd per process → restart to pick up).
     config_template_enabled: bool = False
 
+    # P3-C1 recipients-from-assignments. OFF by default = today's behavior EXACTLY (alert recipients
+    # come only from the email-keyed feed_recipients rows). ON = ADDITIVELY union in the
+    # user_indication_assignment rows (role='recipient', channel to|bcc) joined to users — so
+    # registered-user recipients are added WITHOUT ever dropping external (non-user) feed_recipients
+    # emails. With the assignment table empty this is a no-op (zero-diff). Read at RUNTIME.
+    recipients_from_assignments: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).

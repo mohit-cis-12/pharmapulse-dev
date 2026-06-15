@@ -33,6 +33,7 @@ from app.models.article import Article
 from app.models.enrichment import ArticleAIAnalysis
 from app.models.feed_config import FeedRecipient
 from app.models.user import User, UserRole
+from app.models.user_indication_assignment import UserIndicationAssignment
 from app.schemas.alert import (
     AlertRead,
     ReviewActionCreate,
@@ -47,20 +48,54 @@ router = APIRouter(prefix="/review", tags=["review"])
 _DEFAULT_REVIEWER_EMAIL = "reviewer@pharma-ci.local"
 
 
+def _alert_feed_key(db: Session, alert: Alert) -> str | None:
+    """The feed_key a per-article alert targets (None for a digest = all feeds)."""
+    article = db.execute(
+        select(Article).where(Article.id == alert.article_id)
+    ).scalar_one_or_none()
+    return article.feed_key if article else None
+
+
+def _assignment_recipients(db: Session, alert: Alert) -> tuple[list[str], list[str]]:
+    """P3-C1: ``(to, bcc)`` derived from user_indication_assignment (role='recipient', channel
+    to|bcc) joined to users — the scale-out, user-keyed recipient source. Digest = every indication;
+    per-article = the article's indication only. Returns ``([], [])`` when the table is empty."""
+    q = (
+        select(User.email, UserIndicationAssignment.channel)
+        .join(User, User.id == UserIndicationAssignment.user_id)
+        .where(
+            UserIndicationAssignment.role == "recipient",
+            UserIndicationAssignment.channel.in_(("to", "bcc")),
+        )
+    )
+    if alert.alert_type != AlertType.digest:
+        feed_key = _alert_feed_key(db, alert)
+        if not feed_key:
+            return [], []
+        q = q.where(UserIndicationAssignment.indication == feed_key)
+    rows = db.execute(q).all()
+    to = sorted({email for email, ch in rows if ch == "to"})
+    bcc = sorted({email for email, ch in rows if ch == "bcc"})
+    return to, bcc
+
+
 def _recipients_for_alert(db: Session, alert: Alert) -> tuple[list[str], list[str]]:
     """Resolve an alert's recipients into ``(to, bcc)`` email lists.
 
     A ``digest`` alert spans every feed, so it goes to all recipients;
     a per-article alert goes to the recipients of the article's feed only.
     ``hidden`` recipients are returned as BCC.
+
+    P3-C1: when RECIPIENTS_FROM_ASSIGNMENTS, the user_indication_assignment recipients are UNIONed
+    in ADDITIVELY — external (non-user) feed_recipients emails are never dropped; with the assignment
+    table empty this is a no-op (zero-diff).
     """
+    from app.config import settings
+
     if alert.alert_type == AlertType.digest:
         rows = db.execute(select(FeedRecipient)).scalars().all()
     else:
-        article = db.execute(
-            select(Article).where(Article.id == alert.article_id)
-        ).scalar_one_or_none()
-        feed_key = article.feed_key if article else None
+        feed_key = _alert_feed_key(db, alert)
         rows = (
             db.execute(
                 select(FeedRecipient).where(FeedRecipient.feed_key == feed_key)
@@ -68,9 +103,15 @@ def _recipients_for_alert(db: Session, alert: Alert) -> tuple[list[str], list[st
             if feed_key
             else []
         )
-    to = sorted({r.email for r in rows if not r.hidden})
-    bcc = sorted({r.email for r in rows if r.hidden})
-    return to, bcc
+    to = {r.email for r in rows if not r.hidden}
+    bcc = {r.email for r in rows if r.hidden}
+
+    if settings.recipients_from_assignments:
+        a_to, a_bcc = _assignment_recipients(db, alert)
+        to |= set(a_to)
+        bcc |= set(a_bcc)
+
+    return sorted(to), sorted(bcc)
 
 
 def _docx_attachment(db: Session, alert: Alert) -> list[tuple[str, bytes, str]]:

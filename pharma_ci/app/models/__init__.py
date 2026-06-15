@@ -50,6 +50,7 @@ from app.models.feed_config import (
     KeywordRule,
 )
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.user_indication_assignment import UserIndicationAssignment
 from app.models.trial_indication import TrialIndication
 from app.models.registry_refs import TrialRegistryRef
 from app.models.resolution import (
@@ -140,6 +141,7 @@ __all__ = [
     "AlertTopic",
     "FeedAlertCriterion",
     "FeedAlertFilter",
+    "UserIndicationAssignment",
     # feed redesign (views + muted shelf)
     "FeedView",
     "FeedMute",
