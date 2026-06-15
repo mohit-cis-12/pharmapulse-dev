@@ -6,7 +6,17 @@ Before the N1.05 DERIVE step makes ``article_feeds`` the sole source of
 trial scalar), we must prove the planes already AGREE with the current columns on the
 registry-valid membership. If this gate is green, the writer switch (2.5) changes nothing
 observable for current reads (it only drops any non-registry keys, an intentional cleanup).
-This test must stay green through 2.4 PROMOTE and gate 2.5 DERIVE.
+This test must stay green through 2.4 PROMOTE, gate 2.5 DERIVE, and the ingest CUTOVER.
+
+SEMANTIC DECISION (B) — RESOLVED 2026-06-14: ``content_indications[]`` DERIVEs to the FULL
+``article_feeds`` membership (EVERY ``routing_basis`` — content_scan + future keyword_rule /
+manual), NOT just the content_scan subset. This matches ``app/reconcile.py`` (which
+aggregates all feed_keys with no routing_basis filter) and ``r4-fleet-coordinator.md`` §2c
+("content_indications becomes set(feed_keys) & live_keys") / X3. The ARTICLE gate below
+therefore compares against the FULL plane. Today ``article_feeds`` holds only content_scan
+rows, so (B) full-membership == (A) content_scan-subset — the cutover is a VERIFIED no-op;
+the routing_basis breakdown + (A)≡(B) probe make the divergence point (the first
+keyword_rule/manual row) VISIBLE, at which point content_indications legitimately expands.
 
 Read-only. Run:
     docker compose -p pharmaci_staging run --rm --no-deps api python tests/test_zero_diff.py
@@ -68,6 +78,33 @@ FULL OUTER JOIN current_raw c ON d.article_id = c.article_id
 WHERE COALESCE(d.keys, '{}') IS DISTINCT FROM COALESCE(c.keys, '{}')
 """)
 
+# Decision (B) visibility — the article_feeds membership by routing_basis. Today this is
+# 100% content_scan (backfill + the ingest PROMOTE), so the FULL-membership DERIVE the gate
+# checks equals the content_scan subset. A non-content_scan row appearing here is the
+# divergence point where content_indications legitimately starts expanding (decision B).
+_BASIS_BREAKDOWN = text("""
+SELECT COALESCE(routing_basis, '(null)') AS basis, count(*) AS n
+FROM article_feeds GROUP BY routing_basis ORDER BY basis
+""")
+
+# (A)≡(B) probe (informational, NOT a hard gate): does deriving from the FULL membership
+# equal deriving from ONLY the content_scan subset? Holds today (no non-content_scan rows);
+# EXPECTED to grow once routing PROMOTEs keyword_rule/manual rows — that growth is the
+# decision-(B) behavior change, surfaced here rather than as a silent expansion.
+_AB_EQUIV = text("""
+WITH full_d AS (
+  SELECT article_id, array_agg(DISTINCT feed_key ORDER BY feed_key) AS keys
+  FROM article_feeds GROUP BY article_id
+),
+scan_d AS (
+  SELECT article_id, array_agg(DISTINCT feed_key ORDER BY feed_key) AS keys
+  FROM article_feeds WHERE routing_basis = 'content_scan' GROUP BY article_id
+)
+SELECT count(*) FROM full_d f
+FULL OUTER JOIN scan_d s ON f.article_id = s.article_id
+WHERE COALESCE(f.keys, '{}') IS DISTINCT FROM COALESCE(s.keys, '{}')
+""")
+
 # Trials: every landscape_trials.indication (the scalar) must be present in the derived
 # trial_indications multi-indication set for that nct (the seed is 1:1, so this holds).
 _TRIAL_GATE = text("""
@@ -88,13 +125,20 @@ def main() -> int:
         art_gate = db.execute(_ARTICLE_GATE).scalar_one()
         art_raw = db.execute(_ARTICLE_RAW).scalar_one()
         trial_gate = db.execute(_TRIAL_GATE).scalar_one()
+        basis_rows = db.execute(_BASIS_BREAKDOWN).all()
+        ab_diff = db.execute(_AB_EQUIV).scalar_one()
 
-        check("ARTICLE zero-diff: article_feeds == content_indications ∩ registry (gate)",
+        check("ARTICLE zero-diff: FULL article_feeds membership == content_indications ∩ registry (gate, decision B)",
               art_gate == 0, f"{art_gate} articles differ")
         check("TRIAL zero-diff: every landscape indication is in trial_indications (gate)",
               trial_gate == 0, f"{trial_gate} trials differ")
         # Not a gate, just visibility: any raw diff must be ONLY non-registry array entries.
         print(f"  [INFO] article raw-diff (incl. non-registry entries the plane drops): {art_raw}")
+        # Decision-(B) visibility: membership by basis + the (A)≡(B) equivalence today.
+        print("  [INFO] article_feeds routing_basis breakdown: " +
+              (", ".join(f"{b}={n}" for b, n in basis_rows) or "(empty)"))
+        print(f"  [INFO] (A) content_scan-subset vs (B) full-membership diff: {ab_diff} "
+              f"(0 = identical today; grows when keyword_rule/manual rows are PROMOTEd — the decision-B expansion)")
     finally:
         db.close()
 

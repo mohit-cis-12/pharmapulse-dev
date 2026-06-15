@@ -50,7 +50,15 @@ def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
 
 def feed_keys_for(db: Session, article_id) -> list[str]:
     """The distinct indication feed keys an article is a member of (authoritative plane),
-    sorted. Empty when the article has no membership row yet."""
+    sorted alphabetically by key. Empty when the article has no membership row yet.
+
+    The alphabetical sort is the CANONICAL ``content_indications[]`` order: it matches the
+    N1.05 bulk reconciler (``app/reconcile.py`` — ``array_agg(... ORDER BY feed_key)``), so
+    the single-row ingest DERIVE (workers/enrich_tasks.py) and the batch DERIVE agree on
+    BOTH set and order and never churn each other. Readers that surface a "primary"
+    element (e.g. ``brief._first_indication``'s ``eff[0]``) therefore see the first key
+    alphabetically — the stable canonical member, not a priority pick (priority ordering of
+    the "primary" would be a separate brief-side decision, deliberately out of scope here)."""
     rows = db.execute(
         select(ArticleFeed.feed_key)
         .where(ArticleFeed.article_id == article_id)

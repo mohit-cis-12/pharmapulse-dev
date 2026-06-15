@@ -337,9 +337,11 @@ def enrich_article(self, article_id: str) -> dict:
             analysis.subject_match = is_subject(
                 db, feed_key, ctype, article.title, indications
             )
-            # What the article is actually ABOUT (content-derived, unfiltered) —
-            # the raw guess behind the assignment above, kept for breakdowns and
-            # audit. Off-topic items resolve to [].
+            # DERIVE (P2 CUTOVER, decision B): content_indications[] is now a derived CACHE
+            # of the authoritative article_feeds membership plane, not a direct content-scan
+            # write (mechanism #2 / r4-fleet-coordinator.md §2c). Seed it with the raw content
+            # guess as a FAIL-SAFE; the PROMOTE+DERIVE below overwrites it from the plane. If
+            # that step fails, the array keeps this value (never empty). Off-topic -> [].
             analysis.content_indications = content_inds
             analysis.materiality = materiality_score(
                 event_type=analysis.event_type,
@@ -348,18 +350,22 @@ def enrich_article(self, article_id: str) -> dict:
                 subject_match=analysis.subject_match,
             )
             db.add(analysis)
-            # PROMOTE (P2-2.4): dual-write the content-derived membership to the
-            # authoritative article_feeds plane, alongside the content_indications array
-            # above (which stays the read authority until the post-PROMOTE cutover). This
-            # is the single-row ingest carve-out (mechanism #2 / r4-fleet-coordinator.md:134)
-            # — not a fleet rewrite, no plane lock. Isolated in a SAVEPOINT + best-effort:
-            # article_feeds is not authoritative yet, so a hiccup must never fail enrichment.
+            # PROMOTE (P2-2.4) then DERIVE (P2 cutover): write the content-derived membership
+            # into the authoritative article_feeds plane, then cache it back into the
+            # content_indications array — so article_feeds is the SOURCE and the array is the
+            # cache. The single-row ingest carve-out (mechanism #2 / r4-fleet-coordinator.md:134,
+            # §2c) — not a fleet rewrite, no plane lock. feed_keys_for derives the FULL plane
+            # membership (every routing_basis), the SAME rule as the N1.05 bulk reconciler
+            # (app/reconcile.py), so ingest and the batch DERIVE never disagree. PROMOTE is
+            # isolated in a SAVEPOINT; the whole step is best-effort so an article_feeds hiccup
+            # can never fail enrichment (the array keeps its fail-safe value above).
             try:
-                from app.membership import promote_article_feeds
+                from app.membership import feed_keys_for, promote_article_feeds
                 with db.begin_nested():
                     promote_article_feeds(db, article.id, content_inds)
+                analysis.content_indications = feed_keys_for(db, article.id)
             except Exception as promo_exc:  # noqa: BLE001
-                logger.warning("article_feeds PROMOTE failed for %s: %s", article.id, promo_exc)
+                logger.warning("article_feeds PROMOTE/DERIVE failed for %s: %s", article.id, promo_exc)
             # Persist the LLM-extracted entities as queryable, alias-normalized
             # article_entities rows (Plan.txt §6).
             persist_article_entities(
