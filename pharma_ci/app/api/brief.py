@@ -337,21 +337,28 @@ def brief_narrative(
 ) -> BriefNarrative:
     """Autonomous "what changed & why" narrative for the morning brief (F82).
 
-    The article items feeding the narrative are tenant-scoped (mechanism #1); signals/
-    catalysts are not gateway-scoped models. No-op for ALL."""
+    The article items feeding the narrative are tenant-scoped (mechanism #1). P4-C4: signals +
+    catalysts are now ALSO scoped to the reader's visible indications (by their ``indication`` column)
+    so a bounded user's brief is about THEIR indications, not the whole 3,000-indication corpus — a
+    no-op for ALL / platform-internal readers (today's single-team behavior). The .limit() caps keep
+    the LLM prompt the same size whether the reader owns 3 or 300 indications (cost flat, group D)."""
     from app.llm import run_template
 
     now = datetime.now(timezone.utc)
     since = _brief_since(user, now)
     horizon = now.date() + timedelta(days=_CATALYST_HORIZON_DAYS)
 
+    sig_stmt = select(Signal).where(Signal.detected_at >= since)
+    cat_stmt = select(Catalyst).where(Catalyst.event_date >= now.date(), Catalyst.event_date <= horizon)
+    if visible is not ALL:  # P4-C4: bounded reader → only their indications' signals/catalysts
+        scoped = list(visible)
+        sig_stmt = sig_stmt.where(Signal.indication.in_(scoped))
+        cat_stmt = cat_stmt.where(Catalyst.indication.in_(scoped))
     signals = list(db.execute(
-        select(Signal).where(Signal.detected_at >= since)
-        .order_by(Signal.score.desc(), Signal.detected_at.desc()).limit(10)
+        sig_stmt.order_by(Signal.score.desc(), Signal.detected_at.desc()).limit(10)
     ).scalars())
     catalysts = list(db.execute(
-        select(Catalyst).where(Catalyst.event_date >= now.date(), Catalyst.event_date <= horizon)
-        .order_by(Catalyst.event_date.asc()).limit(8)
+        cat_stmt.order_by(Catalyst.event_date.asc()).limit(8)
     ).scalars())
     art_stmt = (
         select(Article, ArticleAIAnalysis)
