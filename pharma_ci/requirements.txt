@@ -62,3 +62,6 @@ tenacity==8.3.0
 python-slugify==8.0.4
 langdetect==1.0.9
 xxhash==3.4.1
+# Streaming JSON parse for the full MONDO release ingest (P1-B3/B8) — keeps memory
+# flat over the ~105MB OBO-Graph-JSON instead of json.loads-ing it all into RAM.
+ijson==3.3.0

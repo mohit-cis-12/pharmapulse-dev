@@ -89,7 +89,8 @@ RUN pip install --default-timeout=180 --retries 5 \
     xxhash==3.4.1 \
     PyYAML==6.0.1 \
     lxml_html_clean \
-    PyMuPDF
+    PyMuPDF \
+    ijson==3.3.0
 
 # Auth — team login / RBAC layer (kept in this late layer so the heavy browser
 # layer above stays cached). bcrypt = password hashing, PyJWT = stateless

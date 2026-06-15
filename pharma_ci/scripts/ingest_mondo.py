@@ -30,9 +30,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import select  # noqa: E402
 
 from app.database import SessionLocal  # noqa: E402
-from app.models.ontology import OntologyTerm, OntologyXref  # noqa: E402
+from app.models.ontology import OntologyRelation, OntologyTerm, OntologyXref  # noqa: E402
 from app.ontology import _norm  # noqa: E402
-from scripts.seed_ontology import _Counts, _add_relation, _add_synonym, _add_xref  # noqa: E402
+from scripts.seed_ontology import _Counts, _add_synonym, _add_xref  # noqa: E402
+
+try:  # streaming parser — present in the image (requirements.txt); optional for the fixture path.
+    import ijson  # type: ignore
+except ImportError:  # pragma: no cover - fixture/dev without the dep
+    ijson = None
 
 _DIMENSION = "indication"
 _FIXTURE = Path(__file__).resolve().parent.parent / "data" / "mondo" / "mondo-fixture.json"
@@ -79,53 +84,106 @@ def _get_or_create_by_mondo(db, counts: _Counts, mondo_id: str, label: str | Non
     return term
 
 
-def ingest(path: Path, db) -> _Counts:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    graphs = data.get("graphs") or []
+def _add_relation_by_id(db, counts: _Counts, parent_id, child_id, relation: str = "is_a") -> None:
+    """is_a edge by term id (the streaming pass holds only ids, not ORM objects). Idempotent."""
+    if parent_id == child_id:
+        return
+    exists = db.execute(
+        select(OntologyRelation.id).where(
+            OntologyRelation.parent_id == parent_id,
+            OntologyRelation.child_id == child_id,
+            OntologyRelation.relation == relation,
+        )
+    ).first()
+    if exists is not None:
+        return
+    db.add(OntologyRelation(parent_id=parent_id, child_id=child_id, relation=relation))
+    counts.relations += 1
+
+
+def _process_node(db, counts: _Counts, node: dict, by_id: dict[str, object]) -> int:
+    """PASS-1 body for one OBO node: upsert the term + synonyms + xrefs; record its id in ``by_id``.
+    Returns 1 if it was newly obsoleted, else 0. Shared by the streaming and in-memory paths."""
+    mid = _mondo_id(node.get("id", ""))
+    if not mid or node.get("type") not in (None, "CLASS"):
+        return 0
+    meta = node.get("meta") or {}
+    term = _get_or_create_by_mondo(db, counts, mid, node.get("lbl"),
+                                   (meta.get("definition") or {}).get("val"))
+    by_id[mid] = term.id
+    obsoleted = 0
+    if meta.get("deprecated") and getattr(term, "status", None) != "obsolete":
+        term.status = "obsolete"
+        obsoleted = 1
+    for syn in meta.get("synonyms", []) or []:
+        val = (syn or {}).get("val")
+        if val:
+            _add_synonym(db, counts, term, val)
+    for x in meta.get("xrefs", []) or []:
+        val = (x or {}).get("val", "")
+        if ":" in val:
+            prefix, ext = val.split(":", 1)
+            vocab = _VOCAB_MAP.get(prefix.upper())
+            if vocab and ext:
+                _add_xref(db, counts, term, vocab, ext)
+    return obsoleted
+
+
+def _process_edge(db, counts: _Counts, edge: dict, by_id: dict[str, object]) -> None:
+    """PASS-2 body for one OBO edge: add the is_a relation (child=sub, parent=obj) by id."""
+    if edge.get("pred") not in _ISA_PREDS:
+        return
+    child_id = by_id.get(_mondo_id(edge.get("sub", "")) or "")
+    parent_id = by_id.get(_mondo_id(edge.get("obj", "")) or "")
+    if child_id is not None and parent_id is not None:
+        _add_relation_by_id(db, counts, parent_id, child_id)
+
+
+def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
+    """Two-pass MONDO ingest. ``stream`` (default: auto = use ijson when available) streams the
+    OBO-Graph-JSON node/edge arrays off disk so peak memory stays flat over the ~105MB full release
+    (PASS 1 commits+expunges in batches and keeps only id mappings; PASS 2 re-reads the file for
+    edges). The in-memory path (json.loads) is the fallback for the small fixture / no-ijson dev."""
     counts = _Counts()
-    by_id: dict[str, OntologyTerm] = {}
+    by_id: dict[str, object] = {}   # MONDO id -> term.id (ids only → flat memory across 30k terms)
     obsolete = 0
-    for graph in graphs:
-        # ── PASS 1: terms + synonyms + xrefs (so no edge dangles in pass 2) ──
-        for i, node in enumerate(graph.get("nodes", []) or []):
-            mid = _mondo_id(node.get("id", ""))
-            if not mid or node.get("type") not in (None, "CLASS"):
-                continue
-            meta = node.get("meta") or {}
-            label = node.get("lbl")
-            definition = (meta.get("definition") or {}).get("val")
-            term = _get_or_create_by_mondo(db, counts, mid, label, definition)
-            by_id[mid] = term
-            if meta.get("deprecated"):
-                if getattr(term, "status", None) != "obsolete":
-                    term.status = "obsolete"
-                    obsolete += 1
-            for syn in meta.get("synonyms", []) or []:
-                val = (syn or {}).get("val")
-                if val:
-                    _add_synonym(db, counts, term, val)
-            for x in meta.get("xrefs", []) or []:
-                val = (x or {}).get("val", "")
-                if ":" in val:
-                    prefix, ext = val.split(":", 1)
-                    vocab = _VOCAB_MAP.get(prefix.upper())
-                    if vocab and ext:
-                        _add_xref(db, counts, term, vocab, ext)
-            if i % 500 == 0:
-                db.flush()
-        db.flush()
-        # ── PASS 2: is_a edges (child=sub, parent=obj) ──
-        for edge in graph.get("edges", []) or []:
-            if edge.get("pred") not in _ISA_PREDS:
-                continue
-            child = by_id.get(_mondo_id(edge.get("sub", "")) or "")
-            parent = by_id.get(_mondo_id(edge.get("obj", "")) or "")
-            if child is not None and parent is not None and child.id != parent.id:
-                _add_relation(db, counts, parent, child)
-    db.commit()
+    use_stream = (ijson is not None) if stream is None else stream
+    if use_stream and ijson is not None:
+        # PASS 1: stream nodes; commit + expunge every batch so the session never holds the whole graph.
+        n = 0
+        with open(path, "rb") as f:
+            for node in ijson.items(f, "graphs.item.nodes.item"):
+                obsolete += _process_node(db, counts, node, by_id)
+                n += 1
+                if n % 2000 == 0:
+                    db.commit()
+                    db.expunge_all()   # ids in by_id survive; ORM objects released
+        db.commit()
+        db.expunge_all()
+        # PASS 2: re-read the file for edges (terms now all persisted; resolve parents by id).
+        with open(path, "rb") as f:
+            m = 0
+            for edge in ijson.items(f, "graphs.item.edges.item"):
+                _process_edge(db, counts, edge, by_id)
+                m += 1
+                if m % 5000 == 0:
+                    db.commit()
+        db.commit()
+    else:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        for graph in data.get("graphs") or []:
+            for i, node in enumerate(graph.get("nodes", []) or []):
+                obsolete += _process_node(db, counts, node, by_id)
+                if i % 500 == 0:
+                    db.flush()
+            db.flush()
+            for edge in graph.get("edges", []) or []:
+                _process_edge(db, counts, edge, by_id)
+        db.commit()
     print(f"ingest_mondo: terms+{counts.terms} synonyms+{counts.synonyms} "
           f"relations+{counts.relations} xrefs+{counts.xrefs} obsoleted={obsolete} "
-          f"(from {Path(path).name}, {len(by_id)} MONDO classes)")
+          f"(from {Path(path).name}, {len(by_id)} MONDO classes, "
+          f"{'streaming' if use_stream and ijson is not None else 'in-memory'})")
     return counts
 
 
