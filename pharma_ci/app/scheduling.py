@@ -41,6 +41,38 @@ CADENCE_MINUTES: dict[tuple[str, str], int] = {
 PAUSED = "paused"
 _DEFAULT_TIER = "standard"
 
+# P4-B7 landscape-sync cadence (days between CT.gov syncs) + P4-B6 pull-depth cap, by tier. The
+# longtail syncs weekly at depth 80; hot daily at depth 400. 'paused' is never synced (cap 0).
+SYNC_CADENCE_DAYS: dict[str, int] = {"hot": 1, "standard": 3, "longtail": 7}
+SYNC_MAX_RESULTS: dict[str, int] = {"hot": 400, "standard": 200, "longtail": 80, "paused": 0}
+
+
+def tier_max_results(tier: str | None) -> int:
+    """P4-B6 — tier-scaled CT.gov pull depth (paused → 0; unknown tier → standard's 200)."""
+    return SYNC_MAX_RESULTS.get(tier or _DEFAULT_TIER, SYNC_MAX_RESULTS[_DEFAULT_TIER])
+
+
+def is_sync_due(tier: str | None, last: datetime | None, now: datetime) -> bool:
+    """P4-B7 — True when this indication's tier SYNC cadence has elapsed since ``last_synced_at``.
+    Paused → never; never-synced → due; unknown tier → standard cadence."""
+    if tier == PAUSED:
+        return False
+    days = SYNC_CADENCE_DAYS.get(tier or _DEFAULT_TIER, SYNC_CADENCE_DAYS[_DEFAULT_TIER])
+    if last is None:
+        return True
+    return (now - last) >= timedelta(days=days)
+
+
+def select_due_sync(db: Session, now: datetime | None = None) -> list[str]:
+    """P4-B7 — enabled indications whose tier sync-cadence has elapsed since ``last_synced_at`` (the
+    landscape-sync due subset; longtail weekly, not daily). One indexed registry SELECT."""
+    now = now or datetime.now(timezone.utc)
+    rows = db.execute(
+        select(TherapyArea.key, TherapyArea.activity_tier, TherapyArea.last_synced_at)
+        .where(TherapyArea.enabled.is_(True))
+    ).all()
+    return [key for key, tier, last in rows if is_sync_due(tier, last, now)]
+
 
 def cadence_minutes(tier: str | None, channel: str) -> int | None:
     """Cadence for a (tier, channel), or None if the tier is paused / the channel is unknown.

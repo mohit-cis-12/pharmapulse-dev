@@ -431,8 +431,47 @@ def _resolution_pass(db: Session) -> dict:
     return stats
 
 
+def run_global_passes(db: Session, results: dict | None = None) -> dict:
+    """P4-B3 — the 4 GLOBAL-ONCE passes that run exactly ONCE per sync cycle, AFTER the per-indication
+    fan-in: canonical-entity resolution (2.1) + trial→entity graph & competes_with (2.2), catalyst-
+    impact scoring (3.3), and the investigator/KOL projection refresh (3.4). These scan the WHOLE
+    landscape (not one indication), so running them per-indication would be 3,000× redundant — this is
+    the sync cost guardrail. Each is best-effort (a missing table/column must never break the cycle).
+    Called by ``sync_all`` today and by the chord's ``finalize_sync`` (B1) when the chord is on.
+    ``results`` (the per-indication group results) is accepted for signature parity; the passes are
+    corpus-wide and don't consume it."""
+    out: dict = {}
+    try:
+        out["entity_resolution"] = _resolution_pass(db)
+        from app.trial_graph import build_trial_graph, infer_competes_with
+
+        graph_summary = build_trial_graph(db)
+        graph_summary["competes_with"] = infer_competes_with(db)
+        out["trial_graph"] = graph_summary
+    except Exception as exc:  # noqa: BLE001 — resolution/graph may not be provisioned yet
+        logger.warning("resolution/graph pass failed (sync unaffected): %s", exc)
+        db.rollback()
+    try:
+        from app.catalyst_impact import recompute_all
+
+        out["catalyst_impact"] = {"recomputed": recompute_all(db)}
+    except Exception as exc:  # noqa: BLE001 — impact column may not be provisioned yet
+        logger.warning("catalyst impact pass failed (sync unaffected): %s", exc)
+        db.rollback()
+    try:
+        from app.investigator_profiles import refresh_investigator_profiles
+
+        out["investigator_profiles"] = {"refreshed": refresh_investigator_profiles(db)}
+    except Exception as exc:  # noqa: BLE001 — projection table may not be provisioned yet
+        logger.warning("investigator profile refresh failed (sync unaffected): %s", exc)
+        db.rollback()
+    return out
+
+
 def sync_all(db: Session, max_results: int = 200) -> dict:
-    """Sync every configured therapy area. Returns per-indication counts."""
+    """Sync every configured therapy area serially, then run the global-once passes. Returns
+    per-indication counts. (The parallel chord path — P4-B1 — calls ``sync_indication`` per task and
+    ``run_global_passes`` once in finalize; this serial path stays as the flag-off default + fallback.)"""
     out: dict[str, dict] = {}
     for ind in resolve_indication_queries(db):
         try:
@@ -449,39 +488,5 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
                 db.commit()
             except Exception:  # noqa: BLE001
                 db.rollback()
-    # Canonical-entity resolution pass (slice 2.1), then the trial→entity
-    # knowledge-graph linking + competes_with inference (slice 2.2) over the
-    # freshly resolved names. Best-effort by design: a missing table or a
-    # resolver/graph bug must never break the sync.
-    try:
-        out["entity_resolution"] = _resolution_pass(db)
-        from app.trial_graph import build_trial_graph, infer_competes_with
-
-        graph_summary = build_trial_graph(db)
-        graph_summary["competes_with"] = infer_competes_with(db)
-        out["trial_graph"] = graph_summary
-    except Exception as exc:  # noqa: BLE001 — resolution/graph may not be provisioned yet
-        logger.warning("resolution/graph pass failed (sync unaffected): %s", exc)
-        db.rollback()
-    # Catalyst impact estimation (slice 3.3): score upcoming scheduled catalysts
-    # over the freshly inferred competes_with neighborhood. Same best-effort
-    # contract — a missing impact column or graph must never break the sync.
-    try:
-        from app.catalyst_impact import recompute_all
-
-        out["catalyst_impact"] = {"recomputed": recompute_all(db)}
-    except Exception as exc:  # noqa: BLE001 — impact column may not be provisioned yet
-        logger.warning("catalyst impact pass failed (sync unaffected): %s", exc)
-        db.rollback()
-    # Investigator/KOL projection refresh (slice 3.4): rebuild the per-person
-    # aggregate the KOL screener + investigator page read, over the freshly
-    # synced trials + investigators. Same best-effort contract — a missing
-    # projection table must never break the sync.
-    try:
-        from app.investigator_profiles import refresh_investigator_profiles
-
-        out["investigator_profiles"] = {"refreshed": refresh_investigator_profiles(db)}
-    except Exception as exc:  # noqa: BLE001 — projection table may not be provisioned yet
-        logger.warning("investigator profile refresh failed (sync unaffected): %s", exc)
-        db.rollback()
+    out.update(run_global_passes(db))
     return out
