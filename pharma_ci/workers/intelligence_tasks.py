@@ -42,6 +42,14 @@ def sync_one_indication(key: str, max_results: int = 200) -> dict:
     from app.clinicaltrials_landscape import sync_indication
     from app.database import SessionLocal
 
+    # P4-F7 CT.gov backpressure: a hard ~12 req/60s ceiling on the shared 'ctgov' scope, so a 3,000-
+    # wide chord draining 8-at-a-time never abuses CT.gov (the limiter sleeps when the rate is hit).
+    try:
+        from crawler.pacing import maybe_macro_pause
+        maybe_macro_pause(scope="ctgov")
+    except Exception:  # noqa: BLE001 — pacing (Redis) must never break the sync
+        pass
+
     with SessionLocal() as db:
         try:
             return {"key": key, **sync_indication(db, key, max_results=max_results)}
