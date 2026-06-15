@@ -20,7 +20,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.ontology import OntologyRelation, OntologySynonym, OntologyTerm
+from app.models.ontology import OntologyRelation, OntologySynonym, OntologyTerm, OntologyXref
 
 
 def _norm(text: str | None) -> str:
@@ -124,3 +124,16 @@ def indication_keys_for(db: Session, labels: list[str]) -> list[str]:
         if term is not None and term.canonical_label:
             keys.append(term.canonical_label.upper())
     return list(dict.fromkeys(keys))
+
+
+def xrefs_for(db: Session, term_id, vocab: str | None = None) -> list[str]:
+    """The external cross-reference codes for a term (P1-B4). ``vocab`` filters to one vocabulary
+    (e.g. ``"MeSH"`` → ``["D065626"]``); ``None`` returns all. The interop bridge — lets consumers
+    map an ontology term to its MeSH (CT.gov/PubMed), ICD-11 (clinical coding) or DOID/UMLS codes
+    without a hand-curated alias literal. Populated by the MONDO ingest (B3). Sorted, deduped."""
+    if term_id is None:
+        return []
+    stmt = select(OntologyXref.external_id).where(OntologyXref.term_id == term_id)
+    if vocab:
+        stmt = stmt.where(OntologyXref.vocab == vocab)
+    return sorted({x for x in db.execute(stmt.distinct()).scalars().all() if x})

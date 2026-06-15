@@ -1,0 +1,23 @@
+{
+  "_comment": "P1-B3 test fixture — real OBO-Graph-JSON FORMAT, TEST-namespaced ids (MONDO:9990xxx) so it never collides with real MONDO and the test/smoke-run is self-cleaning. Exercises: multi-parent is_a DAG, hasExact/hasRelated synonyms, MeSH/DOID/ICD11 xrefs, an UNMAPPED vocab (SCTID, must be ignored), and a deprecated (obsolete) class.",
+  "graphs": [
+    {
+      "id": "http://purl.obolibrary.org/obo/mondo-fixture.owl",
+      "nodes": [
+        {"id": "http://purl.obolibrary.org/obo/MONDO_9990001", "lbl": "ZZ disease or disorder", "type": "CLASS", "meta": {"definition": {"val": "fixture root"}}},
+        {"id": "http://purl.obolibrary.org/obo/MONDO_9990002", "lbl": "ZZ metabolic disease", "type": "CLASS"},
+        {"id": "http://purl.obolibrary.org/obo/MONDO_9990003", "lbl": "ZZ liver disease", "type": "CLASS"},
+        {"id": "http://purl.obolibrary.org/obo/MONDO_9990004", "lbl": "ZZ metabolic steatohepatitis", "type": "CLASS", "meta": {"definition": {"val": "fixture leaf with two parents"}, "synonyms": [{"pred": "hasExactSynonym", "val": "ZZMASH"}, {"pred": "hasRelatedSynonym", "val": "ZZ-NASH"}], "xrefs": [{"val": "MESH:ZZ065626"}, {"val": "DOID:ZZ080208"}, {"val": "ICD11:ZZ92"}, {"val": "SCTID:12345"}]}},
+        {"id": "http://purl.obolibrary.org/obo/MONDO_9990005", "lbl": "ZZ alcohol use disorder", "type": "CLASS", "meta": {"synonyms": [{"pred": "hasExactSynonym", "val": "ZZAUD"}], "xrefs": [{"val": "MESH:ZZ000437"}]}},
+        {"id": "http://purl.obolibrary.org/obo/MONDO_9990006", "lbl": "ZZ obsolete disease", "type": "CLASS", "meta": {"deprecated": true}}
+      ],
+      "edges": [
+        {"sub": "http://purl.obolibrary.org/obo/MONDO_9990002", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MONDO_9990001"},
+        {"sub": "http://purl.obolibrary.org/obo/MONDO_9990003", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MONDO_9990001"},
+        {"sub": "http://purl.obolibrary.org/obo/MONDO_9990004", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MONDO_9990003"},
+        {"sub": "http://purl.obolibrary.org/obo/MONDO_9990004", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MONDO_9990002"},
+        {"sub": "http://purl.obolibrary.org/obo/MONDO_9990005", "pred": "is_a", "obj": "http://purl.obolibrary.org/obo/MONDO_9990001"}
+      ]
+    }
+  ]
+}
