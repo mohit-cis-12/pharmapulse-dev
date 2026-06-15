@@ -16,6 +16,7 @@ from sqlalchemy import text
 from app import membership
 from app.backfill import (
     backfill_article_feeds,
+    backfill_source_feeds,
     backfill_trial_indications,
     cleanup_orphan_article_feeds,
 )
@@ -116,6 +117,30 @@ def main() -> int:
         if sample_af is not None:
             fk = membership.feed_keys_for(db, sample_af)
             check("feed_keys_for reflects the seeded article membership", len(fk) >= 1, str(fk))
+
+        # ── source_feeds backfill (P2-A3) — the source↔feed config plane (no coordinator lock) ──
+        expected_sf = db.execute(text(
+            "SELECT count(*) FROM ("
+            "  SELECT s.id AS source_id, upper(s.scrapegraph_config->>'feed_key') AS fk "
+            "  FROM sources s WHERE s.scrapegraph_config->>'feed_key' IS NOT NULL "
+            "  UNION "
+            "  SELECT s.id, upper(ta) FROM sources s, unnest(s.therapy_areas) AS ta "
+            "  WHERE s.therapy_areas IS NOT NULL"
+            ") x JOIN therapy_areas t ON t.key = x.fk"
+        )).scalar_one()
+        rs1 = backfill_source_feeds(db, requested_by="test_backfill")
+        check("source_feeds backfill completed (status=done)", rs1.get("status") == "done", str(rs1))
+        seeded_sf = db.execute(text("SELECT count(*) FROM source_feeds")).scalar_one()
+        check("source_feeds seeded from source bindings (FK-safe)",
+              seeded_sf == expected_sf, f"seeded={seeded_sf} expected={expected_sf}")
+        # FK-safety: every seeded feed_key is a real registry key.
+        bad_sf = db.execute(text(
+            "SELECT count(*) FROM source_feeds sf WHERE NOT EXISTS "
+            "(SELECT 1 FROM therapy_areas t WHERE t.key = sf.feed_key)"
+        )).scalar_one()
+        check("no source_feeds row references a non-registry key", bad_sf == 0, f"{bad_sf} bad")
+        rs2 = backfill_source_feeds(db, requested_by="test_backfill")
+        check("source_feeds re-run is idempotent (0 new rows)", rs2.get("rows") == 0, str(rs2))
 
         # ── orphan cleanup (2.x hygiene) — dead article_feeds for deleted articles ──
         # (the plane2_feeds guard is already proven above; cleanup uses the same coordinator path)

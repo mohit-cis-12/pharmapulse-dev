@@ -71,6 +71,65 @@ def cleanup_orphan_article_feeds(db: Session, *, requested_by: str | None = None
     return {"run_id": run.id, "rows": rows_done, "status": "done"}
 
 
+_SOURCE_FEEDS_BACKFILL = "source_feeds_from_sources"
+
+
+def backfill_source_feeds(db: Session, *, requested_by: str | None = None,
+                          restore_point: str | None = None) -> dict:
+    """Seed ``source_feeds`` (the N:M source↔feed config, P2-A3) from each Source's current
+    single-valued binding: ``scrapegraph_config['feed_key']`` + every ``therapy_areas`` entry.
+
+    FK-safe (``source_feeds.feed_key`` FKs ``therapy_areas.key`` — only existing registry keys
+    are inserted), deduped via UNION + idempotent (``ON CONFLICT (source_id, feed_key) DO
+    NOTHING``). ``enabled=true``; ``assigned_by`` is left NULL (it is a UUID analyst-id column,
+    not a string marker — a backfilled link has no analyst).
+
+    UNLIKE the article/trial backfills, ``source_feeds`` is SOURCE CONFIG, not an article/trial
+    membership FLEET plane (it is not in ``PLANE_LOCK``), so this runs WITHOUT the coordinator
+    lock — it is additive and nothing reads it for authority yet (P2-A4 switches the
+    source→feed read to it, with a scrapegraph_config fallback). Records a ``backfill_runs``
+    row as the restore-point. Returns ``{"run_id"=None, "rows", "status"}``."""
+    db.execute(
+        text(
+            "INSERT INTO backfill_runs (name, status, restore_point, rows_done) "
+            "VALUES (:n, 'running', :rp, 0) "
+            "ON CONFLICT (name) DO UPDATE SET status='running', restore_point=:rp, "
+            "rows_done=0, started_at=now(), updated_at=now()"
+        ),
+        {"n": _SOURCE_FEEDS_BACKFILL, "rp": restore_point},
+    )
+    db.commit()
+
+    rows_done = 0
+    try:
+        res = db.execute(text(
+            "INSERT INTO source_feeds (id, source_id, feed_key, enabled) "
+            "SELECT gen_random_uuid(), x.source_id, x.fk, true FROM ("
+            "  SELECT s.id AS source_id, upper(s.scrapegraph_config->>'feed_key') AS fk "
+            "  FROM sources s WHERE s.scrapegraph_config->>'feed_key' IS NOT NULL "
+            "  UNION "
+            "  SELECT s.id AS source_id, upper(ta) AS fk "
+            "  FROM sources s, unnest(s.therapy_areas) AS ta WHERE s.therapy_areas IS NOT NULL"
+            ") x "
+            # FK safety: only feed keys present in the registry (source_feeds.feed_key FK)
+            "JOIN therapy_areas t ON t.key = x.fk "
+            "ON CONFLICT (source_id, feed_key) DO NOTHING"
+        ))
+        rows_done = res.rowcount or 0
+        db.commit()
+    except Exception:
+        db.rollback()
+        db.execute(text("UPDATE backfill_runs SET status='failed', updated_at=now() WHERE name=:n"),
+                   {"n": _SOURCE_FEEDS_BACKFILL})
+        db.commit()
+        raise
+
+    db.execute(text("UPDATE backfill_runs SET status='done', rows_done=:n, updated_at=now() WHERE name=:bn"),
+               {"n": rows_done, "bn": _SOURCE_FEEDS_BACKFILL})
+    db.commit()
+    return {"run_id": None, "rows": rows_done, "status": "done"}
+
+
 def backfill_trial_indications(db: Session, *, requested_by: str | None = None,
                                restore_point: str | None = None) -> dict:
     """Seed ``trial_indications`` from the 1:1 ``landscape_trials.indication`` under the
