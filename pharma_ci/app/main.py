@@ -24,6 +24,7 @@ from app.api import (
     chat,
     collections,
     comments,
+    config_templates,
     dashboard,
     deals,
     debrief,
@@ -153,6 +154,7 @@ app.include_router(synthesis.router)
 app.include_router(deals.router)
 app.include_router(comments.router)
 app.include_router(therapy_areas.router)
+app.include_router(config_templates.router)
 app.include_router(dedup_review.router)
 app.include_router(collections.router)
 app.include_router(audit.router)
