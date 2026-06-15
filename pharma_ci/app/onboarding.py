@@ -89,3 +89,35 @@ def rollback(db: Session, key: str) -> str:
     half-live state. (Deterministic config-row cleanup awaits B8 provenance; this resets the state.)
     Caller commits."""
     return transition(db, key, "draft")
+
+
+def activate(db: Session, key: str, *, ct_gov_query: str | None = None) -> str:
+    """P5-C4 — the 'go live' moment, atomic within the caller's txn: ``draft → activating``, enable
+    the feed (+ set ``ct_gov_query`` if given), then ``activating → backfilling`` (the immediate
+    landscape backfill is enqueued by the caller, P5-C5). Requires ``draft`` (retry a failed
+    onboarding via ``rollback`` → ``draft`` → ``activate``). On any error the indication is left
+    ``failed`` (never half-live) and the error re-raised.
+
+    NOTE: promoting approved config_drafts to their live tables is the B-group (AI-seeding) half of
+    activation; this function owns the enable + state-machine half so the flow is usable now and the
+    wizard's draft-promotion wraps it."""
+    frm = current_status(db, key)
+    if frm != "draft":
+        raise InvalidTransition(f"activate requires 'draft', got {frm!r}")
+    try:
+        transition(db, key, "activating")
+        vals: dict = {"enabled": True}
+        if ct_gov_query is not None:
+            vals["ct_gov_query"] = ct_gov_query
+        db.execute(update(TherapyArea).where(TherapyArea.key == key).values(**vals))
+        transition(db, key, "backfilling")
+        return "backfilling"
+    except Exception:
+        db.rollback()
+        try:  # best-effort: never leave the indication half-live
+            db.execute(update(TherapyArea).where(TherapyArea.key == key)
+                       .values(onboarding_status="failed"))
+            db.commit()
+        except Exception:  # noqa: BLE001
+            db.rollback()
+        raise

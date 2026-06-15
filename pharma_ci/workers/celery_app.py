@@ -25,6 +25,7 @@ celery_app = Celery(
     include=[
         "workers.crawl_tasks",
         "workers.feed_dispatch_tasks",
+        "workers.onboarding_tasks",
         "workers.feed_fetch_tasks",
         "workers.freshrss_fetch_tasks",
         "workers.enrich_tasks",
@@ -89,6 +90,8 @@ celery_app.conf.update(
         # P4-B2: the per-indication CT.gov sync fan-out runs on a dedicated low-concurrency lane so a
         # 3,000-wide chord is polite to CT.gov and never exhausts the DB pool / crawl fleet.
         "workers.intelligence_tasks.sync_one_indication": {"queue": "ctgov"},
+        # P5-C5: the onboarding backfill is a single bounded CT.gov sync — same polite lane.
+        "workers.onboarding_tasks.*": {"queue": "ctgov"},
     },
 )
 
