@@ -20,6 +20,7 @@ from app.dependencies import get_current_user
 from app.entitlements import ALL, get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
+from app import membership
 from app.models.article_feed import ArticleFeed
 from app.models.enrichment import ArticleAIAnalysis
 from app.schemas.analytics import AnalyticsOverview, EntityCount, TrendPoint
@@ -229,14 +230,18 @@ def competitive(
     ]
 
     ind_counter: Counter = Counter()
-    for (content_inds, feed_inds) in db.execute(
-        select(ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications)
+    _aia_rows = db.execute(
+        select(ArticleAIAnalysis.article_id, ArticleAIAnalysis.content_indications,
+               ArticleAIAnalysis.indications)
         .join(Article, Article.id == ArticleAIAnalysis.article_id)
         .where(Article.scraped_at >= cutoff, *arts)
-    ).all():
-        # Content indication when classified (incl. [] = off-topic → counts for
-        # nothing); fall back to the feed-stamped value only when NULL.
-        eff = content_inds if content_inds is not None else feed_inds
+    ).all()
+    # About-ness (B4-pre2): the CONTENT membership (article_feeds.is_content) when classified, the
+    # feed-stamped value only when NULL — so the indication mix counts what articles are ABOUT, not
+    # the surfacing feeds they landed in. Behavior-neutral pre-expansion (is_content == content_inds).
+    _content_by_id = membership.content_feed_keys_bulk(db, [aid for aid, _c, _f in _aia_rows])
+    for (aid, content_inds, feed_inds) in _aia_rows:
+        eff = _content_by_id.get(str(aid), []) if content_inds is not None else feed_inds
         for i in (eff or []):
             # Value-scope: don't count a co-occurring unentitled indication that rode
             # in on an otherwise-entitled (overlapping) article.

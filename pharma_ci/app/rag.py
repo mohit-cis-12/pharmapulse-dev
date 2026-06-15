@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import any_, func, or_, select
+from sqlalchemy import and_, any_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.embeddings import embed_text
@@ -267,11 +267,17 @@ def _structured_answer(db: Session, plan: dict, visible=ALL) -> dict | None:
         if not resolved and _ind.is_valid_feed(db, indication.upper()):
             resolved = [indication.upper()]
         if resolved:
-            eff = func.coalesce(
-                ArticleAIAnalysis.content_indications,
-                ArticleAIAnalysis.indications,
-            )
-            filters.append(or_(*[k == any_(eff) for k in resolved]))
+            # About-ness (B4-pre2): match the CONTENT membership (article_feeds.is_content) when the
+            # article is classified, falling back to the feed-stamped indications only when NULL.
+            # Behavior-neutral pre-expansion (is_content == content_indications); post-expansion it
+            # stops retrieving articles that merely SURFACED in the indication's feed but aren't about it.
+            from app import membership
+            filters.append(or_(
+                and_(ArticleAIAnalysis.content_indications.isnot(None),
+                     Article.id.in_(membership.content_member_subquery(resolved))),
+                and_(ArticleAIAnalysis.content_indications.is_(None),
+                     or_(*[k == any_(ArticleAIAnalysis.indications) for k in resolved])),
+            ))
     if days > 0:
         filters.append(Article.scraped_at >= datetime.now(timezone.utc) - timedelta(days=days))
     if entity:

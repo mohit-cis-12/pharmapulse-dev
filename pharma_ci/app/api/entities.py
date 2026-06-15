@@ -19,6 +19,8 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select, update
+
+from app import membership
 from sqlalchemy.orm import Session
 
 from app.background_intel import find_matching_company
@@ -126,11 +128,17 @@ def merge_entities(
 
 
 def _to_item(
-    art: Article, an: ArticleAIAnalysis | None, source_name: str | None, visible
+    art: Article, an: ArticleAIAnalysis | None, source_name: str | None, visible,
+    content_keys=None,
 ) -> EntityArticleItem:
-    raw_inds = (
-        (an.content_indications if an.content_indications is not None else an.indications) or []
-    ) if an else []
+    # About-ness (B4-pre2): the article's CONTENT membership (is_content) when classified, falling
+    # back to the feed-stamped indications only when NULL. Behavior-neutral pre-expansion.
+    if content_keys is not None and an is not None and an.content_indications is not None:
+        raw_inds = content_keys
+    elif an:
+        raw_inds = (an.content_indications if an.content_indications is not None else an.indications) or []
+    else:
+        raw_inds = []
     return EntityArticleItem(
         id=str(art.id),
         title=art.title,
@@ -479,15 +487,19 @@ def entity_detail(
 
     ev: Counter = Counter()
     ind: Counter = Counter()
+    # About-ness (B4-pre2): batch the CONTENT membership (is_content) for all sampled articles, so
+    # the indication tally counts what each article is ABOUT, not the surfacing feeds it landed in.
+    _content_by_id = membership.content_feed_keys_bulk(db, [a.id for a, _an, _src in rows])
     for _art, an, _src in rows:
         if an and an.event_type:
             ev[an.event_type] += 1
         if an:
-            # Content indication (what the article is about); fall back to the
-            # feed-stamped value only when not yet classified (NULL). An empty
-            # list means "off-topic" and correctly counts toward no indication.
-            # Value-scoped: a co-occurring unentitled indication isn't tallied.
-            eff = an.content_indications if an.content_indications is not None else an.indications
+            # Content membership when classified; fall back to the feed-stamped value only when
+            # NULL. An empty list means "off-topic" -> counts toward nothing. Value-scoped.
+            if an.content_indications is not None:
+                eff = _content_by_id.get(str(_art.id), [])
+            else:
+                eff = an.indications
             for i in (eff or []):
                 if visible is ALL or i in visible:
                     ind[i] += 1
@@ -502,7 +514,10 @@ def entity_detail(
         aliases=aliases,
         by_event_type=[EntityStat(label=k, count=v) for k, v in ev.most_common()],
         by_indication=[EntityStat(label=k, count=v) for k, v in ind.most_common()],
-        recent_articles=[_to_item(a, an, src, visible) for (a, an, src) in rows[:25]],
+        recent_articles=[
+            _to_item(a, an, src, visible, _content_by_id.get(str(a.id), []))
+            for (a, an, src) in rows[:25]
+        ],
         intel=[
             EntityIntelItem(
                 id=str(r.id),

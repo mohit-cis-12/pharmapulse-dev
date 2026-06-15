@@ -12,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import func, select
+
+from app import membership
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -47,14 +49,19 @@ def _brief_since(user, now: datetime) -> datetime:
     return min(user.previous_login_at, now - timedelta(hours=_LOOKBACK_FLOOR_HOURS))
 
 
-def _first_indication(an, visible) -> str | None:
-    """The article's primary indication — content-derived when classified, else
-    the feed-stamped value (NULL → fall back, [] → off-topic → None). Value-scoped:
-    for a tenant, the first ENTITLED indication (a co-occurring unentitled one that
-    rode in on an overlapping article is not surfaced). No-op for ALL."""
+def _first_indication(an, visible, content_keys=None) -> str | None:
+    """The article's primary indication — its ABOUT-NESS (content membership) when classified, else
+    the feed-stamped value (NULL → fall back, [] → off-topic → None). Value-scoped: for a tenant,
+    the first ENTITLED indication (a co-occurring unentitled one that rode in on an overlapping
+    article is not surfaced). No-op for ALL. ``content_keys`` = the article's is_content membership
+    (B4-pre2); when given + classified, the primary is the first CONTENT indication (not a surfacing
+    feed that merely sorts earlier). Behavior-neutral pre-expansion (content_keys == content_indications)."""
     if an is None:
         return None
-    eff = an.content_indications if an.content_indications is not None else an.indications
+    if content_keys is not None and an.content_indications is not None:
+        eff = content_keys
+    else:
+        eff = an.content_indications if an.content_indications is not None else an.indications
     if not eff:
         return None
     if visible is ALL:
@@ -206,6 +213,7 @@ def morning_brief(
     art_rows = db.execute(
         art_stmt.order_by(Article.created_at.desc()).limit(10)
     ).all()
+    _content_by_id = membership.content_feed_keys_bulk(db, [a.id for a, _an, _src in art_rows])
     new_articles = [
         BriefArticle(
             id=str(a.id),
@@ -213,7 +221,7 @@ def morning_brief(
             url=a.canonical_url or a.url,
             source_name=src or a.publisher,
             event_type=an.event_type if an else None,
-            indication=_first_indication(an, visible),
+            indication=_first_indication(an, visible, _content_by_id.get(str(a.id), [])),
             created_at=a.created_at,
         )
         for a, an, src in art_rows
