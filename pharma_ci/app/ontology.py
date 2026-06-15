@@ -110,6 +110,33 @@ def descendants(db: Session, term_id) -> list[OntologyTerm]:
     return out
 
 
+def keys_under(db: Session, term_id) -> set[str]:
+    """P1-B6 — the registry indication keys whose ontology term is ``term_id`` OR one of its
+    descendants (the rollup set). Powers 'my therapeutic area' (a parent term → all its child
+    indications) for the brief/digest rollups (P4-C4/C8) and the class taxonomy (P3-A6)."""
+    from app.models.therapy_area import TherapyArea
+
+    term_ids = {term_id} | {t.id for t in descendants(db, term_id)}
+    rows = db.execute(
+        select(TherapyArea.key).where(TherapyArea.ontology_term_id.in_(term_ids))
+    ).all()
+    return {k for (k,) in rows}
+
+
+def keys_for_rollup(db: Session, indication_key: str) -> set[str]:
+    """P1-B6 — the rollup expansion for one indication: itself PLUS every registry indication under
+    its ontology term (its disease-subtree). Falls back to ``{indication_key}`` when the indication
+    has no ontology link (no rollup possible)."""
+    from app.models.therapy_area import TherapyArea
+
+    term_id = db.execute(
+        select(TherapyArea.ontology_term_id).where(TherapyArea.key == indication_key)
+    ).scalar_one_or_none()
+    if term_id is None:
+        return {indication_key}
+    return keys_under(db, term_id) | {indication_key}
+
+
 def indication_keys_for(db: Session, labels: list[str]) -> list[str]:
     """Normalize ``labels`` in the 'indication' dimension → uppercased canonical keys.
 
