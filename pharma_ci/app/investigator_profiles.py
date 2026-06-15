@@ -26,6 +26,7 @@ from collections import Counter
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app import membership
 from app.models.intelligence import InvestigatorProfile, LandscapeTrial, TrialInvestigator
 
 logger = logging.getLogger(__name__)
@@ -76,6 +77,12 @@ def refresh_investigator_profiles(db: Session) -> int:
         if nct
     }
 
+    # Retire-1:1 (r9-X4): an investigator's indications DERIVE from the AUTHORITATIVE
+    # trial_indications plane via the trial→investigator link (their NCTs), not the
+    # LandscapeTrial.indication scalar — batched once. Behavior-preserving today (seeded 1:1);
+    # once a trial joins >1 indication, the KOL's indication coverage reflects all of them.
+    _trial_inds = membership.indications_for_trials_bulk(db, list(trial_facts.keys()))
+
     # Degree centrality (P074-S001 MVP): distinct co-investigators via shared
     # trials, normalized by (N - 1) so the score is 0..1.
     neighbors: dict[str, set[str]] = {k: set() for k in groups}
@@ -92,7 +99,11 @@ def refresh_investigator_profiles(db: Session) -> int:
     for key, g in groups.items():
         facts = [trial_facts[n] for n in g["ncts"] if n in trial_facts]
         phase_ranks = [f[0] for f in facts if f[0]]
-        indications = sorted({f[1] for f in facts if f[1]})
+        # indications from the trial_indications plane (r9-X4), scalar fallback per trial.
+        indications = sorted({
+            i for n in g["ncts"]
+            for i in (_trial_inds.get(n) or ([trial_facts[n][1]] if n in trial_facts and trial_facts[n][1] else []))
+        })
         sponsors = sorted({f[2] for f in facts if f[2]})[:_SPONSOR_CAP]
         starts = [f[3] for f in facts if f[3]]
         row = existing.get(key)
