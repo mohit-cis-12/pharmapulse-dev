@@ -29,6 +29,8 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
+from sqlalchemy import select
+
 from app.database import SessionLocal
 from app.filtering import (
     has_excluded_keyword,
@@ -98,7 +100,11 @@ _TEXT_DATE_RE = re.compile(
 
 
 def _feed_key_for_source(source, cfg: dict) -> str | None:
-    """Resolve which News-UI feed (MASH/AUD/ALD) a source's articles belong to."""
+    """Resolve which News-UI feed (MASH/AUD/ALD) a source's articles belong to.
+
+    LEGACY fallback (P2-A4): the single-valued derivation from ``scrapegraph_config['feed_key']``
+    / ``therapy_areas``. ``_feed_keys_for_source`` (the authoritative ``source_feeds`` read)
+    prefers this only when a source has no ``source_feeds`` rows yet."""
     explicit = (cfg.get("feed_key") or "").upper()
     if explicit in KNOWN_FEEDS:
         return explicit
@@ -107,6 +113,25 @@ def _feed_key_for_source(source, cfg: dict) -> str | None:
         if up in KNOWN_FEEDS:
             return up
     return None
+
+
+def _feed_keys_for_source(db, source, cfg: dict | None = None) -> list[str]:
+    """The indication feeds a source supplies (P2-A4) — read from the AUTHORITATIVE
+    ``source_feeds`` plane (enabled rows only), sorted by key. Falls back to the legacy
+    single-value derivation (``_feed_key_for_source``) when the source has no ``source_feeds``
+    rows yet, so an un-migrated source never goes dark. Behavior-preserving today: the A3
+    backfill seeded ``source_feeds`` 1:1 from the same bindings, so ``[0]`` == the legacy key."""
+    from app.models.source_feed import SourceFeed
+    rows = db.execute(
+        select(SourceFeed.feed_key)
+        .where(SourceFeed.source_id == source.id, SourceFeed.enabled.is_(True))
+        .distinct()
+    ).scalars().all()
+    keys = sorted(k for k in rows if k)
+    if keys:
+        return keys
+    legacy = _feed_key_for_source(source, cfg if cfg is not None else (source.scrapegraph_config or {}))
+    return [legacy] if legacy else []
 
 
 def _parse_date(text: str | None) -> datetime | None:
@@ -342,8 +367,9 @@ def run_listing_crawl(source) -> dict:
     ``new_raw_doc_ids`` for the full-text → enrich chain.
     """
     cfg = source.scrapegraph_config or {}
-    feed_key = _feed_key_for_source(source, cfg)
     recency_hours = cfg.get("recency_hours") or DEFAULT_RECENCY_HOURS
+    # feed_key (P2-A4) is resolved from the authoritative source_feeds plane inside the
+    # SessionLocal block below (it needs a db session); it is unused before then.
 
     counts = {
         "urls_found": 0,
@@ -420,6 +446,12 @@ def run_listing_crawl(source) -> dict:
 
     # 3. Apply the same user-tunable noise filters as the RSS path.
     with SessionLocal() as db:
+        # P2-A4: which feed(s) this source supplies, from the authoritative source_feeds plane
+        # (fallback to the legacy scrapegraph_config/therapy_areas derivation). The scalar
+        # feed_key stays the canonical-first feed for downstream filter-config + article
+        # stamping; fan-out of one article to ALL matching feeds is a later increment (B4).
+        feeds = _feed_keys_for_source(db, source, cfg)
+        feed_key = feeds[0] if feeds else None
         fcfg = load_filter_config(db, feed_key) if feed_key else load_filter_config(db, "")
         allow = load_allowlist(db)
         listing_host = urlparse(source.url).hostname or ""
