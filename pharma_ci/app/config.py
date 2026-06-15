@@ -139,6 +139,14 @@ class Settings(BaseSettings):
     # Rollback = flip the flag + restart (no schema change). The per-feed tasks are unchanged.
     use_feed_dispatchers: bool = False
 
+    # P4-B1 parallel landscape sync. OFF by default = today's behavior EXACTLY (sync_landscape runs
+    # the serial sync_all in-process). ON = sync_landscape builds a Celery chord — group(
+    # sync_one_indication per DUE indication, tier-capped) | finalize_sync (the 4 global-once passes,
+    # run once on fan-in) — on the dedicated rate-limited ctgov queue, with per-task session isolation
+    # so one bad indication never fails the batch. Read at task RUNTIME; the chord needs a worker on
+    # the ctgov queue. Rollback = flip flag (no schema change).
+    use_sync_chord: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).

@@ -41,7 +41,7 @@ celery_app = Celery(
 # Recommended per-queue worker concurrency (applied via the worker CLI).
 # ``crawl_low`` runs at concurrency=2 so medium-priority full-text fetches
 # drip out slowly — that's the rate cap protecting us from publisher blocks.
-QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2}
+QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2, "ctgov": 8}
 
 celery_app.conf.update(
     # Serialization
@@ -76,6 +76,7 @@ celery_app.conf.update(
         Queue("filter"),
         Queue("enrich"),
         Queue("dispatch"),
+        Queue("ctgov"),
     ),
     # Route each task family to its dedicated queue. ``dispatch`` (P4-A6) is a cheap, low-concurrency
     # lane so the registry-driven dispatcher always ticks even when ``crawl`` is saturated.
@@ -85,6 +86,9 @@ celery_app.conf.update(
         "workers.feed_fetch_tasks.*": {"queue": "crawl"},
         "workers.freshrss_fetch_tasks.*": {"queue": "crawl"},
         "workers.enrich_tasks.*": {"queue": "enrich"},
+        # P4-B2: the per-indication CT.gov sync fan-out runs on a dedicated low-concurrency lane so a
+        # 3,000-wide chord is polite to CT.gov and never exhausts the DB pool / crawl fleet.
+        "workers.intelligence_tasks.sync_one_indication": {"queue": "ctgov"},
     },
 )
 
@@ -215,6 +219,12 @@ celery_app.conf.beat_schedule = {
     "trial-changes-daily": {
         "task": "workers.intelligence_tasks.detect_trial_changes",
         "schedule": crontab(minute=40, hour=5),
+    },
+    # P4-B8 landscape-sync catch-up: hourly at :05, enqueue any indication whose sync fell > 2× its
+    # tier cadence behind (self-heal). Self-gates to a no-op unless use_sync_chord is on.
+    "sync-backfill-hourly": {
+        "task": "workers.intelligence_tasks.dispatch_sync_backfill",
+        "schedule": crontab(minute=5),
     },
     # Position watch (T3): ahead-of-time alerting — daily at 06:10, after the
     # landscape/catalyst sync, emit threat signals for upcoming competitor

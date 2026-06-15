@@ -74,6 +74,28 @@ def select_due_sync(db: Session, now: datetime | None = None) -> list[str]:
     return [key for key, tier, last in rows if is_sync_due(tier, last, now)]
 
 
+def is_sync_overdue(tier: str | None, last: datetime | None, now: datetime) -> bool:
+    """P4-B8 — True when a sync is more than 2× its tier cadence behind (fell behind via failures/
+    downtime → needs a catch-up sweep). Paused → never; never-synced enabled → overdue."""
+    if tier == PAUSED:
+        return False
+    days = SYNC_CADENCE_DAYS.get(tier or _DEFAULT_TIER, SYNC_CADENCE_DAYS[_DEFAULT_TIER])
+    if last is None:
+        return True
+    return (now - last) >= timedelta(days=2 * days)
+
+
+def select_overdue_sync(db: Session, now: datetime | None = None) -> list[str]:
+    """P4-B8 — enabled indications whose last sync is > 2× their tier cadence behind (the backfill /
+    self-heal subset). A broken indication is caught up rather than abandoned."""
+    now = now or datetime.now(timezone.utc)
+    rows = db.execute(
+        select(TherapyArea.key, TherapyArea.activity_tier, TherapyArea.last_synced_at)
+        .where(TherapyArea.enabled.is_(True))
+    ).all()
+    return [key for key, tier, last in rows if is_sync_overdue(tier, last, now)]
+
+
 def cadence_minutes(tier: str | None, channel: str) -> int | None:
     """Cadence for a (tier, channel), or None if the tier is paused / the channel is unknown.
     An unknown (non-paused) tier falls back to the 'standard' cadence for the channel."""
