@@ -20,32 +20,56 @@ _PROMOTE_BASIS = "content_scan"   # routing_basis for content-derived (PROMOTE) 
 
 
 def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
-    """PROMOTE one article's content-derived membership into the authoritative
-    ``article_feeds`` plane (P2-2.4). This is the SINGLE-ROW ingest carve-out (mechanism #2
-    / r4-fleet-coordinator.md:134) — NOT a fleet rewrite, so no plane lock: the ingest path
-    calls it per article. Replaces this article's ``content_scan`` rows with the current
-    FK-valid ``feed_keys`` (so re-enrich updates membership), preserving any other-basis rows
-    (keyword_rule/manual). FK-safe (only keys present in ``therapy_areas`` are inserted) +
-    idempotent (ON CONFLICT). Returns rows inserted. Caller should isolate in a SAVEPOINT —
-    article_feeds is not authoritative yet, so a hiccup must never fail ingestion."""
-    db.execute(
-        text("DELETE FROM article_feeds WHERE article_id = :aid AND routing_basis = :b"),
-        {"aid": str(article_id), "b": _PROMOTE_BASIS},
-    )
+    """PROMOTE one article's content-derived membership into the authoritative ``article_feeds``
+    plane (P2-2.4), maintaining the ``is_content`` about-ness flag (B4-pre2). ``feed_keys`` is the
+    article's CONTENT membership (the content scan result). The SINGLE-ROW ingest carve-out
+    (mechanism #2 / r4-fleet-coordinator.md:134) — NOT a fleet rewrite, so no plane lock.
+
+    Three steps: (1) UPSERT each content feed with ``is_content=true`` — this creates a
+    ``content_scan`` row where the feed has none, OR flips an existing SURFACING ``keyword_rule``
+    row's ``is_content`` to true for a feed that is BOTH surfacing and content (the case a single
+    ``routing_basis`` cannot encode); (2) DEMOTE (``is_content=false``) any of the article's rows
+    whose feed is no longer a content feed (re-enrich narrowed the scan, or it went off-topic);
+    (3) DELETE content-origin (``content_scan``) rows that are no longer content — a content_scan
+    row exists ONLY for content membership, so once demoted it is dead; ``keyword_rule``/
+    ``source_crawl`` SURFACING rows are NEVER deleted here (they persist as surfacing members,
+    just with ``is_content=false``).
+
+    ``feed_keys_for`` (the FULL membership) is UNCHANGED by this — only ``is_content`` (the
+    content-vs-surfacing discriminator the about-ness readers use) is tracked. BYTE-IDENTICAL to
+    the pre-B4-pre2 PROMOTE when the article has no surfacing rows (flag-off / today): the net
+    ``content_scan`` row set is exactly ``feed_keys``, all ``is_content=true``. FK-safe (only keys
+    in ``therapy_areas``). Returns content feeds marked. Caller should isolate in a SAVEPOINT —
+    a hiccup must never fail ingestion."""
+    aid = str(article_id)
     keys = [k for k in (feed_keys or []) if k]
-    if not keys:
-        return 0
-    res = db.execute(
+    marked = 0
+    if keys:
+        res = db.execute(
+            text(
+                "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis, is_content) "
+                "SELECT gen_random_uuid(), :aid, k, 'enrich_promote', :b, true "
+                "FROM unnest(CAST(:keys AS text[])) AS k "
+                "JOIN therapy_areas ta ON ta.key = k "
+                "ON CONFLICT (article_id, feed_key) DO UPDATE SET is_content = true"
+            ),
+            {"aid": aid, "b": _PROMOTE_BASIS, "keys": keys},
+        )
+        marked = res.rowcount or 0
+    # (2) demote feeds no longer classified as content (empty keys -> demote ALL: off-topic article)
+    db.execute(
         text(
-            "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis) "
-            "SELECT gen_random_uuid(), :aid, k, 'enrich_promote', :b "
-            "FROM unnest(CAST(:keys AS text[])) AS k "
-            "JOIN therapy_areas ta ON ta.key = k "
-            "ON CONFLICT (article_id, feed_key) DO NOTHING"
+            "UPDATE article_feeds SET is_content = false "
+            "WHERE article_id = :aid AND is_content AND NOT (feed_key = ANY(CAST(:keys AS text[])))"
         ),
-        {"aid": str(article_id), "b": _PROMOTE_BASIS, "keys": keys},
+        {"aid": aid, "keys": keys},
     )
-    return res.rowcount or 0
+    # (3) drop content-origin rows that are no longer content (surfacing rows survive, demoted)
+    db.execute(
+        text("DELETE FROM article_feeds WHERE article_id = :aid AND routing_basis = :b AND NOT is_content"),
+        {"aid": aid, "b": _PROMOTE_BASIS},
+    )
+    return marked
 
 
 def feed_membership_clause(article_model, feed_key):
@@ -87,8 +111,10 @@ def attach_article_to_feeds(db: Session, article_id, matches) -> int:
         res = db.execute(
             text(
                 "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis, "
-                "  keyword_priority, keyword_group, matched_rule_id) "
-                "SELECT gen_random_uuid(), :aid, :fk, :mb, :rb, :kp, :kg, :mr "
+                "  keyword_priority, keyword_group, matched_rule_id, is_content) "
+                # is_content=false: a surfacing attach is NOT a content feed unless PROMOTE marks it
+                # (a 'both' feed gets is_content=true when enrich PROMOTE upserts its content scan).
+                "SELECT gen_random_uuid(), :aid, :fk, :mb, :rb, :kp, :kg, :mr, false "
                 "FROM therapy_areas ta WHERE ta.key = :fk "
                 "ON CONFLICT (article_id, feed_key) DO NOTHING"
             ),

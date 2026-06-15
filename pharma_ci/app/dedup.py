@@ -91,10 +91,15 @@ def _union_feeds(db: Session, *, dup_id, primary_id) -> int:
     (ON CONFLICT) and provenance-stamped (``matched_by='dedup_union'``); the primary keeps its
     own rows, gaining only feeds it lacked. Returns rows added."""
     res = db.execute(text(
-        "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis) "
-        "SELECT gen_random_uuid(), :pid, feed_key, 'dedup_union', routing_basis "
+        "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis, is_content) "
+        "SELECT gen_random_uuid(), :pid, feed_key, 'dedup_union', routing_basis, is_content "
         "FROM article_feeds WHERE article_id = :did "
-        "ON CONFLICT (article_id, feed_key) DO NOTHING"
+        # carry is_content (B4-pre2); on a feed the primary already has, UPGRADE false->true only
+        # when the duplicate was a content member (so the merged story counts toward that feed's
+        # about-ness). The WHERE makes an unchanged conflict a true no-op (not counted) -> the
+        # rowcount stays "rows added/upgraded" and re-running is idempotent.
+        "ON CONFLICT (article_id, feed_key) DO UPDATE SET is_content = true "
+        "WHERE NOT article_feeds.is_content AND excluded.is_content"
     ), {"pid": str(primary_id), "did": str(dup_id)})
     return res.rowcount or 0
 
