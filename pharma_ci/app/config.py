@@ -167,6 +167,12 @@ class Settings(BaseSettings):
     # dedup key (e.g. trial_change:NCT:field:version), so distinct events never over-collapse.
     cross_indication_dedup: bool = False
 
+    # P4-C8 digest rollup by indication. OFF by default = today's behavior (one digest Alert per RULE).
+    # ON = the daily flush groups unflushed items by their INDICATION instead, so a user owning many
+    # indications gets one rolled-up digest per indication (covering all rules), not one per rule.
+    # Read at task RUNTIME.
+    digest_rollup_by_indication: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).

@@ -526,13 +526,31 @@ def sweep(db: Session) -> dict:
 # ---------------------------------------------------------------------------
 # Flush — the daily pass: one digest Alert per rule with pending items.
 # ---------------------------------------------------------------------------
-def flush_digest(db: Session) -> dict:
-    """Roll every unflushed digest item into ONE pending-review digest Alert
-    per rule (bulleted summaries, oldest first), then stamp ``flushed_at``.
+def _digest_item_indication(item: "AlertDigestItem") -> str:
+    """The indication an unflushed digest item belongs to (from its stored candidate detail)."""
+    return ((item.detail or {}).get("indication") or "(unassigned)")
 
-    Items whose rule was deleted in the meantime are stamped flushed without
-    an Alert so they never pile up.
+
+def group_digest_items(items, by_indication: bool) -> dict:
+    """P4-C8 — group unflushed digest items either by rule (default) or by INDICATION. Returns
+    ``{("rule", rule_id) | ("ind", indication): [items]}`` — pure, so it's testable without the
+    side-effecting flush."""
+    groups: dict = {}
+    for item in items:
+        key = (("ind", _digest_item_indication(item)) if by_indication
+               else ("rule", item.rule_id))
+        groups.setdefault(key, []).append(item)
+    return groups
+
+
+def flush_digest(db: Session) -> dict:
+    """Roll every unflushed digest item into ONE pending-review digest Alert per rule (default), then
+    stamp ``flushed_at``. P4-C8: with ``digest_rollup_by_indication`` on, group by INDICATION instead
+    (one rolled-up digest per indication across all rules). Items whose rule was deleted are stamped
+    flushed without an Alert so they never pile up.
     """
+    from app.config import settings
+
     now = datetime.now(timezone.utc)
     items = db.execute(
         select(AlertDigestItem)
@@ -540,30 +558,34 @@ def flush_digest(db: Session) -> dict:
         .order_by(AlertDigestItem.occurred_at.asc().nullslast(), AlertDigestItem.created_at.asc())
     ).scalars().all()
 
-    by_rule: dict[uuid.UUID, list[AlertDigestItem]] = {}
-    for item in items:
-        by_rule.setdefault(item.rule_id, []).append(item)
+    groups = group_digest_items(items, settings.digest_rollup_by_indication)
 
     digests_created = 0
     flushed = 0
-    for rule_id, rule_items in by_rule.items():
-        rule = db.get(AlertRule, rule_id)
-        if rule is not None:
-            body_text = "\n".join(f"• {item.summary}" for item in rule_items)
+    for (kind, gid), group_items in groups.items():
+        body_text = "\n".join(f"• {item.summary}" for item in group_items)
+        if kind == "ind":
             db.add(Alert(
-                article_id=None,
-                alert_type=AlertType.digest,
-                subject=f"[Digest] {rule.name}: {len(rule_items)} items"[:512],
-                body_text=body_text,
-                status=AlertStatus.pending_review,
+                article_id=None, alert_type=AlertType.digest,
+                subject=f"[Digest] {gid}: {len(group_items)} items"[:512],
+                body_text=body_text, status=AlertStatus.pending_review,
             ))
             digests_created += 1
-        else:
-            logger.warning(
-                "flush_digest: rule %s gone — flushing %d orphaned item(s) without an alert",
-                rule_id, len(rule_items),
-            )
-        for item in rule_items:
+        else:  # ("rule", rule_id)
+            rule = db.get(AlertRule, gid)
+            if rule is not None:
+                db.add(Alert(
+                    article_id=None, alert_type=AlertType.digest,
+                    subject=f"[Digest] {rule.name}: {len(group_items)} items"[:512],
+                    body_text=body_text, status=AlertStatus.pending_review,
+                ))
+                digests_created += 1
+            else:
+                logger.warning(
+                    "flush_digest: rule %s gone — flushing %d orphaned item(s) without an alert",
+                    gid, len(group_items),
+                )
+        for item in group_items:
             item.flushed_at = now
             flushed += 1
 
