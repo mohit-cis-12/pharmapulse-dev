@@ -60,6 +60,10 @@ class KeywordRule(Base):
     priority = Column(String(16), nullable=False, default="medium")
     group_no = Column(Integer, nullable=False, default=1)
     position = Column(Integer, nullable=False, default=0)
+    # Stable per-feed reference (P3 slug-pinning) — the merge key when this rule is templated as a
+    # keyword_rules entry (config_resolver list_by_slug). Nullable column owned by
+    # add_keyword_alert_slug_columns.py; pinned by seed_keyword_rules.py.
+    slug = Column(String(64), nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -75,6 +79,11 @@ class AlertTopic(Base):
     label = Column(String(512), nullable=False)
     position = Column(Integer, nullable=False, default=0)
     is_custom = Column(Boolean, nullable=False, default=False)
+    # Stable topic reference (P3 slug-pinning) — the merge key for alert_criteria cells
+    # (topic_slug, group_no). Survives the catalogue's id churn so a checked cell can be templated
+    # by slug instead of the volatile topic_id. Nullable column owned by
+    # add_keyword_alert_slug_columns.py; pinned by seed_alert_topics.py.
+    slug = Column(String(64), nullable=True)
 
 
 class FeedAlertCriterion(Base):
