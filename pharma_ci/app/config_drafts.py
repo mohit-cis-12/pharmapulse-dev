@@ -14,12 +14,15 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.models.config_draft import ConfigDraft
-from app.models.feed_config import FeedCompetitionGroup
+from app.models.feed_config import FeedCompetitionGroup, KeywordRule
+from app.models.feed_filter import FeedFilterConfig
+from app.models.feed_view import FeedView
+from app.models.therapy_area import TherapyArea
 
 
 class UnsupportedKind(ValueError):
@@ -66,8 +69,63 @@ def _promote_competition_groups(db: Session, indication: str, payload) -> int:
     return n
 
 
+def _promote_ct_gov_query(db: Session, indication: str, payload) -> int:
+    """ct_gov_query draft → therapy_areas.ct_gov_query."""
+    query = payload.get("query") if isinstance(payload, dict) else payload
+    if not query:
+        return 0
+    db.execute(update(TherapyArea).where(TherapyArea.key == indication).values(ct_gov_query=query))
+    return 1
+
+
+def _promote_filter_config(db: Session, indication: str, payload) -> int:
+    """filter_config draft → feed_filter_configs (upsert by feed_key)."""
+    p = payload or {}
+    cols = {
+        "include_keywords": list(p.get("include_keywords") or []),
+        "exclude_keywords": list(p.get("exclude_keywords") or []),
+        "blocked_publishers": list(p.get("blocked_publishers") or []),
+        "recency_hours": p.get("recency_hours"),
+        "ai_relevance_enabled": bool(p.get("ai_relevance_enabled", True)),
+    }
+    cols = {k: v for k, v in cols.items() if v is not None}
+    db.execute(
+        pg_insert(FeedFilterConfig).values(feed_key=indication, **cols)
+        .on_conflict_do_update(index_elements=["feed_key"], set_=cols)
+    )
+    return 1
+
+
+def _promote_keyword_rules(db: Session, indication: str, payload) -> int:
+    """keyword_rules draft → keyword_rules rows (insert; a fresh onboarding feed has none)."""
+    rules = payload if isinstance(payload, list) else (payload or {}).get("keyword_rules", [])
+    n = 0
+    for i, r in enumerate(rules):
+        db.add(KeywordRule(feed_key=indication, tab=r.get("tab", "asset"), terms=r.get("terms") or {},
+                           priority=r.get("priority", "medium"), group_no=r.get("group_no", 1),
+                           position=r.get("position", i), slug=r.get("slug")))
+        n += 1
+    return n
+
+
+def _promote_views(db: Session, indication: str, payload) -> int:
+    """views draft → feed_views rows (insert)."""
+    views = payload if isinstance(payload, list) else (payload or {}).get("views", [])
+    n = 0
+    for i, v in enumerate(views):
+        db.add(FeedView(feed_key=indication, name=v.get("name") or f"View {i + 1}",
+                        is_default=bool(v.get("is_default")), is_system=bool(v.get("is_system")),
+                        position=v.get("position", i), criteria=v.get("criteria") or {}))
+        n += 1
+    return n
+
+
 _PROMOTERS = {
     "competition_groups": _promote_competition_groups,
+    "ct_gov_query": _promote_ct_gov_query,
+    "filter_config": _promote_filter_config,
+    "keyword_rules": _promote_keyword_rules,
+    "views": _promote_views,
 }
 
 

@@ -15,6 +15,7 @@ from sqlalchemy import func, select, text
 from app import config_drafts
 from app.database import SessionLocal
 from app.models.feed_config import FeedCompetitionGroup
+from app.models.feed_filter import FeedFilterConfig
 from app.models.therapy_area import TherapyArea
 
 FAILURES: list[str] = []
@@ -82,8 +83,30 @@ def main() -> int:
               config_drafts.list_drafts(db, _FEED, status="rejected")[0].id == did2
               and _live_groups(db) == live_before, "")
 
-        # ── unsupported kind refused ──
-        did3 = config_drafts.add_draft(db, _FEED, "keyword_rules", [{"slug": "x"}])
+        # ── other-kind promoters ──
+        cq = config_drafts.add_draft(db, _FEED, "ct_gov_query", {"query": "ZZ disease OR zzd"})
+        config_drafts.approve_draft(db, cq); db.commit()
+        ta = db.execute(select(TherapyArea).where(TherapyArea.key == _FEED)).scalar_one()
+        check("ct_gov_query draft → therapy_areas.ct_gov_query", ta.ct_gov_query == "ZZ disease OR zzd", "")
+
+        fc = config_drafts.add_draft(db, _FEED, "filter_config",
+                                     {"include_keywords": ["zzd"], "recency_hours": 48})
+        config_drafts.approve_draft(db, fc); db.commit()
+        check("filter_config draft → feed_filter_configs upsert",
+              db.execute(select(func.count()).select_from(FeedFilterConfig)
+                         .where(FeedFilterConfig.feed_key == _FEED)).scalar_one() == 1, "")
+
+        kr = config_drafts.add_draft(db, _FEED, "keyword_rules",
+                                     [{"tab": "asset", "terms": {"asset": ["zzd"]}, "slug": "k-0"}])
+        r = config_drafts.approve_draft(db, kr); db.commit()
+        check("keyword_rules draft → keyword_rules rows", r["promoted"] == 1, str(r))
+
+        vw = config_drafts.add_draft(db, _FEED, "views", [{"name": "All", "is_default": True}])
+        r2 = config_drafts.approve_draft(db, vw); db.commit()
+        check("views draft → feed_views rows", r2["promoted"] == 1, str(r2))
+
+        # ── genuinely unsupported kind refused ──
+        did3 = config_drafts.add_draft(db, _FEED, "synonyms", ["a", "b"])
         db.commit()
         try:
             config_drafts.approve_draft(db, did3)
@@ -94,6 +117,9 @@ def main() -> int:
     finally:
         db.execute(text("DELETE FROM config_drafts WHERE indication_key = :k"), {"k": _FEED})
         db.execute(text("DELETE FROM feed_competition_groups WHERE feed_key = :k"), {"k": _FEED})
+        db.execute(text("DELETE FROM keyword_rules WHERE feed_key = :k"), {"k": _FEED})
+        db.execute(text("DELETE FROM feed_filter_configs WHERE feed_key = :k"), {"k": _FEED})
+        db.execute(text("DELETE FROM feed_views WHERE feed_key = :k"), {"k": _FEED})
         db.execute(text("DELETE FROM therapy_areas WHERE key = :k"), {"k": _FEED})
         db.commit()
         db.close()
