@@ -209,7 +209,7 @@ services:
       celery -A workers.celery_app worker
       --loglevel=info
       --concurrency=${CELERY_CONCURRENCY:-8}
-      --queues=crawl,crawl_low,filter,enrich
+      --queues=crawl,crawl_low,filter,enrich,dispatch,ctgov
     # The stealth browser (Chromium) crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"
     volumes:
