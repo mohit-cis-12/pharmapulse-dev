@@ -130,6 +130,87 @@ def backfill_source_feeds(db: Session, *, requested_by: str | None = None,
     return {"run_id": None, "rows": rows_done, "status": "done"}
 
 
+_SURFACING_BACKFILL = "article_feeds_surfacing"
+
+
+def backfill_surfacing_feeds(db: Session, *, article_ids=None, requested_by: str | None = None,
+                             restore_point: str | None = None) -> dict:
+    """B4a — the membership-expansion PREREQUISITE: seed ``article_feeds`` with each existing
+    article's SURFACING feed (the scalar ``Article.feed_key``, set at crawl by the keyword rule /
+    source binding) as a ``keyword_rule`` row, under the coordinator (``plane2_feeds``).
+
+    WHY: when ``INGEST_NM_EXPAND`` flips, the feed readers JOIN ``article_feeds`` — but the EXISTING
+    corpus holds ONLY ``content_scan`` (content) rows. So an article whose surfacing feed ∉
+    ``content_indications`` would VANISH from its surfacing feed (no membership row for it). The B3
+    attach only writes surfacing rows for NEW ingests; this backfills the existing corpus so those
+    articles appear in BOTH their surfacing and content feeds after the flip.
+
+    FK-safe (only registry keys land — ``article_feeds.feed_key`` FKs ``therapy_areas.key``).
+    Idempotent + NON-DESTRUCTIVE: ``ON CONFLICT (article_id, feed_key) DO NOTHING`` so it NEVER
+    overwrites an existing ``content_scan`` row — where the surfacing feed already equals a content
+    feed, the row stays ``content_scan`` and no row is added; only the DIVERGENT surfacing feeds get
+    new ``keyword_rule`` rows. ``matched_by='surfacing_backfill'``; carries the article's scalar
+    ``keyword_priority``/``keyword_group``; ``matched_rule_id`` is NULL (Article doesn't store the
+    originating rule id). ``DISTINCT ON (a.id) … ORDER BY a.id, a.scraped_at DESC`` picks one row per
+    article id (the articles hypertable has a composite PK ``(id, scraped_at)``).
+
+    ⚠ NOT gate-neutral standalone: it EXPANDS membership, so ``content_indications`` MUST be re-DERIVEd
+    (``reconcile.reconcile_content_indications``) IMMEDIATELY after, or the zero-diff ARTICLE gate goes
+    red (FULL membership ≠ content_indications for the divergent articles). Run ONLY in the B4 flip
+    sequence: ``backfill_surfacing_feeds`` → ``reconcile_content_indications`` → flip the flag + restart.
+    ``article_ids`` scopes the write (``None`` = whole corpus, the production call; a list = only those
+    ids, used by the test to stay isolated from the live corpus so it cannot break the live gate).
+    Returns ``{"run_id", "rows", "status"}``."""
+    run = register_rewrite(db, _SURFACING_BACKFILL, [_ARTICLE_PLANE], requested_by=requested_by)
+    db.execute(
+        text(
+            "INSERT INTO backfill_runs (name, status, restore_point, rows_done) "
+            "VALUES (:n, 'running', :rp, 0) "
+            "ON CONFLICT (name) DO UPDATE SET status='running', restore_point=:rp, "
+            "rows_done=0, started_at=now(), updated_at=now()"
+        ),
+        {"n": _SURFACING_BACKFILL, "rp": restore_point},
+    )
+    db.commit()
+
+    scoped = article_ids is not None
+    rows_done = 0
+    try:
+        with acquire_planes(db, run):
+            assert_holds_plane(db, _ARTICLE_PLANE)
+            res = db.execute(text(
+                "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis, "
+                "  keyword_priority, keyword_group) "
+                "SELECT gen_random_uuid(), x.id, x.fk, 'surfacing_backfill', 'keyword_rule', x.kp, x.kg "
+                "FROM ("
+                "  SELECT DISTINCT ON (a.id) a.id, upper(a.feed_key) AS fk, "
+                "    a.keyword_priority AS kp, a.keyword_group AS kg "
+                "  FROM articles a "
+                "  WHERE a.feed_key IS NOT NULL"
+                + (" AND a.id = ANY(CAST(:ids AS uuid[]))" if scoped else "")
+                + "  ORDER BY a.id, a.scraped_at DESC"
+                ") x "
+                # FK safety: only feed keys present in the registry (article_feeds.feed_key FK)
+                "JOIN therapy_areas ta ON ta.key = x.fk "
+                "ON CONFLICT (article_id, feed_key) DO NOTHING"
+            ), ({"ids": [str(i) for i in article_ids]} if scoped else {}))
+            rows_done = res.rowcount or 0
+        db.commit()
+    except Exception:
+        db.rollback()
+        db.execute(text("UPDATE backfill_runs SET status='failed', updated_at=now() WHERE name=:n"),
+                   {"n": _SURFACING_BACKFILL})
+        db.execute(text("UPDATE corpus_rewrite_runs SET state='failed' WHERE id=:id"), {"id": run.id})
+        db.commit()
+        raise
+
+    db.execute(text("UPDATE backfill_runs SET status='done', rows_done=:n, updated_at=now() WHERE name=:bn"),
+               {"n": rows_done, "bn": _SURFACING_BACKFILL})
+    db.execute(text("UPDATE corpus_rewrite_runs SET state='done' WHERE id=:id"), {"id": run.id})
+    db.commit()
+    return {"run_id": run.id, "rows": rows_done, "status": "done"}
+
+
 def backfill_trial_indications(db: Session, *, requested_by: str | None = None,
                                restore_point: str | None = None) -> dict:
     """Seed ``trial_indications`` from the 1:1 ``landscape_trials.indication`` under the
