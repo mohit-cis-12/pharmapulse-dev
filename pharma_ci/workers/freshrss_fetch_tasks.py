@@ -425,6 +425,15 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
                 )
                 db.add(article)
                 db.flush()
+                # B3 EXPANSION (dormant flag-off): attach this single surfacing feed as a
+                # keyword_rule row (the legacy per-feed task matches one feed). Flag OFF -> no-op.
+                if settings.ingest_nm_expand:
+                    from app.membership import attach_article_to_feeds
+                    attach_article_to_feeds(db, article.id, [
+                        {"feed_key": feed_key, "routing_basis": "keyword_rule", "matched_by": "freshrss",
+                         "keyword_priority": match_priority, "keyword_group": match_group,
+                         "matched_rule_id": matched.id}
+                    ])
 
                 counts["new_raw_doc_ids"].append(str(raw_doc.id))
                 mark_read_ids.append(entry_id)
@@ -643,8 +652,23 @@ def fetch_all_feeds(self) -> dict:
                 )
                 db.add(article)
                 db.flush()
-                # NB: NO article_feeds write here — enrich PROMOTE makes content_scan rows
-                # downstream, exactly as legacy. (keyword_rule fan-out is the B3 expansion.)
+                # B3 EXPANSION (dormant flag-off): attach the article to ALL feeds it matched as
+                # keyword_rule rows on the authoritative article_feeds plane — so it becomes a
+                # member of every surfacing feed, not just the scalar winner. Same txn as the flush.
+                # The enrich PROMOTE later DELETEs only content_scan rows, so these survive, and the
+                # end-of-enrich DERIVE (feed_keys_for, FULL plane) unions them into content_indications.
+                # Per-feed provenance: each row records ITS feed's matched rule (the scalar Article
+                # columns keep the winner). Flag OFF -> no attach -> NO article_feeds rows at ingest
+                # (byte-identical; gate (A)≡(B) probe stays 0; enrich PROMOTE makes content_scan rows
+                # exactly as legacy — the keyword_rule fan-out is the B3/B4 expansion).
+                if settings.ingest_nm_expand:
+                    from app.membership import attach_article_to_feeds
+                    attach_article_to_feeds(db, article.id, [
+                        {"feed_key": fk, "routing_basis": "keyword_rule", "matched_by": "freshrss",
+                         "keyword_priority": r.priority, "keyword_group": r.group_no,
+                         "matched_rule_id": r.id}
+                        for fk, r in matched_by_feed.items()
+                    ])
                 counts["new_raw_doc_ids"].append(str(raw_doc.id))
                 mark_read_ids.append(entry_id)
 

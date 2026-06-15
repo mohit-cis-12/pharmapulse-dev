@@ -1,11 +1,17 @@
-"""P2-B1 acceptance — fetch_all_feeds replay-parity vs the legacy 3-pull path.
+"""P2-B1 + B3 acceptance — fetch_all_feeds replay-parity vs the legacy 3-pull path, plus the
+B3 membership-expansion attach.
 
 Proves the converged single-pull fetch is behavior-preserving: run the OLD per-feed path
 (fetch_publisher_feed × 3, in Beat order) and the NEW fetch_all_feeds() over the SAME frozen
 FreshRSS entries, and assert (1) identical (url_hash, feed_key) Article set — incl. the
 load-bearing multi-feed entry landing in the earliest-registry-order feed; (2) the stream is
-pulled ONCE by the converged path vs 3× by the legacy path; (3) neither path writes any
-article_feeds rows at ingest (the gate-safety invariant — enrich PROMOTE makes them downstream).
+pulled ONCE by the converged path vs 3× by the legacy path; (3) with INGEST_NM_EXPAND OFF
+neither path writes any article_feeds rows at ingest (the gate-safety invariant — enrich PROMOTE
+makes them downstream).
+
+B3 (INGEST_NM_EXPAND ON): the converged fetch additionally attaches keyword_rule rows for ALL
+matched feeds — the multi-feed entry e2 gets rows for BOTH ZZMASH and ZZAUD, while the scalar
+(url_hash, feed_key) winner set is unchanged. This is the dormant attach that the B4 flip turns on.
 
 Fully isolated: the FreshRSS client + pacing + the full-text dispatch are mocked (no network /
 no broker); throwaway ``ZZ*`` feeds/rules/articles, self-cleaning. No live FreshRSS.
@@ -166,9 +172,39 @@ def main() -> int:
               (url_hash(_U2), "ZZMASH") in new_pairs, str(sorted(new_pairs)))
         check("converged path pulls the stream ONCE (vs 3× legacy)",
               new_calls == 1 and old_calls == 3, f"new_calls={new_calls} old_calls={old_calls}")
-        check("B1 writes NO article_feeds rows at ingest (gate-safety; PROMOTE does it later)",
+        check("B1 writes NO article_feeds rows at ingest (EXPAND off; gate-safety; PROMOTE does it later)",
               af_rows == 0, f"{af_rows} rows")
+
+        # ── B3 EXPANSION: INGEST_NM_EXPAND ON -> converged fetch attaches keyword_rule rows for
+        # ALL matched feeds. e2 matches ZZMASH+ZZAUD -> rows for BOTH; e1 -> ZZMASH only;
+        # e3 -> ZZALD only. The scalar (url_hash, feed_key) winner set must be UNCHANGED. ──
+        _wipe_articles(db)
+        settings.ingest_nm_expand = True
+        try:
+            fr.fetch_all_feeds()
+        finally:
+            settings.ingest_nm_expand = False
+        exp_pairs = _pairs(db)
+        exp_rows = db.execute(text(
+            "SELECT a.url, af.feed_key, af.routing_basis FROM article_feeds af "
+            "JOIN articles a ON a.id = af.article_id "
+            "WHERE a.url LIKE 'http://zzconv.example/%'"
+        )).all()
+        exp_set = {(u, fk, rb) for u, fk, rb in exp_rows}
+
+        check("EXPANSION preserves the scalar (url_hash, feed_key) winner set (membership added, not moved)",
+              exp_pairs == old_pairs, f"exp={sorted(exp_pairs)} old={sorted(old_pairs)}")
+        check("e2 (multi-feed) attached to BOTH ZZMASH and ZZAUD as keyword_rule rows",
+              (_U2, "ZZMASH", "keyword_rule") in exp_set and (_U2, "ZZAUD", "keyword_rule") in exp_set,
+              str(sorted(r for r in exp_set if r[0] == _U2)))
+        check("e1 (single-feed) attached to ZZMASH only (keyword_rule)",
+              {r for r in exp_set if r[0] == _U1} == {(_U1, "ZZMASH", "keyword_rule")},
+              str(sorted(r for r in exp_set if r[0] == _U1)))
+        check("EXPANSION attaches at ingest (probe >0) and every row is routing_basis='keyword_rule'",
+              len(exp_set) > 0 and all(rb == "keyword_rule" for _, _, rb in exp_set), str(sorted(exp_set)))
     finally:
+        settings.ingest_nm_expand = False
+        settings.ingest_nm_enabled = False
         try:
             db.rollback()
         except Exception:  # noqa: BLE001
@@ -186,7 +222,8 @@ def main() -> int:
         return 1
     print("RESULT: PASS — converged fetch_all_feeds reproduces the legacy 3-pull Article set "
           "(same url_hash/feed_key, multi-feed→earliest registry feed), pulls once, writes no "
-          "article_feeds at ingest (P2-B1)")
+          "article_feeds at ingest with EXPAND off (P2-B1); with EXPAND on it attaches keyword_rule "
+          "rows for ALL matched feeds (e2→ZZMASH+ZZAUD) while the scalar winner is unchanged (P2-B3)")
     return 0
 
 

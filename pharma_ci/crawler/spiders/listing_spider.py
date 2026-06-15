@@ -452,6 +452,11 @@ def run_listing_crawl(source) -> dict:
         # stamping; fan-out of one article to ALL matching feeds is a later increment (B4).
         feeds = _feed_keys_for_source(db, source, cfg)
         feed_key = feeds[0] if feeds else None
+        # B3 EXPANSION (dormant flag-off): the feeds to attach each article to as source_crawl
+        # rows on the authoritative article_feeds plane — ALL feeds the source supplies (not just
+        # the scalar canonical-first). Resolved ONCE here. Flag OFF -> [] -> no attach (byte-identical).
+        from app.config import settings as _settings
+        expand_feeds = feeds if _settings.ingest_nm_expand else []
         fcfg = load_filter_config(db, feed_key) if feed_key else load_filter_config(db, "")
         allow = load_allowlist(db)
         listing_host = urlparse(source.url).hostname or ""
@@ -532,6 +537,16 @@ def run_listing_crawl(source) -> dict:
             )
             db.add(article)
             db.flush()
+            # B3 EXPANSION (dormant flag-off): attach the article to ALL feeds this source
+            # supplies as source_crawl rows — source-driven membership (no keyword rule, so
+            # rule/priority/group are None). Same txn as the flush. The enrich PROMOTE leaves
+            # these (it DELETEs only content_scan); the DERIVE unions them into content_indications.
+            # Flag OFF -> expand_feeds == [] -> no-op (byte-identical, gate probe stays 0).
+            if expand_feeds:
+                from app.membership import attach_article_to_feeds
+                attach_article_to_feeds(db, article.id, [
+                    {"feed_key": fk, "routing_basis": "source_crawl"} for fk in expand_feeds
+                ])
 
             counts["new_raw_doc_ids"].append(str(raw_doc.id))
             counts["urls_new"] += 1

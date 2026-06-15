@@ -17,6 +17,7 @@ import feedparser
 import httpx
 from sqlalchemy import select
 
+from app.config import settings
 from app.database import SessionLocal
 from app.models.article import Article, ArticleStatus
 from app.models.document import (
@@ -255,6 +256,15 @@ def fetch_feed(self, feed_key: str) -> dict:
                 )
                 db.add(article)
                 db.flush()
+                # B3 EXPANSION (dormant flag-off): attach this single surfacing feed as a
+                # keyword_rule row (Google News path matches one feed per task). Flag OFF -> no-op.
+                if settings.ingest_nm_expand:
+                    from app.membership import attach_article_to_feeds
+                    attach_article_to_feeds(db, article.id, [
+                        {"feed_key": feed_key, "routing_basis": "keyword_rule",
+                         "matched_by": "google_news", "keyword_priority": q["priority"],
+                         "keyword_group": q["group_no"], "matched_rule_id": q["rule_id"]}
+                    ])
 
                 counts["new_raw_doc_ids"].append(str(raw_doc.id))
                 counts["urls_new"] += 1
