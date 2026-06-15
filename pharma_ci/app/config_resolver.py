@@ -12,9 +12,11 @@ came from a class template or a per-feed override. Three layers:
   replace-on-present (alert_filter); per-field scalar-replace / list add-remove (filter_config).
   Override ALWAYS wins on its key; silent-append is never used.
 * **A2 resolve** — ``resolve(db, feed_key, kind)`` loads the feed's ``config_template_key``, builds the
-  merged class payload, then applies the feed's override doc (the per-feed override STORE lands with
-  Group B; until then ``overrides`` is an optional param, default none — so today ``resolve`` returns
-  the pure class-template effective config).
+  merged class payload, then applies the feed's override doc. The per-feed override STORE
+  (``feed_config_overrides``, P3-B1) is auto-loaded when the caller passes no ``overrides`` — so a
+  bare ``resolve(db, feed_key, kind)`` returns ``template ⊕ stored-overrides``. A caller that passes
+  ``overrides`` explicitly (e.g. a dry-run / a reconciliation preview) bypasses the store and uses
+  exactly that doc; pass ``{}`` to force pure class-template effective config.
 
 Read-only over the templates; the caller owns the txn. Returns plain dicts/lists in the SAME shape
 today's consumers expect, so wiring a consumer onto ``resolve`` is output-identical (the P3-D3
@@ -186,24 +188,39 @@ def _class_key_for(db: Session, feed_key: str) -> str | None:
     ).scalar_one_or_none()
 
 
+def _overrides_for(db: Session, feed_key: str) -> dict:
+    """The feed's stored override doc ``{kind: delta}`` from ``feed_config_overrides`` (P3-B1), or
+    ``{}`` when the feed has no override row. Read-only; the caller owns the txn."""
+    from app.models.feed_config_override import FeedConfigOverride
+    row = db.get(FeedConfigOverride, feed_key)
+    return (row.payload or {}) if row is not None else {}
+
+
 def resolve(db: Session, feed_key: str, kind: str, overrides: dict | None = None):
     """Effective config for one ``kind`` of one feed = its class template chain ⊕ the feed's
-    override doc. ``overrides`` is ``{kind: delta}`` (the per-feed override STORE lands in Group B;
-    until then pass it explicitly or omit → pure class-template effective). Returns ``None`` when the
-    feed has no class template (the consumer keeps its legacy raw-row path during migration)."""
+    override doc. When ``overrides`` is omitted (``None``) the feed's STORE row
+    (``feed_config_overrides``) is auto-loaded; pass ``overrides`` explicitly to bypass the store
+    (``{}`` = force pure class-template effective). Returns ``None`` when the feed has no class
+    template (the consumer keeps its legacy raw-row path during migration)."""
     if kind not in MERGE_SPEC:
         raise ValueError(f"unknown config kind: {kind!r}")
     class_key = _class_key_for(db, feed_key)
     if not class_key:
         return None
     value = _merged_payload(db, class_key).get(kind, _empty(kind))
+    if overrides is None:
+        overrides = _overrides_for(db, feed_key)
     if overrides and kind in overrides:
         value = _apply(value, overrides[kind], kind)
     return value
 
 
 def resolve_all(db: Session, feed_key: str, overrides: dict | None = None) -> dict | None:
-    """``{kind: effective}`` for every templatable kind of a feed; ``None`` if it has no class."""
+    """``{kind: effective}`` for every templatable kind of a feed; ``None`` if it has no class.
+    The override STORE is loaded ONCE here (when ``overrides`` is omitted) and threaded to each
+    per-kind ``resolve`` so the store is not re-queried per kind."""
     if not _class_key_for(db, feed_key):
         return None
-    return {kind: resolve(db, feed_key, kind, overrides) for kind in MERGE_SPEC}
+    if overrides is None:
+        overrides = _overrides_for(db, feed_key)
+    return {kind: resolve(db, feed_key, kind, overrides=overrides) for kind in MERGE_SPEC}
