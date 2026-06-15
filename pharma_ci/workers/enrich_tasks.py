@@ -459,7 +459,9 @@ def generate_embedding(article_id: str) -> dict:
         dup = find_semantic_duplicate(db, article, vector)
         if dup is not None:
             primary, similarity = dup
-            mark_duplicate(article, primary, similarity)
+            # ingest carve-out (guard_plane=False): mark + fold this article's article_feeds
+            # membership onto the primary + inline re-DERIVE the primary's cache (P2-D2 / G26).
+            mark_duplicate(db, article, primary, similarity)
             outcome = "duplicate"
 
         db.commit()
