@@ -12,13 +12,16 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, get_visible_indications
 from app.models.alert import Alert, AlertStatus
+from app.models.enrichment import ArticleAIAnalysis
 from app.models.intelligence import Signal
+from app.scope_gateway import scope_clause
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -47,24 +50,33 @@ def get_notifications(
     limit: int = Query(default=15, ge=1, le=50),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> NotificationsResponse:
-    pending = db.execute(
-        select(func.count(Alert.id)).where(Alert.status == AlertStatus.pending_review)
-    ).scalar_one()
+    # P4-C6: scope the bell to the reader's visible indications — pending-review alerts (article-backed
+    # ones via mechanism #1; article-less rule alerts pass through) and recent signals (by indication).
+    # A no-op for ALL / platform-internal readers (today's single-team behavior).
+    pending_stmt = select(func.count(Alert.id)).where(Alert.status == AlertStatus.pending_review)
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        pending_stmt = pending_stmt.where(or_(
+            Alert.article_id.is_(None),
+            Alert.article_id.in_(select(ArticleAIAnalysis.article_id).where(art_clause)),
+        ))
+    pending = db.execute(pending_stmt).scalar_one()
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=_SIGNAL_DAYS)
+    sig_where = [Signal.detected_at >= cutoff, Signal.score >= _SIGNAL_MIN_SCORE]
+    if visible is not ALL:
+        sig_where.append(Signal.indication.in_(list(visible)))
     signals = list(
         db.execute(
-            select(Signal)
-            .where(Signal.detected_at >= cutoff, Signal.score >= _SIGNAL_MIN_SCORE)
+            select(Signal).where(*sig_where)
             .order_by(Signal.score.desc(), Signal.detected_at.desc())
             .limit(limit)
         ).scalars()
     )
     signal_total = db.execute(
-        select(func.count(Signal.id)).where(
-            Signal.detected_at >= cutoff, Signal.score >= _SIGNAL_MIN_SCORE
-        )
+        select(func.count(Signal.id)).where(*sig_where)
     ).scalar_one()
 
     items: list[NotificationItem] = []
