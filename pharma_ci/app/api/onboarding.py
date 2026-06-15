@@ -14,7 +14,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app import onboarding
+from app import config_drafts, onboarding
+from app.competition_suggest import suggest_competition_groups
 from app.database import get_db
 from app.dependencies import require_admin
 
@@ -67,3 +68,52 @@ def rollback_indication(key: str, db: Session = Depends(get_db), _admin=Depends(
     except onboarding.InvalidTransition as e:
         raise HTTPException(status_code=409, detail=str(e))
     return {"key": key, "onboarding_status": state}
+
+
+# ── P5-B5: draft generate / review / approve / reject (nothing live until approved) ──
+def _draft_out(d) -> dict:
+    return {"id": str(d.id), "indication_key": d.indication_key, "kind": d.kind,
+            "payload": d.payload, "status": d.status, "confidence": d.confidence,
+            "provenance": d.provenance}
+
+
+@router.post("/{key}/drafts/competition-groups")
+def generate_competition_group_draft(key: str, db: Session = Depends(get_db),
+                                     _admin=Depends(require_admin)) -> dict:
+    """P5-B1 — generate a competition-group draft from the indication's landscape sponsors (data-driven,
+    no LLM). Lands as a draft; nothing is live until approved."""
+    groups = suggest_competition_groups(db, key)
+    draft_id = config_drafts.add_draft(db, key, "competition_groups", groups,
+                                       confidence=1.0, provenance="sponsor_data")
+    db.commit()
+    return {"draft_id": str(draft_id), "kind": "competition_groups", "groups": groups}
+
+
+@router.get("/{key}/drafts")
+def list_indication_drafts(key: str, status: str | None = None,
+                           db: Session = Depends(get_db), _admin=Depends(require_admin)) -> list[dict]:
+    return [_draft_out(d) for d in config_drafts.list_drafts(db, key, status=status)]
+
+
+@router.post("/{key}/drafts/{draft_id}/approve")
+def approve_indication_draft(key: str, draft_id: str, db: Session = Depends(get_db),
+                             _admin=Depends(require_admin)) -> dict:
+    try:
+        result = config_drafts.approve_draft(db, draft_id)
+        db.commit()
+    except config_drafts.UnsupportedKind as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return result
+
+
+@router.post("/{key}/drafts/{draft_id}/reject")
+def reject_indication_draft(key: str, draft_id: str, db: Session = Depends(get_db),
+                            _admin=Depends(require_admin)) -> dict:
+    try:
+        result = config_drafts.reject_draft(db, draft_id)
+        db.commit()
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return result
