@@ -429,7 +429,7 @@ def sweep(db: Session) -> dict:
     (by ``_rule_effective_tier``) has elapsed since its ``last_swept_at`` — bounding the sweep at scale.
     """
     from app.config import settings
-    from app.scheduling import is_sweep_due, tier_map
+    from app.scheduling import is_sweep_due, over_alert_cap, tier_map
 
     now = datetime.now(timezone.utc)
     cap = now - SWEEP_LOOKBACK_CAP
@@ -437,12 +437,14 @@ def sweep(db: Session) -> dict:
         select(AlertRule).where(AlertRule.enabled.is_(True)).order_by(AlertRule.created_at.asc())
     ).scalars().all()
 
-    tiers = tier_map(db) if settings.tier_sweep_cadence else {}
+    tiers = tier_map(db) if (settings.tier_sweep_cadence or settings.tier_alert_cap) else {}
     fired_immediate = 0
     queued_digest = 0
     candidates_seen = 0
     errors = 0
     skipped_not_due = 0
+    capped_to_digest = 0
+    fired_by_ind: dict[str, int] = {}  # P4-C7 per-(indication, sweep) immediate-fire counter
     cache: dict[tuple[str, datetime], list[dict]] = {}
 
     for rule in rules:
@@ -466,7 +468,19 @@ def sweep(db: Session) -> dict:
                 if not matches(rule, candidate):
                     continue
                 if rule.urgency == "immediate":
-                    fired_immediate += _fire_immediate(db, rule, candidate, now, seen)
+                    ind = candidate.get("indication")
+                    if (settings.tier_alert_cap and ind
+                            and over_alert_cap(fired_by_ind.get(ind, 0),
+                                               tiers.get(str(ind).upper(), "standard"))):
+                        # P4-C7: this indication hit its per-sweep immediate ceiling — roll to digest
+                        # (nothing lost; the daily flush collapses it) instead of flooding reviewers.
+                        queued_digest += _queue_digest(db, rule, candidate, seen)
+                        capped_to_digest += 1
+                    else:
+                        fired = _fire_immediate(db, rule, candidate, now, seen)
+                        fired_immediate += fired
+                        if fired and ind:
+                            fired_by_ind[ind] = fired_by_ind.get(ind, 0) + 1
                 else:
                     queued_digest += _queue_digest(db, rule, candidate, seen)
 
@@ -484,6 +498,7 @@ def sweep(db: Session) -> dict:
         "queued_digest": queued_digest,
         "errors": errors,
         "skipped_not_due": skipped_not_due,
+        "capped_to_digest": capped_to_digest,
     }
     logger.info("alert-rules sweep done: %s", result)
     return result

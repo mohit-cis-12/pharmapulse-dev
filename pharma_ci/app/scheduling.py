@@ -77,6 +77,16 @@ def select_due_sync(db: Session, now: datetime | None = None) -> list[str]:
 # P4-C1 alert-rule sweep cadence (minutes between sweeps of a rule, by its tier). 0 = every sweep.
 SWEEP_CADENCE_MINUTES: dict[str, int] = {"hot": 0, "standard": 180, "longtail": 720}
 
+# P4-C7 max immediate alerts per (indication, sweep), by tier. Beyond this the overflow rolls to digest.
+ALERT_CAP_PER_SWEEP: dict[str, int] = {"hot": 50, "standard": 20, "longtail": 5}
+
+
+def over_alert_cap(fired_count: int, tier: str | None) -> bool:
+    """P4-C7 — True when ``fired_count`` immediate alerts have already fired for an indication of this
+    tier this sweep (so the next match should roll to the digest instead)."""
+    ceiling = ALERT_CAP_PER_SWEEP.get(tier or _DEFAULT_TIER, ALERT_CAP_PER_SWEEP[_DEFAULT_TIER])
+    return fired_count >= ceiling
+
 
 def tier_map(db: Session) -> dict[str, str]:
     """``{indication_key: activity_tier}`` for every registry row — one batched read so per-rule /

@@ -154,6 +154,12 @@ class Settings(BaseSettings):
     # — bounding the hourly sweep at 3,000-indication scale. Read at task RUNTIME.
     tier_sweep_cadence: bool = False
 
+    # P4-C7 per-indication alert-volume cap. OFF by default = today's behavior (no ceiling on immediate
+    # fires). ON = beyond a tier ceiling per (indication, sweep) — hot 50 / standard 20 / longtail 5 —
+    # further matches for that indication route to the DIGEST instead of firing immediate (nothing is
+    # lost, just rolled up), so one noisy indication can't flood reviewers. Read at task RUNTIME.
+    tier_alert_cap: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
