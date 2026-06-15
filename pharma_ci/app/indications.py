@@ -199,7 +199,9 @@ def default_key(db: Session) -> str | None:
     def fetch() -> str | None:
         row = _safe_query(db, lambda: db.execute(
             select(TherapyArea.key)
-            .where(TherapyArea.enabled.is_(True))
+            # exclude deprecated (a seeded is_default row can be PATCH-deprecated while still enabled —
+            # is_default DESC would otherwise surface it, and the caller's is_valid_feed check then 404s)
+            .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
             .order_by(TherapyArea.is_default.desc(), TherapyArea.position.asc(), TherapyArea.key.asc())
         ).scalars().first())
         if row:

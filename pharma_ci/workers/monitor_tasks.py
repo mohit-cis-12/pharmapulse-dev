@@ -89,9 +89,12 @@ def evaluate_due_monitors() -> dict:
     now = datetime.now(timezone.utc)
     evaluated = 0
     skipped = 0
+    skipped_deprecated = 0
     errors = 0
     events = 0
     with SessionLocal() as db:
+        from app.indications import get_enabled_keys
+        live_keys = {k.upper() for k in get_enabled_keys(db)}  # deprecation off-switch (cached)
         tiers = tier_map(db) if settings.tier_monitor_cadence else None  # P4-C2
         monitors = db.execute(
             select(Monitor)
@@ -99,6 +102,12 @@ def evaluate_due_monitors() -> dict:
             .order_by(Monitor.last_run_at.asc().nullsfirst())
         ).scalars().all()
         for m in monitors:
+            # a monitor scoped SOLELY to retired/disabled indications is the engine off-switch's concern
+            # too — stop re-emitting its events (a global / multi-scope monitor keeps running).
+            inds = _monitor_indications(m)
+            if inds and not (inds & live_keys):
+                skipped_deprecated += 1
+                continue
             if not _is_due(m, now, tiers):
                 skipped += 1
                 continue
@@ -114,6 +123,7 @@ def evaluate_due_monitors() -> dict:
         "monitors": len(monitors),
         "evaluated": evaluated,
         "skipped": skipped,
+        "skipped_deprecated": skipped_deprecated,
         "errors": errors,
         "events": events,
     }

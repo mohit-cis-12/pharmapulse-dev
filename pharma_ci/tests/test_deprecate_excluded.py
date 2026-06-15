@@ -17,12 +17,12 @@ from datetime import datetime, timezone
 from sqlalchemy import text
 
 from app.database import SessionLocal
-from app.indications import bump_registry_version, get_enabled_keys, is_valid_feed
+from app.indications import bump_registry_version, default_key, get_enabled_keys, is_valid_feed
 from app.models.therapy_area import TherapyArea
 from app.scheduling import select_due_indications, select_due_sync, select_overdue_sync
 
 FAILURES: list[str] = []
-_ACTIVE, _DEPR = "ZZDEPACTIVE", "ZZDEPDEAD"
+_ACTIVE, _DEPR, _DEFDEPR = "ZZDEPACTIVE", "ZZDEPDEAD", "ZZDEPDEFAULT"
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -41,6 +41,10 @@ def main() -> int:
                            activity_tier="standard", status="active", last_synced_at=None))
         db.add(TherapyArea(key=_DEPR, label="zz deprecated", position=862, enabled=True,
                            activity_tier="standard", status="deprecated", last_synced_at=None))
+        # an is_default row that was deprecated-but-not-disabled: is_default DESC + low position would
+        # otherwise let default_key() surface it, then the caller's is_valid_feed check 404s.
+        db.add(TherapyArea(key=_DEFDEPR, label="zz default-but-deprecated", position=1, enabled=True,
+                           is_default=True, status="deprecated", last_synced_at=None))
         db.commit()
         bump_registry_version()   # clear the enabled-keys cache so the new rows are seen
 
@@ -50,6 +54,11 @@ def main() -> int:
         check("deprecated indication EXCLUDED from the canonical live-keys reader", _DEPR not in enabled, "")
         check("is_valid_feed True for the active indication", is_valid_feed(db, _ACTIVE), "")
         check("is_valid_feed False for the deprecated indication", not is_valid_feed(db, _DEPR), "")
+        # default_key must skip a deprecated is_default row (else export() 404s on its own default).
+        dk = default_key(db)
+        check("default_key() never returns a deprecated is_default indication", dk != _DEFDEPR, str(dk))
+        check("default_key() returns a live (non-deprecated) key", dk is not None and is_valid_feed(db, dk),
+              str(dk))
 
         due_fetch = select_due_indications(db, "publisher", now)
         due_sync = select_due_sync(db, now)
@@ -72,10 +81,15 @@ def main() -> int:
     if FAILURES:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
         return 1
+    # Note: the alert-rule sweep (app/alert_rules.sweep) and monitor sweep (workers/monitor_tasks)
+    # also gate on get_enabled_keys (this same reader, proven here to exclude deprecated) before
+    # firing/evaluating — so a retired indication's signal stops there too. Those run-the-full-sweep
+    # paths mutate shared staging alert/monitor state, so they're verified by that shared primitive +
+    # code review rather than a side-effecting integration run here.
     print("RESULT: PASS — deprecation is a reliable engine off-switch: an enabled-but-deprecated "
-          "indication drops out of the canonical live-keys reader (get_enabled_keys / is_valid_feed → "
-          "the worker fan-out) AND fetch dispatch + sync + overdue-backfill, while an active peer is "
-          "still selected (P5-D lifecycle)")
+          "indication drops out of the canonical live-keys reader (get_enabled_keys / is_valid_feed / "
+          "default_key → the worker fan-out + alert/monitor sweeps) AND fetch dispatch + sync + "
+          "overdue-backfill, while an active peer is still selected (P5-D lifecycle)")
     return 0
 
 

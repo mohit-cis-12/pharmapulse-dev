@@ -445,12 +445,16 @@ def sweep(db: Session) -> dict:
         select(AlertRule).where(AlertRule.enabled.is_(True)).order_by(AlertRule.created_at.asc())
     ).scalars().all()
 
+    from app.indications import get_enabled_keys
+    live_keys = {k.upper() for k in get_enabled_keys(db)}  # deprecation off-switch (cached, no fan-out)
+
     tiers = tier_map(db) if (settings.tier_sweep_cadence or settings.tier_alert_cap) else {}
     fired_immediate = 0
     queued_digest = 0
     candidates_seen = 0
     errors = 0
     skipped_not_due = 0
+    skipped_deprecated = 0
     capped_to_digest = 0
     deduped_cross_indication = 0
     fired_by_ind: dict[str, int] = {}  # P4-C7 per-(indication, sweep) immediate-fire counter
@@ -477,8 +481,14 @@ def sweep(db: Session) -> dict:
             for candidate in candidates:
                 if not matches(rule, candidate):
                     continue
+                # the indication lives under entity_refs (same accessor matches() uses); deprecation /
+                # disabling is a uniform engine off-switch — a retired indication's signal stops firing
+                # (immediate AND digest), consistent with the scheduler/sync/canonical-reader gates.
+                ind = (candidate.get("entity_refs") or {}).get("indication")
+                if ind and str(ind).strip().upper() not in live_keys:
+                    skipped_deprecated += 1
+                    continue
                 if rule.urgency == "immediate":
-                    ind = candidate.get("indication")
                     if settings.cross_indication_dedup and _cross_indication_dup(candidate, fired_clusters):
                         # P4-C9: this exact event already fired this sweep (under another indication) —
                         # one deal/readout across N indications = ONE alert, not N.
@@ -516,6 +526,7 @@ def sweep(db: Session) -> dict:
         "queued_digest": queued_digest,
         "errors": errors,
         "skipped_not_due": skipped_not_due,
+        "skipped_deprecated": skipped_deprecated,
         "capped_to_digest": capped_to_digest,
         "deduped_cross_indication": deduped_cross_indication,
     }
