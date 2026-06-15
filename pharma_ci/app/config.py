@@ -147,6 +147,13 @@ class Settings(BaseSettings):
     # the ctgov queue. Rollback = flip flag (no schema change).
     use_sync_chord: bool = False
 
+    # P4-C1 tier-aware alert-rule sweep. OFF by default = today's behavior EXACTLY (every enabled rule
+    # is evaluated on every hourly sweep). ON = a rule is skipped on a sweep unless its tier cadence
+    # (hot every sweep / standard ~3h / longtail ~12h, by the fastest tier among its
+    # conditions.indications; a global rule = hot, never throttled) has elapsed since its last_swept_at
+    # — bounding the hourly sweep at 3,000-indication scale. Read at task RUNTIME.
+    tier_sweep_cadence: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).

@@ -74,6 +74,28 @@ def select_due_sync(db: Session, now: datetime | None = None) -> list[str]:
     return [key for key, tier, last in rows if is_sync_due(tier, last, now)]
 
 
+# P4-C1 alert-rule sweep cadence (minutes between sweeps of a rule, by its tier). 0 = every sweep.
+SWEEP_CADENCE_MINUTES: dict[str, int] = {"hot": 0, "standard": 180, "longtail": 720}
+
+
+def tier_map(db: Session) -> dict[str, str]:
+    """``{indication_key: activity_tier}`` for every registry row — one batched read so per-rule /
+    per-monitor tier lookups don't fan out into N queries at scale."""
+    return {k: (t or _DEFAULT_TIER)
+            for k, t in db.execute(select(TherapyArea.key, TherapyArea.activity_tier)).all()}
+
+
+def is_sweep_due(tier: str | None, last: datetime | None, now: datetime) -> bool:
+    """P4-C1 — True when a rule of this (fastest) tier is due to sweep: hot every sweep, standard ~3h,
+    longtail ~12h since its last sweep. Paused → never; never-swept → due."""
+    if tier == PAUSED:
+        return False
+    cad = SWEEP_CADENCE_MINUTES.get(tier or _DEFAULT_TIER, SWEEP_CADENCE_MINUTES[_DEFAULT_TIER])
+    if cad <= 0 or last is None:
+        return True
+    return (now - last) >= timedelta(minutes=cad)
+
+
 def is_sync_overdue(tier: str | None, last: datetime | None, now: datetime) -> bool:
     """P4-B8 — True when a sync is more than 2× its tier cadence behind (fell behind via failures/
     downtime → needs a catch-up sweep). Paused → never; never-synced enabled → overdue."""

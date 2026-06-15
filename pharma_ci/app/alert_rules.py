@@ -403,6 +403,20 @@ def _queue_digest(db: Session, rule: AlertRule, candidate: dict, seen: set[str])
     return 1
 
 
+_TIER_ORDER = {"hot": 0, "standard": 1, "longtail": 2, "paused": 3}
+
+
+def _rule_effective_tier(rule: AlertRule, tiers: dict[str, str]) -> str:
+    """P4-C1 — a rule's sweep tier = the FASTEST tier among its ``conditions.indications`` (so a rule
+    touching a hot indication sweeps at hot cadence); a global rule (no indications listed) is 'hot'
+    and never throttled."""
+    inds = (rule.conditions or {}).get("indications") or []
+    if not inds:
+        return "hot"
+    cand = [tiers.get(str(i).upper(), "standard") for i in inds]
+    return min(cand, key=lambda t: _TIER_ORDER.get(t, 1))
+
+
 def sweep(db: Session) -> dict:
     """Evaluate every enabled rule against its source's new candidates.
 
@@ -410,20 +424,33 @@ def sweep(db: Session) -> dict:
     only that rule's work — one bad rule never blocks the rest. The lookback
     is capped at 24h so a stale ``last_swept_at`` (downtime) can't flood the
     review queue with a week of backlog.
+
+    P4-C1: when ``tier_sweep_cadence`` is on, a rule is skipped this sweep unless its tier cadence
+    (by ``_rule_effective_tier``) has elapsed since its ``last_swept_at`` — bounding the sweep at scale.
     """
+    from app.config import settings
+    from app.scheduling import is_sweep_due, tier_map
+
     now = datetime.now(timezone.utc)
     cap = now - SWEEP_LOOKBACK_CAP
     rules = db.execute(
         select(AlertRule).where(AlertRule.enabled.is_(True)).order_by(AlertRule.created_at.asc())
     ).scalars().all()
 
+    tiers = tier_map(db) if settings.tier_sweep_cadence else {}
     fired_immediate = 0
     queued_digest = 0
     candidates_seen = 0
     errors = 0
+    skipped_not_due = 0
     cache: dict[tuple[str, datetime], list[dict]] = {}
 
     for rule in rules:
+        if settings.tier_sweep_cadence and not is_sweep_due(
+            _rule_effective_tier(rule, tiers), rule.last_swept_at, now
+        ):
+            skipped_not_due += 1
+            continue
         try:
             since = rule.last_swept_at or cap
             if since < cap:
@@ -456,6 +483,7 @@ def sweep(db: Session) -> dict:
         "fired_immediate": fired_immediate,
         "queued_digest": queued_digest,
         "errors": errors,
+        "skipped_not_due": skipped_not_due,
     }
     logger.info("alert-rules sweep done: %s", result)
     return result
