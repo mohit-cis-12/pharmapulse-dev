@@ -228,6 +228,30 @@ def indications_for_trial(db: Session, nct_id: str) -> list[str]:
     return sorted(k for k in rows if k)
 
 
+def indications_for_trials_bulk(db: Session, ncts) -> dict:
+    """Batched :func:`indications_for_trial` — ``{nct_id: [sorted indications]}`` for many trials in
+    ONE query (so a per-trial display loop doesn't N+1). Trials with no membership row are absent
+    (callers fall back to the legacy ``LandscapeTrial.indication`` scalar). Used by the retire-1:1
+    DISPLAY reads (landscape asset indications, investigator-profile roll-up) to read the
+    authoritative ``trial_indications`` plane instead of the scalar — behavior-preserving while the
+    plane is seeded 1:1, multi-indication-correct once routing populates it."""
+    keys = [n for n in (ncts or []) if n]
+    if not keys:
+        return {}
+    rows = db.execute(
+        select(TrialIndication.nct_id, TrialIndication.indication)
+        .where(TrialIndication.nct_id.in_(keys))
+        .distinct()
+    ).all()
+    out: dict = {}
+    for nct, ind in rows:
+        if ind:
+            out.setdefault(nct, []).append(ind)
+    for nct in out:
+        out[nct].sort()
+    return out
+
+
 def trial_ncts_in_indication(db: Session, indication: str) -> list[str]:
     """Distinct trial NCT ids that are members of ``indication`` (authoritative plane)."""
     return list(db.execute(

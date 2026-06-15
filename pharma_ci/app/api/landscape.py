@@ -131,6 +131,10 @@ def _build_assets(
         corpus_keys = (set(corpus_keys) & set(visible)) if corpus_keys else set(visible)
     corpus = _corpus_counts(db, corpus_keys)
     today = date.today()
+    # Retire-1:1 DISPLAY (r9-X3): the asset's indications come from the AUTHORITATIVE
+    # trial_indications plane (batched), not the LandscapeTrial.indication scalar — behavior-
+    # preserving today (seeded 1:1), multi-indication-correct once a trial joins >1 indication.
+    _trial_inds = membership.indications_for_trials_bulk(db, [t.nct_id for t in trials])
 
     grouped: dict[str, list[LandscapeTrial]] = defaultdict(list)
     for t in trials:
@@ -164,7 +168,10 @@ def _build_assets(
             status_summary = "Planned"
         else:
             status_summary = statuses[0].replace("_", " ").title() if statuses else "—"
-        indications = sorted({t.indication for t in ts if t.indication})
+        indications = sorted({
+            i for t in ts
+            for i in (_trial_inds.get(t.nct_id) or ([t.indication] if t.indication else []))
+        })
         future = [t.primary_completion_date for t in ts
                   if t.primary_completion_date and t.primary_completion_date >= today]
         nearest = min(future).isoformat() if future else None
