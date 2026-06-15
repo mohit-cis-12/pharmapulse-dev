@@ -44,9 +44,27 @@ def load_criteria(db: Session, feed_key: str | None) -> dict:
 
     ``cells`` are the checked matrix cells as ``(topic label, group number)``.
     ``filters`` is the FeedAlertFilter dict (field -> list[str]; empty = "All").
+
+    P3: when CONFIG_TEMPLATE_ENABLED and the feed has a class template, the checked cells and the
+    additional-filters doc are read through config_resolver (alert_criteria stores cells by stable
+    ``topic_slug`` → mapped back to the label; alert_filter is whole-doc) — byte-identical to the raw
+    read (tests/test_alert_criteria_consumer.py). A feed with no class keeps the legacy raw-row path.
     """
     if not feed_key:
         return {"cells": set(), "filters": {}}
+
+    from app.config import settings
+    if settings.config_template_enabled:
+        from app.config_resolver import resolve
+        cells_doc = resolve(db, feed_key, "alert_criteria")
+        if cells_doc is not None:
+            slug_to_label = dict(db.execute(select(AlertTopic.slug, AlertTopic.label)).all())
+            cells: set[tuple[str, int]] = set()
+            for c in cells_doc:
+                label = slug_to_label.get(c.get("topic_slug"))
+                if label:
+                    cells.add((label, c.get("group_no")))
+            return {"cells": cells, "filters": resolve(db, feed_key, "alert_filter") or {}}
 
     rows = db.execute(
         select(FeedAlertCriterion.topic_id, FeedAlertCriterion.group_no).where(
@@ -69,9 +87,25 @@ def load_criteria(db: Session, feed_key: str | None) -> dict:
 
 
 def load_groups(db: Session, feed_key: str | None) -> dict[int, list[str]]:
-    """Return ``{group_no: [lowercased company names]}`` for a feed."""
+    """Return ``{group_no: [lowercased company names]}`` for a feed.
+
+    P3: when CONFIG_TEMPLATE_ENABLED and the feed has a class template, the groups are read through
+    config_resolver (competition_groups is a {group_no: {name, members}} map) — byte-identical to the
+    raw read. A feed with no class keeps the legacy raw-row path.
+    """
     if not feed_key:
         return {}
+
+    from app.config import settings
+    if settings.config_template_enabled:
+        from app.config_resolver import resolve
+        cg = resolve(db, feed_key, "competition_groups")
+        if cg is not None:
+            return {
+                int(g): [str(c).lower() for c in (v.get("members") or []) if str(c).strip()]
+                for g, v in cg.items()
+            }
+
     out: dict[int, list[str]] = {}
     for g in db.execute(
         select(FeedCompetitionGroup).where(FeedCompetitionGroup.feed_key == feed_key)
