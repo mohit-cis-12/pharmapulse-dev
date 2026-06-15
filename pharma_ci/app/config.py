@@ -123,6 +123,12 @@ class Settings(BaseSettings):
     # Read at request/task RUNTIME (settings is @lru_cache'd per process → restart to pick up).
     config_template_enabled: bool = False
 
+    # P3-A5 resolver merged-payload cache. OFF by default = recompute the class merge on every resolve.
+    # ON = cache the merged class payload keyed on the chain's (class_key, version) signature, so a
+    # template write (which bumps version, P3-A7/migration) auto-invalidates it on next read. Avoids
+    # re-folding the inheritance chain for a class shared by many feeds. Read at RUNTIME.
+    config_resolver_cache: bool = False
+
     # P3-C1 recipients-from-assignments. OFF by default = today's behavior EXACTLY (alert recipients
     # come only from the email-keyed feed_recipients rows). ON = ADDITIVELY union in the
     # user_indication_assignment rows (role='recipient', channel to|bcc) joined to users — so

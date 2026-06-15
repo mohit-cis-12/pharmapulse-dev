@@ -168,15 +168,43 @@ def _chain(db: Session, class_key: str) -> list[ConfigTemplate]:
     return list(reversed(rev))   # root first
 
 
+# P3-A5 merged-payload cache (version-keyed; invalidates automatically when any class in the chain
+# bumps its version on write). Process-local; populated only when CONFIG_RESOLVER_CACHE is on.
+_MERGED_CACHE: dict = {}
+_CACHE_STATS = {"hits": 0, "misses": 0}
+
+
 def _merged_payload(db: Session, class_key: str) -> dict:
     """Fold the inheritance chain root→leaf so a child class overrides its parent (A3), applying the
-    A4 merge rules per kind. Returns the merged class payload ``{kind: value}``."""
+    A4 merge rules per kind. Returns the merged class payload ``{kind: value}``.
+
+    P3-A5: when CONFIG_RESOLVER_CACHE is on, the fold is memoized under the chain's
+    ``(class_key, version)`` signature — a template write bumps ``version`` so the signature changes
+    and the stale entry is bypassed. Cached entries are deep-copied in/out so a consumer mutating a
+    resolved value can never corrupt the cache."""
+    import copy
+
+    from app.config import settings
+
+    chain = _chain(db, class_key)
+    use_cache = settings.config_resolver_cache
+    if use_cache:
+        sig = (class_key, tuple((t.class_key, t.version) for t in chain))
+        cached = _MERGED_CACHE.get(sig)
+        if cached is not None:
+            _CACHE_STATS["hits"] += 1
+            return copy.deepcopy(cached)
+        _CACHE_STATS["misses"] += 1
+
     acc: dict = {}
-    for tmpl in _chain(db, class_key):
+    for tmpl in chain:
         payload = tmpl.payload or {}
         for kind in MERGE_SPEC:
             if kind in payload:
                 acc[kind] = _apply(acc.get(kind, _empty(kind)), payload[kind], kind)
+
+    if use_cache:
+        _MERGED_CACHE[sig] = copy.deepcopy(acc)
     return acc
 
 
