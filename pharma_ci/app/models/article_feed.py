@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.sql import func
 
@@ -37,6 +37,11 @@ class ArticleFeed(Base):
     keyword_priority = Column(String(16), nullable=True)
     keyword_group = Column(Integer, nullable=True)
     matched_rule_id = Column(PGUUID(as_uuid=True), nullable=True)
+    # B4-pre2: the content-vs-surfacing discriminator. true = the content scan classified this feed
+    # as ABOUT-NESS; false = a surfacing-only membership (the article matched the feed's keyword rule
+    # / source crawl but is not about it). feed_keys_for is the FULL union; the about-ness readers
+    # (S012 buzz, by-indication tallies) read WHERE is_content. Maintained by membership.promote_*.
+    is_content = Column(Boolean, nullable=False, server_default="false")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     def __repr__(self) -> str:

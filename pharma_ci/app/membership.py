@@ -148,6 +148,55 @@ def feed_keys_for(db: Session, article_id) -> list[str]:
     return sorted(k for k in rows if k)
 
 
+def content_feed_keys_for(db: Session, article_id) -> list[str]:
+    """The CONTENT feed keys an article is a member of (its ABOUT-NESS), sorted — the subset of
+    ``feed_keys_for`` WHERE ``is_content`` (the content scan classified the feed). This is the
+    signal the about-ness readers need (S012 landscape asset-buzz, the by-indication tallies, the
+    brief primary indication), DISTINCT from ``feed_keys_for`` (the FULL surfacing∪content
+    membership = decision-B ``content_indications``). Pre-expansion (today, flag-off) every
+    membership row is content_scan/is_content, so this == ``feed_keys_for``; post-expansion it
+    EXCLUDES the surfacing-only feeds (the S012 fix)."""
+    rows = db.execute(
+        select(ArticleFeed.feed_key)
+        .where(ArticleFeed.article_id == article_id, ArticleFeed.is_content.is_(True))
+        .distinct()
+    ).scalars().all()
+    return sorted(k for k in rows if k)
+
+
+def content_feed_keys_bulk(db: Session, article_ids) -> dict:
+    """Batched :func:`content_feed_keys_for` — ``{article_id: [sorted content feed keys]}`` for many
+    articles in ONE query (so a per-row reader loop doesn't N+1). Articles with no content
+    membership are absent (callers default to ``[]``)."""
+    ids = [str(i) for i in (article_ids or []) if i]
+    if not ids:
+        return {}
+    rows = db.execute(
+        select(ArticleFeed.article_id, ArticleFeed.feed_key)
+        .where(ArticleFeed.article_id.in_(ids), ArticleFeed.is_content.is_(True))
+        .distinct()
+    ).all()
+    out: dict = {}
+    for aid, fk in rows:
+        if fk:
+            out.setdefault(str(aid), []).append(fk)   # str-keyed: callers look up by str(article_id)
+    for aid in out:
+        out[aid].sort()
+    return out
+
+
+def content_member_subquery(keys):
+    """A subquery of ``article_id``s that are CONTENT members (``is_content``) of ANY of ``keys`` —
+    the about-ness analogue of a feed-membership test, for set-based SQL readers (landscape asset
+    buzz, RAG retrieval). Caller wraps it: ``Article.id.in_(...)`` / ``ArticleEntity.article_id.in_(
+    ...)``. Excludes surfacing-only memberships, so an article that merely SURFACED in a feed does
+    not count as being ABOUT it (the S012 anti-inflation invariant, preserved post-expansion)."""
+    return (
+        select(ArticleFeed.article_id)
+        .where(ArticleFeed.is_content.is_(True), ArticleFeed.feed_key.in_(list(keys)))
+    )
+
+
 def member_article_ids(db: Session, feed_key: str) -> list:
     """Distinct article ids that are members of ``feed_key`` (authoritative membership)."""
     return list(db.execute(

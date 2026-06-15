@@ -83,6 +83,14 @@ def main() -> int:
                   f"basis={_basis(db, art, CB)}")
             check("surfacing-only CS is routing_basis='keyword_rule', is_content=false",
                   _basis(db, art, CS) == "keyword_rule" and CS not in _content_keys(db, art), "")
+            # the about-ness accessors return exactly the is_content subset (vs feed_keys_for = full)
+            check("content_feed_keys_for == the is_content subset (about-ness accessor)",
+                  membership.content_feed_keys_for(db, art) == _content_keys(db, art)
+                  and membership.content_feed_keys_for(db, art) == sorted({CC, CB}),
+                  str(membership.content_feed_keys_for(db, art)))
+            check("content_feed_keys_bulk matches the per-article accessor",
+                  membership.content_feed_keys_bulk(db, [art]).get(art, []) == sorted({CC, CB}),
+                  str(membership.content_feed_keys_bulk(db, [art])))
 
             # ── RE-ENRICH narrowing: content scan now = {CC} (CB no longer content) ──
             membership.promote_article_feeds(db, art, [CC])

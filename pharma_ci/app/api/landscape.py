@@ -64,12 +64,15 @@ def _corpus_counts(db: Session, keys: set[str] | None = None) -> dict[str, int]:
         .where(ArticleEntity.normalized_value.isnot(None))
     )
     if keys:
-        eff = func.coalesce(
-            ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications
+        # About-ness (S012): count an article toward a key only if the CONTENT scan classified it
+        # for that key (article_feeds.is_content), NOT merely because it SURFACED in that feed.
+        # Pre-expansion this equals the old coalesce(content_indications, indications) overlap
+        # (entity-bearing articles are all enriched -> classified, so the feed-stamped fallback was
+        # dead), so it is BEHAVIOR-NEUTRAL today; post-expansion it EXCLUDES surfacing-only mentions
+        # so an off-topic item that merely arrived on the MASH feed can't inflate an asset's MASH buzz.
+        stmt = stmt.where(
+            ArticleEntity.article_id.in_(membership.content_member_subquery(sorted(keys)))
         )
-        stmt = stmt.join(
-            ArticleAIAnalysis, ArticleAIAnalysis.article_id == ArticleEntity.article_id
-        ).where(or_(*[key == any_(eff) for key in sorted(keys)]))
     rows = db.execute(stmt.group_by(ArticleEntity.normalized_value)).all()
     return {(r[0] or "").lower().strip(): r[1] for r in rows}
 
