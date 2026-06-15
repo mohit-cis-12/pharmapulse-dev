@@ -191,6 +191,30 @@ def match_entry_to_rules(
     return None
 
 
+def match_entry_to_all_feeds(
+    text: str, rules_by_feed: "dict[str, list[KeywordRule]]"
+) -> "dict[str, KeywordRule]":
+    """Match one entry against the rule sets of MANY feeds at once (P2-B1).
+
+    ``rules_by_feed`` maps ``feed_key -> that feed's KeywordRules``, EACH list already
+    sorted high→medium→low by the caller (mirroring the per-feed path). Returns
+    ``{feed_key: matched_rule}`` for EVERY feed whose rule set fires — i.e. the per-feed
+    :func:`match_entry_to_rules` applied to each feed independently, so per-feed match
+    semantics are BYTE-IDENTICAL to the legacy per-feed loop (it delegates, never
+    reimplements, the asset-short-circuit / AND-across-columns logic). A feed appears at
+    most once (its first/highest-priority hit). The result preserves the caller's feed
+    iteration order (Python dicts are insertion-ordered), so the caller can pick the
+    earliest-registry-order feed as the canonical winner."""
+    out: "dict[str, KeywordRule]" = {}
+    if not text:
+        return out
+    for feed_key, rules in rules_by_feed.items():
+        matched = match_entry_to_rules(text, rules)
+        if matched is not None:
+            out[feed_key] = matched
+    return out
+
+
 def feed_queries(
     db: Session,
     feed_key: str,

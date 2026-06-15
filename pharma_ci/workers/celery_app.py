@@ -110,6 +110,14 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(minute="15,35,55"),
         "args": ("ALD",),
     },
+    # P2-B1 fetch convergence — ONE global-stream pull matching all enabled feeds.
+    # Always scheduled, but SELF-GATES at runtime: no-op unless INGEST_NM_ENABLED is on
+    # (and then the 3 per-feed tasks above self-gate OFF). Fires every ~20 min staggered
+    # off the per-feed slots, so flag-on freshness ≥ the busiest per-feed cadence.
+    "fetch-all-feeds-converged": {
+        "task": "workers.freshrss_fetch_tasks.fetch_all_feeds",
+        "schedule": crontab(minute="7,27,47"),
+    },
     "google-mash-every-2h": {
         "task": "workers.feed_fetch_tasks.fetch_feed",
         "schedule": crontab(minute="17", hour="*/2"),

@@ -100,6 +100,12 @@ class Settings(BaseSettings):
     # review-queue alert (still NEVER auto-sent — a reviewer must approve it).
     auto_alert_enabled: bool = True
 
+    # P2-B1 fetch convergence. OFF by default = today's behavior EXACTLY (the 3 per-feed
+    # FreshRSS Beat tasks run). ON = a single fetch_all_feeds() pulls the global stream
+    # once and the 3 per-feed tasks self-gate to no-ops. Read at task RUNTIME, so toggling
+    # only takes effect after a worker+beat restart (settings is @lru_cache'd per process).
+    ingest_nm_enabled: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
