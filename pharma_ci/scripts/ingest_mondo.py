@@ -117,9 +117,15 @@ def _add_relation_by_id(db, counts: _Counts, parent_id, child_id, relation: str 
     counts.relations += 1
 
 
-def _process_node(db, counts: _Counts, node: dict, by_id: dict[str, object]) -> int:
+def _process_node(db, counts: _Counts, node: dict, by_id: dict[str, object],
+                  seen_xref: set) -> int:
     """PASS-1 body for one OBO node: upsert the term + synonyms + xrefs; record its id in ``by_id``.
-    Returns 1 if it was newly obsoleted, else 0. Shared by the streaming and in-memory paths."""
+    Returns 1 if it was newly obsoleted, else 0. Shared by the streaming and in-memory paths.
+
+    The DB-exists dedup in the _add_* helpers can't see siblings added in the SAME (un-flushed) batch,
+    and the real release routinely repeats a normalized synonym within one term and a code (vocab,
+    external_id — a global key) across terms in one batch. In-memory seen-sets close that window:
+    ``seen_syn`` per node (the synonym key is (term, synonym_norm)); ``seen_xref`` across the run."""
     mid = _mondo_id(node.get("id", ""))
     if not mid or node.get("type") not in (None, "CLASS"):
         return 0
@@ -131,28 +137,46 @@ def _process_node(db, counts: _Counts, node: dict, by_id: dict[str, object]) -> 
     if meta.get("deprecated") and getattr(term, "status", None) != "obsolete":
         term.status = "obsolete"
         obsoleted = 1
+    seen_syn: set[str] = set()
     for syn in meta.get("synonyms", []) or []:
         val = (syn or {}).get("val")
-        if val:
-            _add_synonym(db, counts, term, val)
+        if not val:
+            continue
+        sn = _norm(val)
+        if sn in seen_syn:
+            continue
+        seen_syn.add(sn)
+        _add_synonym(db, counts, term, val)
     for x in meta.get("xrefs", []) or []:
         val = (x or {}).get("val", "")
-        if ":" in val:
-            prefix, ext = val.split(":", 1)
-            vocab = _VOCAB_MAP.get(prefix.upper())
-            if vocab and ext:
-                _add_xref(db, counts, term, vocab, ext)
+        if ":" not in val:
+            continue
+        prefix, ext = val.split(":", 1)
+        vocab = _VOCAB_MAP.get(prefix.upper())
+        if not (vocab and ext):
+            continue
+        key = (vocab, ext)
+        if key in seen_xref:
+            continue
+        seen_xref.add(key)
+        _add_xref(db, counts, term, vocab, ext)
     return obsoleted
 
 
-def _process_edge(db, counts: _Counts, edge: dict, by_id: dict[str, object]) -> None:
-    """PASS-2 body for one OBO edge: add the is_a relation (child=sub, parent=obj) by id."""
+def _process_edge(db, counts: _Counts, edge: dict, by_id: dict[str, object], seen_rel: set) -> None:
+    """PASS-2 body for one OBO edge: add the is_a relation (child=sub, parent=obj) by id. ``seen_rel``
+    dedups a (parent, child) pair repeated within an un-committed batch (the same constraint window)."""
     if edge.get("pred") not in _ISA_PREDS:
         return
     child_id = by_id.get(_mondo_id(edge.get("sub", "")) or "")
     parent_id = by_id.get(_mondo_id(edge.get("obj", "")) or "")
-    if child_id is not None and parent_id is not None:
-        _add_relation_by_id(db, counts, parent_id, child_id)
+    if child_id is None or parent_id is None or child_id == parent_id:
+        return
+    key = (str(parent_id), str(child_id))
+    if key in seen_rel:
+        return
+    seen_rel.add(key)
+    _add_relation_by_id(db, counts, parent_id, child_id)
 
 
 def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
@@ -162,6 +186,8 @@ def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
     edges). The in-memory path (json.loads) is the fallback for the small fixture / no-ijson dev."""
     counts = _Counts()
     by_id: dict[str, object] = {}   # MONDO id -> term.id (ids only → flat memory across 30k terms)
+    seen_xref: set = set()          # (vocab, external_id) added this run — closes the in-batch dedup gap
+    seen_rel: set = set()           # (parent_id, child_id) added this run
     obsolete = 0
     use_stream = (ijson is not None) if stream is None else stream
     if use_stream and ijson is not None:
@@ -169,7 +195,7 @@ def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
         n = 0
         with open(path, "rb") as f:
             for node in ijson.items(f, "graphs.item.nodes.item"):
-                obsolete += _process_node(db, counts, node, by_id)
+                obsolete += _process_node(db, counts, node, by_id, seen_xref)
                 n += 1
                 if n % 2000 == 0:
                     db.commit()
@@ -180,7 +206,7 @@ def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
         with open(path, "rb") as f:
             m = 0
             for edge in ijson.items(f, "graphs.item.edges.item"):
-                _process_edge(db, counts, edge, by_id)
+                _process_edge(db, counts, edge, by_id, seen_rel)
                 m += 1
                 if m % 5000 == 0:
                     db.commit()
@@ -189,12 +215,12 @@ def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         for graph in data.get("graphs") or []:
             for i, node in enumerate(graph.get("nodes", []) or []):
-                obsolete += _process_node(db, counts, node, by_id)
+                obsolete += _process_node(db, counts, node, by_id, seen_xref)
                 if i % 500 == 0:
                     db.flush()
             db.flush()
             for edge in graph.get("edges", []) or []:
-                _process_edge(db, counts, edge, by_id)
+                _process_edge(db, counts, edge, by_id, seen_rel)
         db.commit()
     print(f"ingest_mondo: terms+{counts.terms} synonyms+{counts.synonyms} "
           f"relations+{counts.relations} xrefs+{counts.xrefs} obsoleted={obsolete} "

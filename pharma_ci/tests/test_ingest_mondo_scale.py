@@ -45,16 +45,21 @@ def _build_obograph(path: Path) -> None:
         # two distinct MONDO ids deliberately share a label (the real release does this, esp. for
         # 'obsolete X' classes) → exercises the uq_ontology_term_dim_norm disambiguation path.
         lbl = f"ZZ scale term {_N - 2}" if i == _N - 1 else f"ZZ scale term {i}"
+        synonyms = [{"val": f"zzscale-syn-{i}"}]
+        if i == 0:
+            synonyms.append({"val": "ZZSCALE-SYN-0"})   # same norm as syn-0 → in-NODE synonym dedup
+        # node 1 reuses node 0's MeSH code (different terms, SAME batch) → global-key xref dedup
+        xref = "MESH:ZZ00000" if i == 1 else f"MESH:ZZ{i:05d}"
         nodes.append({
             "id": f"{iri}{mid}", "type": "CLASS", "lbl": lbl,
             "meta": {"definition": {"val": f"synthetic {i}"},
-                     "synonyms": [{"val": f"zzscale-syn-{i}"}],
-                     "xrefs": [{"val": f"MESH:ZZ{i:05d}"}]},
+                     "synonyms": synonyms, "xrefs": [{"val": xref}]},
         })
     # every non-root leaf is_a the FIRST term (id 0) — its parent is created in batch 1 and expunged
     # well before these edges are read, so resolution must come from the id map, not a live object.
     edges = [{"sub": f"{iri}{_IDS[i]}", "pred": "is_a", "obj": f"{iri}{_IDS[0]}"}
              for i in range(1, _N)]
+    edges.append({"sub": f"{iri}{_IDS[2]}", "pred": "is_a", "obj": f"{iri}{_IDS[0]}"})  # dup edge → dedup
     path.write_text(json.dumps({"graphs": [{"id": "zzscale", "nodes": nodes, "edges": edges}]}),
                     encoding="utf-8")
 
@@ -93,11 +98,19 @@ def main() -> int:
             counts = ingest(fp, db, stream=True)
 
         check("streaming ingest created every term at scale", counts.terms == _N, str(counts.terms))
-        check("streaming ingest resolved every cross-batch is_a edge", counts.relations == _N - 1,
-              str(counts.relations))
-        # xrefs = the MONDO identity xref per term (added by get-or-create) + the one MeSH xref each.
-        check("synonyms + xrefs ingested at scale", counts.synonyms == _N and counts.xrefs == 2 * _N,
+        # the duplicate (node 2 → root) edge is deduped → still N-1 distinct is_a relations.
+        check("streaming ingest resolved every cross-batch is_a edge + deduped the repeat",
+              counts.relations == _N - 1, str(counts.relations))
+        # synonyms: 1 per node (node 0's duplicate-norm synonym is deduped) → N.
+        # xrefs: the MONDO identity xref per term (N) + one MeSH each EXCEPT node 1 (reuses node 0's
+        # code, deduped) → N + (N-1) = 2N-1. The dedup guards are what make these exact.
+        check("synonym + xref in-batch duplicates were deduped",
+              counts.synonyms == _N and counts.xrefs == 2 * _N - 1,
               f"syn={counts.synonyms} xref={counts.xrefs}")
+        shared = db.execute(select(OntologyXref.term_id).where(
+            OntologyXref.vocab == "MeSH", OntologyXref.external_id == "ZZ00000")).all()
+        check("a cross-node shared code maps to exactly one term (global xref key)", len(shared) == 1,
+              str(len(shared)))
 
         # the decisive check: a leaf from the LAST batch resolves its parent = the FIRST term, proving
         # the id map survived the commit+expunge cycles (flat-memory property).
