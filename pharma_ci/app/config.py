@@ -160,6 +160,13 @@ class Settings(BaseSettings):
     # lost, just rolled up), so one noisy indication can't flood reviewers. Read at task RUNTIME.
     tier_alert_cap: bool = False
 
+    # P4-C9 cross-indication alert dedup. OFF by default = today's behavior (the same underlying event
+    # matched by several indications' rules fires several immediate alerts). ON = within one sweep, an
+    # event whose cluster key already fired an immediate alert is not fired again — so one deal/readout
+    # touching 5 indications produces ONE alert, not five. Uses the candidate's indication-independent
+    # dedup key (e.g. trial_change:NCT:field:version), so distinct events never over-collapse.
+    cross_indication_dedup: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).

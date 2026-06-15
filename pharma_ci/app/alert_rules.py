@@ -406,6 +406,14 @@ def _queue_digest(db: Session, rule: AlertRule, candidate: dict, seen: set[str])
 _TIER_ORDER = {"hot": 0, "standard": 1, "longtail": 2, "paused": 3}
 
 
+def _cross_indication_dup(candidate: dict, fired_clusters: set[str]) -> bool:
+    """P4-C9 — True when this candidate's (indication-independent) cluster key already fired an
+    immediate alert this sweep, i.e. the SAME underlying event was already alerted under another
+    indication's rule. Empty/absent key → never a dup (fire)."""
+    ckey = candidate.get("key")
+    return bool(ckey) and ckey in fired_clusters
+
+
 def _rule_effective_tier(rule: AlertRule, tiers: dict[str, str]) -> str:
     """P4-C1 — a rule's sweep tier = the FASTEST tier among its ``conditions.indications`` (so a rule
     touching a hot indication sweeps at hot cadence); a global rule (no indications listed) is 'hot'
@@ -444,7 +452,9 @@ def sweep(db: Session) -> dict:
     errors = 0
     skipped_not_due = 0
     capped_to_digest = 0
+    deduped_cross_indication = 0
     fired_by_ind: dict[str, int] = {}  # P4-C7 per-(indication, sweep) immediate-fire counter
+    fired_clusters: set[str] = set()   # P4-C9 cross-indication cluster keys fired this sweep
     cache: dict[tuple[str, datetime], list[dict]] = {}
 
     for rule in rules:
@@ -469,6 +479,11 @@ def sweep(db: Session) -> dict:
                     continue
                 if rule.urgency == "immediate":
                     ind = candidate.get("indication")
+                    if settings.cross_indication_dedup and _cross_indication_dup(candidate, fired_clusters):
+                        # P4-C9: this exact event already fired this sweep (under another indication) —
+                        # one deal/readout across N indications = ONE alert, not N.
+                        deduped_cross_indication += 1
+                        continue
                     if (settings.tier_alert_cap and ind
                             and over_alert_cap(fired_by_ind.get(ind, 0),
                                                tiers.get(str(ind).upper(), "standard"))):
@@ -479,8 +494,11 @@ def sweep(db: Session) -> dict:
                     else:
                         fired = _fire_immediate(db, rule, candidate, now, seen)
                         fired_immediate += fired
-                        if fired and ind:
-                            fired_by_ind[ind] = fired_by_ind.get(ind, 0) + 1
+                        if fired:
+                            if ind:
+                                fired_by_ind[ind] = fired_by_ind.get(ind, 0) + 1
+                            if candidate.get("key"):
+                                fired_clusters.add(candidate["key"])  # P4-C9 cross-indication anchor
                 else:
                     queued_digest += _queue_digest(db, rule, candidate, seen)
 
@@ -499,6 +517,7 @@ def sweep(db: Session) -> dict:
         "errors": errors,
         "skipped_not_due": skipped_not_due,
         "capped_to_digest": capped_to_digest,
+        "deduped_cross_indication": deduped_cross_indication,
     }
     logger.info("alert-rules sweep done: %s", result)
     return result
