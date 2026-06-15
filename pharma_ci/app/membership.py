@@ -48,6 +48,45 @@ def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
     return res.rowcount or 0
 
 
+def attach_article_to_feeds(db: Session, article_id, matches) -> int:
+    """Attach one article to N indication feeds on the authoritative ``article_feeds`` plane
+    (P2-B3 — the shared N:M write helper for all ingestion paths). ``matches`` is a list of
+    dicts, each: ``{"feed_key" (req), "routing_basis" (req), "matched_by"?, "keyword_priority"?,
+    "keyword_group"?, "matched_rule_id"?}``.
+
+    INSERT-only (UNLIKE ``promote_article_feeds``, which DELETEs+reinserts its ``content_scan``
+    cohort) + idempotent (``ON CONFLICT (article_id, feed_key) DO NOTHING``) + FK-safe (the
+    ``WHERE ta.key`` insert-select only lands keys present in ``therapy_areas``), so it never
+    disturbs another ``routing_basis`` cohort — the keyword_rule/source_crawl attach and the
+    content_scan PROMOTE coexist by basis. Makes NO network call (B8 invariant). Returns rows
+    inserted. NOT YET WIRED to any ingestion path (callers land in B4 / the B3 expansion);
+    until then this is a dormant, unit-proven helper and writes NO new rows in production."""
+    inserted = 0
+    for m in matches or []:
+        fk = (m.get("feed_key") or "").strip()
+        if not fk:
+            continue
+        rb = m.get("routing_basis")
+        mr = m.get("matched_rule_id")
+        res = db.execute(
+            text(
+                "INSERT INTO article_feeds (id, article_id, feed_key, matched_by, routing_basis, "
+                "  keyword_priority, keyword_group, matched_rule_id) "
+                "SELECT gen_random_uuid(), :aid, :fk, :mb, :rb, :kp, :kg, :mr "
+                "FROM therapy_areas ta WHERE ta.key = :fk "
+                "ON CONFLICT (article_id, feed_key) DO NOTHING"
+            ),
+            {
+                "aid": str(article_id), "fk": fk,
+                "mb": m.get("matched_by") or rb, "rb": rb,
+                "kp": m.get("keyword_priority"), "kg": m.get("keyword_group"),
+                "mr": str(mr) if mr else None,
+            },
+        )
+        inserted += res.rowcount or 0
+    return inserted
+
+
 def feed_keys_for(db: Session, article_id) -> list[str]:
     """The distinct indication feed keys an article is a member of (authoritative plane),
     sorted alphabetically by key. Empty when the article has no membership row yet.
