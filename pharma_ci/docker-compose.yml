@@ -144,6 +144,7 @@ services:
              python scripts/add_embedding_provenance_columns.py &&
              python scripts/add_kg_edge_columns.py &&
              python scripts/add_ontology_obsoletion_columns.py &&
+             python scripts/link_registry_to_mondo.py &&
              python scripts/add_audit_chain_columns.py &&
              python scripts/add_landscape_trial_state_columns.py &&
              python scripts/add_quality_language_columns.py &&
