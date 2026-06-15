@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -42,6 +43,10 @@ class ConfigTemplate(Base):
     # so an edit auto-invalidates all inheritors on next read.
     version = Column(Integer, nullable=False, server_default="1")
     is_default = Column(Boolean, nullable=False, server_default="false")
+    # The disease-CLASS term this template represents (MONDO/ontology). Lets a feed inherit its class
+    # from its ontology position (P3-A6 class_taxonomy). Nullable col owned by
+    # add_config_template_ontology_link.py; bound once MONDO data is ingested.
+    ontology_term_id = Column(PGUUID(as_uuid=True), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), nullable=True)
 
