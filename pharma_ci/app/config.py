@@ -115,6 +115,14 @@ class Settings(BaseSettings):
     # zero-diff (A)≡(B) probe legitimately goes >0 (the hard gate stays green).
     ingest_nm_expand: bool = False
 
+    # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads
+    # its raw per-feed rows). ON = consumers that have been wired read their effective config through
+    # config_resolver.resolve (the feed's class template ⊕ its stored overrides) instead — proven
+    # byte-identical to the raw-row read by the per-consumer zero-diff gates before this is flipped.
+    # A feed with no class template always keeps its legacy raw-row path (resolve returns None).
+    # Read at request/task RUNTIME (settings is @lru_cache'd per process → restart to pick up).
+    config_template_enabled: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
