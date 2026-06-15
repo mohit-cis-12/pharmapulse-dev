@@ -111,6 +111,7 @@ services:
              python scripts/add_source_feeds_link_columns.py &&
              python scripts/create_article_feeds_table.py &&
              python scripts/add_article_feeds_routing_columns.py &&
+             python scripts/add_article_feeds_is_content.py &&
              python scripts/create_user_indication_assignment_table.py &&
              python scripts/create_therapy_area_aliases.py &&
              python scripts/create_llm_usage_table.py &&
