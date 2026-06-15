@@ -1,0 +1,86 @@
+"""Tier-aware scheduling helpers (P4-A4/A5) — the heart of the fan-out engine's load governor.
+
+Today every indication fetches on a fixed ``crontab`` (six hardcoded beats, ``celery_app.py``). At
+3,000 indications a fixed clock cannot dispatch that without colliding bursts. P4 replaces the per-
+indication beats with a registry-driven dispatcher that, on each cheap tick, asks THIS module two
+questions:
+
+* ``select_due_indications(db, channel, now)`` — which enabled indications' tier cadence has elapsed
+  since their last activity for this channel? The *due fraction* per tick stays small and roughly
+  constant as the longtail grows, so dispatch cost is sub-linear in total indications (principle 5).
+* ``jittered_offset(i, n, window_s)`` — spread ``n`` due fetches evenly across the cadence window with
+  per-slot jitter, so 50 or 3,000 due fetches both fill the window smoothly and no second ever sees a
+  3,000-request burst (the bot-detection guard the fixed ``i*5`` jitter can't scale to).
+
+Pure + isolated: nothing calls these yet — the A2 dispatcher wiring + A1 beat deletion land later
+behind the A7 cutover flag. ``is_due`` / ``jittered_offset`` are pure functions; ``select_due_*`` is the
+only DB toucher (one indexed outer-join, batched — never N per-key round-trips).
+
+NOTE (v1): there is a single per-feed ``feed_filter_configs.last_fetch_at`` stamp (set by
+``filtering.record_fetch_attempt``), not a per-channel one — so the publisher/google channels share
+the last-activity timestamp while differing in cadence INTERVAL. Per-channel stamping is a later
+refinement (an additive column); the cadence map already differentiates the interval by channel.
+"""
+from __future__ import annotations
+
+import random
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.feed_filter import FeedFilterConfig
+from app.models.therapy_area import TherapyArea
+
+# Minutes between fetches, keyed by (tier, channel). 'paused' is never selected; an unknown tier
+# falls back to 'standard'. (r9 §2 P4-A4 / part-4.md:64-69.)
+CADENCE_MINUTES: dict[tuple[str, str], int] = {
+    ("hot", "publisher"): 20, ("standard", "publisher"): 120, ("longtail", "publisher"): 360,
+    ("hot", "google"): 120,  ("standard", "google"): 360,  ("longtail", "google"): 720,
+}
+PAUSED = "paused"
+_DEFAULT_TIER = "standard"
+
+
+def cadence_minutes(tier: str | None, channel: str) -> int | None:
+    """Cadence for a (tier, channel), or None if the tier is paused / the channel is unknown.
+    An unknown (non-paused) tier falls back to the 'standard' cadence for the channel."""
+    if tier == PAUSED:
+        return None
+    cad = CADENCE_MINUTES.get((tier or _DEFAULT_TIER, channel))
+    if cad is None:
+        cad = CADENCE_MINUTES.get((_DEFAULT_TIER, channel))  # unknown tier → standard (channel still gates)
+    return cad
+
+
+def is_due(tier: str | None, channel: str, last: datetime | None, now: datetime) -> bool:
+    """True when this indication's tier cadence has elapsed since ``last`` activity on ``channel``.
+    Paused → never; never-fetched (``last is None``) → due; unknown channel → not due (safe)."""
+    cad = cadence_minutes(tier, channel)
+    if cad is None:
+        return False
+    if last is None:
+        return True
+    return (now - last) >= timedelta(minutes=cad)
+
+
+def jittered_offset(i: int, n: int, window_s: float) -> float:
+    """A countdown (seconds) that places fetch ``i`` of ``n`` evenly across ``window_s`` with per-slot
+    jitter, so the burst fills the whole window and never bunches on one second. Always in
+    ``[0, window_s)`` — the last slot's max is ``((n-1)/n)·window + window/n = window`` (exclusive)."""
+    n = max(n, 1)
+    slot = window_s / n
+    return (i / n) * window_s + random.uniform(0, slot)
+
+
+def select_due_indications(db: Session, channel: str, now: datetime | None = None) -> list[str]:
+    """Enabled indications whose ``channel`` tier-cadence has elapsed since their last fetch — the
+    subset a dispatch tick should fan out (A2). One indexed outer-join (registry ⟕ filter-config),
+    batched; the due fraction stays small as the longtail grows."""
+    now = now or datetime.now(timezone.utc)
+    rows = db.execute(
+        select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
+        .outerjoin(FeedFilterConfig, FeedFilterConfig.feed_key == TherapyArea.key)
+        .where(TherapyArea.enabled.is_(True))
+    ).all()
+    return [key for key, tier, last in rows if is_due(tier, channel, last, now)]
