@@ -102,6 +102,25 @@ def _indication_of(an: ArticleAIAnalysis | None) -> str | None:
     return None
 
 
+_TIER_RANK = {"hot": 0, "standard": 1, "longtail": 2, "paused": 3}
+
+
+def _article_tier(an, tier_map: dict) -> str:
+    """The (fastest) tier of an article's indications; unscoped → standard (middle of the budget)."""
+    inds = (an.indications or []) if an is not None else []
+    if not inds:
+        return "standard"
+    return min((tier_map.get(str(i).upper(), "standard") for i in inds),
+               key=lambda t: _TIER_RANK.get(t, 1))
+
+
+def _tier_weighted_select(rows: list, tier_map: dict, limit: int) -> list:
+    """P4-D3 — keep the top ``limit`` of a recency-ordered candidate pool, hot-indication articles
+    first. Stable sort by tier preserves recency within each tier; cost stays = ``limit`` LLM calls."""
+    ranked = sorted(rows, key=lambda r: _TIER_RANK.get(_article_tier(r[1], tier_map), 1))
+    return ranked[:limit]
+
+
 def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -> dict:
     """Scan recent high-signal articles → upsert future dated catalysts.
 
@@ -112,15 +131,23 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
     is a function of ``limit`` (a fixed global daily cap), not ``len(therapy_areas)`` — so it stays
     flat as indications scale 1000×. Do not make this per-indication (the P4-D2 gate would fail).
     """
+    from app.config import settings
+
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    # P4-D3: when tier-weighting, fetch a wider recency pool (capped) and re-rank so hot-indication
+    # articles fill the SAME `limit` budget first — the LLM loop below still processes ≤ `limit` rows.
+    fetch_limit = limit * 4 if settings.tier_weighted_catalysts else limit
     rows = db.execute(
         select(Article, ArticleAIAnalysis)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(Article.created_at >= cutoff)
         .where(ArticleAIAnalysis.priority.in_([Priority.high, Priority.medium]))
         .order_by(Article.created_at.desc())
-        .limit(limit)
+        .limit(fetch_limit)
     ).all()
+    if settings.tier_weighted_catalysts:
+        from app.scheduling import tier_map
+        rows = _tier_weighted_select(rows, tier_map(db), limit)
 
     alias_map = load_alias_map(db)
     today = date.today()

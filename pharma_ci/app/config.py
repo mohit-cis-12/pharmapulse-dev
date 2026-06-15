@@ -173,6 +173,12 @@ class Settings(BaseSettings):
     # Read at task RUNTIME.
     digest_rollup_by_indication: bool = False
 
+    # P4-D3 tier-weighted catalyst budget. OFF by default = today's behavior (the global catalyst LLM
+    # budget of `limit` articles/day is filled purely by recency). ON = a wider candidate pool is
+    # fetched then re-ranked so HOT-indication articles fill the SAME fixed `limit` budget first
+    # (spend the flat budget where it matters). LLM call count stays = `limit` (cost flat, D2 holds).
+    tier_weighted_catalysts: bool = False
+
     # P4-C2 tier-aware monitor cadence. OFF by default = today's behavior (a monitor is due by its own
     # hourly/6h/daily cadence). ON = a minimum re-run FLOOR is added by the monitor's indication tier
     # (standard ≥6h, longtail ≥24h; hot none), derived from the indication predicate(s) in the
