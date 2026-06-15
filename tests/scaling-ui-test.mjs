@@ -1,0 +1,74 @@
+// Scaling-admin UI test — the 'Scaling & Onboarding' view (P5-C2 wizard + P3-A7 templates + P4-A8/F8
+// health). Logs in, opens the Summarize/Analysis hub, clicks the Sidebar entry, and verifies the
+// ScalingAdmin tabs render + the live backend data loads (config templates list, scheduling health).
+import { chromium } from '@playwright/test';
+import fs from 'fs';
+
+const OUT = 'tests/shots';
+fs.mkdirSync(OUT, { recursive: true });
+const note = (m) => console.log(m);
+const BASE = process.env.BASE || 'http://localhost:8001';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
+
+let fails = 0;
+const check = (cond, msg) => { note(`${cond ? 'PASS' : 'FAIL'}: ${msg}`); if (!cond) fails++; };
+
+const browser = await chromium.launch({ headless: process.env.HEADED ? false : true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
+page.on('pageerror', (e) => note('PAGEERROR: ' + e.message));
+
+try {
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.locator('input[type=email]').fill(EMAIL, { timeout: 20000 });
+  await page.locator('input[type=password]').fill(PASS);
+  await page.getByRole('button', { name: /^Sign in$/ }).click();
+  await page.waitForTimeout(2500);
+
+  // Open the Analysis/Summarize hub (where the Sidebar with the Scaling entry lives).
+  await page.getByRole('button', { name: /^Summarize$/ }).first().click().catch(() => {});
+  await page.waitForTimeout(1500);
+
+  // Click the Sidebar "Scaling & Onboarding" entry.
+  const navBtn = page.getByRole('button', { name: /Scaling & Onboarding/i }).first();
+  const navVisible = await navBtn.isVisible().catch(() => false);
+  check(navVisible, 'Sidebar "Scaling & Onboarding" entry is visible');
+  if (navVisible) {
+    await navBtn.click();
+    await page.waitForTimeout(1500);
+  }
+
+  // ScalingAdmin tabs render.
+  for (const tab of ['Onboard indication', 'Config templates', 'Scheduling health']) {
+    const vis = await page.getByRole('button', { name: new RegExp(tab, 'i') }).first().isVisible().catch(() => false);
+    check(vis, `ScalingAdmin tab "${tab}" renders`);
+  }
+
+  // Config templates tab loads live data (ci-default exists from the migration).
+  await page.getByRole('button', { name: /Config templates/i }).first().click().catch(() => {});
+  await page.waitForTimeout(1500);
+  const tmplLoaded = await page.getByText(/ci-default/i).first().isVisible().catch(() => false);
+  check(tmplLoaded, 'Config-templates tab shows the live ci-default class');
+
+  // Scheduling health tab loads + shows a tier row.
+  await page.getByRole('button', { name: /Scheduling health/i }).first().click().catch(() => {});
+  await page.waitForTimeout(1500);
+  const healthLoaded = await page.getByText(/within SLA|breaching SLA|Tier/i).first().isVisible().catch(() => false);
+  check(healthLoaded, 'Scheduling-health tab renders the per-tier SLA view');
+
+  // Onboarding wizard step 1 renders its input.
+  await page.getByRole('button', { name: /Onboard indication/i }).first().click().catch(() => {});
+  await page.waitForTimeout(1000);
+  const wizard = await page.getByText(/Onboard an indication|Create draft/i).first().isVisible().catch(() => false);
+  check(wizard, 'Onboarding wizard step 1 renders');
+
+  await page.screenshot({ path: `${OUT}/scaling-admin.png` });
+} catch (e) {
+  note('FATAL: ' + (e && e.message));
+  fails++;
+} finally {
+  await browser.close();
+}
+
+console.log(fails === 0 ? 'RESULT: PASS — scaling-admin UI renders + loads live data' : `RESULT: FAIL (${fails})`);
+process.exit(fails === 0 ? 0 : 1);
