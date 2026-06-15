@@ -42,8 +42,11 @@ def _build_obograph(path: Path) -> None:
     iri = "http://purl.obolibrary.org/obo/"
     nodes = []
     for i, mid in enumerate(_IDS):
+        # two distinct MONDO ids deliberately share a label (the real release does this, esp. for
+        # 'obsolete X' classes) → exercises the uq_ontology_term_dim_norm disambiguation path.
+        lbl = f"ZZ scale term {_N - 2}" if i == _N - 1 else f"ZZ scale term {i}"
         nodes.append({
-            "id": f"{iri}{mid}", "type": "CLASS", "lbl": f"ZZ scale term {i}",
+            "id": f"{iri}{mid}", "type": "CLASS", "lbl": lbl,
             "meta": {"definition": {"val": f"synthetic {i}"},
                      "synonyms": [{"val": f"zzscale-syn-{i}"}],
                      "xrefs": [{"val": f"MESH:ZZ{i:05d}"}]},
@@ -105,6 +108,16 @@ def main() -> int:
             edge = db.execute(select(OntologyRelation.id).where(
                 OntologyRelation.parent_id == root.id, OntologyRelation.child_id == leaf.id)).first()
             check("cross-batch/cross-expunge edge (last leaf → first root) was written", edge is not None, "")
+
+        # label-collision disambiguation: the last two terms shared a label but have distinct MONDO
+        # ids — both must survive as their own id-keyed term with a unique label_norm.
+        a = _term(db, _XREFS[_N - 2])
+        b = _term(db, _XREFS[_N - 1])
+        check("both colliding-label terms were created (distinct MONDO ids)",
+              a is not None and b is not None and a.id != b.id, "")
+        if a is not None and b is not None:
+            check("the collision was disambiguated to a unique label_norm",
+                  a.label_norm != b.label_norm, f"{a.label_norm!r} vs {b.label_norm!r}")
 
         peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # KB→MB on Linux
         print(f"  [info] {_N} terms from a {file_mb:.1f}MB file; peak process RSS {peak_mb:.0f}MB")

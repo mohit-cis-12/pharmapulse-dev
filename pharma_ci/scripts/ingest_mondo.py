@@ -59,6 +59,22 @@ def _mondo_id(iri: str) -> str | None:
     return None
 
 
+def _unique_label(db, label: str, mondo_id: str, *, exclude_id=None) -> tuple[str, str]:
+    """``(label, label_norm)`` guaranteed not to collide with a DIFFERENT term's normalized label.
+    The full MONDO release has distinct classes that normalize to the same label (notably many
+    'obsolete X' terms), which would violate uq_ontology_term_dim_norm; when a clash is found we
+    disambiguate with the MONDO id so both classes survive as their own (id-keyed) term."""
+    norm = _norm(label)
+    q = select(OntologyTerm.id).where(
+        OntologyTerm.dimension == _DIMENSION, OntologyTerm.label_norm == norm)
+    if exclude_id is not None:
+        q = q.where(OntologyTerm.id != exclude_id)
+    if db.execute(q).first() is None:
+        return label, norm
+    label = f"{label} [{mondo_id}]"
+    return label, _norm(label)
+
+
 def _get_or_create_by_mondo(db, counts: _Counts, mondo_id: str, label: str | None,
                             definition: str | None):
     """Get-or-create an indication term keyed on its MONDO identity xref (idempotent across
@@ -71,12 +87,12 @@ def _get_or_create_by_mondo(db, counts: _Counts, mondo_id: str, label: str | Non
     ).scalars().first()
     if term is not None:
         if label and term.canonical_label != label:
-            term.canonical_label = label
-            term.label_norm = _norm(label)
+            term.canonical_label, term.label_norm = _unique_label(
+                db, label, mondo_id, exclude_id=term.id)
         return term
-    label = label or mondo_id
+    label, norm = _unique_label(db, label or mondo_id, mondo_id)
     term = OntologyTerm(dimension=_DIMENSION, canonical_label=label,
-                        label_norm=_norm(label), definition=definition)
+                        label_norm=norm, definition=definition)
     db.add(term)
     db.flush()
     counts.terms += 1
