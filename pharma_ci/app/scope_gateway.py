@@ -28,6 +28,13 @@ from app.models.intelligence import LandscapeTrial
 from app.models.therapy_area import TherapyArea
 
 
+def _trial_nct_subquery_for(visible):
+    """The trial_indications nct subquery for the LandscapeTrial scope rule (P2 retire-the-1:1).
+    Lazy import to keep the gateway free of an import-time dependency on the read module."""
+    from app import membership
+    return membership.trial_nct_subquery_for(visible)
+
+
 class ScopeError(Exception):
     """A scoped read was attempted without a valid entitlement token, or for a model
     with no registered scope rule. Raised — never swallowed — so an unscoped read is a
@@ -41,8 +48,10 @@ class ScopeError(Exception):
 SCOPE_RULES = {
     # articles/enrichment: visible iff ANY content indication is entitled (GIN array overlap).
     "ArticleAIAnalysis": lambda v: ArticleAIAnalysis.content_indications.op("&&")(list(v)),
-    # trials: the single indication column must be in the entitled set.
-    "LandscapeTrial": lambda v: LandscapeTrial.indication.in_(list(v)),
+    # trials: membership on the AUTHORITATIVE trial_indications plane (P2 "retire the 1:1") —
+    # a tenant-isolation read reads the authority, not the soon-to-be-cache scalar (r9-X4).
+    # Behavior-preserving today (seeded 1:1, gate-proven).
+    "LandscapeTrial": lambda v: LandscapeTrial.nct_id.in_(_trial_nct_subquery_for(v)),
     # the registry itself: a tenant sees only the therapy areas it is granted.
     "TherapyArea": lambda v: TherapyArea.key.in_(list(v)),
     # DEFERRED to the graph phase (r4 Parts B/C, M4.01): "KgEdge" (kg_edges.indications &&),

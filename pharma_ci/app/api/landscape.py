@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import any_, func, or_, select
 from sqlalchemy.orm import Session
 
+from app import membership
 from app.clinicaltrials_landscape import sync_all
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
@@ -106,11 +107,14 @@ def _build_assets(
     scoping. No-op for ALL. Because trials are row-filtered to entitled indications,
     each asset's ``indications`` field is already entitled-only.
     """
+    # P2 "retire the 1:1": select trials by the AUTHORITATIVE trial_indications membership
+    # plane, not the LandscapeTrial.indication scalar (behavior-preserving today — seeded 1:1,
+    # gate-proven; a trial can be a member of >1 indication once routing populates the plane).
     conds = [LandscapeTrial.asset_norm.isnot(None)]
     if indication_keys is not None:
-        conds.append(LandscapeTrial.indication.in_(sorted(indication_keys)))
+        conds.append(LandscapeTrial.nct_id.in_(membership.trial_nct_subquery_for(sorted(indication_keys))))
     elif indication:
-        conds.append(LandscapeTrial.indication == indication.upper())
+        conds.append(LandscapeTrial.nct_id.in_(membership.trial_nct_subquery_for([indication.upper()])))
     trials = db.execute(
         scope_trials(select(LandscapeTrial).where(*conds), visible)
     ).scalars().all()
@@ -213,9 +217,13 @@ def landscape_assets(
     shown = [a for a in all_assets if a["competitive"]] if focus == "competitive" else all_assets
     # Data-freshness: a landscape you can't date, you can't trust. Surface the most
     # recent CT.gov sync for this scope (falling back to row update time).
-    fconds = [LandscapeTrial.indication == indication.upper()] if indication else []
+    # Freshness over the same scope — also via the authoritative plane (retire-the-1:1).
+    fconds = (
+        [LandscapeTrial.nct_id.in_(membership.trial_nct_subquery_for([indication.upper()]))]
+        if indication else []
+    )
     if visible is not ALL:
-        fconds.append(LandscapeTrial.indication.in_(list(visible)))
+        fconds.append(LandscapeTrial.nct_id.in_(membership.trial_nct_subquery_for(visible)))
     last_synced = db.execute(
         select(func.max(LandscapeTrial.last_synced_at)).where(*fconds)
     ).scalar() or db.execute(

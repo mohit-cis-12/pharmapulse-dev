@@ -105,3 +105,16 @@ def trial_ncts_in_indication(db: Session, indication: str) -> list[str]:
         .where(TrialIndication.indication == indication)
         .distinct()
     ).scalars().all())
+
+
+def trial_nct_subquery_for(indications):
+    """A correlated-safe subquery of ``nct_id``s that are members of ANY of ``indications`` on
+    the AUTHORITATIVE ``trial_indications`` plane — the building block for scoping/filtering
+    ``LandscapeTrial`` by the plane instead of the retired 1:1 ``LandscapeTrial.indication``
+    scalar (P2 "retire the 1:1"). Callers wrap it: ``LandscapeTrial.nct_id.in_(...)``. A trial
+    with no membership row is (correctly) not selected — the plane is the authority, so a trial
+    that is not a member of any entitled indication is not visible to a scoped tenant."""
+    return (
+        select(TrialIndication.nct_id)
+        .where(TrialIndication.indication.in_(list(indications)))
+    )

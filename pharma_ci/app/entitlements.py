@@ -75,9 +75,14 @@ def scope_articles(stmt, visible):
 
 
 def scope_trials(stmt, visible):
+    # P2 "retire the 1:1": scope on the AUTHORITATIVE trial_indications membership plane, not
+    # the LandscapeTrial.indication scalar (a tenant-isolation read must read the authority,
+    # not a soon-to-be-cache — r9-X4). Behavior-preserving today (trial_indications seeded 1:1,
+    # gate-proven; old/new both = 199 trials for {MASH}).
     if visible is ALL:
         return stmt
-    return stmt.where(LandscapeTrial.indication.in_(list(visible)))
+    from app import membership
+    return stmt.where(LandscapeTrial.nct_id.in_(membership.trial_nct_subquery_for(visible)))
 
 
 def scope_feed_key(stmt, model, visible):
