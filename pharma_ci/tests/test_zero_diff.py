@@ -42,17 +42,23 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 # content_indications RESTRICTED TO REGISTRY-VALID keys (article_feeds.feed_key FKs the
 # registry, so non-registry array entries are legitimately absent from the plane).
 #
-# DOMAIN = LIVE articles only. ``article_feeds.article_id`` is a logical ref (G22, no FK
-# cascade), so a deleted article (retention chunk-drop / dedup) STRANDS its membership rows.
-# Such an orphan has no ``content_indications`` cache to reproduce — the N1.05 DERIVE can't
-# touch it — so it is OUTSIDE the DERIVE invariant this gate proves. Both sides are scoped to
-# article ids that still exist in ``articles``; orphan rows are surfaced separately (INFO +
-# the _ORPHAN_AF count) and cleaned by ``backfill.cleanup_orphan_article_feeds``, not red-flagged.
+# DOMAIN = ENRICHED articles only (those with an ``article_ai_analysis`` row). The DERIVE
+# invariant (content_indications == article_feeds membership ∩ registry) only applies once an
+# article is enriched — that is when its ``content_indications`` cache is written. Two states
+# are correctly OUTSIDE the invariant and scoped out by ``EXISTS article_ai_analysis``:
+#   (1) a DELETED article whose membership rows were stranded (logical ref, G22, no FK cascade
+#       — its aia row is gone too); surfaced by ``_ORPHAN_AF``;
+#   (2) a CRAWLED-but-not-yet-enriched article — once the EXPANSION (INGEST_NM_EXPAND) attaches
+#       keyword_rule rows at crawl, an article can have article_feeds rows before enrich creates
+#       its aia row + content_indications cache; this crawl→enrich window is surfaced by
+#       ``_PREENRICH_AF``, not red-flagged (the cache self-heals at enrich via feed_keys_for).
+# Behavior-neutral today: every article_feeds row is written by enrich PROMOTE, so rows ⟹ aia
+# exists ⟹ the predicate excludes the empty set ⟹ the gate result is unchanged (0).
 _ARTICLE_GATE = text("""
 WITH derived AS (
   SELECT af.article_id, array_agg(DISTINCT af.feed_key ORDER BY af.feed_key) AS keys
   FROM article_feeds af
-  WHERE EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)
+  WHERE EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
   GROUP BY af.article_id
 ),
 current_valid AS (
@@ -71,12 +77,12 @@ WHERE COALESCE(d.keys, '{}') IS DISTINCT FROM COALESCE(c.keys, '{}')
 """)
 
 # Informational: raw diff (incl. non-registry content_indications entries the plane drops),
-# live articles only (same domain as the gate).
+# enriched articles only (same domain as the gate).
 _ARTICLE_RAW = text("""
 WITH derived AS (
   SELECT af.article_id, array_agg(DISTINCT af.feed_key ORDER BY af.feed_key) AS keys
   FROM article_feeds af
-  WHERE EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)
+  WHERE EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
   GROUP BY af.article_id
 ),
 current_raw AS (
@@ -90,6 +96,15 @@ current_raw AS (
 SELECT count(*) FROM derived d
 FULL OUTER JOIN current_raw c ON d.article_id = c.article_id
 WHERE COALESCE(d.keys, '{}') IS DISTINCT FROM COALESCE(c.keys, '{}')
+""")
+
+# Pre-enrich article_feeds rows — membership for an article that EXISTS but is not yet enriched
+# (no aia row). Zero today; grows during the crawl→enrich window once INGEST_NM_EXPAND attaches
+# keyword_rule rows at crawl. Visible, not a hard gate — the cache self-heals at enrich.
+_PREENRICH_AF = text("""
+SELECT count(*) FROM article_feeds af
+WHERE EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)
+  AND NOT EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
 """)
 
 # Orphan article_feeds rows — membership for an article that no longer exists. Visible (not a
@@ -149,8 +164,9 @@ def main() -> int:
         basis_rows = db.execute(_BASIS_BREAKDOWN).all()
         ab_diff = db.execute(_AB_EQUIV).scalar_one()
         orphan_af = db.execute(_ORPHAN_AF).scalar_one()
+        preenrich_af = db.execute(_PREENRICH_AF).scalar_one()
 
-        check("ARTICLE zero-diff: FULL article_feeds membership == content_indications ∩ registry (gate, decision B; live articles)",
+        check("ARTICLE zero-diff: FULL article_feeds membership == content_indications ∩ registry (gate, decision B; enriched articles)",
               art_gate == 0, f"{art_gate} articles differ")
         check("TRIAL zero-diff: every landscape indication is in trial_indications (gate)",
               trial_gate == 0, f"{trial_gate} trials differ")
@@ -159,6 +175,9 @@ def main() -> int:
         # Not a gate: orphan article_feeds rows (article deleted, membership stranded). Cleaned
         # by backfill.cleanup_orphan_article_feeds; outside the DERIVE invariant (no cache row).
         print(f"  [INFO] orphan article_feeds rows (deleted article, no cache): {orphan_af}")
+        # Not a gate: crawl→enrich window — article_feeds rows for an article not yet enriched
+        # (no aia/cache). Zero today; grows transiently once INGEST_NM_EXPAND attaches at crawl.
+        print(f"  [INFO] pre-enrich article_feeds rows (crawled, not yet enriched): {preenrich_af}")
         # Decision-(B) visibility: membership by basis + the (A)≡(B) equivalence today.
         print("  [INFO] article_feeds routing_basis breakdown: " +
               (", ".join(f"{b}={n}" for b, n in basis_rows) or "(empty)"))

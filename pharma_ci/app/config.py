@@ -106,6 +106,15 @@ class Settings(BaseSettings):
     # only takes effect after a worker+beat restart (settings is @lru_cache'd per process).
     ingest_nm_enabled: bool = False
 
+    # P2 membership EXPANSION. OFF by default = today's behavior EXACTLY (no keyword_rule /
+    # source_crawl rows written at crawl; feed readers filter the scalar Article.feed_key). ON =
+    # each ingest path attaches ALL its surfacing feed(s) as article_feeds rows AND the feed
+    # readers JOIN article_feeds — so one article becomes a member of every feed it matches
+    # (content ∪ surfacing). INDEPENDENT of ingest_nm_enabled. Read at request/task RUNTIME.
+    # Flipping this is the deliberate behavior change where content_indications expands and the
+    # zero-diff (A)≡(B) probe legitimately goes >0 (the hard gate stays green).
+    ingest_nm_expand: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
