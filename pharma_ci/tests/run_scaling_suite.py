@@ -31,7 +31,7 @@ SUITE = [
     # P5 — onboarding engine + generators + draft store + live-graph skills
     "test_onboarding_state_machine", "test_onboarding_activate", "test_competition_suggest",
     "test_config_drafts", "test_onboarding_generate", "test_live_background",
-    "test_b2_llm_integration", "test_bulk_onboard", "test_skill_pipeline",
+    "test_b2_llm_integration", "test_bulk_onboard", "test_skill_pipeline", "test_skill_pipeline_real",
     # P1 — MONDO ingest + ontology rollup + A6 integration
     "test_ingest_mondo", "test_ingest_mondo_scale", "test_ingest_mondo_reingest",
     "test_ontology_rollup", "test_mondo_a6_integration",
