@@ -153,6 +153,7 @@ services:
              python scripts/add_judge_columns.py &&
              python scripts/add_gold_label_tenant.py &&
              python scripts/create_feed_config_overrides_table.py &&
+             python scripts/migrate_feed_configs_to_templates.py &&
              python scripts/create_ctgov_contract_status_view.py &&
              python scripts/add_phase0_indexes.py"
     depends_on:
