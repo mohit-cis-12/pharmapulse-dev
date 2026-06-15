@@ -105,8 +105,14 @@ def main() -> int:
         r2 = config_drafts.approve_draft(db, vw); db.commit()
         check("views draft → feed_views rows", r2["promoted"] == 1, str(r2))
 
+        sy = config_drafts.add_draft(db, _FEED, "synonyms", ["ZZ disease", "ZZD", "ZZ disease"])
+        rs = config_drafts.approve_draft(db, sy); db.commit()
+        ta2 = db.execute(select(TherapyArea).where(TherapyArea.key == _FEED)).scalar_one()
+        check("synonyms draft → keyword_terms (deduped)",
+              rs["promoted"] == 2 and set(ta2.keyword_terms or []) >= {"ZZ disease", "ZZD"}, str(ta2.keyword_terms))
+
         # ── genuinely unsupported kind refused ──
-        did3 = config_drafts.add_draft(db, _FEED, "synonyms", ["a", "b"])
+        did3 = config_drafts.add_draft(db, _FEED, "alert_criteria", [{"topic_slug": "x", "group_no": 1}])
         db.commit()
         try:
             config_drafts.approve_draft(db, did3)

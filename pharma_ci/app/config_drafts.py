@@ -120,12 +120,35 @@ def _promote_views(db: Session, indication: str, payload) -> int:
     return n
 
 
+def _promote_synonyms(db: Session, indication: str, payload) -> int:
+    """synonyms draft → appended to therapy_areas.keyword_terms (the topical vocabulary that feeds the
+    CT.gov query + the filter), deduped case-insensitively, order-preserving."""
+    syns = payload if isinstance(payload, list) else (payload or {}).get("synonyms", [])
+    syns = [str(s).strip() for s in syns if str(s).strip()]
+    if not syns:
+        return 0
+    row = db.execute(select(TherapyArea).where(TherapyArea.key == indication)).scalar_one_or_none()
+    if row is None:
+        return 0
+    terms = list(row.keyword_terms or [])
+    seen = {t.lower() for t in terms}
+    added = 0
+    for s in syns:
+        if s.lower() not in seen:
+            terms.append(s)
+            seen.add(s.lower())
+            added += 1
+    db.execute(update(TherapyArea).where(TherapyArea.key == indication).values(keyword_terms=terms))
+    return added
+
+
 _PROMOTERS = {
     "competition_groups": _promote_competition_groups,
     "ct_gov_query": _promote_ct_gov_query,
     "filter_config": _promote_filter_config,
     "keyword_rules": _promote_keyword_rules,
     "views": _promote_views,
+    "synonyms": _promote_synonyms,
 }
 
 
