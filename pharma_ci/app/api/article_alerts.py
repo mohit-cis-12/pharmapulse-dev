@@ -247,7 +247,7 @@ def run_skill_on_text(
     extra_bg = entity_intel.intel_context_from_text(db, f"{body.title or ''}\n{text}")
     result = skills_runtime.run_skill(
         skill, title=(body.title or "").strip(), body=text, companies=[],
-        extra_background=extra_bg,
+        extra_background=extra_bg, db=db,  # P5-A1: enables the live-graph context path when flagged
     )
     if not result.ok:
         raise HTTPException(

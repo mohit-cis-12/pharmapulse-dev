@@ -129,6 +129,14 @@ class Settings(BaseSettings):
     # re-folding the inheritance chain for a class shared by many feeds. Read at RUNTIME.
     config_resolver_cache: bool = False
 
+    # P5-A1/A2 live-graph skill context. OFF by default = today's behavior (skills read their frozen
+    # references/companies/*.md corpus). ON = run_skill assembles company background LIVE from the
+    # entity graph + accumulated intel + the indication's landscape competitors (skills_runtime
+    # .live_background) and swaps the closed-corpus prompt rule for a grounded-context one — so a skill
+    # works for ANY indication with no per-indication corpus. A8: thin context flags the alert
+    # 'preliminary'. Read at RUNTIME; needs a db passed to run_skill (callers do when on).
+    live_graph_context: bool = False
+
     # P3-C1 recipients-from-assignments. OFF by default = today's behavior EXACTLY (alert recipients
     # come only from the email-keyed feed_recipients rows). ON = ADDITIVELY union in the
     # user_indication_assignment rows (role='recipient', channel to|bcc) joined to users — so

@@ -53,6 +53,8 @@ def run_and_store(
         title=article.title or "",
         body=article.cleaned_text or "",
         companies=companies or [],
+        db=db,  # P5-A1: live-graph context path when flagged
+        indication=getattr(article, "feed_key", None),
     )
     if not result.ok:
         logger.warning(

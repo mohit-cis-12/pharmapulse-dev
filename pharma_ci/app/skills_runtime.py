@@ -283,6 +283,9 @@ def route_skill(
 # ── Closed-corpus company matching ────────────────────────────────────────────
 def _index_aliases(skill: Skill) -> list[tuple[str, str, list[str]]]:
     """Parse ``_index.md`` → list of (company_name, filename, [aliases])."""
+    # A generic / live-graph skill (P5-A) has no frozen corpus → no companies_dir.
+    if getattr(skill, "companies_dir", None) is None:
+        return []
     idx = skill.companies_dir / "_index.md"
     if not idx.is_file():
         return []
@@ -558,6 +561,73 @@ class SkillResult:
     docx_bytes: bytes | None = None
     company: str | None = None
     error: str | None = None
+    # P5-A8: True when the live-graph context was thin (few verified facts) → the alert is flagged
+    # "preliminary — limited verified context" and biased toward [[NEEDS SOURCE: …]].
+    preliminary: bool = False
+
+
+# P5-A2/A8: minimum live-graph context score below which an alert is marked preliminary.
+_CONTEXT_SCORE_THRESH = 1.0
+
+
+def live_background(db, names: list[str], indication: str | None = None) -> tuple[str, float]:
+    """P5-A2 — assemble company background LIVE (no frozen corpus): the accumulated intel for the
+    article's entities (``entity_intel.intel_context``) + the indication's landscape competitors
+    (``competition_suggest``). Returns ``(formatted_block, context_score)``; the score (intel present
+    + competitors present) drives the A8 preliminary flag. Replaces ``match_company_profile`` for any
+    indication, so a skill needs no per-indication corpus."""
+    parts: list[str] = []
+    score = 0.0
+    try:
+        from app.entity_intel import intel_context
+        intel = intel_context(db, [n for n in (names or []) if n]) if names else ""
+        if intel.strip():
+            parts.append(intel.strip())
+            score += 1.0
+    except Exception:  # noqa: BLE001 — intel is best-effort context, never fatal
+        pass
+    if indication:
+        try:
+            from app.competition_suggest import suggest_competition_groups
+            comps = [m for g in suggest_competition_groups(db, indication) for m in g["members"]][:12]
+            if comps:
+                parts.append(f"Competitors active in {indication}: " + ", ".join(comps))
+                score += 1.0
+        except Exception:  # noqa: BLE001
+            pass
+    return "\n\n".join(parts), score
+
+
+def _build_background(
+    skill: "Skill", title: str, body: str, companies: list[str] | None,
+    extra_background: str, db, indication: str | None,
+) -> tuple[str, str, str | None, bool]:
+    """Resolve the skill's background block + the prompt's background-rule header. Returns
+    ``(background, rule_header, company_name, preliminary)``. P5-A1: the live-graph path (flag on + a
+    db) replaces the closed corpus; otherwise the byte-identical corpus path (today's default)."""
+    from app.config import settings
+
+    if settings.live_graph_context and db is not None:
+        live, score = live_background(db, companies, indication)
+        background = live or "(limited verified context — flag missing facts with [[NEEDS SOURCE: …]])"
+        if extra_background.strip():
+            background += "\n\n" + extra_background.strip()
+        rule = ("GROUNDED-CONTEXT (background comes from the verified entity graph + accumulated intel "
+                "below; the triggering release may add new facts; flag genuinely missing facts with "
+                "[[NEEDS SOURCE: …]])")
+        company_name = (companies or [None])[0]
+        return background, rule, company_name, (score < _CONTEXT_SCORE_THRESH)
+
+    # Closed-corpus path (default — byte-identical to the original).
+    match = match_company_profile(skill, f"{title}\n{' '.join(companies or [])}\n{body}")
+    company_name = match[0] if match else None
+    profile = match[1] if match else ""
+    background = profile or (
+        "(no matching company profile found — flag missing facts/links with [[NEEDS SOURCE: …]])"
+    )
+    if extra_background.strip():
+        background += "\n\n" + extra_background.strip()
+    return background, "CLOSED-CORPUS BACKGROUND (the ONLY background you may use)", company_name, False
 
 
 def run_skill(
@@ -567,31 +637,29 @@ def run_skill(
     body: str,
     companies: list[str] | None = None,
     extra_background: str = "",
+    db=None,
+    indication: str | None = None,
 ) -> SkillResult:
     """Run a skill on one article → branded ``.docx`` + text. Never raises.
 
     ``extra_background`` carries accumulated intel from past client alerts
     (the Final-Alert Debrief feed-back). It is verified internal knowledge, so
-    it is appended to the closed-corpus background and may be used freely.
+    it is appended to the background and may be used freely.
+
+    P5-A1: when ``live_graph_context`` is on and ``db`` is passed, the background is assembled LIVE
+    from the entity graph + intel + landscape competitors (no frozen corpus); otherwise the closed
+    corpus (default). ``indication`` scopes the live competitor context.
     """
     try:
-        match = match_company_profile(
-            skill, f"{title}\n{' '.join(companies or [])}\n{body}"
+        background, rule_header, company_name, preliminary = _build_background(
+            skill, title, body, companies, extra_background, db, indication
         )
-        company_name = match[0] if match else None
-        profile = match[1] if match else ""
-
-        background = profile or (
-            "(no matching company profile found — flag missing "
-            "facts/links with [[NEEDS SOURCE: …]])"
-        )
-        if extra_background.strip():
-            background += "\n\n" + extra_background.strip()
-
+        prelim_note = ("\n\nLIMITED-CONTEXT MODE: verified background is thin — be conservative and "
+                       "flag missing facts with [[NEEDS SOURCE: …]].") if preliminary else ""
         system_prompt = (
             f"{skill.instructions}\n\n"
-            "=== CLOSED-CORPUS BACKGROUND (the ONLY background you may use) ===\n"
-            + background
+            f"=== {rule_header} ===\n"
+            + background + prelim_note
             + "\n\n=== OUTPUT CONTRACT ===\n" + _SPEC_SCHEMA
         )
         user_text = f"TRIGGERING NEWS:\nTitle: {title}\n\n{body[:12000]}"
@@ -611,6 +679,7 @@ def run_skill(
             docx_bytes=docx_bytes,
             company=company_name,
             error=None if docx_bytes is not None else "docx render failed",
+            preliminary=preliminary,
         )
     except Exception as exc:  # noqa: BLE001
         logger.exception("run_skill failed for %s", skill.id)
