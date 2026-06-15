@@ -174,7 +174,11 @@ def get_enabled_keys(db: Session) -> list[str]:
     def fetch() -> list[str]:
         rows = _safe_query(db, lambda: db.execute(
             select(TherapyArea.key)
-            .where(TherapyArea.enabled.is_(True))
+            # "live" = enabled AND not deprecated. The merge path disables a deprecated row, but a
+            # standalone PATCH can set status='deprecated' while leaving enabled=True; a deprecated
+            # indication is retired, so it must drop out of the canonical live-keys reader uniformly
+            # (engine fan-out + is_valid_feed), not just the scheduler. No-op while nothing is deprecated.
+            .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
             .order_by(TherapyArea.position.asc(), TherapyArea.key.asc())
         ).scalars().all())
         if rows:

@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from sqlalchemy import text
 
 from app.database import SessionLocal
+from app.indications import bump_registry_version, get_enabled_keys, is_valid_feed
 from app.models.therapy_area import TherapyArea
 from app.scheduling import select_due_indications, select_due_sync, select_overdue_sync
 
@@ -41,6 +42,14 @@ def main() -> int:
         db.add(TherapyArea(key=_DEPR, label="zz deprecated", position=862, enabled=True,
                            activity_tier="standard", status="deprecated", last_synced_at=None))
         db.commit()
+        bump_registry_version()   # clear the enabled-keys cache so the new rows are seen
+
+        # ── canonical live-keys reader: deprecated drops out (engine fan-out + is_valid_feed) ──
+        enabled = get_enabled_keys(db)
+        check("active indication is in the canonical live-keys reader", _ACTIVE in enabled, "")
+        check("deprecated indication EXCLUDED from the canonical live-keys reader", _DEPR not in enabled, "")
+        check("is_valid_feed True for the active indication", is_valid_feed(db, _ACTIVE), "")
+        check("is_valid_feed False for the deprecated indication", not is_valid_feed(db, _DEPR), "")
 
         due_fetch = select_due_indications(db, "publisher", now)
         due_sync = select_due_sync(db, now)
@@ -56,6 +65,7 @@ def main() -> int:
     finally:
         db.execute(text("DELETE FROM therapy_areas WHERE key LIKE 'ZZDEP%'"))
         db.commit()
+        bump_registry_version()   # don't leave the throwaway keys in the cache for later suite modules
         db.close()
 
     print()
@@ -63,8 +73,9 @@ def main() -> int:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
         return 1
     print("RESULT: PASS — deprecation is a reliable engine off-switch: an enabled-but-deprecated "
-          "indication is excluded from fetch dispatch + sync + overdue-backfill, while an active peer "
-          "is still selected (P5-D lifecycle)")
+          "indication drops out of the canonical live-keys reader (get_enabled_keys / is_valid_feed → "
+          "the worker fan-out) AND fetch dispatch + sync + overdue-backfill, while an active peer is "
+          "still selected (P5-D lifecycle)")
     return 0
 
 
