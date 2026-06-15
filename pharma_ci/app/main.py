@@ -54,6 +54,7 @@ from app.api import (
     registries,
     resolution,
     review,
+    scheduling,
     screening,
     search,
     signals,
@@ -155,6 +156,7 @@ app.include_router(deals.router)
 app.include_router(comments.router)
 app.include_router(therapy_areas.router)
 app.include_router(config_templates.router)
+app.include_router(scheduling.router)
 app.include_router(dedup_review.router)
 app.include_router(collections.router)
 app.include_router(audit.router)

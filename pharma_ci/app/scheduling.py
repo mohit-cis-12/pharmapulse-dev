@@ -84,3 +84,48 @@ def select_due_indications(db: Session, channel: str, now: datetime | None = Non
         .where(TherapyArea.enabled.is_(True))
     ).all()
     return [key for key, tier, last in rows if is_due(tier, channel, last, now)]
+
+
+def record_scheduler_run(db: Session, channel: str, due_keys: list[str]) -> None:
+    """P4-A8 — persist one dispatch-tick outcome (channel, due/dispatched count, per-tier breakdown).
+    Best-effort: a logging failure must never break dispatch, so callers wrap loosely."""
+    from app.models.scheduler_run import SchedulerRun
+
+    breakdown: dict[str, int] = {}
+    if due_keys:
+        tiers = db.execute(
+            select(TherapyArea.activity_tier).where(TherapyArea.key.in_(due_keys))
+        ).scalars().all()
+        for t in tiers:
+            breakdown[t or _DEFAULT_TIER] = breakdown.get(t or _DEFAULT_TIER, 0) + 1
+    db.add(SchedulerRun(channel=channel, due=len(due_keys), dispatched=len(due_keys),
+                        tier_breakdown=breakdown))
+    db.commit()
+
+
+def scheduling_health(db: Session, channel: str = "publisher", now: datetime | None = None) -> dict:
+    """P4-A8 — per-tier freshness rollup for ``/admin/scheduling/health``: for each tier, how many
+    enabled indications, how many are due now, how many are OVERDUE (> 2× cadence), and the oldest
+    last-fetch. Constant-size (few tiers) regardless of indication count."""
+    now = now or datetime.now(timezone.utc)
+    rows = db.execute(
+        select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
+        .outerjoin(FeedFilterConfig, FeedFilterConfig.feed_key == TherapyArea.key)
+        .where(TherapyArea.enabled.is_(True))
+    ).all()
+    out: dict[str, dict] = {}
+    for _key, tier, last in rows:
+        t = tier or _DEFAULT_TIER
+        b = out.setdefault(t, {"indications": 0, "due_now": 0, "overdue": 0, "oldest_fetch_at": None})
+        b["indications"] += 1
+        if is_due(tier, channel, last, now):
+            b["due_now"] += 1
+        cad = cadence_minutes(tier, channel)
+        if cad and last and (now - last) > timedelta(minutes=2 * cad):
+            b["overdue"] += 1
+        if last and (b["oldest_fetch_at"] is None or last < b["oldest_fetch_at"]):
+            b["oldest_fetch_at"] = last
+    for b in out.values():
+        if b["oldest_fetch_at"] is not None:
+            b["oldest_fetch_at"] = b["oldest_fetch_at"].isoformat()
+    return {"channel": channel, "tiers": out}

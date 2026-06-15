@@ -15,7 +15,7 @@ another row ``select_due_indications`` may return — no beat, no deploy.
 from __future__ import annotations
 
 from app.database import SessionLocal
-from app.scheduling import jittered_offset, select_due_indications
+from app.scheduling import jittered_offset, record_scheduler_run, select_due_indications
 from workers.celery_app import celery_app
 
 # Which per-feed task each channel fans out to (the tasks are unchanged; they're now CALLED by the
@@ -38,6 +38,10 @@ def dispatch_due_feeds(channel: str) -> dict:
     window = _DISPATCH_WINDOW_S[channel]
     with SessionLocal() as db:
         due = select_due_indications(db, channel)
+        try:
+            record_scheduler_run(db, channel, due)  # A8 observability; best-effort
+        except Exception:  # noqa: BLE001
+            db.rollback()
     n = len(due)
     for i, key in enumerate(due):
         # Route to crawl via the existing task_routes (no explicit queue) — identical to how Beat
