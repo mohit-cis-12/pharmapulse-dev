@@ -14,7 +14,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app import config_drafts, onboarding
+from app import config_drafts, onboarding, onboarding_generate
 from app.competition_suggest import suggest_competition_groups
 from app.database import get_db
 from app.dependencies import require_admin
@@ -87,6 +87,30 @@ def generate_competition_group_draft(key: str, db: Session = Depends(get_db),
                                        confidence=1.0, provenance="sponsor_data")
     db.commit()
     return {"draft_id": str(draft_id), "kind": "competition_groups", "groups": groups}
+
+
+@router.post("/{key}/drafts/ct-gov-query")
+def generate_ct_gov_query_draft(key: str, db: Session = Depends(get_db),
+                                _admin=Depends(require_admin)) -> dict:
+    """P5-B4 — draft a CT.gov boolean-OR query from the indication's keyword vocabulary (deterministic)."""
+    query = onboarding_generate.build_ct_gov_query(db, key)
+    if not query:
+        raise HTTPException(status_code=422, detail=f"no keyword vocabulary for {key!r} to build a query")
+    draft_id = config_drafts.add_draft(db, key, "ct_gov_query", {"query": query},
+                                       confidence=1.0, provenance="keyword_terms")
+    db.commit()
+    return {"draft_id": str(draft_id), "kind": "ct_gov_query", "query": query}
+
+
+@router.post("/{key}/drafts/ai")
+def generate_ai_drafts(key: str, mondo_term: str | None = Body(default=None, embed=True),
+                       db: Session = Depends(get_db), _admin=Depends(require_admin)) -> dict:
+    """P5-B2 — one LLM call → synonyms / keyword_rules / competitor drafts (all draft, never published).
+    Returns empties + no drafts if the LLM profile is disabled."""
+    drafted = onboarding_generate.draft_config(db, key, mondo_term=mondo_term)
+    ids = onboarding_generate.persist_drafts(db, key, drafted)
+    db.commit()
+    return {"drafted": {k: len(v) for k, v in drafted.items()}, "draft_ids": ids}
 
 
 @router.get("/{key}/drafts")
