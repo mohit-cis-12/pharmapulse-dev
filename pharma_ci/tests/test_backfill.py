@@ -14,7 +14,11 @@ import sys
 from sqlalchemy import text
 
 from app import membership
-from app.backfill import backfill_article_feeds, backfill_trial_indications
+from app.backfill import (
+    backfill_article_feeds,
+    backfill_trial_indications,
+    cleanup_orphan_article_feeds,
+)
 from app.database import SessionLocal
 from app.fleet_coordinator import assert_holds_plane
 
@@ -78,19 +82,26 @@ def main() -> int:
             raised_af = True
         check("assert_holds_plane('plane2_feeds') raises outside acquire_planes", raised_af)
 
+        # Live-scoped on BOTH sides (EXISTS articles): article_feeds.article_id is a logical
+        # ref (G22), so an orphan content_scan row for a deleted article would otherwise
+        # inflate the seeded count vs the content_indications-derived expected. The backfill
+        # only seeds from live content_indications, so the correct comparison is over live
+        # articles (orphans are a separate concern — cleanup_orphan_article_feeds below).
         expected_af = db.execute(text(
             "SELECT count(*) FROM ("
             "  SELECT DISTINCT a.article_id, ind "
             "  FROM article_ai_analysis a "
             "  CROSS JOIN LATERAL unnest(a.content_indications) AS ind "
             "  JOIN therapy_areas ta ON ta.key = ind "
-            "  WHERE a.content_indications IS NOT NULL AND a.article_id IS NOT NULL"
+            "  WHERE a.content_indications IS NOT NULL AND a.article_id IS NOT NULL "
+            "    AND EXISTS (SELECT 1 FROM articles ar WHERE ar.id = a.article_id)"
             ") x"
         )).scalar_one()
         ra1 = backfill_article_feeds(db, requested_by="test_backfill")
         check("article_feeds backfill completed (status=done)", ra1.get("status") == "done", str(ra1))
         seeded_af = db.execute(text(
-            "SELECT count(*) FROM article_feeds WHERE routing_basis='content_scan'"
+            "SELECT count(*) FROM article_feeds af WHERE af.routing_basis='content_scan' "
+            "AND EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)"
         )).scalar_one()
         check("article_feeds seeded from content_indications (FK-safe registry keys)",
               seeded_af == expected_af, f"seeded={seeded_af} expected={expected_af}")
@@ -105,6 +116,18 @@ def main() -> int:
         if sample_af is not None:
             fk = membership.feed_keys_for(db, sample_af)
             check("feed_keys_for reflects the seeded article membership", len(fk) >= 1, str(fk))
+
+        # ── orphan cleanup (2.x hygiene) — dead article_feeds for deleted articles ──
+        # (the plane2_feeds guard is already proven above; cleanup uses the same coordinator path)
+        rc = cleanup_orphan_article_feeds(db, requested_by="test_backfill")
+        check("orphan cleanup completed (status=done)", rc.get("status") == "done", str(rc))
+        remaining = db.execute(text(
+            "SELECT count(*) FROM article_feeds af "
+            "WHERE NOT EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)"
+        )).scalar_one()
+        check("no orphan article_feeds rows remain after cleanup", remaining == 0, f"{remaining} orphans")
+        rc2 = cleanup_orphan_article_feeds(db, requested_by="test_backfill")
+        check("orphan cleanup re-run is idempotent (0 rows)", rc2.get("rows") == 0, str(rc2))
     finally:
         db.close()
 

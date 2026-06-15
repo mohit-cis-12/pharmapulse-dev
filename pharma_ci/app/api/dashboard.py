@@ -12,6 +12,7 @@ from app.entitlements import ALL, get_visible_indications
 from app.indications import get_enabled_keys
 from app.models.alert import Alert, AlertStatus
 from app.models.article import Article
+from app.models.article_feed import ArticleFeed
 from app.models.document import RawDocument
 from app.models.enrichment import ArticleAIAnalysis
 from app.models.source import Source, SourceStatus
@@ -102,19 +103,21 @@ def dashboard_stats(
     }
 
     # --- Review queue split by indication (MASH / AUD / ALD) -------------
-    # Use the content indication when classified, falling back to the feed-stamped
-    # value only when it is NULL (an empty [] means off-topic → counts for none).
-    _eff_ind = func.coalesce(
-        ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications
-    )
-    # P1-C4: de-hardcoded + collapsed from a per-indication round-trip loop into ONE
-    # grouped query, projected onto the enabled registry keys — so disabling an
-    # indication drops it from the breakdown with no deploy, and the cost is O(1)
-    # queries regardless of indication count. The count basis stays the content array
-    # until article_feeds is the populated authority (P2; the X3 supersession).
+    # P1-C9 (R9-X3 / N1.05 plane authority): count the AUTHORITATIVE article_feeds membership
+    # plane, NOT the content_indications cache — so the breakdown reads the same plane the
+    # DERIVE reconciler writes from and never races it. SUPERSEDES the prior
+    # coalesce(content_indications, indications) basis (mechanism #2 / r4-fleet-coordinator.md
+    # §2c). The ArticleAIAnalysis join restricts to LIVE articles: an alert whose article was
+    # deleted has no cache row, and its stranded article_feeds membership (if any) is excluded
+    # — exactly the exclusion the old aia inner-join gave (see backfill.cleanup_orphan_article_feeds).
+    # Gate-equivalent today: tests/test_zero_diff.py proves article_feeds == content_indications
+    # ∩ registry for live articles.
+    # P1-C4: de-hardcoded — ONE grouped query projected onto the enabled registry keys, so
+    # disabling an indication drops it from the breakdown with no deploy; O(1) queries.
     _eff_sub = (
-        select(func.unnest(_eff_ind).label("ind"))
+        select(ArticleFeed.feed_key.label("ind"))
         .select_from(Alert)
+        .join(ArticleFeed, ArticleFeed.article_id == Alert.article_id)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Alert.article_id)
         .where(Alert.status == AlertStatus.pending_review)
         .subquery()

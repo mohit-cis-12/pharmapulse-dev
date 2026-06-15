@@ -41,10 +41,19 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 # Articles: the set derived from article_feeds per article must equal the current
 # content_indications RESTRICTED TO REGISTRY-VALID keys (article_feeds.feed_key FKs the
 # registry, so non-registry array entries are legitimately absent from the plane).
+#
+# DOMAIN = LIVE articles only. ``article_feeds.article_id`` is a logical ref (G22, no FK
+# cascade), so a deleted article (retention chunk-drop / dedup) STRANDS its membership rows.
+# Such an orphan has no ``content_indications`` cache to reproduce — the N1.05 DERIVE can't
+# touch it — so it is OUTSIDE the DERIVE invariant this gate proves. Both sides are scoped to
+# article ids that still exist in ``articles``; orphan rows are surfaced separately (INFO +
+# the _ORPHAN_AF count) and cleaned by ``backfill.cleanup_orphan_article_feeds``, not red-flagged.
 _ARTICLE_GATE = text("""
 WITH derived AS (
-  SELECT article_id, array_agg(DISTINCT feed_key ORDER BY feed_key) AS keys
-  FROM article_feeds GROUP BY article_id
+  SELECT af.article_id, array_agg(DISTINCT af.feed_key ORDER BY af.feed_key) AS keys
+  FROM article_feeds af
+  WHERE EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)
+  GROUP BY af.article_id
 ),
 current_valid AS (
   SELECT a.article_id,
@@ -53,6 +62,7 @@ current_valid AS (
   CROSS JOIN LATERAL unnest(a.content_indications) AS ind
   JOIN therapy_areas ta ON ta.key = ind
   WHERE a.content_indications IS NOT NULL AND a.article_id IS NOT NULL
+    AND EXISTS (SELECT 1 FROM articles ar WHERE ar.id = a.article_id)
   GROUP BY a.article_id
 )
 SELECT count(*) FROM derived d
@@ -60,22 +70,33 @@ FULL OUTER JOIN current_valid c ON d.article_id = c.article_id
 WHERE COALESCE(d.keys, '{}') IS DISTINCT FROM COALESCE(c.keys, '{}')
 """)
 
-# Informational: raw diff (incl. non-registry content_indications entries the plane drops).
+# Informational: raw diff (incl. non-registry content_indications entries the plane drops),
+# live articles only (same domain as the gate).
 _ARTICLE_RAW = text("""
 WITH derived AS (
-  SELECT article_id, array_agg(DISTINCT feed_key ORDER BY feed_key) AS keys
-  FROM article_feeds GROUP BY article_id
+  SELECT af.article_id, array_agg(DISTINCT af.feed_key ORDER BY af.feed_key) AS keys
+  FROM article_feeds af
+  WHERE EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)
+  GROUP BY af.article_id
 ),
 current_raw AS (
   SELECT a.article_id, array_agg(DISTINCT ind ORDER BY ind) AS keys
   FROM article_ai_analysis a
   CROSS JOIN LATERAL unnest(a.content_indications) AS ind
   WHERE a.content_indications IS NOT NULL AND a.article_id IS NOT NULL
+    AND EXISTS (SELECT 1 FROM articles ar WHERE ar.id = a.article_id)
   GROUP BY a.article_id
 )
 SELECT count(*) FROM derived d
 FULL OUTER JOIN current_raw c ON d.article_id = c.article_id
 WHERE COALESCE(d.keys, '{}') IS DISTINCT FROM COALESCE(c.keys, '{}')
+""")
+
+# Orphan article_feeds rows — membership for an article that no longer exists. Visible (not a
+# hard gate, since retention creates these between cleanup runs); zero after cleanup.
+_ORPHAN_AF = text("""
+SELECT count(*) FROM article_feeds af
+WHERE NOT EXISTS (SELECT 1 FROM articles a WHERE a.id = af.article_id)
 """)
 
 # Decision (B) visibility — the article_feeds membership by routing_basis. Today this is
@@ -127,13 +148,17 @@ def main() -> int:
         trial_gate = db.execute(_TRIAL_GATE).scalar_one()
         basis_rows = db.execute(_BASIS_BREAKDOWN).all()
         ab_diff = db.execute(_AB_EQUIV).scalar_one()
+        orphan_af = db.execute(_ORPHAN_AF).scalar_one()
 
-        check("ARTICLE zero-diff: FULL article_feeds membership == content_indications ∩ registry (gate, decision B)",
+        check("ARTICLE zero-diff: FULL article_feeds membership == content_indications ∩ registry (gate, decision B; live articles)",
               art_gate == 0, f"{art_gate} articles differ")
         check("TRIAL zero-diff: every landscape indication is in trial_indications (gate)",
               trial_gate == 0, f"{trial_gate} trials differ")
         # Not a gate, just visibility: any raw diff must be ONLY non-registry array entries.
         print(f"  [INFO] article raw-diff (incl. non-registry entries the plane drops): {art_raw}")
+        # Not a gate: orphan article_feeds rows (article deleted, membership stranded). Cleaned
+        # by backfill.cleanup_orphan_article_feeds; outside the DERIVE invariant (no cache row).
+        print(f"  [INFO] orphan article_feeds rows (deleted article, no cache): {orphan_af}")
         # Decision-(B) visibility: membership by basis + the (A)≡(B) equivalence today.
         print("  [INFO] article_feeds routing_basis breakdown: " +
               (", ".join(f"{b}={n}" for b, n in basis_rows) or "(empty)"))
