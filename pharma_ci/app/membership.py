@@ -48,6 +48,22 @@ def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
     return res.rowcount or 0
 
 
+def feed_membership_clause(article_model, feed_key):
+    """B2 read-switch (P2 expansion): a WHERE predicate selecting ``article_model`` rows that
+    are members of ``feed_key``. Branches on ``INGEST_NM_EXPAND``:
+      - ON  → reads the AUTHORITATIVE ``article_feeds`` plane, so an article that is a member of
+              N feeds shows in all N (the expansion).
+      - OFF → keeps the scalar ``article_model.feed_key`` column — BYTE-IDENTICAL to today.
+    ``article_model`` is the ``Article`` ORM class (or an alias). Default (flag off) is a no-op
+    vs. the legacy `Article.feed_key == feed_key`, so wiring this in is dormant until the flip."""
+    from app.config import settings
+    if settings.ingest_nm_expand:
+        return article_model.id.in_(
+            select(ArticleFeed.article_id).where(ArticleFeed.feed_key == feed_key)
+        )
+    return article_model.feed_key == feed_key
+
+
 def attach_article_to_feeds(db: Session, article_id, matches) -> int:
     """Attach one article to N indication feeds on the authoritative ``article_feeds`` plane
     (P2-B3 — the shared N:M write helper for all ingestion paths). ``matches`` is a list of

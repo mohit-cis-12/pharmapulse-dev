@@ -36,6 +36,9 @@ _STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS ix_uia_ind2  ON user_indication_assignment (indication)",
     # the dispatcher due-selection predicate (G29): pick due indications by tier + staleness
     "CREATE INDEX IF NOT EXISTS ix_therapy_areas_tier_synced ON therapy_areas (activity_tier, last_synced_at)",
+    # P2 B2 read-switch: feed membership lookups (WHERE feed_key=:k -> article_id; GROUP BY
+    # feed_key counting distinct article_id) become index-only at 3,000-feed scale.
+    "CREATE INDEX IF NOT EXISTS ix_article_feeds_feedkey_article ON article_feeds (feed_key, article_id)",
     # ── the K3.08 keystone partial-unique index (mechanism #3) ──
     "CREATE UNIQUE INDEX IF NOT EXISTS uq_therapy_area_active_ontology_term "
     "ON therapy_areas (ontology_term_id) "

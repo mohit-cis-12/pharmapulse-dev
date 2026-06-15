@@ -14,11 +14,13 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.entitlements import ALL, get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
+from app.models.article_feed import ArticleFeed
 from app.models.enrichment import ArticleAIAnalysis
 from app.schemas.analytics import AnalyticsOverview, EntityCount, TrendPoint
 from app.scope_gateway import scope_clause
@@ -120,14 +122,21 @@ def analytics_overview(
     on_topic_rate = round(on_topic / enriched, 4) if enriched else 0.0
 
     # ── Distributions ─────────────────────────────────────────────────────
-    by_feed = {
-        _enum_value(k): v
-        for k, v in db.execute(
+    # P2 B2 read-switch: flag-OFF counts by the scalar Article.feed_key (byte-identical);
+    # flag-ON counts distinct articles per authoritative article_feeds membership (an article in
+    # N feeds counts toward each).
+    if settings.ingest_nm_expand:
+        _by_feed_q = (
+            select(ArticleFeed.feed_key, func.count(func.distinct(ArticleFeed.article_id)))
+            .group_by(ArticleFeed.feed_key)
+        )
+    else:
+        _by_feed_q = (
             select(Article.feed_key, func.count())
             .where(Article.feed_key.isnot(None))
             .group_by(Article.feed_key)
-        ).all()
-    }
+        )
+    by_feed = {_enum_value(k): v for k, v in db.execute(_by_feed_q).all()}
     by_priority = {
         _enum_value(k): v
         for k, v in db.execute(

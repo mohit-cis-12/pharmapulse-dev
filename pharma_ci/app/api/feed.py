@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app import membership
 from app.database import get_db
 from app.entitlements import ALL, get_visible_indications, require_indication_visible
 from app.indications import all_areas, is_valid_feed
@@ -254,12 +255,13 @@ def _feed_rows(
     exclude-mention-only). Combined with the muted shelf, it decides what shows;
     rows are ordered newest-first by the true event date.
     """
-    # The keyword-rule pipeline tags each article with its feed_key on fetch,
-    # so we filter on that instead of the LLM's indications guess.
-    # filtered_out = relevance-gated; duplicate = a semantic-dedup copy of an
-    # earlier story — both are hidden so the feed shows each story once.
+    # Feed membership (P2 B2 read-switch): flag-OFF reads the scalar Article.feed_key (the
+    # surfacing feed, keyword-rule-tagged at fetch — byte-identical to today); flag-ON reads the
+    # authoritative article_feeds plane so an article shows in EVERY feed it is a member of.
+    # filtered_out = relevance-gated; duplicate = a semantic-dedup copy of an earlier story —
+    # both are hidden so the feed shows each story once.
     conditions = [
-        Article.feed_key == indication,
+        membership.feed_membership_clause(Article, indication),
         Article.status != ArticleStatus.filtered_out,
         Article.status != ArticleStatus.duplicate,
     ]
@@ -328,7 +330,7 @@ def feed_home(
             select(func.count())
             .select_from(Alert)
             .join(Article, Article.id == Alert.article_id)
-            .where(Article.feed_key == indication)
+            .where(membership.feed_membership_clause(Article, indication))
         ).scalar_one()
         feeds.append(
             FeedSummary(

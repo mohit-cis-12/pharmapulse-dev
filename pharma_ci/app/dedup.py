@@ -43,6 +43,22 @@ def find_semantic_duplicate(
     cosine similarity clears :data:`SEMANTIC_DEDUP_THRESHOLD`.
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=_DEDUP_WINDOW_DAYS)
+    # Same-feed scope (P2 B2 read-switch): flag-OFF keeps the scalar surfacing feed_key
+    # (byte-identical to today); flag-ON treats a candidate as same-feed when it SHARES any
+    # article_feeds membership with this article (they would co-appear in that feed, so a
+    # near-duplicate there is still a duplicate to collapse).
+    from app.config import settings
+    from app.models.article_feed import ArticleFeed
+    if settings.ingest_nm_expand:
+        same_feed = Article.id.in_(
+            select(ArticleFeed.article_id).where(
+                ArticleFeed.feed_key.in_(
+                    select(ArticleFeed.feed_key).where(ArticleFeed.article_id == article.id)
+                )
+            )
+        )
+    else:
+        same_feed = Article.feed_key == article.feed_key
     row = db.execute(
         select(
             Article,
@@ -51,7 +67,7 @@ def find_semantic_duplicate(
         .join(ArticleEmbedding, ArticleEmbedding.article_id == Article.id)
         .where(
             Article.id != article.id,
-            Article.feed_key == article.feed_key,
+            same_feed,
             Article.duplicate_of.is_(None),
             Article.status != ArticleStatus.duplicate,
             Article.scraped_at >= cutoff,
