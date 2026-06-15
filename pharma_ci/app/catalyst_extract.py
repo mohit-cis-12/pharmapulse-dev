@@ -106,6 +106,11 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
     """Scan recent high-signal articles → upsert future dated catalysts.
 
     Returns ``{"scanned": n, "catalysts_added": m}``.
+
+    P4-D1 COST CONTRACT: this is a GLOBAL corpus pass — it scans at most ``limit`` (default 120)
+    high/medium-priority articles per day across the WHOLE corpus, NEVER per indication. Its LLM cost
+    is a function of ``limit`` (a fixed global daily cap), not ``len(therapy_areas)`` — so it stays
+    flat as indications scale 1000×. Do not make this per-indication (the P4-D2 gate would fail).
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     rows = db.execute(

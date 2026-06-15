@@ -1,0 +1,114 @@
+"""P4-D2/D4 acceptance — the headline COST-FLAT gate + LLM metering ledger.
+
+* **D2 cost-flat (the headline P4 master-gate)** — the global passes run the SAME number of times
+  regardless of indication count: finalize_sync calls each global pass exactly once whether the
+  group had 3 or 300 results; and sync_one_indication does ZERO global/catalyst-LLM work (cost is
+  per-article / per-cycle, never per-indication). Spied, so no heavy real passes run.
+* **D4 metering** — record_llm_usage appends one llm_usage row (workload/model/tokens/cost), and
+  estimate_cost prices a call from the per-1K table.
+
+    docker compose -p pharmaci_staging run --rm --no-deps api python tests/test_cost_guardrails.py
+"""
+from __future__ import annotations
+
+import sys
+
+from sqlalchemy import func, select, text
+
+import app.catalyst_extract as CE
+import app.catalyst_impact as CI
+import app.clinicaltrials_landscape as CL
+import app.investigator_profiles as IP
+import app.trial_graph as TG
+from app.database import SessionLocal
+from app.llm_metering import estimate_cost, record_llm_usage
+from app.models.llm_usage import LlmUsage
+from workers import intelligence_tasks as IT
+
+FAILURES: list[str] = []
+
+
+def check(name: str, cond: bool, detail: str = "") -> None:
+    print(f"  [{'PASS' if cond else 'FAIL'}] {name}" + (f"  ({detail})" if detail else ""))
+    if not cond:
+        FAILURES.append(name)
+
+
+def main() -> int:
+    calls = {"res": 0, "graph": 0, "competes": 0, "impact": 0, "profiles": 0, "catalyst": 0, "_si": 0}
+
+    def _spy(key, ret):
+        def f(*a, **k):
+            calls[key] += 1
+            return ret
+        return f
+
+    orig = (CL._resolution_pass, TG.build_trial_graph, TG.infer_competes_with, CI.recompute_all,
+            IP.refresh_investigator_profiles, CE.extract_corpus_catalysts, CL.sync_indication)
+    CL._resolution_pass = _spy("res", {})
+    TG.build_trial_graph = _spy("graph", {})
+    TG.infer_competes_with = _spy("competes", 0)
+    CI.recompute_all = _spy("impact", 0)
+    IP.refresh_investigator_profiles = _spy("profiles", 0)
+    CE.extract_corpus_catalysts = _spy("catalyst", {"scanned": 0})
+    CL.sync_indication = _spy("_si", {"trials": 0, "catalysts": 0})
+    try:
+        # ── D2: global call count invariant to indication count ──
+        counts_by_size = {}
+        for size in (3, 300):
+            for kk in ("res", "graph", "competes", "impact", "profiles"):
+                calls[kk] = 0
+            IT.finalize_sync([{"key": f"k{i}", "trials": 1} for i in range(size)])
+            counts_by_size[size] = {kk: calls[kk] for kk in ("res", "graph", "competes", "impact", "profiles")}
+        check("finalize global-pass counts identical at 3 vs 300 indications",
+              counts_by_size[3] == counts_by_size[300], str(counts_by_size))
+        check("each global pass runs exactly once per cycle (not per indication)",
+              all(v == 1 for v in counts_by_size[300].values()), str(counts_by_size[300]))
+
+        # ── D2: per-indication task does ZERO global / catalyst-LLM work ──
+        for kk in calls:
+            calls[kk] = 0
+        IT.sync_one_indication("MASH", 200)
+        check("sync_one_indication does NO global passes / catalyst LLM",
+              all(calls[kk] == 0 for kk in ("res", "graph", "competes", "impact", "profiles", "catalyst")),
+              str(calls))
+        check("sync_one_indication DID do its per-indication work (sync_indication once)",
+              calls["_si"] == 1, str(calls["_si"]))
+    finally:
+        (CL._resolution_pass, TG.build_trial_graph, TG.infer_competes_with, CI.recompute_all,
+         IP.refresh_investigator_profiles, CE.extract_corpus_catalysts, CL.sync_indication) = orig
+
+    # ── D4: metering ──
+    check("estimate_cost prices a known model",
+          estimate_cost("gpt-4o-mini", 1000, 1000) == round(0.00015 + 0.0006, 6),
+          str(estimate_cost("gpt-4o-mini", 1000, 1000)))
+    db = SessionLocal()
+    try:
+        before = db.execute(select(func.count()).select_from(LlmUsage)
+                            .where(LlmUsage.workload == "zz_test")).scalar_one()
+        record_llm_usage(db, "zz_test", model="gpt-4o-mini", prompt_tokens=2000,
+                         completion_tokens=500, indication="MASH")
+        row = db.execute(select(LlmUsage).where(LlmUsage.workload == "zz_test")
+                        .order_by(LlmUsage.created_at.desc())).scalars().first()
+        check("record_llm_usage wrote a row with tokens + computed cost",
+              row is not None and row.prompt_tokens == 2000 and float(row.est_cost_usd) > 0
+              and row.indication == "MASH", str(row))
+        after = db.execute(select(func.count()).select_from(LlmUsage)
+                          .where(LlmUsage.workload == "zz_test")).scalar_one()
+        check("record_llm_usage is a real append", after == before + 1, f"{before}→{after}")
+    finally:
+        db.execute(text("DELETE FROM llm_usage WHERE workload = 'zz_test'"))
+        db.commit()
+        db.close()
+
+    print()
+    if FAILURES:
+        print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
+        return 1
+    print("RESULT: PASS — cost-flat: global passes invariant to indication count, per-indication task "
+          "does zero global/LLM work (D2); llm_usage metering append + cost estimate (D4) (P4-D)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
