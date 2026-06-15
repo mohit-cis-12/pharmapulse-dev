@@ -189,10 +189,16 @@ def record_scheduler_run(db: Session, channel: str, due_keys: list[str]) -> None
     db.commit()
 
 
+# P4-F8 freshness SLA — max acceptable staleness (hours) before a tier is flagged breached.
+FRESHNESS_SLA_HOURS: dict[str, int] = {"hot": 2, "standard": 12, "longtail": 48}
+
+
 def scheduling_health(db: Session, channel: str = "publisher", now: datetime | None = None) -> dict:
-    """P4-A8 — per-tier freshness rollup for ``/admin/scheduling/health``: for each tier, how many
-    enabled indications, how many are due now, how many are OVERDUE (> 2× cadence), and the oldest
-    last-fetch. Constant-size (few tiers) regardless of indication count."""
+    """P4-A8/F8 — per-tier freshness rollup for ``/admin/scheduling/health``: for each tier, how many
+    enabled indications, how many are due now, how many are OVERDUE (> 2× cadence), the oldest
+    last-fetch, and an F8 freshness-SLA verdict (the oldest fetch breaching the tier's SLA, or any
+    indication never fetched → breach). Constant-size (few tiers) regardless of indication count;
+    ``healthy`` is the overall AND across tiers."""
     now = now or datetime.now(timezone.utc)
     rows = db.execute(
         select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
@@ -200,10 +206,13 @@ def scheduling_health(db: Session, channel: str = "publisher", now: datetime | N
         .where(TherapyArea.enabled.is_(True))
     ).all()
     out: dict[str, dict] = {}
+    never: dict[str, int] = {}
     for _key, tier, last in rows:
         t = tier or _DEFAULT_TIER
         b = out.setdefault(t, {"indications": 0, "due_now": 0, "overdue": 0, "oldest_fetch_at": None})
         b["indications"] += 1
+        if last is None:
+            never[t] = never.get(t, 0) + 1
         if is_due(tier, channel, last, now):
             b["due_now"] += 1
         cad = cadence_minutes(tier, channel)
@@ -211,7 +220,15 @@ def scheduling_health(db: Session, channel: str = "publisher", now: datetime | N
             b["overdue"] += 1
         if last and (b["oldest_fetch_at"] is None or last < b["oldest_fetch_at"]):
             b["oldest_fetch_at"] = last
-    for b in out.values():
-        if b["oldest_fetch_at"] is not None:
-            b["oldest_fetch_at"] = b["oldest_fetch_at"].isoformat()
-    return {"channel": channel, "tiers": out}
+    healthy = True
+    for t, b in out.items():
+        sla_h = FRESHNESS_SLA_HOURS.get(t, FRESHNESS_SLA_HOURS[_DEFAULT_TIER])
+        oldest = b["oldest_fetch_at"]
+        breach = bool(never.get(t)) or (oldest is not None and (now - oldest) > timedelta(hours=sla_h))
+        b["sla_hours"] = sla_h
+        b["sla_breach"] = breach
+        if breach:
+            healthy = False
+        if oldest is not None:
+            b["oldest_fetch_at"] = oldest.isoformat()
+    return {"channel": channel, "healthy": healthy, "tiers": out}
