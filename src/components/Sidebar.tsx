@@ -4,8 +4,8 @@ import { useAuth } from "../auth/AuthContext";
 import logoUrl from "../assets/logo.jpg";
 
 interface SidebarProps {
-  currentView: 'dashboard' | 'templates' | 'backgrounds' | 'debrief';
-  onViewChange: (view: 'dashboard' | 'templates' | 'backgrounds' | 'debrief') => void;
+  currentView: 'dashboard' | 'templates' | 'backgrounds' | 'debrief' | 'scaling';
+  onViewChange: (view: 'dashboard' | 'templates' | 'backgrounds' | 'debrief' | 'scaling') => void;
   onSwitchToPipeline: () => void;
   history: NewsSummary[];
   searchQuery: string;
@@ -75,6 +75,11 @@ export function Sidebar({
           {showBackgrounds && (
           <button onClick={() => onViewChange('debrief')} aria-current={currentView === 'debrief' ? 'page' : undefined} className={navBtn(currentView === 'debrief')}>
             <BookOpenCheck className={navIcon(currentView === 'debrief')} /> Alert Debrief
+          </button>
+          )}
+          {showTemplates && (
+          <button onClick={() => onViewChange('scaling')} aria-current={currentView === 'scaling' ? 'page' : undefined} className={navBtn(currentView === 'scaling')}>
+            <Network className={navIcon(currentView === 'scaling')} /> Scaling &amp; Onboarding
           </button>
           )}
         </div>
