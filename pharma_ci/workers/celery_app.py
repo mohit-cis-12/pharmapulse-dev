@@ -24,6 +24,7 @@ celery_app = Celery(
     backend=settings.celery_result_backend,
     include=[
         "workers.crawl_tasks",
+        "workers.feed_dispatch_tasks",
         "workers.feed_fetch_tasks",
         "workers.freshrss_fetch_tasks",
         "workers.enrich_tasks",
@@ -40,7 +41,7 @@ celery_app = Celery(
 # Recommended per-queue worker concurrency (applied via the worker CLI).
 # ``crawl_low`` runs at concurrency=2 so medium-priority full-text fetches
 # drip out slowly — that's the rate cap protecting us from publisher blocks.
-QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4}
+QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2}
 
 celery_app.conf.update(
     # Serialization
@@ -74,10 +75,13 @@ celery_app.conf.update(
         Queue("crawl_low"),
         Queue("filter"),
         Queue("enrich"),
+        Queue("dispatch"),
     ),
-    # Route each task family to its dedicated queue.
+    # Route each task family to its dedicated queue. ``dispatch`` (P4-A6) is a cheap, low-concurrency
+    # lane so the registry-driven dispatcher always ticks even when ``crawl`` is saturated.
     task_routes={
         "workers.crawl_tasks.*": {"queue": "crawl"},
+        "workers.feed_dispatch_tasks.*": {"queue": "dispatch"},
         "workers.feed_fetch_tasks.*": {"queue": "crawl"},
         "workers.freshrss_fetch_tasks.*": {"queue": "crawl"},
         "workers.enrich_tasks.*": {"queue": "enrich"},
@@ -94,22 +98,59 @@ celery_app.conf.update(
 # minute offsets + the 0-60 s initial jitter inside fetch_feed mean the
 # actual HTTP burst lands at a different second on every cycle. The 30-day
 # Redis decoder cache keeps repeat URL resolutions off Google entirely.
+def _periodic_feed_beats(use_dispatchers: bool) -> dict:
+    """P4-A1/A7 — the per-indication news beats. With ``use_dispatchers`` OFF (default) this is the 6
+    legacy hardcoded MASH/AUD/ALD beats (today's behavior EXACTLY). With it ON, those 6 are replaced
+    by two registry-driven dispatcher beats (P4-A2) — Beat work is then O(1) in indications and adding
+    #3,001 needs no beat. The two paths are mutually exclusive so a feed is never double-fetched."""
+    if use_dispatchers:
+        return {
+            "publisher-dispatch-every-5-min": {
+                "task": "workers.feed_dispatch_tasks.dispatch_due_feeds",
+                "schedule": crontab(minute="*/5"),
+                "args": ("publisher",),
+            },
+            "google-dispatch-every-15-min": {
+                "task": "workers.feed_dispatch_tasks.dispatch_due_feeds",
+                "schedule": crontab(minute="*/15"),
+                "args": ("google",),
+            },
+        }
+    return {
+        "publisher-mash-every-20-min": {
+            "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+            "schedule": crontab(minute="5,25,45"),
+            "args": ("MASH",),
+        },
+        "publisher-aud-every-20-min": {
+            "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+            "schedule": crontab(minute="10,30,50"),
+            "args": ("AUD",),
+        },
+        "publisher-ald-every-20-min": {
+            "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+            "schedule": crontab(minute="15,35,55"),
+            "args": ("ALD",),
+        },
+        "google-mash-every-2h": {
+            "task": "workers.feed_fetch_tasks.fetch_feed",
+            "schedule": crontab(minute="17", hour="*/2"),
+            "args": ("MASH",),
+        },
+        "google-aud-every-2h": {
+            "task": "workers.feed_fetch_tasks.fetch_feed",
+            "schedule": crontab(minute="27", hour="0,2,4,6,8,10,12,14,16,18,20,22"),
+            "args": ("AUD",),
+        },
+        "google-ald-every-2h": {
+            "task": "workers.feed_fetch_tasks.fetch_feed",
+            "schedule": crontab(minute="37", hour="1,3,5,7,9,11,13,15,17,19,21,23"),
+            "args": ("ALD",),
+        },
+    }
+
+
 celery_app.conf.beat_schedule = {
-    "publisher-mash-every-20-min": {
-        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
-        "schedule": crontab(minute="5,25,45"),
-        "args": ("MASH",),
-    },
-    "publisher-aud-every-20-min": {
-        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
-        "schedule": crontab(minute="10,30,50"),
-        "args": ("AUD",),
-    },
-    "publisher-ald-every-20-min": {
-        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
-        "schedule": crontab(minute="15,35,55"),
-        "args": ("ALD",),
-    },
     # P2-B1 fetch convergence — ONE global-stream pull matching all enabled feeds.
     # Always scheduled, but SELF-GATES at runtime: no-op unless INGEST_NM_ENABLED is on
     # (and then the 3 per-feed tasks above self-gate OFF). Fires every ~20 min staggered
@@ -117,21 +158,6 @@ celery_app.conf.beat_schedule = {
     "fetch-all-feeds-converged": {
         "task": "workers.freshrss_fetch_tasks.fetch_all_feeds",
         "schedule": crontab(minute="7,27,47"),
-    },
-    "google-mash-every-2h": {
-        "task": "workers.feed_fetch_tasks.fetch_feed",
-        "schedule": crontab(minute="17", hour="*/2"),
-        "args": ("MASH",),
-    },
-    "google-aud-every-2h": {
-        "task": "workers.feed_fetch_tasks.fetch_feed",
-        "schedule": crontab(minute="27", hour="0,2,4,6,8,10,12,14,16,18,20,22"),
-        "args": ("AUD",),
-    },
-    "google-ald-every-2h": {
-        "task": "workers.feed_fetch_tasks.fetch_feed",
-        "schedule": crontab(minute="37", hour="1,3,5,7,9,11,13,15,17,19,21,23"),
-        "args": ("ALD",),
     },
     # The ~1000-URL monitor: every 30 min, crawl each active company news/PR
     # listing page (scrapy/playwright sources) via the multi-step stealth
@@ -244,6 +270,10 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(minute=50, hour=5, day_of_week=2),
     },
 }
+
+# P4-A7 — the per-indication news beats (legacy 6 hardcoded, or 2 registry dispatchers) are chosen by
+# the cutover flag at beat startup. Mutually exclusive: a feed is fetched by ONE path, never both.
+celery_app.conf.beat_schedule.update(_periodic_feed_beats(settings.use_feed_dispatchers))
 
 
 if __name__ == "__main__":  # pragma: no cover

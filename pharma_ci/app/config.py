@@ -130,6 +130,15 @@ class Settings(BaseSettings):
     # emails. With the assignment table empty this is a no-op (zero-diff). Read at RUNTIME.
     recipients_from_assignments: bool = False
 
+    # P4-A7 scheduling cutover. OFF by default = today's behavior EXACTLY (the 6 hardcoded
+    # publisher/google MASH/AUD/ALD per-feed beats fire on their fixed crontabs). ON = those 6 beats
+    # are replaced by two registry-driven dispatcher beats (publisher-dispatch every 5 min, google-
+    # dispatch every 15 min) that fan out fetch_publisher_feed/fetch_feed only to the indications whose
+    # tier cadence is due (app/scheduling.select_due_indications) — so onboarding #3,001 adds a row,
+    # never a beat. Read at BEAT STARTUP (beat_schedule is built at import); restart beat to switch.
+    # Rollback = flip the flag + restart (no schema change). The per-feed tasks are unchanged.
+    use_feed_dispatchers: bool = False
+
     # ── Team login / RBAC ───────────────────────────────────────────────────
     # Secret used to sign JWT session tokens. MUST be set to a long random
     # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
