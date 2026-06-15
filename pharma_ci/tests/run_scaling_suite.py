@@ -33,7 +33,8 @@ SUITE = [
     "test_config_drafts", "test_onboarding_generate", "test_live_background",
     "test_b2_llm_integration", "test_bulk_onboard", "test_skill_pipeline",
     # P1 — MONDO ingest + ontology rollup + A6 integration
-    "test_ingest_mondo", "test_ingest_mondo_scale", "test_ontology_rollup", "test_mondo_a6_integration",
+    "test_ingest_mondo", "test_ingest_mondo_scale", "test_ingest_mondo_reingest",
+    "test_ontology_rollup", "test_mondo_a6_integration",
     # standing gate
     "test_zero_diff",
 ]

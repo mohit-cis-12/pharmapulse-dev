@@ -89,6 +89,8 @@ def _get_or_create_by_mondo(db, counts: _Counts, mondo_id: str, label: str | Non
         if label and term.canonical_label != label:
             term.canonical_label, term.label_norm = _unique_label(
                 db, label, mondo_id, exclude_id=term.id)
+            db.flush()   # autoflush is off — flush so a sibling rename/create in the same batch
+            #              sees this term's NEW label_norm (mirrors the create path's flush below)
         return term
     label, norm = _unique_label(db, label or mondo_id, mondo_id)
     term = OntologyTerm(dimension=_DIMENSION, canonical_label=label,
@@ -133,10 +135,14 @@ def _process_node(db, counts: _Counts, node: dict, by_id: dict[str, object],
     term = _get_or_create_by_mondo(db, counts, mid, node.get("lbl"),
                                    (meta.get("definition") or {}).get("val"))
     by_id[mid] = term.id
+    # Two-directional: a release can also RE-ASSERT a previously-obsoleted class as active (B8 round-trip),
+    # so set status from the current release's deprecated flag rather than only ever flipping to obsolete.
     obsoleted = 0
-    if meta.get("deprecated") and getattr(term, "status", None) != "obsolete":
-        term.status = "obsolete"
-        obsoleted = 1
+    new_status = "obsolete" if meta.get("deprecated") else "active"
+    if getattr(term, "status", None) != new_status:
+        term.status = new_status
+        if new_status == "obsolete":
+            obsoleted = 1
     seen_syn: set[str] = set()
     for syn in meta.get("synonyms", []) or []:
         val = (syn or {}).get("val")
@@ -157,6 +163,7 @@ def _process_node(db, counts: _Counts, node: dict, by_id: dict[str, object],
             continue
         key = (vocab, ext)
         if key in seen_xref:
+            counts.xrefs_skipped += 1   # this code was already claimed (by another term) this run
             continue
         seen_xref.add(key)
         _add_xref(db, counts, term, vocab, ext)
@@ -223,8 +230,8 @@ def ingest(path: Path, db, *, stream: bool | None = None) -> _Counts:
                 _process_edge(db, counts, edge, by_id, seen_rel)
         db.commit()
     print(f"ingest_mondo: terms+{counts.terms} synonyms+{counts.synonyms} "
-          f"relations+{counts.relations} xrefs+{counts.xrefs} obsoleted={obsolete} "
-          f"(from {Path(path).name}, {len(by_id)} MONDO classes, "
+          f"relations+{counts.relations} xrefs+{counts.xrefs} xrefs_skipped={counts.xrefs_skipped} "
+          f"obsoleted={obsolete} (from {Path(path).name}, {len(by_id)} MONDO classes, "
           f"{'streaming' if use_stream and ijson is not None else 'in-memory'})")
     return counts
 

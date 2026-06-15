@@ -90,6 +90,7 @@ class _Counts:
         self.synonyms = 0
         self.relations = 0
         self.xrefs = 0
+        self.xrefs_skipped = 0   # cross-refs dropped because another term already owns the (vocab, code)
 
 
 def _get_or_create_term(
@@ -156,12 +157,17 @@ def _add_xref(
     db, counts: _Counts, term: OntologyTerm, vocab: str, external_id: str
 ) -> None:
     exists = db.execute(
-        select(OntologyXref.id).where(
+        select(OntologyXref.term_id).where(
             OntologyXref.vocab == vocab,
             OntologyXref.external_id == external_id,
         )
     ).first()
     if exists is not None:
+        # the (vocab, external_id) key is globally unique, so a code already owned by ANOTHER term is
+        # dropped here. Count cross-term drops (not a no-op re-add of the same term) so the full MONDO
+        # ingest can surface how many cross-refs the release asserted but the global key couldn't keep.
+        if exists[0] != term.id:
+            counts.xrefs_skipped += 1
         return
     db.add(OntologyXref(term_id=term.id, vocab=vocab, external_id=external_id))
     counts.xrefs += 1
