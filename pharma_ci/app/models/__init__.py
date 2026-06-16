@@ -27,6 +27,7 @@ from app.models.article import (
     EntityType,
     FilterStage,
 )
+from app.models.article_feed import ArticleFeed
 from app.models.document import (
     ExtractionMethod,
     ExtractionStatus,
@@ -49,6 +50,15 @@ from app.models.feed_config import (
     KeywordRule,
 )
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.user_indication_assignment import UserIndicationAssignment
+from app.models.trial_indication import TrialIndication
+from app.models.registry_refs import TrialRegistryRef
+from app.models.resolution import (
+    CanonicalEntity,
+    EntityMerge,
+    EntitySymbology,
+    ResolutionQueueItem,
+)
 from app.models.graph import KgEdge, KgNode
 from app.models.forecast import ForecastPrior, HistoricalTrial, Prediction
 from app.models.event import CuratedEvent
@@ -96,6 +106,8 @@ __all__ = [
     "DedupLevel",
     "EntityType",
     "EntitySource",
+    # article→feed membership (P2-A1, authoritative plane)
+    "ArticleFeed",
     # enrichment
     "ArticleFilterLog",
     "ArticleAIAnalysis",
@@ -129,6 +141,7 @@ __all__ = [
     "AlertTopic",
     "FeedAlertCriterion",
     "FeedAlertFilter",
+    "UserIndicationAssignment",
     # feed redesign (views + muted shelf)
     "FeedView",
     "FeedMute",
@@ -144,6 +157,15 @@ __all__ = [
     "LandscapeTrial",
     "Catalyst",
     "Signal",
+    # trial→indication membership (P2-A7, authoritative trial plane)
+    "TrialIndication",
+    # multi-registry coverage (D11 P075-S001)
+    "TrialRegistryRef",
+    # entity resolution + symbology (D10 P068/P069)
+    "CanonicalEntity",
+    "EntitySymbology",
+    "EntityMerge",
+    "ResolutionQueueItem",
     # graph memory (knowledge graph)
     "KgNode",
     "KgEdge",

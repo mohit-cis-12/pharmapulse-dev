@@ -1,0 +1,12 @@
+{
+  "_comment": "P1-B1 vendoring manifest for the MONDO disease ontology. The full-data ingest is a DELIBERATE, reviewed data op (NOT a bring-up step) — see ingest_mondo.py. To vendor + ingest a release: (1) download the release JSON to this dir as mondo-<release>.json, (2) record its release tag + term_count below, (3) run `python scripts/ingest_mondo.py pharma_ci/data/mondo/mondo-<release>.json`. The mechanism (ingest_mondo.py) is built + tested against mondo-fixture.json; only the large-data load is deferred (avoids a heavy ~30k-term ingest on a memory-constrained host; B8 refresh is the same one-command op against a newer release).",
+  "ontology": "MONDO",
+  "source_url": "https://purl.obolibrary.org/obo/mondo.json",
+  "format": "obographs-json",
+  "license": "CC-BY 4.0 (Monarch Initiative) — attribution required; recorded here once.",
+  "release": "PENDING — pin the MONDO release tag at vendor time",
+  "term_count": null,
+  "dimension": "indication",
+  "vendored_files": [],
+  "fixture": "mondo-fixture.json (test-namespaced MONDO:9990xxx ids — mechanism smoke-test only, NOT real data)"
+}

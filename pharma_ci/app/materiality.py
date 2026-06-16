@@ -113,13 +113,17 @@ INDICATION_TERMS: dict[str, tuple[str, ...]] = {
 }
 
 
-def is_subject(feed_key: str, content_type: str, title: str | None, indications=None) -> bool:
+def is_subject(db, feed_key: str, content_type: str, title: str | None, indications=None) -> bool:
     """True when the feed's topic is the article's SUBJECT.
 
     News (from topical keyword-rule queries) is always subject-true. A trial is
     subject-true only if an indication phrase for that feed appears in its TITLE —
     otherwise it is a passing/exclusion-criteria mention (e.g. semaglutide-for-PAD
     in MASH, or a myeloma trial that merely excludes "alcohol abuse" in AUD).
+
+    P1-C5: the per-indication phrase list now comes from the registry
+    (``indications.keyword_terms_for``, falling back to the seeded terms), so a
+    newly-onboarded indication's trials are subject-detected with no code edit.
 
     NB: the LLM's ``indications`` field is deliberately ignored — enrichment runs
     feed-scoped, so it tags the feed_key onto essentially every row (a myeloid-
@@ -128,26 +132,62 @@ def is_subject(feed_key: str, content_type: str, title: str | None, indications=
     """
     if content_type != "trial_update":
         return True
+    from app import indications as _ind
     t = (title or "").lower()
-    return any(term in t for term in INDICATION_TERMS.get((feed_key or "").upper(), ()))
+    return any(term in t for term in _ind.keyword_terms_for(db, (feed_key or "").upper()))
 
 
-def content_indications(title: str | None, text: str | None = None) -> list[str]:
-    """Content-derived indications — which of MASH/AUD/ALD the article is actually
-    ABOUT, by scanning its title+body against the same INDICATION_TERMS vocabulary
-    ``is_subject`` trusts.
+def content_indications(db, title: str | None, text: str | None = None) -> list[str]:
+    """Content-derived indications — which ENABLED indications the article is actually
+    ABOUT, by scanning its title+body against each one's registry keyword vocabulary
+    (``indications.keyword_terms_for``, fallback-preserving) — the registry-driven
+    replacement for the hardcoded ``INDICATION_TERMS`` scan (P1-C5).
 
     Unlike the feed-stamped ``indications`` column (which carries the feed_key onto
     every row), this reflects content: a T2D / obesity / oncology item surfaced by
-    the MASH feed matches no MASH/AUD/ALD term and returns ``[]`` — so it no longer
-    inflates the MASH landscape, entity or analytics counts.
+    the MASH feed matches no tracked term and returns ``[]`` — so it no longer
+    inflates the landscape, entity or analytics counts. A disabled indication is not
+    scanned, so its content stops being tagged (the disable propagates here too).
     """
+    from app import indications as _ind
     hay = f"{title or ''} {text or ''}".lower()
     return [
-        ind
-        for ind, terms in INDICATION_TERMS.items()
-        if any(term in hay for term in terms)
+        k
+        for k in _ind.get_enabled_keys(db)
+        if any(term in hay for term in _ind.keyword_terms_for(db, k))
     ]
+
+
+def tag_indications(db, title: str | None, body: str | None = None,
+                    llm_labels=None) -> list[str]:
+    """The single content -> enabled-key tagging brain (P1-D4).
+
+    Union of (a) a keyword scan of title+body against each enabled indication's
+    registry ``keyword_terms`` (``content_indications``, P1-C5), and (b) ontology
+    resolution (label/synonym) of those hits PLUS any FREE-TEXT disease labels the
+    LLM extracted (P1-D2, e.g. "fatty liver disease" -> MASH, "alcoholism" -> AUD);
+    intersected with the enabled registry keys and deduped. Off-topic content -> [].
+
+    This centralizes tagging so enrichment, dashboard, RAG and brief all resolve
+    content the same way, and so the LLM emits free text (not a frozen enum) that a
+    graph lookup turns into keys — onboarding an indication makes its content
+    auto-tag with no code. The single-row enrich write to ``content_indications``
+    stays direct (the mechanism-#2 carve-out); the bulk re-tag writes the staging
+    column instead.
+    """
+    from app import indications as _ind
+    enabled = set(_ind.get_enabled_keys(db))
+    keys = list(content_indications(db, title, body))          # (a) keyword scan (already enabled-only)
+    seed = [*keys, *(list(llm_labels) if llm_labels else [])]  # (b) resolve hits + LLM free-text labels
+    if seed:
+        try:
+            from app import ontology
+            for k in ontology.indication_keys_for(db, seed):
+                if k in enabled:
+                    keys.append(k)
+        except Exception:  # noqa: BLE001 - ontology optional; never break tagging
+            db.rollback()
+    return list(dict.fromkeys(keys))
 
 
 def _host(url: str | None) -> str:

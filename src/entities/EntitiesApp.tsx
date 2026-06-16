@@ -12,7 +12,7 @@ import {
   type EntityArticleItem, type EntityDetail, type EntityListItem, type FollowItem,
   type Battlecard, type CompetitiveAnalytics, type SavedSearch,
   addFollow, competitiveAnalytics, createSavedSearch, deleteSavedSearch, downloadCsv,
-  entityDetail, generateBattlecard, listEntities, listFollows, listSavedSearches,
+  entityDetail, generateBattlecard, browseEntities, listFollows, listSavedSearches,
   removeFollow, watchlistFeed, mergeEntities, assetProfile, type AssetProfile,
   type Collection, type CollectionDetail,
   listCollections, createCollection, getCollection, deleteCollection,
@@ -20,6 +20,7 @@ import {
   competitiveMomentum, coverageQuality, latestSignal,
 } from './api';
 import { exportToDocx } from '../services/docxExport';
+import { Skeleton, TimedSkeletonStages } from '../components/ui/State';
 import { SoWhatPanel } from '../intelligence/SoWhatPanel';
 import { type Synthesis, synthesizeEntity } from '../intelligence/api';
 import { useAuth } from '../auth/AuthContext';
@@ -62,6 +63,10 @@ export function EntitiesApp() {
   // Competitor list hides academic/government/financial orgs (NIH, NHS, banks)
   // by default; this toggle reveals the unfiltered roster.
   const [showNonCommercial, setShowNonCommercial] = useState(false);
+  // D2: junk entities (US states as companies, 'placebo'/'N/A') hidden by
+  // default; this reveals them and tracks how many were hidden.
+  const [showUnreviewed, setShowUnreviewed] = useState(false);
+  const [unreviewedCount, setUnreviewedCount] = useState(0);
   const [items, setItems] = useState<EntityListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -108,8 +113,10 @@ export function EntitiesApp() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const data = await listEntities(type, q, 60, type === 'company' && showNonCommercial);
-        if (active) { setItems(data); setError(null); }
+        const { items: data, unreviewed } = await browseEntities(
+          type, q, 60, type === 'company' && showNonCommercial, showUnreviewed,
+        );
+        if (active) { setItems(data); setUnreviewedCount(unreviewed); setError(null); }
       } catch (e) {
         if (active) setError((e as Error).message);
       } finally {
@@ -117,7 +124,7 @@ export function EntitiesApp() {
       }
     }, 250);
     return () => { active = false; clearTimeout(t); };
-  }, [type, q, mode, showNonCommercial]);
+  }, [type, q, mode, showNonCommercial, showUnreviewed]);
 
   if (selected) {
     return (
@@ -192,6 +199,19 @@ export function EntitiesApp() {
                         : 'border-slate-200 text-slate-500 hover:text-brand'}`}
                   >
                     {showNonCommercial ? 'Showing non-commercial' : 'Companies only'}
+                  </button>
+                )}
+                {(showUnreviewed || unreviewedCount > 0) && (
+                  <button
+                    onClick={() => setShowUnreviewed((v) => !v)}
+                    data-testid="show-unreviewed"
+                    title="Obvious non-entities (US states, 'placebo', 'N/A') are hidden by default"
+                    className={`px-3 py-2 text-xs font-semibold rounded-md border transition-colors ${
+                      showUnreviewed
+                        ? 'border-brand text-brand bg-brand-50'
+                        : 'border-slate-200 text-slate-500 hover:text-brand'}`}
+                  >
+                    {showUnreviewed ? 'Hide unreviewed' : `Show unreviewed (${unreviewedCount})`}
                   </button>
                 )}
                 <div className="relative">
@@ -503,6 +523,17 @@ function EntityView({
 
             {cardError && (
               <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">{cardError}</div>
+            )}
+            {cardLoading && (
+              // D4: staged skeleton while the ~30s battlecard generation runs —
+              // labeled stages instead of just the button spinner.
+              <div className="bg-white border border-slate-200 rounded-xl p-5 mb-4">
+                <h2 className="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-2">
+                  <FileText className="w-4 h-4 text-brand" /> Battlecard
+                </h2>
+                <TimedSkeletonStages stages={["Collecting coverage", "Grounding facts", "Writing battlecard"]} />
+                <Skeleton lines={6} className="mt-2" />
+              </div>
             )}
             {card && (
               <div className="bg-white border border-slate-200 rounded-xl p-5 mb-4">

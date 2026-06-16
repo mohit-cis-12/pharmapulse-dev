@@ -3,6 +3,11 @@ build/
 dist/
 coverage/
 .DS_Store
+
+# Python bytecode (was accidentally committed — never track these)
+__pycache__/
+*.pyc
+*.pyo
 *.log
 .env*
 !.env.example
@@ -11,6 +16,14 @@ coverage/
 # Regenerated test artifacts
 test-results/
 playwright-report/
+
+# Regenerable test screenshots/logs — keep the dirs (via .gitkeep), ignore the churn
+tests/shots/*
+!tests/shots/.gitkeep
+tests/shots-review/*
+!tests/shots-review/.gitkeep
+tests/shots-staging/*
+!tests/shots-staging/.gitkeep
 
 # Windows shortcut
 *.lnk

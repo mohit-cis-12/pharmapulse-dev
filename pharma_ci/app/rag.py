@@ -17,15 +17,25 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import any_, func, or_, select
+from sqlalchemy import and_, any_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.embeddings import embed_text
+from app.entitlements import ALL
 from app.llm import classify_json, run_template
 from app.models.article import Article, ArticleEntity, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, ArticleEmbedding, Priority
+from app.scope_gateway import scope_clause
 
 logger = logging.getLogger(__name__)
+
+
+def _scope_arts(visible) -> list:
+    """The ArticleAIAnalysis tenant-scope clause for ``visible`` as a splat-able list
+    ([] for ALL). Threaded into every RAG retrieval/structured read so the assistant
+    answers only from the caller's entitled corpus (mechanism #1 / K5.01 service-egress)."""
+    clause = scope_clause("ArticleAIAnalysis", visible)
+    return [] if clause is None else [clause]
 
 # Candidates pulled from pgvector before reranking, and kept after.
 _RETRIEVE_K = 30
@@ -59,7 +69,7 @@ Rules:
 """
 
 
-def _retrieve(db: Session, question: str) -> list[tuple]:
+def _retrieve(db: Session, question: str, visible=ALL) -> list[tuple]:
     """Return ``[(Article, ArticleAIAnalysis|None, similarity)]`` for a query."""
     vec = embed_text(question)
     if vec is None:
@@ -76,16 +86,53 @@ def _retrieve(db: Session, question: str) -> list[tuple]:
         )
         # Exclude off-topic items (subject_match=False) and non-CI administrative
         # filings so the assistant never cites e.g. a Nasdaq inducement-award
-        # filing as a "MASH development".
+        # filing as a "MASH development". The N4.04 ANN scope: entitled content only.
         .where(
             Article.status.notin_(_HIDDEN_STATUSES),
             ArticleAIAnalysis.subject_match.isnot(False),
             _not_excluded_event(),
+            *_scope_arts(visible),
         )
         .order_by("dist")
         .limit(_RETRIEVE_K)
     ).all()
     return [(a, an, 1.0 - float(dist)) for a, an, dist in rows]
+
+
+def _retrieve_keyword(db: Session, question: str, visible=ALL) -> list[tuple]:
+    """Full-text keyword fallback when no embeddings are available.
+
+    DeepSeek (and other non-OpenAI providers) expose no embeddings API, so the
+    pgvector path in ``_retrieve`` returns nothing. Rather than disable the
+    assistant, fall back to Postgres full-text search over title + AI summary +
+    cleaned body — the Agent still answers with cited sources, lexically rather
+    than semantically. Returns the same ``(Article, analysis, score)`` shape so
+    ``_rerank`` / ``_build_context`` work unchanged.
+    """
+    tsquery = func.websearch_to_tsquery("english", question)
+    haystack = func.to_tsvector(
+        "english",
+        func.coalesce(Article.title, "")
+        + " "
+        + func.coalesce(ArticleAIAnalysis.summary, "")
+        + " "
+        + func.coalesce(Article.cleaned_text, ""),
+    )
+    rank = func.ts_rank(haystack, tsquery)
+    rows = db.execute(
+        select(Article, ArticleAIAnalysis, rank.label("rank"))
+        .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
+        .where(
+            Article.status.notin_(_HIDDEN_STATUSES),
+            ArticleAIAnalysis.subject_match.isnot(False),
+            _not_excluded_event(),
+            haystack.op("@@")(tsquery),
+            *_scope_arts(visible),
+        )
+        .order_by(rank.desc())
+        .limit(_RETRIEVE_K)
+    ).all()
+    return [(a, an, float(r)) for a, an, r in rows]
 
 
 _PRIORITY_WEIGHT = {Priority.high: 1.0, Priority.medium: 0.6, Priority.low: 0.3}
@@ -172,7 +219,7 @@ def _plan(question: str) -> dict:
         '  "event_type": one of regulatory_approval, regulatory_action, '
         'clinical_readout, trial_update, pipeline_update, ma_licensing, '
         'commercial_launch, safety_signal, or ""\n'
-        '  "indication": one of MASH, AUD, ALD, Other, or ""\n'
+        '  "indication": the disease/condition name in the question, else ""\n'
         '  "days": integer lookback (0 = all; "this year" ~= 365, "this quarter" ~= 90)\n'
         'Use "count" for "how many"/"number of", "list" for "which"/"list"/"show all" '
         'with a concrete filter, otherwise "narrative".'
@@ -180,7 +227,7 @@ def _plan(question: str) -> dict:
     return classify_json(_PLAN_SYSTEM, user)
 
 
-def _structured_answer(db: Session, plan: dict) -> dict | None:
+def _structured_answer(db: Session, plan: dict, visible=ALL) -> dict | None:
     """Answer count/list questions straight from the structured DB."""
     mode = (plan.get("mode") or "").lower()
     if mode not in ("count", "list"):
@@ -199,21 +246,38 @@ def _structured_answer(db: Session, plan: dict) -> dict | None:
         Article.status.notin_(_HIDDEN_STATUSES),
         ArticleAIAnalysis.subject_match.isnot(False),
         _not_excluded_event(),
+        *_scope_arts(visible),   # tenant scope (K5.01): entitled content only
     ]
     if event_type:
         filters.append(ArticleAIAnalysis.event_type == event_type)
     if indication:
-        # Match on the content indication, falling back to the feed-stamped value
-        # only when it is NULL (not yet classified).
-        filters.append(
-            indication
-            == any_(
-                func.coalesce(
-                    ArticleAIAnalysis.content_indications,
-                    ArticleAIAnalysis.indications,
-                )
-            )
-        )
+        # P1-D3: the planner emits a free-text disease name; resolve it to the enabled
+        # registry keys via the ontology (synonym-aware) before filtering. Match on
+        # the content indication, falling back to the feed-stamped value only when it
+        # is NULL. Unresolvable/disabled -> no indication filter (graceful — never
+        # silently returns zero just because the name didn't map to a key).
+        from app import indications as _ind
+        from app import ontology
+        try:
+            resolved = [k for k in ontology.indication_keys_for(db, [indication])
+                        if _ind.is_valid_feed(db, k)]
+        except Exception:  # noqa: BLE001 - ontology optional
+            db.rollback()
+            resolved = []
+        if not resolved and _ind.is_valid_feed(db, indication.upper()):
+            resolved = [indication.upper()]
+        if resolved:
+            # About-ness (B4-pre2): match the CONTENT membership (article_feeds.is_content) when the
+            # article is classified, falling back to the feed-stamped indications only when NULL.
+            # Behavior-neutral pre-expansion (is_content == content_indications); post-expansion it
+            # stops retrieving articles that merely SURFACED in the indication's feed but aren't about it.
+            from app import membership
+            filters.append(or_(
+                and_(ArticleAIAnalysis.content_indications.isnot(None),
+                     Article.id.in_(membership.content_member_subquery(resolved))),
+                and_(ArticleAIAnalysis.content_indications.is_(None),
+                     or_(*[k == any_(ArticleAIAnalysis.indications) for k in resolved])),
+            ))
     if days > 0:
         filters.append(Article.scraped_at >= datetime.now(timezone.utc) - timedelta(days=days))
     if entity:
@@ -259,8 +323,12 @@ def _structured_answer(db: Session, plan: dict) -> dict | None:
     return {"answer": answer, "sources": sources, "model": "structured-query"}
 
 
-def answer_question(db: Session, question: str) -> dict:
-    """Answer a question from the archive. Returns ``{answer, sources, model}``."""
+def answer_question(db: Session, question: str, visible=ALL) -> dict:
+    """Answer a question from the archive. Returns ``{answer, sources, model}``.
+
+    ``visible`` (set | ALL) scopes every retrieval + structured read to the caller's
+    entitlement (K5.01 service-egress) so the assistant can only cite entitled content.
+    No-op for ALL (platform-internal/admin — today's behavior)."""
     question = (question or "").strip()
     if not question:
         return {"answer": "Please ask a question.", "sources": [], "model": None}
@@ -268,16 +336,20 @@ def answer_question(db: Session, question: str) -> dict:
     # Agentic step: count/list questions are answered from the structured DB.
     plan = _plan(question)
     if plan:
-        structured = _structured_answer(db, plan)
+        structured = _structured_answer(db, plan, visible)
         if structured is not None:
             return structured
 
-    candidates = _retrieve(db, question)
+    candidates = _retrieve(db, question, visible)
+    if not candidates:
+        # No semantic vectors (e.g. provider has no embeddings API) — fall back
+        # to lexical full-text search so the assistant still works.
+        candidates = _retrieve_keyword(db, question, visible)
     if not candidates:
         return {
             "answer": (
-                "I couldn't search the archive — no embeddings are available. "
-                "Check that an OpenAI key is configured."
+                "I couldn't find anything in the archive matching that "
+                "question. Try rephrasing with a company, drug, or topic name."
             ),
             "sources": [],
             "model": None,

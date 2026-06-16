@@ -14,12 +14,17 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
+from app import membership
+from app.models.article_feed import ArticleFeed
 from app.models.enrichment import ArticleAIAnalysis
 from app.schemas.analytics import AnalyticsOverview, EntityCount, TrendPoint
+from app.scope_gateway import scope_clause
 from app.sponsor_class import is_noncommercial
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
@@ -29,6 +34,14 @@ def _count(db: Session, model, *filters) -> int:
     return db.execute(
         select(func.count()).select_from(model).where(*filters)
     ).scalar_one()
+
+
+def _arts(visible) -> list:
+    """The ArticleAIAnalysis tenant-scope clause for ``visible`` as a splat-able list
+    (``[]`` for ALL — no filter, today's behavior). Splat into a count/where over
+    ArticleAIAnalysis so the aggregate counts only entitled content (mechanism #1)."""
+    clause = scope_clause("ArticleAIAnalysis", visible)
+    return [] if clause is None else [clause]
 
 
 def _enum_value(key: object) -> str:
@@ -70,9 +83,16 @@ def _top_entities(
 def analytics_overview(
     days: int = Query(30, ge=1, le=180, description="Trend window in days"),
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> AnalyticsOverview:
-    """Return ingest trend, feed/priority/event splits and top entities."""
+    """Return ingest trend, feed/priority/event splits and top entities.
+
+    The ArticleAIAnalysis-derived metrics (enriched count, on-topic rate, priority
+    and event-type splits) are tenant-scoped to ``visible`` (mechanism #1); Article-
+    level totals/ingest/feed splits are over the Article table, which is not a
+    gateway-scoped model, so they are unchanged."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    arts = _arts(visible)
 
     # ── Daily ingest trend ────────────────────────────────────────────────
     day = func.date_trunc("day", Article.scraped_at)
@@ -90,31 +110,39 @@ def analytics_overview(
 
     # ── Totals + relevance rate ───────────────────────────────────────────
     total = _count(db, Article)
-    enriched = _count(db, ArticleAIAnalysis)
+    enriched = _count(db, ArticleAIAnalysis, *arts)
     duplicates = _count(db, Article, Article.status == ArticleStatus.duplicate)
     processed = _count(db, Article, Article.status == ArticleStatus.processed)
     filtered = _count(db, Article, Article.status == ArticleStatus.filtered_out)
     decided = processed + filtered
     relevance_rate = round(processed / decided, 4) if decided else 0.0
     # Real on-topic share: enriched articles whose subject_match isn't an explicit
-    # False (the same signal the feed's "On-topic monitoring" lens uses).
-    on_topic = _count(db, ArticleAIAnalysis, ArticleAIAnalysis.subject_match.isnot(False))
+    # False (the same signal the feed's "On-topic monitoring" lens uses). Scoped with
+    # the same `arts` clause as `enriched` so the ratio's numerator and denominator agree.
+    on_topic = _count(db, ArticleAIAnalysis, ArticleAIAnalysis.subject_match.isnot(False), *arts)
     on_topic_rate = round(on_topic / enriched, 4) if enriched else 0.0
 
     # ── Distributions ─────────────────────────────────────────────────────
-    by_feed = {
-        _enum_value(k): v
-        for k, v in db.execute(
+    # P2 B2 read-switch: flag-OFF counts by the scalar Article.feed_key (byte-identical);
+    # flag-ON counts distinct articles per authoritative article_feeds membership (an article in
+    # N feeds counts toward each).
+    if settings.ingest_nm_expand:
+        _by_feed_q = (
+            select(ArticleFeed.feed_key, func.count(func.distinct(ArticleFeed.article_id)))
+            .group_by(ArticleFeed.feed_key)
+        )
+    else:
+        _by_feed_q = (
             select(Article.feed_key, func.count())
             .where(Article.feed_key.isnot(None))
             .group_by(Article.feed_key)
-        ).all()
-    }
+        )
+    by_feed = {_enum_value(k): v for k, v in db.execute(_by_feed_q).all()}
     by_priority = {
         _enum_value(k): v
         for k, v in db.execute(
             select(ArticleAIAnalysis.priority, func.count())
-            .where(ArticleAIAnalysis.priority.isnot(None))
+            .where(ArticleAIAnalysis.priority.isnot(None), *arts)
             .group_by(ArticleAIAnalysis.priority)
         ).all()
     }
@@ -122,7 +150,7 @@ def analytics_overview(
         _enum_value(k): v
         for k, v in db.execute(
             select(ArticleAIAnalysis.event_type, func.count())
-            .where(ArticleAIAnalysis.event_type.isnot(None))
+            .where(ArticleAIAnalysis.event_type.isnot(None), *arts)
             .group_by(ArticleAIAnalysis.event_type)
         ).all()
     }
@@ -148,9 +176,17 @@ def competitive(
     days: int = Query(90, ge=7, le=365, description="Window in days"),
     top: int = Query(10, ge=3, le=25),
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """Leadership view: share-of-voice, weekly activity, event/indication mix."""
+    """Leadership view: share-of-voice, weekly activity, event/indication mix.
+
+    The ArticleAIAnalysis-derived event-type and indication mixes are tenant-scoped
+    to ``visible`` (mechanism #1) — both row-scoped (only entitled articles) and, for
+    the indication tally, value-scoped (a co-occurring unentitled indication on an
+    otherwise-entitled article is not counted). Share-of-voice/weekly are over Article/
+    ArticleEntity (not gateway-scoped models) and are unchanged."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    arts = _arts(visible)
 
     n_distinct = func.count(func.distinct(ArticleEntity.article_id))
     sov_rows = db.execute(
@@ -187,23 +223,30 @@ def competitive(
         for k, v in db.execute(
             select(ArticleAIAnalysis.event_type, func.count())
             .join(Article, Article.id == ArticleAIAnalysis.article_id)
-            .where(ArticleAIAnalysis.event_type.isnot(None), Article.scraped_at >= cutoff)
+            .where(ArticleAIAnalysis.event_type.isnot(None), Article.scraped_at >= cutoff, *arts)
             .group_by(ArticleAIAnalysis.event_type)
             .order_by(func.count().desc())
         ).all()
     ]
 
     ind_counter: Counter = Counter()
-    for (content_inds, feed_inds) in db.execute(
-        select(ArticleAIAnalysis.content_indications, ArticleAIAnalysis.indications)
+    _aia_rows = db.execute(
+        select(ArticleAIAnalysis.article_id, ArticleAIAnalysis.content_indications,
+               ArticleAIAnalysis.indications)
         .join(Article, Article.id == ArticleAIAnalysis.article_id)
-        .where(Article.scraped_at >= cutoff)
-    ).all():
-        # Content indication when classified (incl. [] = off-topic → counts for
-        # nothing); fall back to the feed-stamped value only when NULL.
-        eff = content_inds if content_inds is not None else feed_inds
+        .where(Article.scraped_at >= cutoff, *arts)
+    ).all()
+    # About-ness (B4-pre2): the CONTENT membership (article_feeds.is_content) when classified, the
+    # feed-stamped value only when NULL — so the indication mix counts what articles are ABOUT, not
+    # the surfacing feeds they landed in. Behavior-neutral pre-expansion (is_content == content_inds).
+    _content_by_id = membership.content_feed_keys_bulk(db, [aid for aid, _c, _f in _aia_rows])
+    for (aid, content_inds, feed_inds) in _aia_rows:
+        eff = _content_by_id.get(str(aid), []) if content_inds is not None else feed_inds
         for i in (eff or []):
-            ind_counter[i] += 1
+            # Value-scope: don't count a co-occurring unentitled indication that rode
+            # in on an otherwise-entitled (overlapping) article.
+            if visible is ALL or i in visible:
+                ind_counter[i] += 1
     by_indication = [{"label": k, "count": v} for k, v in ind_counter.most_common()]
 
     return {
@@ -239,6 +282,7 @@ _PRICE_PER_M: list[tuple[str, float]] = [
     ("flash", 0.20),
     ("gemini-1.5-pro", 3.00),
     ("gemini", 1.50),
+    ("deepseek", 0.35),
 ]
 _DEFAULT_RATE = 1.00
 
@@ -262,6 +306,9 @@ def costs(
     Sources: article enrichment (``article_ai_analysis``) and on-demand alert
     generation (``article_alert_outputs``) — both persist ``tokens_used`` +
     ``model_version``.
+
+    # scope: internal — platform LLM-spend accounting is an ops/billing view,
+    # intentionally fleet-wide (not tenant-scoped); a reviewed per-endpoint decision.
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 

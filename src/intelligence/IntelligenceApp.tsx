@@ -1,48 +1,82 @@
 // Intelligence — Tier-2 "monitoring → intelligence" workspace.
 // Sub-views: Landscape (B1), Catalysts (B2), Signals (B3). Each is added as its
 // build lands; this file owns the shared shell (indication filter + sub-nav).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Grid3x3, Loader2, RefreshCw, ExternalLink, TrendingUp, FlaskConical,
-  CalendarDays, Download, Radar, Sparkles, AlertTriangle, ArrowUpRight, Zap,
+  CalendarDays, Radar, Sparkles, AlertTriangle, ArrowUpRight, Zap, X,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import {
-  type LandscapeAsset, type LandscapeMatrix, type Catalyst, type Signal, type Synthesis, type Deal,
+  type LandscapeAsset, type LandscapeMatrix, type MatrixCellDetail, type Signal, type Synthesis, type Deal,
   type Whitespace, type CompareRow, type Trending, type Investigator,
-  landscapeAssets, landscapeMatrix, landscapeSync, landscapeWhitespace, compareAssets,
+  landscapeAssets, landscapeMatrix, matrixCell, landscapeSync, landscapeWhitespace, compareAssets,
   landscapeTrending, landscapeInvestigators,
-  listCatalysts, refreshCatalysts, downloadCatalystIcs,
   listSignals, detectSignals, synthesizeIndication,
-  getMyAssets, setMyAssets, listDeals, getCalendarSubscribeUrl,
+  getMyAssets, setMyAssets, listDeals,
 } from './api';
+import { compilePql, pqlTopLevelPredicates, type Predicate } from '../screening/api';
 import {
   type TherapyArea,
   listTherapyAreas, createTherapyArea, updateTherapyArea, deleteTherapyArea,
 } from './api';
 import { SoWhatPanel } from './SoWhatPanel';
+import { CatalystCalendar } from './CatalystCalendar';
 import { GraphExplorer } from './GraphExplorer';
 import { ForecastPanel } from './ForecastPanel';
 import { ForesightView } from './ForesightView';
 import { EventsView } from './EventsView';
-import { Target, Check, Layers, Handshake, Link2, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History } from 'lucide-react';
+import { TrialScreenerView } from '../screening/TrialScreenerView';
+import { InvestigatorScreenerView } from '../screening/InvestigatorScreenerView';
+import { TrialPage } from '../trials/TrialPage';
+import { InvestigatorPage } from '../investigators/InvestigatorPage';
+import { Target, Check, Layers, Handshake, Settings2, Plus, Trash2, Users, Network, Gauge, Brain, History, Microscope, Bell, ChevronDown, ChevronRight } from 'lucide-react';
+import { MonitorsView } from './MonitorsView';
+import { StatusPill } from '../components/ui';
+import { trialStatusTone } from '../components/ui/status';
 
 const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
-type SubView = 'landscape' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
+type SubView = 'landscape' | 'trials' | 'monitors' | 'kols' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
 
-const SUBS: { id: SubView; label: string; icon: typeof Grid3x3 }[] = [
-  { id: 'landscape', label: 'Landscape', icon: FlaskConical },
-  { id: 'catalysts', label: 'Catalysts', icon: CalendarDays },
-  { id: 'signals', label: 'Signals', icon: Radar },
-  { id: 'deals', label: 'Deals', icon: Handshake },
-  { id: 'graph', label: 'Graph', icon: Network },
-  { id: 'forecast', label: 'Forecast', icon: Gauge },
-  { id: 'foresight', label: 'Foresight', icon: Brain },
-  { id: 'events', label: 'Event history', icon: History },
-  { id: 'synthesis', label: 'So What?', icon: Sparkles },
+// The 12 views organized into 4 meaning groups. Every view button stays
+// rendered at its exact label (test anchors), just clustered under a group
+// heading with dividers between — which both fixes the 12-tab wrap and gives
+// the module real information architecture.
+const SUB_GROUPS: { group: string; items: { id: SubView; label: string }[] }[] = [
+  { group: 'Landscape', items: [
+    { id: 'landscape', label: 'Landscape' },
+    { id: 'trials', label: 'Trials' },
+    { id: 'kols', label: 'KOLs' },
+  ] },
+  { group: 'Calendar', items: [
+    { id: 'catalysts', label: 'Catalysts' },
+    { id: 'events', label: 'Event history' },
+  ] },
+  { group: 'Sentinels', items: [
+    { id: 'monitors', label: 'Monitors' },
+    { id: 'signals', label: 'Signals' },
+  ] },
+  { group: 'Analysis', items: [
+    { id: 'graph', label: 'Graph' },
+    { id: 'forecast', label: 'Forecast' },
+    { id: 'foresight', label: 'Foresight' },
+    { id: 'deals', label: 'Deals' },
+    { id: 'synthesis', label: 'So What?' },
+  ] },
 ];
 
-export function IntelligenceApp() {
+// Slice 4.1 (P002): app-level deep link from the command palette — lands the
+// user on a sub-view with an optional trial page / investigator page / PQL
+// screen pre-opened. Consumed once per object (App hands over a fresh object
+// per palette command).
+export interface IntelDeepLink {
+  sub: 'trials' | 'monitors' | 'kols' | 'catalysts';
+  nct?: string;
+  investigator?: string;
+  pql?: string;
+}
+
+export function IntelligenceApp({ deepLink }: { deepLink?: IntelDeepLink | null }) {
   const { isAdmin } = useAuth();
   const [sub, setSub] = useState<SubView>('landscape');
   const [indication, setIndication] = useState('MASH');
@@ -50,8 +84,79 @@ export function IntelligenceApp() {
   // row → "Forecast this"). Cleared on any manual tab click so it fires once.
   const [jump, setJump] = useState<string | null>(null);
   const goAsset = (asset: string, view: SubView) => { setJump(asset); setSub(view); };
+  // P028-S010: matrix-cell drill → Trials tab pre-filtered to that mechanism +
+  // phase. Seeds the screener's editable filters; cleared on any manual tab click.
+  // The key bump remounts the screener so a new seed applies even when the
+  // Trials tab is already the active sub-view (palette `TRIALS <pql>`).
+  const [trialSeed, setTrialSeed] = useState<Predicate[] | null>(null);
+  const [trialSeedKey, setTrialSeedKey] = useState(0);
+  const seedTrials = (preds: Predicate[]) => { setTrialSeed(preds); setTrialSeedKey((k) => k + 1); };
+  const goTrials = (moaClass: string, phaseRank: number) => {
+    seedTrials([
+      { field: 'moa_class', op: 'eq', value: moaClass },
+      { field: 'phase', op: 'eq', value: phaseRank },
+    ]);
+    setSub('trials');
+  };
   const [areas, setAreas] = useState<TherapyArea[]>([]);
   const [managing, setManaging] = useState(false);
+  // P026: a trial page open inside the Trials sub-view; leaving the trials
+  // context (sub-view or indication switch) closes it — except when a palette
+  // `TRIAL <nct>` jump just navigated here with an NCT in hand (ref skips that
+  // one reset, same idiom as investigatorJump below).
+  const [openNct, setOpenNct] = useState<string | null>(null);
+  const trialJump = useRef(false);
+  useEffect(() => {
+    if (trialJump.current) { trialJump.current = false; return; }
+    setOpenNct(null);
+  }, [sub, indication]);
+  // Slice 3.4 (P020/P027): an investigator page open inside the KOLs sub-view —
+  // reset on sub/indication change like openNct, except when a cross-tab jump
+  // (Landscape KOL row / TrialPage investigator name) just navigated here with
+  // a name in hand: the ref skips that one reset so the jump survives.
+  const [openInvestigator, setOpenInvestigator] = useState<string | null>(null);
+  const investigatorJump = useRef(false);
+  useEffect(() => {
+    if (investigatorJump.current) { investigatorJump.current = false; return; }
+    setOpenInvestigator(null);
+  }, [sub, indication]);
+  const goInvestigator = (name: string) => {
+    investigatorJump.current = true;
+    setOpenInvestigator(name);
+    setSub('kols');
+  };
+
+  // Slice 4.1: consume a palette deep link once per object. `sub` is a dep only
+  // so the jump refs are armed against the *current* sub-view; re-runs from sub
+  // changes bail at the consumed-ref guard.
+  const consumedLink = useRef<IntelDeepLink | null>(null);
+  useEffect(() => {
+    if (!deepLink || consumedLink.current === deepLink) return;
+    consumedLink.current = deepLink;
+    if (deepLink.sub === 'trials' && deepLink.nct) {
+      // The [sub] reset effect only fires when sub actually changes — arm the
+      // skip-ref just for that case so it can't go stale.
+      if (sub !== 'trials') trialJump.current = true;
+      setOpenNct(deepLink.nct.toUpperCase());
+    } else if (deepLink.sub === 'trials' && deepLink.pql) {
+      setOpenNct(null); // PQL lands on the screener, never a stale trial page
+      void compilePql(deepLink.pql)
+        .then((r) => {
+          const preds = pqlTopLevelPredicates(r.request.filter);
+          // A top-level `indication=` predicate becomes the workspace indication
+          // context (it's re-applied as a fixed predicate on every screen query);
+          // seeding it too would double — or contradict — the locked context.
+          const ind = preds.find((p) => p.field === 'indication' && p.op === 'eq' && typeof p.value === 'string');
+          if (ind) setIndication(String(ind.value).toUpperCase());
+          seedTrials(preds.filter((p) => p !== ind));
+        })
+        .catch((e) => console.warn('[pql] palette query failed:', (e as Error).message));
+    } else if (deepLink.sub === 'kols' && deepLink.investigator) {
+      if (sub !== 'kols') investigatorJump.current = true;
+      setOpenInvestigator(deepLink.investigator);
+    }
+    setSub(deepLink.sub);
+  }, [deepLink, sub]);
 
   // Indication filter is driven by the therapy-area registry (B14/A13).
   const loadAreas = async () => {
@@ -94,23 +199,42 @@ export function IntelligenceApp() {
           <TherapyAreaManager areas={areas} onChange={loadAreas} />
         )}
 
-        {/* Sub-view nav */}
-        <div className="flex items-center gap-1 border-b border-slate-200 mb-5">
-          {SUBS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <button key={s.id} onClick={() => { setSub(s.id); setJump(null); }}
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors ${
-                  sub === s.id ? 'border-brand text-brand' : 'border-transparent text-slate-400 hover:text-brand'}`}>
-                <Icon className="w-4 h-4" /> {s.label}
-              </button>
-            );
-          })}
+        {/* Sub-view nav — grouped: each cluster carries a small group label
+            and its view tabs, divided from the next group. All 12 stay one
+            click away. */}
+        <div className="flex items-end flex-wrap gap-x-1 gap-y-2 border-b border-slate-200 mb-5">
+          {SUB_GROUPS.map((g, gi) => (
+            <div key={g.group} className="flex items-end">
+              {gi > 0 && <span aria-hidden className="w-px h-5 bg-slate-200 mx-2 mb-2" />}
+              <div className="flex flex-col">
+                <span className="text-micro uppercase tracking-wider text-slate-300 font-bold px-3 mb-0.5">{g.group}</span>
+                <div className="flex items-center">
+                  {g.items.map((s) => (
+                    <button key={s.id} onClick={() => { setSub(s.id); setJump(null); setTrialSeed(null); }}
+                      aria-current={sub === s.id ? 'page' : undefined}
+                      className={`px-3 py-2 text-meta font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap ${
+                        sub === s.id ? 'border-brand text-brand' : 'border-transparent text-slate-400 hover:text-brand'}`}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {sub === 'landscape' && <LandscapeView indication={indication}
-          onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
-        {sub === 'catalysts' && <CatalystsView indication={indication} />}
+          onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')}
+          onScreenTrials={goTrials} onOpenInvestigator={goInvestigator} />}
+        {sub === 'trials' && (openNct
+          ? <TrialPage nct={openNct} onBack={() => setOpenNct(null)} onOpenInvestigator={goInvestigator} />
+          : <TrialScreenerView key={`seed-${trialSeedKey}`} indication={indication} onOpenTrial={setOpenNct}
+              initialFilters={trialSeed ?? undefined} />)}
+        {sub === 'monitors' && <MonitorsView onGoToTrials={() => setSub('trials')} />}
+        {sub === 'kols' && (openInvestigator
+          ? <InvestigatorPage name={openInvestigator} onBack={() => setOpenInvestigator(null)} />
+          : <InvestigatorScreenerView indication={indication} onOpenInvestigator={setOpenInvestigator} />)}
+        {sub === 'catalysts' && <CatalystCalendar indication={indication} />}
         {sub === 'signals' && <SignalsView indication={indication}
           onForecast={(a) => goAsset(a, 'forecast')} onGraph={(a) => goAsset(a, 'graph')} />}
         {sub === 'deals' && <DealsView indication={indication} />}
@@ -200,8 +324,10 @@ function syncFreshness(iso: string | null): { label: string; stale: boolean } | 
   return { label: `as of ${when} · ${ago}`, stale: days > 30 };
 }
 
-function LandscapeView({ indication, onForecast, onGraph }:
-  { indication: string; onForecast?: (a: string) => void; onGraph?: (a: string) => void }) {
+function LandscapeView({ indication, onForecast, onGraph, onScreenTrials, onOpenInvestigator }:
+  { indication: string; onForecast?: (a: string) => void; onGraph?: (a: string) => void;
+    onScreenTrials?: (moaClass: string, phaseRank: number) => void;
+    onOpenInvestigator?: (name: string) => void }) {
   const { isAdmin } = useAuth();
   const [focus, setFocus] = useState<'competitive' | 'all'>('competitive');
   const [assets, setAssets] = useState<LandscapeAsset[]>([]);
@@ -316,11 +442,11 @@ function LandscapeView({ indication, onForecast, onGraph }:
         <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>
       ) : (
         <div className="space-y-5">
-          {matrix && matrix.rows.length > 0 && <PhaseMatrix matrix={matrix} />}
+          {matrix && matrix.rows.length > 0 && <PhaseMatrix matrix={matrix} onScreenTrials={onScreenTrials} />}
           {white && white.rows.length > 0 && <WhitespacePanel w={white} />}
           {trending && trending.rows.length > 0 && <TrendingPanel t={trending} />}
           {assets.length > 0 && <MoaCrowding assets={assets} />}
-          {kols.length > 0 && <KolPanel kols={kols} />}
+          {kols.length > 0 && <KolPanel kols={kols} onOpen={onOpenInvestigator} />}
           <CrossAssetCompare indication={indication} suggestions={assets.slice(0, 6).map((a) => a.asset)} />
           <AssetTable assets={assets} onForecast={onForecast} onGraph={onGraph} />
         </div>
@@ -360,7 +486,7 @@ function TrendingPanel({ t }: { t: Trending }) {
 }
 
 // ── KOL / investigator intelligence (F87) ─────────────────────────────────────
-function KolPanel({ kols }: { kols: Investigator[] }) {
+function KolPanel({ kols, onOpen }: { kols: Investigator[]; onOpen?: (name: string) => void }) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
       <h3 className="text-sm font-bold text-slate-700 mb-1 flex items-center gap-1.5">
@@ -380,7 +506,16 @@ function KolPanel({ kols }: { kols: Investigator[] }) {
           <tbody>
             {kols.slice(0, 12).map((k) => (
               <tr key={k.name} className="border-t border-slate-100">
-                <td className="py-1 pr-3 font-semibold text-slate-700">{k.name}</td>
+                <td className="py-1 pr-3">
+                  {onOpen ? (
+                    <button onClick={() => onOpen(k.name)} title={`Open ${k.name}`} data-testid="kol-open"
+                      className="font-semibold text-slate-700 hover:text-brand hover:underline text-left">
+                      {k.name}
+                    </button>
+                  ) : (
+                    <span className="font-semibold text-slate-700">{k.name}</span>
+                  )}
+                </td>
                 <td className="py-1 pr-3 text-center text-brand font-bold">{k.trial_count}</td>
                 <td className="py-1 pr-3 text-slate-600 text-[13px]">{k.affiliations[0] || '—'}</td>
                 <td className="py-1 text-slate-500 text-[12px]">{k.indications.join(', ')}</td>
@@ -553,47 +688,195 @@ function MoaCrowding({ assets }: { assets: LandscapeAsset[] }) {
   );
 }
 
+// 5-step sequential heat ramp for the Phase×Mechanism cells. This encodes
+// MAGNITUDE (asset count), not status — so it deliberately uses an indigo
+// brightness ramp, never the semantic status palette. `max` must be computed
+// over the REAL mechanism rows only (the giant "Other / undisclosed" bucket is
+// excluded by the caller) or every real cell collapses to the palest tint.
 function cellColor(n: number, max: number): string {
-  if (n === 0) return 'bg-slate-50 text-slate-300';
+  if (n === 0) return 'bg-slate-50 text-slate-300 dark:bg-slate-800/40 dark:text-slate-600';
   const t = max > 0 ? n / max : 0;
-  if (t > 0.66) return 'bg-brand text-white';
-  if (t > 0.33) return 'bg-brand/60 text-white';
-  return 'bg-brand/20 text-brand-dark';
+  if (t > 0.8) return 'bg-brand text-white';
+  if (t > 0.55) return 'bg-brand/75 text-white';
+  if (t > 0.3) return 'bg-brand/45 text-white';
+  if (t > 0.12) return 'bg-brand/25 text-brand-dark dark:text-brand-100';
+  return 'bg-brand/10 text-brand-dark dark:text-brand-100';
 }
 
-function PhaseMatrix({ matrix }: { matrix: LandscapeMatrix }) {
-  const max = Math.max(1, ...matrix.rows.flatMap((r) => Object.values(r.cells)));
+const OTHER_MOA = 'Other / undisclosed';
+
+// "Phase 2" → 2; falls back to column index + 1 if the label carries no digit.
+function phaseRankOf(label: string, idx: number): number {
+  const m = label.match(/\d+/);
+  return m ? Number(m[0]) : idx + 1;
+}
+
+function PhaseMatrix({ matrix, onScreenTrials }:
+  { matrix: LandscapeMatrix; onScreenTrials?: (moaClass: string, phaseRank: number) => void }) {
+  // Split the catch-all "Other / undisclosed" bucket out: it dwarfs every real
+  // mechanism (often >half the assets), so including it flattened the heat ramp
+  // AND buried the rows a user actually scans. Real rows sort by total desc;
+  // the Other bucket collapses behind a footer toggle.
+  const realRows = matrix.rows
+    .filter((r) => r.moa_class !== OTHER_MOA)
+    .slice()
+    .sort((a, b) => b.total - a.total);
+  const otherRow = matrix.rows.find((r) => r.moa_class === OTHER_MOA) || null;
+  const [showOther, setShowOther] = useState(false);
+  // Heat is normalized over the REAL rows only.
+  const max = Math.max(1, ...realRows.flatMap((r) => Object.values(r.cells)));
+  // P028-S010 — clicked-cell drill-down: which cell is open + its asset detail.
+  const [sel, setSel] = useState<{ moa: string; phase: string; rank: number } | null>(null);
+  const [cell, setCell] = useState<MatrixCellDetail | null>(null);
+  const [cellLoading, setCellLoading] = useState(false);
+  const [cellError, setCellError] = useState<string | null>(null);
+  const seq = useRef(0); // drops stale responses when cells are clicked rapidly
+
+  const closeCell = () => { seq.current++; setSel(null); setCell(null); setCellError(null); setCellLoading(false); };
+  // A new matrix (indication/focus switch) invalidates any open drill panel.
+  useEffect(() => { closeCell(); }, [matrix]);
+
+  const openCell = (moa: string, phase: string, rank: number) => {
+    if (sel && sel.moa === moa && sel.rank === rank) { closeCell(); return; } // toggle
+    setSel({ moa, phase, rank });
+    setCell(null);
+    setCellError(null);
+    setCellLoading(true);
+    const id = ++seq.current;
+    matrixCell(matrix.indication, moa, rank, matrix.focus)
+      .then((c) => { if (seq.current === id) { setCell(c); setCellLoading(false); } })
+      .catch((e) => { if (seq.current === id) { setCellError((e as Error).message); setCellLoading(false); } });
+  };
+
+  const renderRow = (r: LandscapeMatrix['rows'][number], muted = false) => (
+    <tr key={r.moa_class} className="border-t border-slate-100">
+      <td className={`py-1.5 pr-3 font-semibold text-body ${muted ? 'text-slate-400' : 'text-slate-700'}`}>{r.moa_class}</td>
+      {matrix.phases.map((p, idx) => {
+        const n = r.cells[p] || 0;
+        const rank = phaseRankOf(p, idx);
+        const isSel = sel !== null && sel.moa === r.moa_class && sel.rank === rank;
+        return (
+          <td key={p} className="px-1 py-1 text-center">
+            {n > 0 ? (
+              <button onClick={() => openCell(r.moa_class, p, rank)} data-testid="matrix-cell"
+                title={`${r.moa_class} · ${p} — see the ${n} asset${n === 1 ? '' : 's'}`}
+                className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-body font-bold cursor-pointer transition-shadow hover:ring-2 hover:ring-brand/50 focus:outline-none focus:ring-2 focus:ring-brand/50 ${
+                  isSel ? 'ring-2 ring-brand' : ''} ${cellColor(n, max)}`}>
+                {n}
+              </button>
+            ) : (
+              <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-body font-bold ${cellColor(0, max)}`}>0</span>
+            )}
+          </td>
+        );
+      })}
+      <td className="px-2 py-1.5 text-center font-bold text-slate-800 tabular-nums">{r.total}</td>
+    </tr>
+  );
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4 overflow-x-auto">
-      <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-        <Grid3x3 className="w-4 h-4 text-brand" /> Phase × Mechanism — active assets
-      </h3>
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h3 className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+          <Grid3x3 className="w-4 h-4 text-brand" /> Phase × Mechanism — active assets
+        </h3>
+        {/* heat legend — fewer → more assets */}
+        <div className="hidden sm:flex items-center gap-1.5 text-micro uppercase tracking-wider text-slate-400 font-bold">
+          <span>fewer</span>
+          <span className="w-4 h-3 rounded-sm bg-brand/10" />
+          <span className="w-4 h-3 rounded-sm bg-brand/25" />
+          <span className="w-4 h-3 rounded-sm bg-brand/45" />
+          <span className="w-4 h-3 rounded-sm bg-brand/75" />
+          <span className="w-4 h-3 rounded-sm bg-brand" />
+          <span>more</span>
+        </div>
+      </div>
       <table className="w-full text-sm border-collapse">
         <thead>
           <tr>
-            <th className="text-left text-[11px] uppercase tracking-wider text-slate-400 font-bold py-1.5 pr-3">Mechanism</th>
+            <th className="text-left text-micro uppercase tracking-wider text-slate-400 font-bold py-1.5 pr-3">Mechanism</th>
             {matrix.phases.map((p) => (
-              <th key={p} className="text-center text-[11px] uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-20">{p}</th>
+              <th key={p} className="text-center text-micro uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-20">{p}</th>
             ))}
-            <th className="text-center text-[11px] uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-14">Total</th>
+            <th className="text-center text-micro uppercase tracking-wider text-slate-400 font-bold py-1.5 px-2 w-14">Total</th>
           </tr>
         </thead>
         <tbody>
-          {matrix.rows.map((r) => (
-            <tr key={r.moa_class} className="border-t border-slate-100">
-              <td className="py-1.5 pr-3 font-semibold text-slate-700 text-[13px]">{r.moa_class}</td>
-              {matrix.phases.map((p) => (
-                <td key={p} className="px-1 py-1 text-center">
-                  <span className={`inline-flex items-center justify-center w-9 h-7 rounded-md text-[13px] font-bold ${cellColor(r.cells[p] || 0, max)}`}>
-                    {r.cells[p] || 0}
-                  </span>
+          {realRows.map((r) => renderRow(r))}
+          {/* The catch-all bucket is collapsed by default — it's noise that
+              dwarfs the real mechanisms. */}
+          {otherRow && (
+            <>
+              <tr className="border-t border-slate-100">
+                <td colSpan={matrix.phases.length + 2} className="py-1.5 pr-3">
+                  <button onClick={() => setShowOther((v) => !v)} data-testid="matrix-other-toggle"
+                    className="inline-flex items-center gap-1 text-meta font-semibold text-slate-400 hover:text-brand">
+                    {showOther ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                    Other / undisclosed mechanisms ({otherRow.total} assets) — {showOther ? 'hide' : 'show'}
+                  </button>
                 </td>
-              ))}
-              <td className="px-2 py-1.5 text-center font-bold text-slate-800">{r.total}</td>
-            </tr>
-          ))}
+              </tr>
+              {showOther && renderRow(otherRow, true)}
+            </>
+          )}
         </tbody>
       </table>
+
+      {/* Drill-down panel (P028-S010) — inline below the grid, never a modal. */}
+      {sel && (
+        <div className="mt-3 pt-3 border-t border-slate-100" data-testid="matrix-cell-panel">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h4 className="text-[13px] font-bold text-slate-700">
+              {sel.moa} · {sel.phase} · {matrix.indication}
+            </h4>
+            <button onClick={closeCell} title="Close" data-testid="matrix-cell-close"
+              className="p-1 rounded text-slate-400 hover:text-slate-600">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {cellLoading ? (
+            <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
+              <Loader2 className="w-4 h-4 animate-spin text-brand" /> Loading assets…
+            </div>
+          ) : cellError ? (
+            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{cellError}</div>
+          ) : cell && cell.assets.length === 0 ? (
+            <p className="text-xs text-slate-400 py-2">No assets in this cell.</p>
+          ) : cell ? (
+            <>
+              <div className="space-y-1.5">
+                {cell.assets.map((a) => (
+                  <div key={a.asset} className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-1.5">
+                    <span className="text-[13px] font-bold text-slate-800 shrink-0">{a.asset}</span>
+                    <span className="text-xs text-slate-400 flex-1 min-w-0 truncate" title={a.sponsor || undefined}>
+                      {a.sponsor || '—'}
+                    </span>
+                    <span className="text-[10px] font-bold text-brand bg-brand/10 rounded-full px-1.5 py-0.5 shrink-0">
+                      {a.trial_count} trial{a.trial_count === 1 ? '' : 's'}
+                    </span>
+                    {a.statuses.map((s) => (
+                      <StatusPill key={s} tone={trialStatusTone(s)} label={s} className="shrink-0" />
+                    ))}
+                    <span className="text-[11px] shrink-0">{readoutCell(a.nearest_readout)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between gap-2 mt-2">
+                <span className="text-[11px] text-slate-400">
+                  {cell.trial_count_total} trial{cell.trial_count_total === 1 ? '' : 's'} across {cell.assets.length} asset{cell.assets.length === 1 ? '' : 's'}
+                </span>
+                {onScreenTrials && (
+                  <button onClick={() => onScreenTrials(sel.moa, sel.rank)} data-testid="matrix-screen-trials"
+                    className="text-xs font-bold text-brand hover:underline">
+                    Screen these trials →
+                  </button>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }
@@ -763,48 +1046,7 @@ function AssetTable({ assets, onForecast, onGraph }:
   );
 }
 
-// ── Catalysts (B2) ──────────────────────────────────────────────────────────
-const CATALYST_TYPES: { id: string; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'trial_readout', label: 'Trial readouts' },
-  { id: 'pdufa', label: 'PDUFA / regulatory' },
-  { id: 'conference', label: 'Conferences' },
-  { id: 'data_presentation', label: 'Data presentations' },
-  { id: 'earnings', label: 'Earnings' },
-];
-
-const TYPE_STYLE: Record<string, string> = {
-  trial_readout: 'bg-emerald-100 text-emerald-700',
-  pdufa: 'bg-rose-100 text-rose-700',
-  conference: 'bg-violet-100 text-violet-700',
-  data_presentation: 'bg-sky-100 text-sky-700',
-  earnings: 'bg-amber-100 text-amber-700',
-  other: 'bg-slate-100 text-slate-600',
-};
-
-function catalystDateLabel(c: Catalyst): string {
-  const d = new Date(c.event_date + 'T00:00:00');
-  if (c.date_precision === 'day') return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  if (c.date_precision === 'quarter') {
-    const q = Math.floor(d.getMonth() / 3) + 1;
-    return `Q${q} ${d.getFullYear()}`;
-  }
-  if (c.date_precision === 'year') return String(d.getFullYear());
-  return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-}
-
-// Days-to-event countdown for a catalyst — what a director actually scans for.
-function countdownLabel(iso: string): { text: string; soon: boolean } {
-  const d = new Date(iso + 'T00:00:00');
-  if (Number.isNaN(d.getTime())) return { text: '', soon: false };
-  const days = Math.round((d.getTime() - Date.now()) / 86400000);
-  if (days < 0) return { text: 'past', soon: false };
-  if (days === 0) return { text: 'today', soon: true };
-  if (days === 1) return { text: 'tomorrow', soon: true };
-  if (days <= 90) return { text: `in ${days}d`, soon: days <= 30 };
-  return { text: `in ${Math.round(days / 30)} mo`, soon: false };
-}
-
+// ── Shared row helpers (signals / deals) ──────────────────────────────────────
 // Relative "when" for a signal/event timestamp.
 function timeAgo(iso: string | null): string {
   if (!iso) return '';
@@ -823,181 +1065,6 @@ function matchesMine(name: string | null | undefined, myLower: string[]): boolea
   const n = (name || '').toLowerCase().trim();
   if (!n) return false;
   return myLower.some((m) => m && (m.includes(n) || n.includes(m)));
-}
-
-function CatalystsView({ indication }: { indication: string }) {
-  const { isAdmin } = useAuth();
-  const [type, setType] = useState('all');
-  const [items, setItems] = useState<Catalyst[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [downloading, setDownloading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [subUrl, setSubUrl] = useState<string | null>(null);
-  const [subLoading, setSubLoading] = useState(false);
-  const [myLower, setMyLower] = useState<string[]>([]);
-  const [when, setWhen] = useState<'upcoming' | 'past'>('upcoming');
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      setItems(await listCatalysts(indication, type, undefined, 300, when === 'upcoming'));
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => { void load(); }, [indication, type, when]);
-  useEffect(() => {
-    void (async () => {
-      try { const r = await getMyAssets(); setMyLower(r.assets.map((a) => a.toLowerCase())); }
-      catch { /* unauthenticated / none set — no highlighting */ }
-    })();
-  }, []);
-  // In "past" mode the API returns past+future; keep only past, most-recent first.
-  const _today = new Date(); _today.setHours(0, 0, 0, 0);
-  const display = when === 'past'
-    ? items.filter((c) => new Date(c.event_date + 'T00:00:00') < _today)
-        .slice().sort((a, b) => (a.event_date < b.event_date ? 1 : -1))
-    : items;
-  const mineCount = display.filter((c) => matchesMine(c.asset, myLower) || matchesMine(c.company, myLower)).length;
-
-  const doSubscribe = async () => {
-    setSubLoading(true);
-    try { setSubUrl((await getCalendarSubscribeUrl()).url); }
-    catch (e) { setError((e as Error).message); }
-    finally { setSubLoading(false); }
-  };
-
-  const doRefresh = async () => {
-    setRefreshing(true);
-    try { await refreshCatalysts(); await load(); }
-    catch (e) { setError((e as Error).message); }
-    finally { setRefreshing(false); }
-  };
-  const doDownload = async () => {
-    setDownloading(true);
-    try { await downloadCatalystIcs(indication, type); }
-    catch (e) { setError((e as Error).message); }
-    finally { setDownloading(false); }
-  };
-
-  // group by year-month for the timeline
-  const groups: { key: string; label: string; rows: Catalyst[] }[] = [];
-  for (const c of display) {
-    const d = new Date(c.event_date + 'T00:00:00');
-    const key = `${d.getFullYear()}-${d.getMonth()}`;
-    const label = d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-    let g = groups.find((x) => x.key === key);
-    if (!g) { g = { key, label, rows: [] }; groups.push(g); }
-    g.rows.push(c);
-  }
-
-  return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-            <CalendarDays className="w-4 h-4 text-brand" /> Catalyst calendar
-          </h2>
-          <span className="text-xs text-slate-400">
-            {display.length} {when === 'past' ? 'past' : 'upcoming'}{mineCount > 0 ? ` · ${mineCount} on your assets` : ''}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1" data-testid="catalyst-when">
-            <button onClick={() => setWhen('upcoming')}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${when === 'upcoming' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'}`}>Upcoming</button>
-            <button onClick={() => setWhen('past')}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${when === 'past' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'}`}>Past</button>
-          </div>
-          <select value={type} onChange={(e) => setType(e.target.value)}
-            className="border border-slate-200 rounded-md px-2 py-1.5 text-xs text-slate-600 outline-none focus:border-brand bg-white">
-            {CATALYST_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-          </select>
-          <button onClick={() => void doDownload()} disabled={downloading || items.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold border border-brand-100 text-brand hover:bg-brand-50 disabled:opacity-50">
-            <Download className={`w-3.5 h-3.5 ${downloading ? 'animate-pulse' : ''}`} /> Add to calendar (.ics)
-          </button>
-          <button onClick={() => void doSubscribe()} disabled={subLoading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold border border-slate-200 text-slate-600 hover:text-brand disabled:opacity-50">
-            <Link2 className="w-3.5 h-3.5" /> {subLoading ? 'Getting link…' : 'Subscribe URL'}
-          </button>
-          {isAdmin && (
-            <button onClick={() => void doRefresh()} disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-50">
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              {refreshing ? 'Scanning news…' : 'Refresh from news'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {subUrl && (
-        <div className="flex items-center gap-2 mb-4 bg-brand-50/40 border border-brand-100 rounded-md px-3 py-2">
-          <Link2 className="w-3.5 h-3.5 text-brand shrink-0" />
-          <span className="text-xs text-slate-500 shrink-0">Subscribe in your calendar app:</span>
-          <input readOnly value={subUrl} onFocus={(e) => e.currentTarget.select()}
-            className="flex-1 bg-white border border-slate-200 rounded px-2 py-1 text-xs text-slate-600 min-w-0" />
-          <button onClick={() => { void navigator.clipboard?.writeText(subUrl); }}
-            className="text-xs font-semibold text-brand hover:text-brand-dark shrink-0">Copy</button>
-        </div>
-      )}
-
-      {error && <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 mb-4">{error}</div>}
-
-      {loading ? (
-        <div className="flex items-center justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-brand" /></div>
-      ) : display.length === 0 ? (
-        <div className="text-center text-sm text-slate-400 bg-white border border-slate-200 rounded-xl p-10">
-          No {when} catalysts for this filter.
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {groups.map((g) => (
-            <div key={g.key}>
-              <h3 className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">{g.label}</h3>
-              <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
-                {g.rows.map((c) => {
-                  const mine = matchesMine(c.asset, myLower) || matchesMine(c.company, myLower);
-                  const cd = when === 'past'
-                    ? { text: timeAgo(c.event_date + 'T00:00:00'), soon: false }
-                    : countdownLabel(c.event_date);
-                  return (
-                  <div key={c.id} className={`flex items-start gap-3 px-4 py-3 ${mine ? 'bg-brand-50/40 border-l-2 border-brand' : ''}`}>
-                    <div className="w-24 shrink-0">
-                      <span className="text-[13px] font-bold text-slate-700 block leading-tight">{catalystDateLabel(c)}</span>
-                      {cd.text && <span className={`text-[10px] font-semibold ${cd.soon ? 'text-amber-600' : 'text-slate-400'}`}>{cd.text}</span>}
-                    </div>
-                    <span className={`shrink-0 text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded ${TYPE_STYLE[c.catalyst_type] || TYPE_STYLE.other}`}>
-                      {c.catalyst_type.replace('_', ' ')}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-800 leading-snug">
-                        {mine && <span className="mr-1.5 text-[9px] uppercase font-bold text-brand bg-brand/10 px-1 py-0.5 rounded align-middle">yours</span>}
-                        {c.url ? (
-                          <a href={c.url} target="_blank" rel="noreferrer" className="hover:text-brand inline-flex items-start gap-1">
-                            {c.title}<ExternalLink className="w-3 h-3 text-slate-300 mt-0.5 shrink-0" />
-                          </a>
-                        ) : c.title}
-                      </p>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        {[c.company, c.asset, c.indication].filter(Boolean).join(' · ')}
-                        {c.source === 'ct_gov' ? ' · CT.gov' : c.source === 'corpus_llm' ? ' · news' : ''}
-                      </p>
-                    </div>
-                  </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
-  );
 }
 
 // ── Signals (B3) ────────────────────────────────────────────────────────────

@@ -185,6 +185,35 @@ def backtest(db: Session, limit: int = 500) -> dict:
 
 
 # ── scorecard ──────────────────────────────────────────────────────────────────────
+def track_record_summary(db: Session) -> dict | None:
+    """Compact calibration chip for the serving payload (P051 → S002 serving).
+
+    ``{brier, n_resolved, last_resolved_at, calibration_gap}`` over every
+    resolved ledger row — or ``None`` until anything has resolved, so the UI can
+    honestly show no chip rather than a fake one. ``calibration_gap`` (observed
+    − mean predicted) also feeds the serving band's systematic-bias term.
+    """
+    rows = db.execute(
+        select(Prediction.probability, Prediction.outcome, Prediction.resolved_at)
+        .where(Prediction.resolution_status == "resolved",
+               Prediction.outcome.isnot(None),
+               Prediction.probability.isnot(None))
+    ).all()
+    if not rows:
+        return None
+    n = len(rows)
+    brier = sum((p - o) ** 2 for p, o, _ in rows) / n
+    mean_pred = sum(p for p, _, _ in rows) / n
+    observed = sum(o for _, o, _ in rows) / n
+    last = max((r for _, _, r in rows if r is not None), default=None)
+    return {
+        "brier": round(brier, 4),
+        "n_resolved": n,
+        "last_resolved_at": last.isoformat() if last else None,
+        "calibration_gap": round(observed - mean_pred, 4),
+    }
+
+
 def scorecard(db: Session) -> dict:
     rows = db.execute(
         select(Prediction).where(Prediction.resolution_status == "resolved",

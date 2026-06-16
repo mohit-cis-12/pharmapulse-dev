@@ -1,6 +1,0 @@
-backtest created=0
-scorecard resolved=110 brier=0.3051 calib_gap=0.272 bins=2
-live ledger rows=2
-UI track-record scorecard visible=true
-shot track-record-01
-RESULT: backtest=0 scOk=true live=true ui=true => PASS

@@ -10,8 +10,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
-const PASS = process.env.PASS || 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
 const JUNK = [' per ', '/day', ' day', 'patients', 'placebo', 'receiving', 'extraction', ' + '];
 
 const browser = await chromium.launch({ headless: process.env.HEADED ? false : true });
@@ -40,8 +40,10 @@ try {
   note(`competes_with=${compEdges} last_built=${lastBuilt}`);
 
   // resmetirom's competitor set, resolved to names
-  const search = await (await api.get(`${BASE}/graph/search?q=resmetirom&limit=5`, { headers: auth })).json();
-  const node = search.results.find((r) => r.node_type === 'asset');
+  const search = await (await api.get(`${BASE}/graph/search?q=resmetirom&limit=50`, { headers: auth })).json();
+  const node = (search.results || []).find((r) => r.node_type === 'asset' && r.key === 'resmetirom')
+    || (search.results || []).find((r) => r.node_type === 'asset');
+  if (!node) throw new Error('no resmetirom asset node in graph search results');
   const nb = await (await api.get(`${BASE}/graph/entity?key=${encodeURIComponent(node.key)}&type=asset&hops=1`, { headers: auth })).json();
   const cid = nb.center.id;
   const labels = [];

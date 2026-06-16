@@ -9,8 +9,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
-const PASS = process.env.PASS || 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
 
 const browser = await chromium.launch({ headless: process.env.HEADED ? false : true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
@@ -46,7 +46,10 @@ try {
   await page.locator('[data-testid=graph-search]').fill('lanifibranor');
   await page.waitForResponse((x) => x.url().includes('/graph/search'), { timeout: 15000 }).catch(() => null);
   await page.waitForTimeout(500);
-  await page.locator('button', { hasText: /Lanifibranor/i }).first().click({ timeout: 10000 });
+  // Pick the ASSET search row (each row shows the label + a type label like
+  // "Asset"); the trial row's title also contains "Lanifibranor", so filter on
+  // the type to avoid centering on the trial (which has no competes_with edges).
+  await page.getByRole('button').filter({ hasText: /Lanifibranor/i }).filter({ hasText: /asset/i }).first().click({ timeout: 10000 });
   await page.waitForResponse((x) => x.url().includes('/graph/entity'), { timeout: 20000 }).catch(() => null);
   await page.waitForTimeout(1500);
 

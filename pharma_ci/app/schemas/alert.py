@@ -16,7 +16,8 @@ class AlertRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
-    article_id: uuid.UUID
+    # None for rule-engine alerts (no source article).
+    article_id: uuid.UUID | None = None
     alert_type: AlertType | None = None
     subject: str | None = None
     body_text: str | None = None

@@ -19,14 +19,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import delete, select  # noqa: E402
+from sqlalchemy import delete, select, text  # noqa: E402
 
 from app.config import settings  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 from app.dedup import find_semantic_duplicate, mark_duplicate  # noqa: E402
 from app.embeddings import embed_text, embeddings_enabled  # noqa: E402
+from app.fleet_coordinator import acquire_planes, register_rewrite  # noqa: E402
 from app.models.article import Article, ArticleStatus, DedupLevel  # noqa: E402
 from app.models.enrichment import ArticleAIAnalysis, ArticleEmbedding  # noqa: E402
+from app.reconcile import reconcile_content_indications  # noqa: E402
 
 
 def run() -> None:
@@ -74,32 +76,57 @@ def run() -> None:
             reembedded += 1
         db.commit()
 
-        # 3. Re-cluster: oldest-first, mark each near-duplicate of its primary.
+        # 3. Re-cluster: oldest-first, mark each near-duplicate of its primary, FOLDING the
+        #    duplicate's article_feeds membership onto the primary (G26, P2-D2). This is a
+        #    CORPUS-WIDE plane-2 rewrite, so it runs UNDER the fleet coordinator holding the
+        #    plane2_feeds advisory lock (the K3.01 mutex with PROMOTE) — mark_duplicate(...,
+        #    guard_plane=True) asserts the lock. No db.commit() INSIDE the context: a commit
+        #    can return the pinned connection to the pool and drop the session lock; we commit
+        #    once after, then DERIVE the content_indications cache from the re-unioned plane via
+        #    the N1.05 reconciler (plane1_array). Single transaction is fine at corpus scale.
+        run = register_rewrite(
+            db, "backfill_dedup_recluster", ["plane2_feeds"], requested_by="backfill_dedup"
+        )
         marked = 0
-        for a in db.execute(
-            select(Article)
-            .where(Article.status == ArticleStatus.processed)
-            .order_by(Article.scraped_at.asc().nullsfirst())
-        ).scalars().all():
-            if a.status != ArticleStatus.processed:
-                continue
-            emb = db.execute(
-                select(ArticleEmbedding.embedding).where(
-                    ArticleEmbedding.article_id == a.id
-                )
-            ).scalar_one_or_none()
-            if emb is None:
-                continue
-            dup = find_semantic_duplicate(db, a, list(emb))
-            if dup is not None:
-                primary, similarity = dup
-                mark_duplicate(a, primary, similarity)
-                marked += 1
+        try:
+            with acquire_planes(db, run):
+                for a in db.execute(
+                    select(Article)
+                    .where(Article.status == ArticleStatus.processed)
+                    .order_by(Article.scraped_at.asc().nullsfirst())
+                ).scalars().all():
+                    if a.status != ArticleStatus.processed:
+                        continue
+                    emb = db.execute(
+                        select(ArticleEmbedding.embedding).where(
+                            ArticleEmbedding.article_id == a.id
+                        )
+                    ).scalar_one_or_none()
+                    if emb is None:
+                        continue
+                    dup = find_semantic_duplicate(db, a, list(emb))
+                    if dup is not None:
+                        primary, similarity = dup
+                        mark_duplicate(db, a, primary, similarity, guard_plane=True)
+                        marked += 1
+            db.commit()   # persist the marking + link-union after the lock context
+            db.execute(
+                text("UPDATE corpus_rewrite_runs SET state='done', completed_at=now() WHERE id=:id"),
+                {"id": run.id},
+            )
             db.commit()
+        except Exception:
+            db.rollback()
+            db.execute(text("UPDATE corpus_rewrite_runs SET state='failed' WHERE id=:id"), {"id": run.id})
+            db.commit()
+            raise
+
+        # DERIVE: re-cache content_indications from the (re-unioned) article_feeds plane.
+        rec = reconcile_content_indications(db, requested_by="backfill_dedup")
 
     print(
         f"backfill_dedup: reset {reset} prior, re-embedded {reembedded}, "
-        f"marked {marked} cross-source duplicate(s)."
+        f"marked {marked} cross-source duplicate(s); reconciled {rec.get('rows')} cache row(s)."
     )
 
 

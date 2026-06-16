@@ -191,6 +191,30 @@ def match_entry_to_rules(
     return None
 
 
+def match_entry_to_all_feeds(
+    text: str, rules_by_feed: "dict[str, list[KeywordRule]]"
+) -> "dict[str, KeywordRule]":
+    """Match one entry against the rule sets of MANY feeds at once (P2-B1).
+
+    ``rules_by_feed`` maps ``feed_key -> that feed's KeywordRules``, EACH list already
+    sorted high→medium→low by the caller (mirroring the per-feed path). Returns
+    ``{feed_key: matched_rule}`` for EVERY feed whose rule set fires — i.e. the per-feed
+    :func:`match_entry_to_rules` applied to each feed independently, so per-feed match
+    semantics are BYTE-IDENTICAL to the legacy per-feed loop (it delegates, never
+    reimplements, the asset-short-circuit / AND-across-columns logic). A feed appears at
+    most once (its first/highest-priority hit). The result preserves the caller's feed
+    iteration order (Python dicts are insertion-ordered), so the caller can pick the
+    earliest-registry-order feed as the canonical winner."""
+    out: "dict[str, KeywordRule]" = {}
+    if not text:
+        return out
+    for feed_key, rules in rules_by_feed.items():
+        matched = match_entry_to_rules(text, rules)
+        if matched is not None:
+            out[feed_key] = matched
+    return out
+
+
 def feed_queries(
     db: Session,
     feed_key: str,
@@ -211,42 +235,63 @@ def feed_queries(
     """
     import math
 
+    from app.config import settings
     from app.models.feed_filter import FeedFilterConfig
 
-    fcfg = db.get(FeedFilterConfig, feed_key)
+    # P3: when CONFIG_TEMPLATE_ENABLED and the feed has a class template, source the keyword rules +
+    # the recency / include-keyword list through config_resolver. keyword_rules entries carry the
+    # source rule_id (UUID str) so the emitted rule_id stays a valid UUID for article_feeds.
+    # matched_rule_id — byte-identical to the raw read (tests/test_feed_queries_consumer.py). A feed
+    # with no class template keeps the legacy raw-row path.
+    resolved_rules = resolved_fc = None
+    if settings.config_template_enabled:
+        from app.config_resolver import resolve
+        resolved_rules = resolve(db, feed_key, "keyword_rules")
+        if resolved_rules is not None:
+            resolved_fc = resolve(db, feed_key, "filter_config")
+
+    if resolved_rules is not None:
+        rule_items = [
+            (e.get("rule_id"), e.get("tab"), e.get("terms") or {}, e.get("priority"), e.get("group_no"))
+            for e in resolved_rules
+        ]
+        fc_recency = (resolved_fc or {}).get("recency_hours")
+        include_src = (resolved_fc or {}).get("include_keywords")
+    else:
+        fcfg = db.get(FeedFilterConfig, feed_key)
+        rule_items = [
+            (str(r.id), r.tab, r.terms or {}, r.priority, r.group_no)
+            for r in db.execute(
+                select(KeywordRule)
+                .where(KeywordRule.feed_key == feed_key)
+                .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc())
+            ).scalars().all()
+        ]
+        fc_recency = fcfg.recency_hours if fcfg else None
+        include_src = fcfg.include_keywords if fcfg else None
 
     if recency_days is None:
-        hours = (fcfg.recency_hours if fcfg else None) or (DEFAULT_RECENCY_DAYS * 24)
+        hours = fc_recency or (DEFAULT_RECENCY_DAYS * 24)
         recency_days = max(1, math.ceil(hours / 24))
 
-    rows = (
-        db.execute(
-            select(KeywordRule)
-            .where(KeywordRule.feed_key == feed_key)
-            .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc())
-        )
-        .scalars()
-        .all()
-    )
-
     out: list[dict] = []
-    for r in rows:
-        query = build_query(r.terms or {})
+    for rule_id, tab, terms, priority, group_no in rule_items:
+        query = build_query(terms)
         if not query:
             continue
         out.append(
             {
-                "rule_id": str(r.id),
-                "tab": r.tab,
+                "rule_id": rule_id,
+                "tab": tab,
                 "query": query,
                 "rss_url": google_news_rss_url(query, recency_days=recency_days),
-                "priority": r.priority,
-                "group_no": r.group_no,
+                "priority": priority,
+                "group_no": group_no,
             }
         )
 
     # Supplementary query from the feed's flat include-keyword list.
-    include_kws = _clean_terms(fcfg.include_keywords if fcfg else None)
+    include_kws = _clean_terms(include_src)
     if include_kws:
         seen: set[str] = set()
         quoted: list[str] = []

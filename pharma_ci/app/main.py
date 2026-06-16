@@ -12,6 +12,7 @@ from app.config import settings
 from app.api import (
     admin,
     ai_settings,
+    alert_rules,
     alerts,
     analytics,
     article_alerts,
@@ -23,16 +24,21 @@ from app.api import (
     chat,
     collections,
     comments,
+    config_templates,
     dashboard,
     deals,
     debrief,
     dedup_review,
+    feature_flags,
     entities,
+    onboarding as onboarding_api,
     events,
+    export,
     feed,
     feed_config,
     feed_views,
     trial_changes,
+    trial_page,
     filter_config,
     forecast,
     foresight,
@@ -40,10 +46,18 @@ from app.api import (
     graph,
     health,
     intel_analytics,
+    investigators,
     landscape,
+    monitors,
     notifications,
+    ontology,
+    position_watch,
     predict,
+    registries,
+    resolution,
     review,
+    scheduling,
+    screening,
     search,
     signals,
     source_allowlist,
@@ -102,11 +116,13 @@ app.include_router(admin.router)
 app.include_router(sources.router)
 app.include_router(articles.router)
 app.include_router(alerts.router)
+app.include_router(alert_rules.router)
 app.include_router(review.router)
 app.include_router(dashboard.router)
 app.include_router(feed.router)
 app.include_router(feed_views.router)
 app.include_router(trial_changes.router)
+app.include_router(trial_page.router)
 app.include_router(feed_config.router)
 app.include_router(filter_config.router)
 app.include_router(source_allowlist.router)
@@ -119,9 +135,13 @@ app.include_router(entities.router)
 app.include_router(debrief.router)
 app.include_router(watchlist.router)
 app.include_router(search.router)
+app.include_router(screening.router)
+app.include_router(export.router)
+app.include_router(monitors.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
 app.include_router(landscape.router)
+app.include_router(investigators.router)
 app.include_router(graph.router)
 app.include_router(forecast.router)
 app.include_router(predict.router)
@@ -129,10 +149,18 @@ app.include_router(foresight.router)
 app.include_router(events.router)
 app.include_router(catalysts.router)
 app.include_router(signals.router)
+app.include_router(position_watch.router)
+app.include_router(registries.router)
+app.include_router(resolution.router)
+app.include_router(ontology.router)
 app.include_router(synthesis.router)
 app.include_router(deals.router)
 app.include_router(comments.router)
 app.include_router(therapy_areas.router)
+app.include_router(config_templates.router)
+app.include_router(scheduling.router)
+app.include_router(onboarding_api.router)
+app.include_router(feature_flags.router)
 app.include_router(dedup_review.router)
 app.include_router(collections.router)
 app.include_router(audit.router)

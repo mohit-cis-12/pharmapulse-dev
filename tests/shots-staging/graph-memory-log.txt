@@ -1,7 +1,0 @@
-rebuild status=200 nodes=1679 edges=2828
-stats nodes=1679 edges=2828 edge_types=competes_with,develops,for_indication,has_moa,investigates,read_out,sponsored_by,studies
-MASH neighborhood center=MASH nodes=120 edges=207
-UI graph-stats visible=true svg circles=120
-shot graph-memory-01
-shot graph-memory-02-resmetirom
-RESULT: nodes=1679 edges=2828 edgeTypesOk=true hoodNodes=120 circles=120 => PASS

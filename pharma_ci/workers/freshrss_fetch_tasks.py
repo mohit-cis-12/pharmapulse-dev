@@ -42,10 +42,11 @@ from app.filtering import (
     is_stale,
     load_allowlist,
     load_filter_config,
+    sanitize_published,
     record_fetch_attempt,
 )
 from app.models.feed_config import KeywordRule
-from app.query_builder import match_entry_to_rules
+from app.query_builder import match_entry_to_all_feeds, match_entry_to_rules
 from crawler.pacing import human_pause, maybe_macro_pause, pick_user_agent
 from crawler.spiders.base_spider import content_hash, url_hash
 from crawler.spiders.rss_spider import clean_title, strip_html
@@ -207,12 +208,18 @@ def _entry_published(entry: dict) -> datetime | None:
     if ts is None:
         return None
     try:
-        # `published` is Unix seconds; `crawlTimeMsec` is milliseconds.
+        # `published` is Unix seconds; `crawlTimeMsec` is milliseconds — but
+        # feeds sometimes ship micro/millisecond values in the seconds field,
+        # which decode to year 4400/8800. Keep dividing by 1000 while the
+        # value is still in the implausible future, then sanity-check.
         ts_int = int(ts)
-        if ts_int > 10**11:  # heuristic: milliseconds
-            ts_int = ts_int // 1000
-        return datetime.fromtimestamp(ts_int, tz=timezone.utc)
-    except (TypeError, ValueError):
+        ceiling = int(datetime.now(timezone.utc).timestamp()) + 48 * 3600
+        for _ in range(3):
+            if ts_int <= ceiling:
+                break
+            ts_int //= 1000
+        return sanitize_published(datetime.fromtimestamp(ts_int, tz=timezone.utc))
+    except (TypeError, ValueError, OSError, OverflowError):
         return None
 
 
@@ -253,6 +260,12 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
         "entries_marked_read": 0,
         "new_raw_doc_ids": [],
     }
+
+    # P2-B1: when fetch convergence is on, the single fetch_all_feeds() owns the stream —
+    # the per-feed tasks self-gate to no-ops so the stream is never double-consumed.
+    if settings.ingest_nm_enabled:
+        logger.info("fetch_publisher_feed %s: skipped (INGEST_NM_ENABLED on)", feed_key)
+        return counts
 
     if not settings.freshrss_api_user or not settings.freshrss_api_password:
         logger.warning(
@@ -412,6 +425,15 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
                 )
                 db.add(article)
                 db.flush()
+                # B3 EXPANSION (dormant flag-off): attach this single surfacing feed as a
+                # keyword_rule row (the legacy per-feed task matches one feed). Flag OFF -> no-op.
+                if settings.ingest_nm_expand:
+                    from app.membership import attach_article_to_feeds
+                    attach_article_to_feeds(db, article.id, [
+                        {"feed_key": feed_key, "routing_basis": "keyword_rule", "matched_by": "freshrss",
+                         "keyword_priority": match_priority, "keyword_group": match_group,
+                         "matched_rule_id": matched.id}
+                    ])
 
                 counts["new_raw_doc_ids"].append(str(raw_doc.id))
                 mark_read_ids.append(entry_id)
@@ -469,5 +491,220 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
         counts["entries_duplicate"],
         len(counts["new_raw_doc_ids"]),
         counts["entries_marked_read"],
+    )
+    return counts
+
+
+@celery_app.task(
+    name="workers.freshrss_fetch_tasks.fetch_all_feeds",
+    bind=True,
+    max_retries=3,
+    retry_backoff=True,
+)
+def fetch_all_feeds(self) -> dict:
+    """P2-B1 fetch convergence — pull the GLOBAL unread stream ONCE and match each entry
+    against the UNION of ALL enabled feeds' KeywordRule sets (replaces the 3 per-feed pulls).
+
+    1:1 increment: writes the SAME scalar ``Article.feed_key`` the legacy staggered loop did —
+    the EARLIEST-registry-order matching feed, which equals the feed whose earlier-firing Beat
+    tick would have written the ``RawDocument`` first (later feeds then hit the ``url_hash``
+    dedup and skip). So ``(url_hash, feed_key)`` is identical to today. Writes NO ``article_feeds``
+    rows at ingest — the existing enrich PROMOTE creates the ``content_scan`` rows downstream,
+    exactly as before (the keyword_rule fan-out is the later B3 expansion). Gated by
+    ``INGEST_NM_ENABLED`` (off → this no-ops and the 3 per-feed tasks run = today's behavior).
+
+    Per-feed gating (blocked/exclude/stale + include) is evaluated PER FEED, so an entry blocked
+    for one feed but eligible for another is not lost (a strict improvement over the legacy
+    cross-feed mark-read race; identical on shared filter configs). An entry disposed by EVERY
+    feed (or not allowlisted) is marked read; a truly-unmatched-but-eligible entry is left unread
+    (legacy parity)."""
+    from workers.crawl_tasks import fetch_full_text
+
+    counts: dict = {
+        "feeds": [],
+        "entries_seen": 0,
+        "entries_matched": 0,
+        "entries_duplicate": 0,
+        "entries_disposed": 0,
+        "entries_marked_read": 0,
+        "new_raw_doc_ids": [],
+    }
+
+    # Self-gate: only the converged path runs when the flag is on (the per-feed tasks self-gate
+    # OFF in that case), so the stream is never double-consumed.
+    if not settings.ingest_nm_enabled:
+        return {"skipped": "INGEST_NM_ENABLED off"}
+    if not settings.freshrss_api_user or not settings.freshrss_api_password:
+        logger.warning("fetch_all_feeds: FreshRSS creds unset — skipping.")
+        return counts
+
+    time.sleep(random.uniform(0, 30))
+
+    with FreshRSSClient(
+        settings.freshrss_base_url,
+        settings.freshrss_api_user,
+        settings.freshrss_api_password,
+    ) as client:
+        human_pause()
+        maybe_macro_pause(scope="freshrss")
+        client.login()
+        human_pause()
+        entries = client.unread_entries(label=None, count=_BATCH_SIZE)
+        counts["entries_seen"] = len(entries)
+
+        with SessionLocal() as db:
+            from app.indications import get_enabled_keys
+
+            # Registry order == Beat firing order (MASH<AUD<ALD) — the load-bearing tiebreaker
+            # for the scalar feed_key winner below.
+            feed_keys = [k.upper() for k in get_enabled_keys(db)]
+            counts["feeds"] = feed_keys
+
+            priority_rank = {"high": 0, "medium": 1, "low": 2}
+            rules_by_feed: dict[str, list[KeywordRule]] = {}
+            fcfg_by_feed: dict[str, dict] = {}
+            for fk in feed_keys:
+                fr = db.execute(
+                    select(KeywordRule).where(KeywordRule.feed_key == fk)
+                ).scalars().all()
+                fr.sort(key=lambda r: priority_rank.get(r.priority or "low", 3))
+                rules_by_feed[fk] = fr
+                fcfg_by_feed[fk] = load_filter_config(db, fk)
+
+            allow = load_allowlist(db)   # global, feed-independent (same as legacy)
+            mark_read_ids: list[str] = []
+
+            for entry in entries:
+                entry_id = entry.get("id")
+                link = _entry_link(entry)
+                if not entry_id or not link:
+                    continue
+
+                # Global trusted-source allowlist (feed-independent) — dispose if untrusted.
+                if (
+                    allow["enabled"] and allow["patterns"]
+                    and not is_allowed_publisher(link, _entry_publisher(entry), allow["patterns"])
+                ):
+                    counts["entries_disposed"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                title, summary = _entry_text(entry)
+                text = f"{title} {summary}"
+                published = _entry_published(entry)
+
+                # Per-feed gates: an entry stays eligible for a feed only if it passes THAT
+                # feed's blocked/exclude/recency gates (legacy applied these per feed).
+                eligible = [
+                    fk for fk in feed_keys
+                    if not is_blocked_publisher(link, fcfg_by_feed[fk]["blocked_publishers"])
+                    and not has_excluded_keyword(text, fcfg_by_feed[fk]["exclude_keywords"])
+                    and not is_stale(published, fcfg_by_feed[fk]["recency_hours"])
+                ]
+                if not eligible:
+                    counts["entries_disposed"] += 1   # blocked/excluded/stale for EVERY feed
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                pre = match_entry_to_all_feeds(text, {fk: rules_by_feed[fk] for fk in eligible})
+                # Required-topic (include) gate, per matched feed.
+                matched_by_feed = {
+                    fk: r for fk, r in pre.items()
+                    if not fcfg_by_feed[fk]["include_keywords"]
+                    or has_included_keyword(text, fcfg_by_feed[fk]["include_keywords"])
+                }
+                if not matched_by_feed:
+                    if pre:
+                        # matched a rule but failed include for all → excluded (legacy marks read)
+                        counts["entries_disposed"] += 1
+                        mark_read_ids.append(entry_id)
+                    # else: eligible but no rule match → leave UNREAD (legacy parity)
+                    continue
+
+                # Winner = earliest registry-order matched feed == the legacy first-writer.
+                winner = next(fk for fk in feed_keys if fk in matched_by_feed)
+                won = matched_by_feed[winner]
+                counts["entries_matched"] += 1
+
+                uh = url_hash(link)
+                if db.query(RawDocument.id).filter(RawDocument.url_hash == uh).first():
+                    counts["entries_duplicate"] += 1
+                    mark_read_ids.append(entry_id)
+                    continue
+
+                snippet = f"{title}\n\n{summary}" if summary and summary != title else title
+                raw_doc = RawDocument(
+                    url=link, url_hash=uh, extracted_text=snippet,
+                    fetched_at=datetime.now(timezone.utc), content_hash=content_hash(snippet),
+                    extraction_method=ExtractionMethod.rss, word_count=len(snippet.split()),
+                    extraction_status=ExtractionStatus.pending,
+                )
+                db.add(raw_doc)
+                db.flush()
+
+                article = Article(
+                    raw_doc_id=raw_doc.id, url=link, title=title,
+                    publisher=_entry_publisher(entry), published_at=published,
+                    scraped_at=datetime.now(timezone.utc), cleaned_text=snippet,
+                    feed_key=winner,                       # scalar, == legacy first-writer
+                    keyword_priority=won.priority, keyword_group=won.group_no,
+                    status=ArticleStatus.processing,
+                )
+                db.add(article)
+                db.flush()
+                # B3 EXPANSION (dormant flag-off): attach the article to ALL feeds it matched as
+                # keyword_rule rows on the authoritative article_feeds plane — so it becomes a
+                # member of every surfacing feed, not just the scalar winner. Same txn as the flush.
+                # The enrich PROMOTE later DELETEs only content_scan rows, so these survive, and the
+                # end-of-enrich DERIVE (feed_keys_for, FULL plane) unions them into content_indications.
+                # Per-feed provenance: each row records ITS feed's matched rule (the scalar Article
+                # columns keep the winner). Flag OFF -> no attach -> NO article_feeds rows at ingest
+                # (byte-identical; gate (A)≡(B) probe stays 0; enrich PROMOTE makes content_scan rows
+                # exactly as legacy — the keyword_rule fan-out is the B3/B4 expansion).
+                if settings.ingest_nm_expand:
+                    from app.membership import attach_article_to_feeds
+                    attach_article_to_feeds(db, article.id, [
+                        {"feed_key": fk, "routing_basis": "keyword_rule", "matched_by": "freshrss",
+                         "keyword_priority": r.priority, "keyword_group": r.group_no,
+                         "matched_rule_id": r.id}
+                        for fk, r in matched_by_feed.items()
+                    ])
+                counts["new_raw_doc_ids"].append(str(raw_doc.id))
+                mark_read_ids.append(entry_id)
+
+            db.commit()
+
+        for chunk_start in range(0, len(mark_read_ids), 50):
+            chunk = mark_read_ids[chunk_start:chunk_start + 50]
+            human_pause()
+            try:
+                client.mark_read(chunk)
+                counts["entries_marked_read"] += len(chunk)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("FreshRSS mark_read failed for chunk of %d (%s)", len(chunk), exc)
+
+    # Priority-gated dispatch — identical to fetch_publisher_feed.
+    for raw_doc_id in counts["new_raw_doc_ids"]:
+        with SessionLocal() as db:
+            article = db.execute(
+                select(Article).where(Article.raw_doc_id == raw_doc_id)
+            ).scalar_one_or_none()
+            priority = (article.keyword_priority if article else "") or "medium"
+        if priority == "high":
+            fetch_full_text.delay(raw_doc_id)
+        elif priority == "medium":
+            fetch_full_text.apply_async(
+                (raw_doc_id,), countdown=random.randint(60, 600), queue="crawl_low",
+            )
+
+    with SessionLocal() as db:
+        for fk in counts["feeds"]:
+            record_fetch_attempt(db, fk)   # stamp every enabled feed, == legacy per-feed stamp
+
+    logger.info(
+        "fetch_all_feeds: feeds=%s seen=%s matched=%s dup=%s disposed=%s new=%s marked_read=%s",
+        counts["feeds"], counts["entries_seen"], counts["entries_matched"],
+        counts["entries_duplicate"], counts["entries_disposed"],
+        len(counts["new_raw_doc_ids"]), counts["entries_marked_read"],
     )
     return counts

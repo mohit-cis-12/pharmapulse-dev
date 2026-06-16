@@ -1,4 +1,0 @@
-trending status=200 rows=9 emerging=3
-trending panel visible: true
-shot trending-01
-RESULT: api=200 rows=9 panel=true => PASS

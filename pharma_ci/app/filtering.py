@@ -126,8 +126,33 @@ def is_allowed_publisher(
     return first_label in _IR_SUBDOMAINS
 
 
+def _normalize_filter_config(raw: dict) -> dict:
+    """Coerce a filter-config dict (from a row or the resolver) to the canonical shape/defaults."""
+    return {
+        "include_keywords": list(raw.get("include_keywords") or []),
+        "exclude_keywords": list(raw.get("exclude_keywords") or []),
+        "blocked_publishers": list(raw.get("blocked_publishers") or []),
+        "recency_hours": raw.get("recency_hours") or DEFAULT_RECENCY_HOURS,
+        "ai_relevance_enabled": bool(raw.get("ai_relevance_enabled")),
+    }
+
+
 def load_filter_config(db: Session, feed_key: str) -> dict:
-    """Return the active filter config for a feed, or code defaults."""
+    """Return the active filter config for a feed, or code defaults.
+
+    P3: when CONFIG_TEMPLATE_ENABLED and the feed has a class template, the effective config is read
+    through config_resolver.resolve (class ⊕ overrides) instead of the raw FeedFilterConfig row —
+    byte-identical to the legacy read (proven by tests/test_filter_config_consumer.py). A feed with no
+    class template (resolve → None) always keeps the legacy raw-row path below.
+    """
+    from app.config import settings  # local import: avoid import cost on the hot filter path
+
+    if settings.config_template_enabled:
+        from app.config_resolver import resolve
+        resolved = resolve(db, feed_key, "filter_config")
+        if resolved is not None:
+            return _normalize_filter_config(resolved)
+
     row = db.get(FeedFilterConfig, feed_key)
     if row is None:
         return {
@@ -188,6 +213,26 @@ def record_fetch_attempt(db: Session, feed_key: str) -> None:
         db.add(row)
     row.last_fetch_at = datetime.now(timezone.utc)
     db.commit()
+
+
+def sanitize_published(published_at: datetime | None) -> datetime | None:
+    """Drop obviously-bogus publication dates instead of storing them.
+
+    Feeds occasionally claim absurd dates (unit-confused epoch timestamps that
+    decode to year 4400/8800, or future-dated posts). A corrupt future date
+    pins the article to the top of every recency-sorted feed forever, so
+    anything more than 48 h in the future or before 2000 becomes None (the
+    pipeline treats undated items as "never stale" and falls back to fetch
+    time for display).
+    """
+    if published_at is None:
+        return None
+    if published_at.tzinfo is None:
+        published_at = published_at.replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    if published_at > now + timedelta(hours=48) or published_at.year < 2000:
+        return None
+    return published_at
 
 
 def is_stale(published_at: datetime | None, recency_hours: int) -> bool:

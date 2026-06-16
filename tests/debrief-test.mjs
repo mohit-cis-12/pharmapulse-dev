@@ -10,7 +10,7 @@ const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8000';
 const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
-const PASS = process.env.PASS || 'PharmaPulse#Admin1';
+const PASS = process.env.PASS || 'bhatia@770B2';
 
 const ALERT = `FINAL CLIENT ALERT — Obesity & Cardiometabolic Watch
 

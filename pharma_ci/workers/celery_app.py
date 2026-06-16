@@ -12,6 +12,8 @@ queue topology, routing, retry policy and the Beat schedule.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 from celery import Celery
 from celery.schedules import crontab
 from kombu import Queue
@@ -24,19 +26,25 @@ celery_app = Celery(
     backend=settings.celery_result_backend,
     include=[
         "workers.crawl_tasks",
+        "workers.feed_dispatch_tasks",
+        "workers.onboarding_tasks",
         "workers.feed_fetch_tasks",
         "workers.freshrss_fetch_tasks",
         "workers.enrich_tasks",
         "workers.workflow_tasks",
         "workers.health_tasks",
         "workers.intelligence_tasks",
+        "workers.monitor_tasks",
+        "workers.alert_rule_tasks",
+        "workers.regulatory_tasks",
+        "workers.registry_tasks",
     ],
 )
 
 # Recommended per-queue worker concurrency (applied via the worker CLI).
 # ``crawl_low`` runs at concurrency=2 so medium-priority full-text fetches
 # drip out slowly — that's the rate cap protecting us from publisher blocks.
-QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4}
+QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2, "ctgov": 8}
 
 celery_app.conf.update(
     # Serialization
@@ -70,13 +78,22 @@ celery_app.conf.update(
         Queue("crawl_low"),
         Queue("filter"),
         Queue("enrich"),
+        Queue("dispatch"),
+        Queue("ctgov"),
     ),
-    # Route each task family to its dedicated queue.
+    # Route each task family to its dedicated queue. ``dispatch`` (P4-A6) is a cheap, low-concurrency
+    # lane so the registry-driven dispatcher always ticks even when ``crawl`` is saturated.
     task_routes={
         "workers.crawl_tasks.*": {"queue": "crawl"},
+        "workers.feed_dispatch_tasks.*": {"queue": "dispatch"},
         "workers.feed_fetch_tasks.*": {"queue": "crawl"},
         "workers.freshrss_fetch_tasks.*": {"queue": "crawl"},
         "workers.enrich_tasks.*": {"queue": "enrich"},
+        # P4-B2: the per-indication CT.gov sync fan-out runs on a dedicated low-concurrency lane so a
+        # 3,000-wide chord is polite to CT.gov and never exhausts the DB pool / crawl fleet.
+        "workers.intelligence_tasks.sync_one_indication": {"queue": "ctgov"},
+        # P5-C5: the onboarding backfill is a single bounded CT.gov sync — same polite lane.
+        "workers.onboarding_tasks.*": {"queue": "ctgov"},
     },
 )
 
@@ -90,36 +107,66 @@ celery_app.conf.update(
 # minute offsets + the 0-60 s initial jitter inside fetch_feed mean the
 # actual HTTP burst lands at a different second on every cycle. The 30-day
 # Redis decoder cache keeps repeat URL resolutions off Google entirely.
+def _periodic_feed_beats(use_dispatchers: bool) -> dict:
+    """P4-A1/A7 — the per-indication news beats. With ``use_dispatchers`` OFF (default) this is the 6
+    legacy hardcoded MASH/AUD/ALD beats (today's behavior EXACTLY). With it ON, those 6 are replaced
+    by two registry-driven dispatcher beats (P4-A2) — Beat work is then O(1) in indications and adding
+    #3,001 needs no beat. The two paths are mutually exclusive so a feed is never double-fetched."""
+    if use_dispatchers:
+        return {
+            "publisher-dispatch-every-5-min": {
+                "task": "workers.feed_dispatch_tasks.dispatch_due_feeds",
+                "schedule": crontab(minute="*/5"),
+                "args": ("publisher",),
+            },
+            "google-dispatch-every-15-min": {
+                "task": "workers.feed_dispatch_tasks.dispatch_due_feeds",
+                "schedule": crontab(minute="*/15"),
+                "args": ("google",),
+            },
+        }
+    return {
+        "publisher-mash-every-20-min": {
+            "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+            "schedule": crontab(minute="5,25,45"),
+            "args": ("MASH",),
+        },
+        "publisher-aud-every-20-min": {
+            "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+            "schedule": crontab(minute="10,30,50"),
+            "args": ("AUD",),
+        },
+        "publisher-ald-every-20-min": {
+            "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
+            "schedule": crontab(minute="15,35,55"),
+            "args": ("ALD",),
+        },
+        "google-mash-every-2h": {
+            "task": "workers.feed_fetch_tasks.fetch_feed",
+            "schedule": crontab(minute="17", hour="*/2"),
+            "args": ("MASH",),
+        },
+        "google-aud-every-2h": {
+            "task": "workers.feed_fetch_tasks.fetch_feed",
+            "schedule": crontab(minute="27", hour="0,2,4,6,8,10,12,14,16,18,20,22"),
+            "args": ("AUD",),
+        },
+        "google-ald-every-2h": {
+            "task": "workers.feed_fetch_tasks.fetch_feed",
+            "schedule": crontab(minute="37", hour="1,3,5,7,9,11,13,15,17,19,21,23"),
+            "args": ("ALD",),
+        },
+    }
+
+
 celery_app.conf.beat_schedule = {
-    "publisher-mash-every-20-min": {
-        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
-        "schedule": crontab(minute="5,25,45"),
-        "args": ("MASH",),
-    },
-    "publisher-aud-every-20-min": {
-        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
-        "schedule": crontab(minute="10,30,50"),
-        "args": ("AUD",),
-    },
-    "publisher-ald-every-20-min": {
-        "task": "workers.freshrss_fetch_tasks.fetch_publisher_feed",
-        "schedule": crontab(minute="15,35,55"),
-        "args": ("ALD",),
-    },
-    "google-mash-every-2h": {
-        "task": "workers.feed_fetch_tasks.fetch_feed",
-        "schedule": crontab(minute="17", hour="*/2"),
-        "args": ("MASH",),
-    },
-    "google-aud-every-2h": {
-        "task": "workers.feed_fetch_tasks.fetch_feed",
-        "schedule": crontab(minute="27", hour="0,2,4,6,8,10,12,14,16,18,20,22"),
-        "args": ("AUD",),
-    },
-    "google-ald-every-2h": {
-        "task": "workers.feed_fetch_tasks.fetch_feed",
-        "schedule": crontab(minute="37", hour="1,3,5,7,9,11,13,15,17,19,21,23"),
-        "args": ("ALD",),
+    # P2-B1 fetch convergence — ONE global-stream pull matching all enabled feeds.
+    # Always scheduled, but SELF-GATES at runtime: no-op unless INGEST_NM_ENABLED is on
+    # (and then the 3 per-feed tasks above self-gate OFF). Fires every ~20 min staggered
+    # off the per-feed slots, so flag-on freshness ≥ the busiest per-feed cadence.
+    "fetch-all-feeds-converged": {
+        "task": "workers.freshrss_fetch_tasks.fetch_all_feeds",
+        "schedule": crontab(minute="7,27,47"),
     },
     # The ~1000-URL monitor: every 30 min, crawl each active company news/PR
     # listing page (scrapy/playwright sources) via the multi-step stealth
@@ -178,6 +225,12 @@ celery_app.conf.beat_schedule = {
         "task": "workers.intelligence_tasks.detect_trial_changes",
         "schedule": crontab(minute=40, hour=5),
     },
+    # P4-B8 landscape-sync catch-up: hourly at :05, enqueue any indication whose sync fell > 2× its
+    # tier cadence behind (self-heal). Self-gates to a no-op unless use_sync_chord is on.
+    "sync-backfill-hourly": {
+        "task": "workers.intelligence_tasks.dispatch_sync_backfill",
+        "schedule": crontab(minute=5),
+    },
     # Position watch (T3): ahead-of-time alerting — daily at 06:10, after the
     # landscape/catalyst sync, emit threat signals for upcoming competitor
     # catalysts that could shift a tracked My-Asset position. Surfaces in the bell.
@@ -185,7 +238,57 @@ celery_app.conf.beat_schedule = {
         "task": "workers.intelligence_tasks.position_watch",
         "schedule": crontab(minute=10, hour=6),
     },
+    # User-defined monitors (slice 3.1): hourly sweep at :15 (offset from the
+    # crawl/signal bursts) — re-runs every active monitor whose cadence is due
+    # (hourly: each sweep; 6h/daily: by last_run_at age) and diffs results.
+    "monitors-evaluate-hourly": {
+        "task": "workers.monitor_tasks.evaluate_due_monitors",
+        "schedule": crontab(minute=15),
+    },
+    # Alert rule engine (slice 3.2): hourly sweep at :25 (after the monitor
+    # sweep at :15 so fresh monitor events are seen the same hour) — immediate
+    # rules fire pending-review alerts, digest rules accumulate. The daily
+    # digest flush at 07:00 UTC rolls each rule's items into one alert (after
+    # the 04:40-06:10 intelligence syncs, so overnight changes make the cut).
+    "alert-rules-sweep-hourly": {
+        "task": "workers.alert_rule_tasks.sweep_alert_rules",
+        "schedule": crontab(minute=25),
+    },
+    "alert-digests-flush-daily": {
+        "task": "workers.alert_rule_tasks.flush_alert_digests",
+        "schedule": crontab(minute=0, hour=7),
+    },
+    # Authoritative regulatory catalysts (slice 4.2 — P076-S006): scrape the
+    # FDA AdComm calendar weekly, Mondays 05:55 UTC — after the 05:10 corpus
+    # catalyst refresh so freshly-guessed dates get superseded the same morning.
+    # The FDA calendar changes slowly; weekly is plenty, and the task degrades
+    # to {'ok': False} on any fetch/parse failure rather than crashing the beat.
+    "fda-adcomm-sync-weekly": {
+        "task": "workers.regulatory_tasks.sync_fda_adcomm",
+        "schedule": crontab(minute=55, hour=5, day_of_week=1),
+    },
+    # Forecast-ledger outcome resolution (P051-S001): weekly, Mondays 06:40 UTC
+    # (quiet window) — after that morning's landscape sync (04:40) and trial-
+    # change pull (05:40) so predictions are graded against the freshest
+    # statuses. Weekly is plenty: phase advances/terminations move slowly.
+    "forecast-resolve-weekly": {
+        "task": "workers.intelligence_tasks.resolve_forecast_outcomes",
+        "schedule": crontab(minute=40, hour=6, day_of_week=1),
+    },
+    # Multi-registry coverage (slice 4.1 — P075-S001): pull EU CTIS + WHO ICTRP
+    # for every enabled therapy area weekly, Tuesdays 05:50 UTC — after Monday's
+    # AdComm/forecast jobs and the daily 04:40 landscape sync, so the CT.gov NCT
+    # set the cross-ref linker matches against is fresh. Registries move slowly;
+    # weekly is plenty, and each adapter degrades to [] rather than crashing.
+    "registries-sync-weekly": {
+        "task": "workers.registry_tasks.sync_registries",
+        "schedule": crontab(minute=50, hour=5, day_of_week=2),
+    },
 }
+
+# P4-A7 — the per-indication news beats (legacy 6 hardcoded, or 2 registry dispatchers) are chosen by
+# the cutover flag at beat startup. Mutually exclusive: a feed is fetched by ONE path, never both.
+celery_app.conf.beat_schedule.update(_periodic_feed_beats(feature_flags.flag('use_feed_dispatchers')))
 
 
 if __name__ == "__main__":  # pragma: no cover

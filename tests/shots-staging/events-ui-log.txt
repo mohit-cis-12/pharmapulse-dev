@@ -1,4 +1,0 @@
-events(MASH)=19 confirmed=4
-UI breakdown=true rowsAll=19 rowsConfirmed=4
-shot events-ui-01
-RESULT: api=true ui=true => PASS

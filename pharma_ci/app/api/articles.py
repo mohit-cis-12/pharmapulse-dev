@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import get_visible_indications, require_article_visible
 from app.models.alert import ArticleAlertOutput, ReviewAction, ReviewActionType
 from app.models.article import Article, ArticleEntity, ArticleStatus, FilterStage
 from app.models.enrichment import ArticleAIAnalysis, ArticleFilterLog
@@ -22,6 +23,7 @@ from app.schemas.article import (
     ArticleRead,
 )
 from app.schemas.feed import RelatedArticle
+from app.scope_gateway import scope_clause
 
 router = APIRouter(prefix="/articles", tags=["articles"])
 
@@ -29,11 +31,12 @@ router = APIRouter(prefix="/articles", tags=["articles"])
 @router.get("", response_model=ArticleList)
 def list_articles(
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
     status: ArticleStatus | None = Query(default=None),
     filter_stage: FilterStage | None = Query(default=None),
     source_id: uuid.UUID | None = Query(default=None),
     indication: str | None = Query(
-        default=None, description="Filter by AI-tagged indication (MASH / AUD / ALD)"
+        default=None, description="Filter by AI-tagged indication key"
     ),
     search: str | None = Query(default=None, description="Case-insensitive title search"),
     limit: int = Query(default=50, ge=1, le=200),
@@ -51,6 +54,15 @@ def list_articles(
         filters.append(Article.title.ilike(f"%{search}%"))
     if indication:
         filters.append(ArticleAIAnalysis.indications.any(indication))
+    # Tenant scope (mechanism #1): restrict to articles whose AI analysis's
+    # content_indications overlaps the entitlement, via a subquery (not a join, to
+    # avoid a double-join with the optional `indication` param). Un-enriched articles
+    # have no analysis row and so are not visible to a tenant. No-op for ALL.
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        filters.append(
+            Article.id.in_(select(ArticleAIAnalysis.article_id).where(art_clause))
+        )
 
     count_stmt = select(func.count()).select_from(Article)
     rows_stmt = select(Article)
@@ -82,8 +94,13 @@ def list_articles(
 
 
 @router.get("/{article_id}", response_model=ArticleDetail)
-def get_article(article_id: uuid.UUID, db: Session = Depends(get_db)) -> ArticleDetail:
+def get_article(
+    article_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> ArticleDetail:
     """Return one article with its AI enrichment and extracted entities."""
+    require_article_visible(db, article_id, visible)
     article = db.get(Article, article_id)
     if article is None:
         raise HTTPException(status_code=404, detail="Article not found")
@@ -139,6 +156,7 @@ def article_audit(
     article_id: uuid.UUID,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Full provenance chain for an article — 'where did this come from'.
 
@@ -146,6 +164,7 @@ def article_audit(
     the AI enrichment provenance (model/prompt version, confidence, timing) and
     each generated alert output (template + model + tokens). Read-only.
     """
+    require_article_visible(db, article_id, visible)
     article = db.get(Article, article_id)
     if article is None:
         raise HTTPException(status_code=404, detail="Article not found")
@@ -252,7 +271,9 @@ _MIN_FULL_TEXT_WORDS = 90
 
 @router.post("/{article_id}/fetch-fulltext", response_model=ArticleDetail)
 def fetch_article_fulltext(
-    article_id: uuid.UUID, db: Session = Depends(get_db)
+    article_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ArticleDetail:
     """Fetch the WHOLE original article on demand and store it.
 
@@ -263,13 +284,15 @@ def fetch_article_fulltext(
     Returns the refreshed article detail; if the publisher blocks or paywalls
     the page, the existing snippet is kept and returned unchanged.
     """
+    require_article_visible(db, article_id, visible)
     article = db.get(Article, article_id)
     if article is None:
         raise HTTPException(status_code=404, detail="Article not found")
 
-    # Already have a real body — nothing to do.
+    # Already have a real body — nothing to do. (Pass `visible` explicitly: this is a
+    # plain function call, so get_article's Depends default would not resolve.)
     if (article.word_count or 0) >= _SNIPPET_WORD_LIMIT:
-        return get_article(article_id, db)
+        return get_article(article_id, db, visible)
 
     from crawler.fetcher import fetch_and_extract
     from crawler.spiders.base_spider import content_hash
@@ -289,7 +312,7 @@ def fetch_article_fulltext(
             article.canonical_url = final_url
         db.commit()
 
-    return get_article(article_id, db)
+    return get_article(article_id, db, visible)
 
 
 @router.post("/{article_id}/mark-irrelevant", response_model=ArticleRead)
@@ -297,12 +320,14 @@ def mark_irrelevant(
     article_id: uuid.UUID,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> ArticleRead:
     """Flag an article as irrelevant — drops it from the feed.
 
     Records a ReviewAction (a clean human 'not relevant' label) so the eval
     harness can harvest it as labeled training/eval data.
     """
+    require_article_visible(db, article_id, visible)
     article = db.get(Article, article_id)
     if article is None:
         raise HTTPException(status_code=404, detail="Article not found")

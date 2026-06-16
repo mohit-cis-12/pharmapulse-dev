@@ -1,4 +1,0 @@
-narrative status=200 item_count=0 chars=76 model=null
-brief narrative card visible: true
-shot brief-narrative-01
-RESULT: api=200 text=true items=0 card=true => PASS

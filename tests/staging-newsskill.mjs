@@ -8,8 +8,8 @@ page.on('pageerror', e => errs.push('PAGEERR '+e.message));
 const has = async re => (await page.getByText(re).count()) > 0;
 try {
   await page.goto(BASE, { waitUntil:'domcontentloaded', timeout:60000 });
-  await page.locator('input[type=email]').fill('staging-admin@ciscientists.com');
-  await page.locator('input[type=password]').fill('Staging#Admin1');
+  await page.locator('input[type=email]').fill('dikshant.b@ciscientists.com');
+  await page.locator('input[type=password]').fill('bhatia@770B2');
   await Promise.all([ page.waitForResponse(r=>r.url().includes('/auth/login')).catch(()=>null), page.getByRole('button',{name:/^Sign in$/}).click() ]);
   await page.waitForTimeout(2500);
   // News → MASH feed → open first article

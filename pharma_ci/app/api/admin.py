@@ -16,7 +16,7 @@ from app.database import get_db
 from app.dependencies import require_admin
 from app.models.email_suppression import EmailSuppression
 from app.models.user import User, UserRole
-from app.permissions import ALL_PERMISSIONS, PERMISSION_LABELS, sanitize
+from app.permissions import PERMISSION_LABELS, SECTION_LABELS, sanitize
 from app.schemas.admin import (
     AdminUser,
     CreateUserRequest,
@@ -64,8 +64,16 @@ def _admin_count(db: Session, exclude_id: uuid.UUID | None = None) -> int:
 
 @router.get("/permissions", response_model=list[PermissionInfo])
 def list_permissions() -> list[PermissionInfo]:
-    """The full permission catalogue for the admin panel's toggle matrix."""
-    return [PermissionInfo(key=k, label=PERMISSION_LABELS[k]) for k in ALL_PERMISSIONS]
+    """The full catalogue for the admin panel: edit permissions + section toggles."""
+    perms = [
+        PermissionInfo(key=k, label=v, kind="permission")
+        for k, v in PERMISSION_LABELS.items()
+    ]
+    sections = [
+        PermissionInfo(key=k, label=v, kind="section")
+        for k, v in SECTION_LABELS.items()
+    ]
+    return perms + sections
 
 
 @router.get("/users", response_model=list[AdminUser])

@@ -1,5 +1,0 @@
-ma rows=30 top=Eli Lilly and Company(0.812) launch rows=30 top=Semaglutide(0.683)
-shot scoring-01-ma
-shot scoring-02-launch
-UI maVisible=true launchVisible=true
-RESULT: maScored=true launchScored=true ui=true => PASS

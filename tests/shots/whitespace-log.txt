@@ -1,4 +1,0 @@
-whitespace status=200 rows=10 my_present_any=true whitespace_count=2
-whitespace panel visible: true
-shot whitespace-01
-RESULT: api=200 rows=10 mine=true panel=true => PASS

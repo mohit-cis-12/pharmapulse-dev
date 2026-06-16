@@ -1,5 +1,0 @@
-Saved chip row visible: true
-shot exp-01-saved-search
-Export CSV button visible: true
-shot exp-02-entity-export
-RESULT: saved=true exportBtn=true

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
+from datetime import date, datetime, time, timezone
 
 import numpy as np
 from sqlalchemy import select
@@ -23,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.forecast.priors import map_to_ta_area
 from app.models.forecast import ForecastPrior
-from app.models.intelligence import LandscapeTrial
+from app.models.intelligence import LandscapeTrial, TrialStatusHistory
 from app.sponsor_class import is_industry_sponsor
 
 logger = logging.getLogger(__name__)
@@ -51,7 +52,86 @@ def _features(*, phase_rank, indication, moa_class, sponsor, enrollment, is_recr
     return feats
 
 
+# Human-readable names in the SAME fixed order as ``_features`` — used by the
+# explainable serving layer to attribute a probability to its drivers.
+FEATURE_NAMES: list[str] = [
+    "phase_rank", "log_enrollment", "industry_sponsor", "moa_known", "is_recruiting",
+] + [f"ta_{ta.lower()}" for ta in _TA_VOCAB]
+
 _N_CONT = 2  # first two features are standardized
+
+
+class LeakageError(ValueError):
+    """A point-in-time feature assembly used data stamped after its as-of date."""
+
+
+def assert_no_leakage(features: dict, as_of: date | str | None) -> None:
+    """Raise ``LeakageError`` if any feature is stamped after ``as_of``.
+
+    Narrow but real: an as-of feature dict carries ``_stamps`` (feature → ISO
+    date of when that value was first known to the platform). A stamp after
+    ``as_of`` — a trial first seen only after the replay date, or a status
+    snapshot recorded later — means post-hoc information would contaminate the
+    prediction (the backtest cardinal sin), so we fail loudly instead of
+    producing a flattering-but-fake track record. No-op when ``as_of`` is None
+    (live serving has nothing to leak).
+    """
+    if as_of is None:
+        return
+    limit = as_of if isinstance(as_of, str) else as_of.isoformat()
+    leaked = {k: d for k, d in (features.get("_stamps") or {}).items() if d and d > limit}
+    if leaked:
+        raise LeakageError(f"point-in-time violation (as_of {limit}): {leaked}")
+
+
+def assemble_subject(db: Session, trial, *, as_of: date | None = None) -> dict:
+    """The model's subject dict from a landscape/historical trial row.
+
+    The single seam between a trial row and ``predict_proba``/``attributions``
+    — the same fields ``build_training_set`` learns from. With ``as_of`` set
+    (backtest / point-in-time replay), only data stamped on or before that date
+    may contribute: status (and the phase actually reached) is reconstructed
+    from the append-only ``trial_status_history`` timeline instead of the live
+    row, registration-time facts are stamped by when the trial was first seen,
+    and ``assert_no_leakage`` enforces the discipline before the features leave
+    this function.
+    """
+    subject = {
+        "phase_rank": trial.phase_rank, "indication": trial.indication,
+        "moa_class": trial.moa_class, "sponsor": trial.sponsor_raw,
+        "enrollment": trial.enrollment,
+        "is_recruiting": (trial.status or "").upper() == "RECRUITING",
+    }
+    if as_of is None:
+        return subject
+
+    created = getattr(trial, "created_at", None)
+    first_seen = created.date() if created else as_of  # unstamped row → assume known
+    # registration-time facts: known since the trial entered the platform
+    stamps: dict[str, date] = {
+        k: first_seen for k in ("phase_rank", "indication", "moa_class", "sponsor", "enrollment")
+    }
+    cutoff = datetime.combine(as_of, time.max, tzinfo=timezone.utc)
+    snap = db.execute(
+        select(TrialStatusHistory)
+        .where(TrialStatusHistory.nct_id == trial.nct_id,
+               TrialStatusHistory.recorded_at <= cutoff)
+        .order_by(TrialStatusHistory.recorded_at.desc())
+        .limit(1)
+    ).scalars().first()
+    if snap is not None:
+        subject["is_recruiting"] = (snap.status or "").upper() == "RECRUITING"
+        if snap.phase_rank:  # the phase actually reached by as_of, not today's
+            subject["phase_rank"] = snap.phase_rank
+        stamps["is_recruiting"] = snap.recorded_at.date()
+    else:
+        # no snapshot known by as_of — today's live status would be leakage
+        subject["is_recruiting"] = False
+        stamps["is_recruiting"] = first_seen
+    subject["_as_of"] = as_of.isoformat()
+    subject["_stamps"] = {k: d.isoformat() for k, d in stamps.items()}
+    assert_no_leakage(subject, as_of)
+    return subject
 
 
 def build_training_set(db: Session) -> tuple[list[list[float]], list[int]]:
@@ -215,6 +295,31 @@ class LogisticOutcomeModel(OutcomeModel):
         xs = (x - self.mean) / self.std
         z = float(xs @ self.w + self.b)
         return float(1.0 / (1.0 + np.exp(-z)))
+
+    def attributions(self, subject: dict) -> list[dict]:
+        """Per-feature additive logit contribution = weight × standardized value.
+
+        ``z = Σ wᵢ·standardize(xᵢ) + b`` (the log-odds), so ``wᵢ·standardize(xᵢ)``
+        is exactly how much feature *i* pushed the log-odds up/down — honest,
+        model-faithful drivers (associations, not causes). ``value`` is the raw
+        (un-standardized) feature for readability. Sorted by |contribution|.
+        """
+        if not self.is_trained:
+            return []
+        x = np.array(_features(
+            phase_rank=subject.get("phase_rank"), indication=subject.get("indication"),
+            moa_class=subject.get("moa_class"), sponsor=subject.get("sponsor"),
+            enrollment=subject.get("enrollment"), is_recruiting=subject.get("is_recruiting"),
+        ), dtype=float)
+        xs = (x - self.mean) / self.std
+        contribs = self.w * xs
+        out = [
+            {"feature": name, "value": round(float(raw), 4),
+             "weight": round(float(w_i), 4), "contribution": round(float(c_i), 4)}
+            for name, raw, w_i, c_i in zip(FEATURE_NAMES, x, self.w, contribs)
+        ]
+        out.sort(key=lambda d: abs(d["contribution"]), reverse=True)
+        return out
 
 
 # module-level caches so loaded models are reused across requests

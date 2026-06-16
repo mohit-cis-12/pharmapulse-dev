@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react';
 import {
   Loader2, Radar, CalendarDays, ListChecks, ExternalLink, Sparkles, Newspaper, RefreshCw,
 } from 'lucide-react';
-import { useAuth } from '../auth/AuthContext';
-import { getMorningBrief, getBriefNarrative, type MorningBrief, type BriefNarrative } from './api';
+import { Skeleton, TimedSkeletonStages } from '../components/ui/State';
+import { getMorningBrief, getBriefNarrative, type MorningBrief, type BriefNarrative, type BriefSignal } from './api';
 import type { AppMode } from '../components/TopNav';
 
 function sinceLabel(iso: string, first: boolean): string {
@@ -29,7 +29,6 @@ const CAT_STYLE: Record<string, string> = {
 };
 
 export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) => void }) {
-  const { user } = useAuth();
   const [brief, setBrief] = useState<MorningBrief | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,6 +37,9 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
   const [narrative, setNarrative] = useState<BriefNarrative | null>(null);
   const [narrLoading, setNarrLoading] = useState(false);
   const [narrError, setNarrError] = useState<string | null>(null);
+  // D1: academic/non-industry signals are hidden by default (locked decision) —
+  // a quiet toggle row at the end of "What changed" reveals them.
+  const [showAcademic, setShowAcademic] = useState(false);
 
   useEffect(() => {
     getMorningBrief()
@@ -55,16 +57,12 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
       .finally(() => setNarrLoading(false));
   }
 
-  const name = (user?.name || user?.email || '').split(/[ @]/)[0];
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
       <div className="max-w-5xl mx-auto w-full p-6 md:p-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">
-            {greeting}{name ? `, ${name}` : ''}.
+            Your brief
           </h1>
           {brief && (
             <p className="text-sm text-slate-400 mt-1">
@@ -87,7 +85,12 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
             )}
           </div>
           {narrLoading ? (
-            <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /> Writing your brief…</div>
+            // D4: staged skeleton for the ~13s narrative generation; the
+            // "Writing your brief…" copy lives on as the second stage label.
+            <div>
+              <TimedSkeletonStages stages={['Reading what changed', 'Writing your brief…']} thresholds={[2500]} className="py-1" />
+              <Skeleton lines={3} className="mt-1" />
+            </div>
           ) : narrative ? (
             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{narrative.narrative}</p>
           ) : (
@@ -111,26 +114,27 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
           <div className="flex flex-col gap-6">
             {/* Stat strip */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Stat label="High-priority news" value={brief.counts.high_articles} icon={Newspaper} onClick={() => onSwitchMode('news')} />
-              <Stat label="New signals" value={brief.counts.signals} icon={Radar} onClick={() => onSwitchMode('intelligence')} />
-              <Stat label="Catalysts (14d)" value={brief.counts.catalysts_14d} icon={CalendarDays} onClick={() => onSwitchMode('intelligence')} />
-              <Stat label="Awaiting review" value={brief.pending_review} icon={ListChecks} onClick={() => onSwitchMode('pipeline')} accent={brief.pending_review > 0} />
+              {/* Every count names its window (D3) — three different horizons
+                  shown side-by-side were a documented trust-killer. */}
+              <Stat label="High-priority news" sub="since your last visit" value={brief.counts.high_articles} icon={Newspaper} onClick={() => onSwitchMode('news')} />
+              <Stat label="New signals" sub="since your last visit" value={brief.counts.signals} icon={Radar} onClick={() => onSwitchMode('intelligence')} />
+              <Stat label="Catalysts (14d)" sub="next 14 days" value={brief.counts.catalysts_14d} icon={CalendarDays} onClick={() => onSwitchMode('intelligence')} />
+              <Stat label="Awaiting review" sub="current queue depth" value={brief.pending_review} icon={ListChecks} onClick={() => onSwitchMode('pipeline')} accent={brief.pending_review > 0} />
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              {/* Signals */}
+              {/* Signals — industry-material first; academic/other behind a toggle (D1) */}
               <Section title="What changed" icon={Radar} onMore={() => onSwitchMode('intelligence')}
-                empty={brief.new_signals.length === 0} emptyText="No new change-signals.">
-                {brief.new_signals.map((s, i) => (
-                  <a key={i} href={s.url || undefined} target={s.url ? '_blank' : undefined} rel="noreferrer"
-                    className={`block px-4 py-2.5 ${s.url ? 'hover:bg-brand-50' : ''} transition-colors`}>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">{s.signal_type.replace(/_/g, ' ')}</span>
-                      <span className="text-[11px] text-slate-400">score {s.score.toFixed(1)}</span>
-                    </div>
-                    <p className="text-sm font-semibold text-slate-700 leading-snug">{s.title}</p>
-                    {s.why && <p className="text-xs text-slate-400 line-clamp-1">{s.why}</p>}
-                  </a>
+                empty={brief.new_signals.length === 0 && !(brief.academic_count ?? 0)} emptyText="No new change-signals.">
+                {brief.new_signals.map((s, i) => <SignalRow key={i} s={s} />)}
+                {(brief.academic_count ?? 0) > 0 && (
+                  <button onClick={() => setShowAcademic((v) => !v)}
+                    className="w-full text-left px-4 py-2 text-xs text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors">
+                    Academic/other ({brief.academic_count}) — {showAcademic ? 'hide' : 'show'}
+                  </button>
+                )}
+                {showAcademic && (brief.academic_items ?? []).map((s, i) => (
+                  <SignalRow key={`ac-${i}`} s={s} muted />
                 ))}
               </Section>
 
@@ -174,17 +178,40 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
   );
 }
 
-function Stat({ label, value, icon: Icon, onClick, accent }: {
-  label: string; value: number; icon: typeof Radar; onClick: () => void; accent?: boolean;
+// One "What changed" row. `muted` styles the academic/other items revealed by
+// the toggle; a collapsed near-duplicate cluster shows a "+N similar" chip.
+function SignalRow({ s, muted }: { s: BriefSignal; muted?: boolean }) {
+  const extra = (s.cluster_size ?? 1) - 1;
+  return (
+    <a href={s.url || undefined} target={s.url ? '_blank' : undefined} rel="noreferrer"
+      className={`block px-4 py-2.5 ${s.url ? 'hover:bg-brand-50' : ''} transition-colors`}>
+      <div className="flex items-center gap-2">
+        <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400">{s.signal_type.replace(/_/g, ' ')}</span>
+        <span className="text-[11px] text-slate-400">score {s.score.toFixed(1)}</span>
+        {extra > 0 && (
+          <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 rounded-full px-1.5 py-px">
+            +{extra} similar
+          </span>
+        )}
+      </div>
+      <p className={`text-sm font-semibold leading-snug ${muted ? 'text-slate-500' : 'text-slate-700'}`}>{s.title}</p>
+      {s.why && <p className="text-xs text-slate-400 line-clamp-1">{s.why}</p>}
+    </a>
+  );
+}
+
+function Stat({ label, sub, value, icon: Icon, onClick, accent }: {
+  label: string; sub?: string; value: number; icon: typeof Radar; onClick: () => void; accent?: boolean;
 }) {
   return (
     <button onClick={onClick}
       className={`text-left bg-white border rounded-xl p-4 hover:shadow-sm transition-shadow ${accent ? 'border-amber-200' : 'border-slate-200'}`}>
       <div className="flex items-center justify-between">
         <Icon className={`w-4 h-4 ${accent ? 'text-amber-500' : 'text-brand'}`} />
-        <span className="text-2xl font-bold text-slate-800">{value}</span>
+        <span className="text-2xl font-bold text-slate-800 tabular-nums">{value}</span>
       </div>
       <p className="text-xs text-slate-400 mt-1">{label}</p>
+      {sub && <p className="text-micro text-slate-400/80 mt-0.5">{sub}</p>}
     </button>
   );
 }

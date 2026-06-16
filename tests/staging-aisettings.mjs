@@ -15,8 +15,8 @@ const has = async (re) => (await page.getByText(re).count()) > 0;
 
 try {
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.locator('input[type=email]').fill('staging-admin@ciscientists.com', { timeout: 20000 });
-  await page.locator('input[type=password]').fill('Staging#Admin1');
+  await page.locator('input[type=email]').fill('dikshant.b@ciscientists.com', { timeout: 20000 });
+  await page.locator('input[type=password]').fill('bhatia@770B2');
   await Promise.all([
     page.waitForResponse((r) => r.url().includes('/auth/login'), { timeout: 30000 }).catch(() => null),
     page.getByRole('button', { name: /^Sign in$/ }).click(),

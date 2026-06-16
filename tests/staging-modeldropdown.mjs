@@ -7,8 +7,8 @@ page.on('pageerror', e => errs.push('PAGEERR '+e.message));
 const log = m => console.log(m);
 try {
   await page.goto(BASE, { waitUntil:'domcontentloaded', timeout:60000 });
-  await page.locator('input[type=email]').fill('staging-admin@ciscientists.com');
-  await page.locator('input[type=password]').fill('Staging#Admin1');
+  await page.locator('input[type=email]').fill('dikshant.b@ciscientists.com');
+  await page.locator('input[type=password]').fill('bhatia@770B2');
   await Promise.all([ page.waitForResponse(r=>r.url().includes('/auth/login')).catch(()=>null), page.getByRole('button',{name:/^Sign in$/}).click() ]);
   await page.waitForTimeout(2500);
   await page.locator('header button.rounded-full').last().click();

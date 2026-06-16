@@ -10,8 +10,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
-const PASS = process.env.PASS || 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
 
 const browser = await chromium.launch({ headless: process.env.HEADED ? false : true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
@@ -28,8 +28,13 @@ try {
     page.waitForResponse((r) => r.url().includes('/auth/login'), { timeout: 30000 }).catch(() => null),
     page.getByRole('button', { name: /^Sign in$/ }).click(),
   ]);
-  await page.waitForTimeout(1500);
-  const token = await page.evaluate(() => localStorage.getItem('pharma_ci_token'));
+  // Poll for the token rather than a fixed wait — under machine load the login
+  // round-trip can take >1.5s, and a null token would 401 every call below.
+  let token = null;
+  for (let i = 0; i < 20 && !token; i++) {
+    await page.waitForTimeout(500);
+    token = await page.evaluate(() => localStorage.getItem('pharma_ci_token'));
+  }
   const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const api = page.context().request;
 

@@ -1,3 +1,0 @@
-predicted moa_class="FGF21 analog" refclass-moa input="FGF21 analog" synced=true
-shot forecast-sync-01
-RESULT: moa="FGF21 analog" synced=true => PASS

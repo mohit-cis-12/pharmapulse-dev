@@ -1,5 +1,0 @@
-asset=semaglutide nct=NCT07272343 profile_history=1
-trial-history endpoint rows=1 latest=RECRUITING
-History column visible: true
-shot trial-history-01
-RESULT: profileHist=1 endpointHist=1 col=true => PASS

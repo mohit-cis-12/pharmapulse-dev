@@ -19,6 +19,10 @@ interface AuthValue {
   loading: boolean;
   isAdmin: boolean;
   can: (permission: string) => boolean;
+  /** True if the member's section-visibility list restricts them at all. */
+  isRestricted: boolean;
+  /** Whether the user may see a given top-nav section (e.g. 'news', 'summarize'). */
+  canViewSection: (section: string) => boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
@@ -83,11 +87,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
+  // Section visibility (view.* keys). A member with NO view.* key sees every
+  // section (full-access default); once any are set, only the listed sections
+  // are visible. Admins always see all sections.
+  const canViewSection = useCallback(
+    (section: string) => {
+      if (!user) return false;
+      if (user.is_admin) return true;
+      const viewKeys = user.permissions.filter((p) => p.startsWith('view.'));
+      if (viewKeys.length === 0) return true;
+      return viewKeys.includes(`view.${section}`);
+    },
+    [user],
+  );
+
+  const isRestricted =
+    !!user && !user.is_admin && user.permissions.some((p) => p.startsWith('view.'));
+
   const value: AuthValue = {
     user,
     loading,
     isAdmin: !!user?.is_admin,
     can,
+    isRestricted,
+    canViewSection,
     login,
     logout,
     refresh,

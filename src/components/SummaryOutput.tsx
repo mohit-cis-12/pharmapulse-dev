@@ -7,6 +7,7 @@ import { exportToDocx, renderReportHtml, markdownToPlainText } from "../services
 import { chatWithDocument } from "../services/gemini";
 import { ModelSettings, HumanizationTemplate } from "../types";
 import { HumanizedOutput } from "./HumanizedOutput";
+import { Skeleton, TimedSkeletonStages } from "./ui/State";
 
 interface SummaryOutputProps {
   summary: string | null;
@@ -231,21 +232,11 @@ export function SummaryOutput({ summary, type, originalText, isLoading, onSummar
 
       <div className="flex-1 overflow-y-auto bg-white p-8 print:p-0 print:overflow-visible print:h-auto">
         {isLoading ? (
-          <div className="space-y-8 animate-pulse max-w-2xl">
-            <div className="space-y-3">
-              <div className="h-4 bg-slate-100 rounded w-1/3" />
-              <div className="h-3 bg-slate-50 rounded w-full" />
-              <div className="h-3 bg-slate-50 rounded w-5/6" />
-            </div>
-            <div className="space-y-3">
-              <div className="h-4 bg-slate-100 rounded w-1/4" />
-              <div className="h-3 bg-slate-50 rounded w-full" />
-              <div className="h-3 bg-slate-50 rounded w-3/4" />
-            </div>
-            <div className="space-y-3">
-              <div className="h-4 bg-slate-100 rounded w-1/2" />
-              <div className="h-3 bg-slate-50 rounded w-full" />
-            </div>
+          // D4: staged skeleton — long generations show labeled progress
+          // stages (timer-driven) instead of an anonymous pulse block.
+          <div className="max-w-2xl">
+            <TimedSkeletonStages stages={["Gathering sources", "Drafting", "Formatting"]} />
+            <Skeleton lines={6} className="mt-2" />
           </div>
         ) : viewMode === 'edit' ? (
           <div className="max-w-3xl flex flex-col h-[calc(100vh-250px)] gap-4">

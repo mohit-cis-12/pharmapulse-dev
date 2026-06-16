@@ -62,10 +62,18 @@ services:
              python scripts/create_email_suppression_table.py &&
              python scripts/create_entity_intel_table.py &&
              python scripts/create_intelligence_tables.py &&
+             python scripts/create_resolution_tables.py &&
+             python scripts/create_monitor_tables.py &&
+             python scripts/create_investigator_profile_table.py &&
+             python scripts/create_registry_ref_table.py &&
+             python scripts/create_alert_rule_tables.py &&
+             python scripts/seed_ontology.py &&
              python scripts/create_feed_tables.py &&
+             python scripts/add_keyword_alert_slug_columns.py &&
              python scripts/setup_competition_groups.py &&
              python scripts/create_allowlist_table.py &&
              python scripts/add_article_columns.py &&
+             python scripts/add_indication_provenance_columns.py &&
              python scripts/add_alert_docx_columns.py &&
              python scripts/add_fetch_state_column.py &&
              python scripts/add_source_config_column.py &&
@@ -87,7 +95,72 @@ services:
              python scripts/create_trial_change_tables.py &&
              python scripts/create_graph_tables.py &&
              python scripts/create_forecast_tables.py &&
-             python scripts/create_event_tables.py"
+             python scripts/create_event_tables.py &&
+             python scripts/add_catalyst_window_columns.py &&
+             python scripts/add_catalyst_impact_column.py &&
+             python scripts/add_catalyst_superseded_column.py &&
+             python scripts/create_orphan_tables.py &&
+             python scripts/create_missing_tables.py &&
+             python scripts/create_config_templates_table.py &&
+             python scripts/add_config_template_is_default.py &&
+             python scripts/seed_therapy_areas.py &&
+             python scripts/add_therapy_area_scaling_columns.py &&
+             python scripts/add_therapy_area_lifecycle_columns.py &&
+             python scripts/add_therapy_area_routing_columns.py &&
+             python scripts/create_tenant_tables.py &&
+             python scripts/create_source_feeds_table.py &&
+             python scripts/add_source_feeds_link_columns.py &&
+             python scripts/create_article_feeds_table.py &&
+             python scripts/add_article_feeds_routing_columns.py &&
+             python scripts/add_article_feeds_is_content.py &&
+             python scripts/create_user_indication_assignment_table.py &&
+             python scripts/create_therapy_area_aliases.py &&
+             python scripts/create_llm_usage_table.py &&
+             python scripts/create_attribution_tables.py &&
+             python scripts/create_sync_cycles_table.py &&
+             python scripts/create_indication_sync_health_table.py &&
+             python scripts/add_change_coverage_columns.py &&
+             python scripts/create_backfill_runs_table.py &&
+             python scripts/create_dr_drill_runs_table.py &&
+             python scripts/create_corpus_rewrite_runs_table.py &&
+             python scripts/create_graph_build_runs_table.py &&
+             python scripts/create_reembed_runs_table.py &&
+             python scripts/create_trial_indication_table.py &&
+             python scripts/create_pii_tables.py &&
+             python scripts/create_compliance_erasure_log_table.py &&
+             python scripts/create_export_budget_table.py &&
+             python scripts/create_retag_status_table.py &&
+             python scripts/create_quality_tables.py &&
+             python scripts/create_source_discovery_tables.py &&
+             python scripts/create_feed_fetch_state_tables.py &&
+             python scripts/create_aact_sync_state_table.py &&
+             python scripts/create_change_backfill_queue.py &&
+             python scripts/create_external_request_log_table.py &&
+             python scripts/create_contract_probes_table.py &&
+             python scripts/create_contract_probe_status_table.py &&
+             python scripts/create_artifact_registry_tables.py &&
+             python scripts/add_content_indications_proposed_column.py &&
+             python scripts/add_article_lang_columns.py &&
+             python scripts/add_embedding_v2_columns.py &&
+             python scripts/add_embedding_provenance_columns.py &&
+             python scripts/add_kg_edge_columns.py &&
+             python scripts/add_ontology_obsoletion_columns.py &&
+             python scripts/link_registry_to_mondo.py &&
+             python scripts/add_audit_chain_columns.py &&
+             python scripts/add_landscape_trial_state_columns.py &&
+             python scripts/add_quality_language_columns.py &&
+             python scripts/add_quality_judge_columns.py &&
+             python scripts/add_judge_columns.py &&
+             python scripts/add_gold_label_tenant.py &&
+             python scripts/create_feed_config_overrides_table.py &&
+             python scripts/migrate_feed_configs_to_templates.py &&
+             python scripts/create_scheduler_runs_table.py &&
+             python scripts/create_config_drafts_table.py &&
+             python scripts/add_config_template_ontology_link.py &&
+             python scripts/convert_llm_usage_hypertable.py &&
+             python scripts/create_ctgov_contract_status_view.py &&
+             python scripts/create_feature_flags_table.py &&
+             python scripts/add_phase0_indexes.py"
     depends_on:
       postgres:
         condition: service_healthy
@@ -139,7 +212,7 @@ services:
       celery -A workers.celery_app worker
       --loglevel=info
       --concurrency=${CELERY_CONCURRENCY:-8}
-      --queues=crawl,crawl_low,filter,enrich
+      --queues=crawl,crawl_low,filter,enrich,dispatch,ctgov
     # The stealth browser (Chromium) crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"
     volumes:

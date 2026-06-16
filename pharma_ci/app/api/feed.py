@@ -12,7 +12,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app import membership
 from app.database import get_db
+from app.entitlements import ALL, get_visible_indications, require_indication_visible
+from app.indications import all_areas, is_valid_feed
 from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
@@ -114,9 +117,12 @@ def _mute_conditions(db: Session, feed_key: str) -> list:
         )
     return conds
 
-# Indication feeds shown on the Home screen. Keeping this here (vs the DB)
-# until user-created feeds land — see the build plan.
-INDICATION_FEEDS: dict[str, tuple[str, str]] = {
+# The home-screen feed SET is registry-driven (P1 indication-agnostic): every ENABLED
+# therapy area gets a card, so onboarding a new indication surfaces it with no deploy.
+# This dict supplies only the curated (label, description) for the seeded defaults — a
+# newly-onboarded indication gets a generated card from its registry label
+# (``_feed_label_desc``). Keyed by indication key.
+_CURATED_FEED: dict[str, tuple[str, str]] = {
     "MASH": (
         "MASH Intelligence",
         "Metabolic dysfunction-associated steatohepatitis (MASH / MASLD / NASH) "
@@ -134,6 +140,19 @@ INDICATION_FEEDS: dict[str, tuple[str, str]] = {
         "clinical, regulatory and pipeline news.",
     ),
 }
+
+
+def _feed_label_desc(ta) -> tuple[str, str]:
+    """(label, description) for a therapy-area feed card — curated for the seeded
+    defaults, generated from the registry label for any newly-onboarded indication."""
+    curated = _CURATED_FEED.get(ta.key)
+    if curated:
+        return curated
+    return (
+        f"{ta.label} Intelligence",
+        f"{ta.label} — regulatory actions, clinical readouts, pipeline moves and "
+        "the competitive landscape.",
+    )
 
 # An article is flagged as an alert when an Alert row exists for it.
 _ALERT_EXISTS = (
@@ -165,6 +184,8 @@ def _row_to_item(
         priority=analysis.priority,
         priority_score=analysis.priority_score,
         indications=analysis.indications,
+        indication_source=getattr(analysis, "indication_source", None),
+        indication_confidence=getattr(analysis, "indication_confidence", None),
         companies=analysis.companies,
         products=analysis.products,
         source_name=display_source,
@@ -234,12 +255,13 @@ def _feed_rows(
     exclude-mention-only). Combined with the muted shelf, it decides what shows;
     rows are ordered newest-first by the true event date.
     """
-    # The keyword-rule pipeline tags each article with its feed_key on fetch,
-    # so we filter on that instead of the LLM's indications guess.
-    # filtered_out = relevance-gated; duplicate = a semantic-dedup copy of an
-    # earlier story — both are hidden so the feed shows each story once.
+    # Feed membership (P2 B2 read-switch): flag-OFF reads the scalar Article.feed_key (the
+    # surfacing feed, keyword-rule-tagged at fetch — byte-identical to today); flag-ON reads the
+    # authoritative article_feeds plane so an article shows in EVERY feed it is a member of.
+    # filtered_out = relevance-gated; duplicate = a semantic-dedup copy of an earlier story —
+    # both are hidden so the feed shows each story once.
     conditions = [
-        Article.feed_key == indication,
+        membership.feed_membership_clause(Article, indication),
         Article.status != ArticleStatus.filtered_out,
         Article.status != ArticleStatus.duplicate,
     ]
@@ -285,10 +307,21 @@ def _feed_rows(
 
 
 @router.get("/home", response_model=FeedHome)
-def feed_home(db: Session = Depends(get_db)) -> FeedHome:
-    """Home screen — one card per indication feed with its latest items."""
+def feed_home(
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> FeedHome:
+    """Home screen — one card per indication feed with its latest items.
+
+    Tenant-scoped (mechanism #1): only the feeds (indications) the caller is entitled
+    to are shown. No-op for platform-internal/admin (``visible is ALL``). The feed set
+    is registry-driven — a newly-enabled therapy area appears here with no deploy."""
     feeds: list[FeedSummary] = []
-    for indication, (label, description) in INDICATION_FEEDS.items():
+    for ta in all_areas(db, enabled_only=True):
+        indication = ta.key
+        if visible is not ALL and indication not in visible:
+            continue
+        label, description = _feed_label_desc(ta)
         _view, criteria = resolve_view(db, indication, None)
         total, items = _feed_rows(db, indication, criteria=criteria, limit=4)
         alert_count = sum(1 for it in items if it.is_alert)
@@ -297,7 +330,7 @@ def feed_home(db: Session = Depends(get_db)) -> FeedHome:
             select(func.count())
             .select_from(Alert)
             .join(Article, Article.id == Alert.article_id)
-            .where(Article.feed_key == indication)
+            .where(membership.feed_membership_clause(Article, indication))
         ).scalar_one()
         feeds.append(
             FeedSummary(
@@ -316,6 +349,7 @@ def feed_home(db: Session = Depends(get_db)) -> FeedHome:
 def feed_detail(
     indication: str,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
     search: str | None = Query(default=None),
     priority: Priority | None = Query(default=None),
     event_type: str | None = Query(default=None),
@@ -323,11 +357,16 @@ def feed_detail(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> FeedNewsList:
-    """Full paginated news list for one indication feed, through the active view."""
+    """Full paginated news list for one indication feed, through the active view.
+
+    Tenant-scoped (mechanism #1): a tenant may only open a feed (indication) it is
+    entitled to — an unentitled key 404s identically to an unknown feed."""
     key = indication.upper()
-    if key not in INDICATION_FEEDS:
+    if not is_valid_feed(db, key):   # registry-driven (was: key in the hardcoded dict)
         raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
-    label, description = INDICATION_FEEDS[key]
+    require_indication_visible(visible, key)
+    ta = next((a for a in all_areas(db, enabled_only=True) if a.key == key), None)
+    label, description = _feed_label_desc(ta) if ta else (f"{key} Intelligence", key)
     _view, criteria = resolve_view(db, key, view)
     total, items = _feed_rows(
         db, key, search=search, priority=priority, event_type=event_type,

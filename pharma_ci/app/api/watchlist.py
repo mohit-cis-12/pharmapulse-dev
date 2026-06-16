@@ -15,11 +15,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, get_visible_indications
 from app.models.article import Article, ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.models.source import Source
 from app.models.user import EntityFollow, SavedSearch, User, Watchlist
 from app.schemas.entity import EntityArticleItem
+from app.scope_gateway import scope_clause
 
 router = APIRouter(tags=["watchlist"], dependencies=[Depends(get_current_user)])
 
@@ -248,7 +250,11 @@ def watchlist_feed(
     limit: int = Query(default=40, ge=1, le=200),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> list[EntityArticleItem]:
+    """Recent coverage across the user's followed entities. Tenant-scoped
+    (mechanism #1): only articles whose analysis content_indications overlaps the
+    caller's entitlement; the per-item indications field is value-scoped. No-op for ALL."""
     follows = db.query(EntityFollow).filter(EntityFollow.user_id == user.id).all()
     conds = []
     for f in follows:
@@ -265,11 +271,17 @@ def watchlist_feed(
         return []
 
     art_ids = select(ArticleEntity.article_id).where(or_(*conds)).distinct().subquery()
+    feed_where = [Article.id.in_(select(art_ids.c.article_id))]
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        # Under scope the analysis-overlap predicate makes the outer-join effectively
+        # inner (un-enriched/unentitled articles drop) — intended fail-closed behavior.
+        feed_where.append(art_clause)
     rows = db.execute(
         select(Article, ArticleAIAnalysis, Source.name)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id, isouter=True)
         .join(Source, Source.id == Article.source_id, isouter=True)
-        .where(Article.id.in_(select(art_ids.c.article_id)))
+        .where(*feed_where)
         .order_by(Article.created_at.desc())
         .limit(limit)
     ).all()
@@ -284,7 +296,10 @@ def watchlist_feed(
             created_at=art.created_at,
             priority=(an.priority.value if (an and isinstance(an.priority, Priority)) else None),
             event_type=(an.event_type if an else None),
-            indications=list(an.indications) if (an and an.indications) else [],
+            indications=(
+                [i for i in (an.indications or []) if visible is ALL or i in visible]
+                if (an and an.indications) else []
+            ),
             summary=(an.summary if an else None),
         )
         for (art, an, src) in rows

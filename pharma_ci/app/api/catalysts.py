@@ -3,17 +3,21 @@
 Forward-looking dated competitive events — trial readouts (from CT.gov), PDUFA
 dates, conference presentations, earnings — aggregated into a single calendar.
 
-  GET  /catalysts            — upcoming catalysts (filterable)
+  GET  /catalysts            — upcoming catalysts (filterable; hides superseded)
   GET  /catalysts/calendar.ics — same set as a downloadable .ics (Outlook/Google)
   POST /catalysts/refresh    — LLM-extract corpus catalysts (admin)
+  POST /catalysts/recompute-impact — re-score catalyst impact (admin, slice 3.3)
+  POST /catalysts/sync-adcomm — scrape the FDA AdComm calendar now (admin, 4.2)
+  POST /catalysts/authoritative — analyst-curated confirmed FDA date (admin, 4.2)
 """
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel
-from sqlalchemy import select
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -37,6 +41,19 @@ class CatalystItem(BaseModel):
     url: str | None
     source: str
     confidence: float | None
+    # Readout window + lifecycle (S010/S011 P033) — a month/quarter-precise
+    # catalyst renders as a band, and slips carry the previous date.
+    window_start: date | None
+    window_end: date | None
+    status: str  # scheduled | occurred | cancelled | slipped
+    prev_event_date: date | None
+    # Impact assessment (slice 3.3 — P037 S001): {magnitude, severity_tier,
+    # affected_assets, so_what, computed_at}. Null until the impact pass scores it.
+    impact: dict | None = None
+    # Authoritative precedence (slice 4.2 — P076-S006): id of the confirmed
+    # fda-source catalyst that overrode this row, null for live rows. Hidden
+    # from lists by default — pass include_superseded=true to see them.
+    superseded_by: str | None = None
 
 
 def _query(
@@ -47,8 +64,16 @@ def _query(
     upcoming: bool,
     days_ahead: int | None,
     limit: int,
+    status: str | None = None,
+    from_date: date | None = None,
+    to_date: date | None = None,
+    include_superseded: bool = False,
 ) -> list[Catalyst]:
     conds = []
+    if not include_superseded:
+        # Precedence (4.2): rows overridden by an authoritative FDA date stay
+        # stored for provenance but drop out of every default calendar view.
+        conds.append(Catalyst.superseded_by.is_(None))
     if upcoming:
         conds.append(Catalyst.event_date >= date.today())
     if days_ahead:
@@ -57,6 +82,12 @@ def _query(
         conds.append(Catalyst.indication == indication.upper())
     if catalyst_type and catalyst_type != "all":
         conds.append(Catalyst.catalyst_type == catalyst_type)
+    if status:
+        conds.append(Catalyst.status == status)
+    if from_date:
+        conds.append(Catalyst.event_date >= from_date)
+    if to_date:
+        conds.append(Catalyst.event_date <= to_date)
     stmt = (
         select(Catalyst)
         .where(*conds)
@@ -73,6 +104,13 @@ def list_catalysts(
     upcoming: bool = Query(default=True),
     days_ahead: int | None = Query(default=None, ge=1, le=1095),
     limit: int = Query(default=300, ge=1, le=1000),
+    status: str | None = Query(default=None, description="scheduled | occurred | cancelled | slipped"),
+    from_: date | None = Query(default=None, alias="from", description="event_date >= this date"),
+    to: date | None = Query(default=None, description="event_date <= this date"),
+    include_superseded: bool = Query(
+        default=False,
+        description="Also return rows overridden by an authoritative FDA date (4.2)",
+    ),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
 ) -> list[CatalystItem]:
@@ -83,6 +121,10 @@ def list_catalysts(
         upcoming=upcoming,
         days_ahead=days_ahead,
         limit=limit,
+        status=status,
+        from_date=from_,
+        to_date=to,
+        include_superseded=include_superseded,
     )
     return [
         CatalystItem(
@@ -98,6 +140,12 @@ def list_catalysts(
             url=c.url,
             source=c.source,
             confidence=c.confidence,
+            window_start=c.window_start,
+            window_end=c.window_end,
+            status=c.status or "scheduled",
+            prev_event_date=c.prev_event_date,
+            impact=c.impact,
+            superseded_by=str(c.superseded_by) if c.superseded_by else None,
         )
         for c in rows
     ]
@@ -152,9 +200,13 @@ def _build_ics(rows: list[Catalyst]) -> str:
         desc = " · ".join(bits)
         if c.url:
             desc += f"\n{c.url}"
+        # UID must be space-free: fda-source dedup_keys carry normalized names
+        # ("fda:adcomm:oncologic drugs advisory committee:"), so sanitize —
+        # a no-op for the historic ctgov:/corpus: keys, keeping their UIDs stable.
+        uid = re.sub(r"[^A-Za-z0-9:._-]", "-", c.dedup_key or str(c.id))
         lines += [
             "BEGIN:VEVENT",
-            f"UID:{c.dedup_key}@pharmapulse",
+            _fold(f"UID:{uid}@pharmapulse"),
             f"DTSTAMP:{now}",
             f"DTSTART;VALUE=DATE:{dt}",
             f"DTEND;VALUE=DATE:{dtend}",
@@ -242,3 +294,120 @@ def refresh_catalysts(
 
     result = extract_corpus_catalysts(db, days=days, limit=limit)
     return {"ok": True, **result}
+
+
+@router.post("/recompute-impact")
+def recompute_impact(
+    days_ahead: int = Query(default=365, ge=1, le=1095),
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Re-score impact for upcoming scheduled catalysts (admin, slice 3.3).
+
+    The landscape sync tail runs this automatically; the endpoint exists for
+    on-demand refreshes after graph/landscape changes.
+    """
+    from app.catalyst_impact import recompute_all
+
+    return {"ok": True, "recomputed": recompute_all(db, days_ahead=days_ahead)}
+
+
+# ── Authoritative regulatory catalysts (slice 4.2 — P076-S006/P035-S001) ─────
+@router.post("/sync-adcomm")
+def sync_adcomm(
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Scrape the FDA Advisory Committee calendar now (admin).
+
+    Same code path as the weekly beat task: each upcoming meeting becomes a
+    confirmed ``fda``-source ``adcomm`` catalyst and the precedence pass
+    supersedes lower-rank duplicates. Fetch/parse failures come back as
+    ``{"ok": false, "error": ...}`` rather than a 500 — the FDA site being
+    down is a degraded sync, not a server error.
+    """
+    from workers.regulatory_tasks import run_adcomm_sync  # late: avoid celery import at startup
+
+    return run_adcomm_sync(db)
+
+
+_AUTHORITATIVE_TYPES = {"pdufa", "adcomm", "approval_decision"}
+
+
+class AuthoritativeCatalystIn(BaseModel):
+    """Analyst-curated confirmed regulatory date (no free PDUFA feed exists,
+    so disclosed dates are keyed in — the curated path P076-S006 allows)."""
+
+    catalyst_type: str = Field(description="pdufa | adcomm | approval_decision")
+    company: str = Field(min_length=1, max_length=512)
+    asset: str | None = Field(default=None, max_length=512)
+    event_date: date
+    title: str = Field(min_length=1, max_length=2000)
+    url: str | None = Field(default=None, max_length=1024)
+    indication: str | None = Field(default=None, max_length=32)
+
+
+@router.post("/authoritative")
+def create_authoritative(
+    payload: AuthoritativeCatalystIn,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Record a confirmed FDA date (admin) and run the precedence pass.
+
+    Upserts by ``fda:{type}:{company}:{asset}`` identity (re-posting the same
+    subject updates the date with slip tracking) and marks same-subject
+    ct_gov/corpus_llm catalysts within ±120 days superseded. Dates must be
+    real ISO dates, future or at most 30 days past (a just-passed PDUFA is
+    still worth recording; older history is not an entry path).
+    """
+    ctype = (payload.catalyst_type or "").strip().lower()
+    if ctype not in _AUTHORITATIVE_TYPES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"catalyst_type must be one of {sorted(_AUTHORITATIVE_TYPES)}.",
+        )
+    if not payload.company.strip():
+        raise HTTPException(status_code=422, detail="company must be non-empty.")
+    if payload.event_date < date.today() - timedelta(days=30):
+        raise HTTPException(
+            status_code=422,
+            detail="event_date must be in the future or at most 30 days past.",
+        )
+
+    from app.catalyst_precedence import apply_authoritative
+
+    cat = apply_authoritative(
+        db,
+        catalyst_type=ctype,
+        company=payload.company,
+        asset=payload.asset,
+        event_date=payload.event_date,
+        title=payload.title,
+        url=payload.url,
+        indication=payload.indication,
+    )
+    superseded = db.execute(
+        select(func.count()).select_from(Catalyst).where(Catalyst.superseded_by == cat.id)
+    ).scalar_one()
+    item = CatalystItem(
+        id=str(cat.id),
+        event_date=cat.event_date,
+        date_precision=cat.date_precision,
+        catalyst_type=cat.catalyst_type,
+        title=cat.title,
+        company=cat.company,
+        asset=cat.asset,
+        indication=cat.indication,
+        nct_id=cat.nct_id,
+        url=cat.url,
+        source=cat.source,
+        confidence=cat.confidence,
+        window_start=cat.window_start,
+        window_end=cat.window_end,
+        status=cat.status or "scheduled",
+        prev_event_date=cat.prev_event_date,
+        impact=cat.impact,
+        superseded_by=None,
+    )
+    return {"ok": True, "catalyst": item, "superseded": superseded}

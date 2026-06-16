@@ -1,11 +1,15 @@
 // Global ⌘K / Ctrl+K command palette — fast cross-search over entities and the
 // article archive, with keyboard navigation. Mounted once at the app root.
+// Slice 4.1 (P002 launch catalogue): typed trial-function commands — TRIAL <nct>,
+// TRIALS <pql>, KOL <name>, CAT, MON — deep-link into the Intelligence workspace.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Loader2, Building2, Pill, FlaskConical, FileText, CornerDownLeft } from 'lucide-react';
+import { Search, Loader2, Building2, Pill, FlaskConical, FileText, CornerDownLeft, Terminal } from 'lucide-react';
 import { api, type CommandEntity, type CommandArticle } from '../pipeline/api';
 import type { AppMode } from './TopNav';
+import type { IntelDeepLink } from '../intelligence/IntelligenceApp';
 
 type Row =
+  | { kind: 'command'; cmd: PaletteCommand }
   | { kind: 'entity'; entity: CommandEntity }
   | { kind: 'article'; article: CommandArticle };
 
@@ -15,7 +19,80 @@ const ENTITY_ICON: Record<string, typeof Building2> = {
   molecule: FlaskConical,
 };
 
-export function CommandPalette({ onSwitchMode }: { onSwitchMode: (m: AppMode) => void }) {
+// ── Trial-function commands (Slice 4.1) ───────────────────────────────────────
+interface PaletteCommand {
+  id: string;
+  /** What executing it does (or the verb template while incomplete). */
+  title: string;
+  /** Hint row text, e.g. "TRIAL <nct> — open trial page". */
+  hint: string;
+  /** False = the verb matches but the argument isn't complete yet. */
+  ready: boolean;
+  link: IntelDeepLink | null;
+}
+
+// Verb-prefix matching: "TR" surfaces TRIAL + TRIALS hints; a fully typed verb
+// (plus its argument, where one is required) makes the row executable.
+function buildCommands(raw: string): PaletteCommand[] {
+  const text = raw.trim();
+  if (!text) return [];
+  const sp = text.search(/\s/);
+  const verb = (sp === -1 ? text : text.slice(0, sp)).toUpperCase();
+  const arg = sp === -1 ? '' : text.slice(sp + 1).trim();
+  const out: PaletteCommand[] = [];
+
+  if ('TRIAL'.startsWith(verb)) {
+    const nct = arg.toUpperCase();
+    const ready = verb === 'TRIAL' && /^NCT\d{8}$/.test(nct);
+    out.push({
+      id: 'trial', ready,
+      title: ready ? `Open trial ${nct}` : 'TRIAL <nct>',
+      hint: ready ? 'Intelligence › Trials — trial page' : 'open trial page, e.g. TRIAL NCT01234567',
+      link: ready ? { sub: 'trials', nct } : null,
+    });
+  }
+  if ('TRIALS'.startsWith(verb)) {
+    const ready = verb === 'TRIALS' && arg.length > 0;
+    out.push({
+      id: 'trials', ready,
+      title: ready ? `Screen trials: ${arg}` : 'TRIALS <pql>',
+      hint: ready ? 'Intelligence › Trials — compiled PQL screen' : 'screen trials with PQL, e.g. TRIALS phase>=2 and status=RECRUITING',
+      link: ready ? { sub: 'trials', pql: arg } : null,
+    });
+  }
+  if ('KOL'.startsWith(verb)) {
+    const ready = verb === 'KOL' && arg.length > 0;
+    out.push({
+      id: 'kol', ready,
+      title: ready ? `Open investigator ${arg}` : 'KOL <name>',
+      hint: ready ? 'Intelligence › KOLs — investigator page' : 'open an investigator page by name',
+      link: ready ? { sub: 'kols', investigator: arg } : null,
+    });
+  }
+  if ('CAT'.startsWith(verb)) {
+    out.push({
+      id: 'cat', ready: verb === 'CAT',
+      title: 'Open catalyst calendar',
+      hint: 'CAT — Intelligence › Catalysts',
+      link: verb === 'CAT' ? { sub: 'catalysts' } : null,
+    });
+  }
+  if ('MON'.startsWith(verb)) {
+    out.push({
+      id: 'mon', ready: verb === 'MON',
+      title: 'Open monitors',
+      hint: 'MON — Intelligence › Monitors',
+      link: verb === 'MON' ? { sub: 'monitors' } : null,
+    });
+  }
+  return out;
+}
+
+export function CommandPalette({ onSwitchMode, onIntelCommand }: {
+  onSwitchMode: (m: AppMode) => void;
+  /** Slice 4.1: hand a trial-function deep link up to App (switches to Intelligence). */
+  onIntelCommand: (link: IntelDeepLink) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [entities, setEntities] = useState<CommandEntity[]>([]);
@@ -75,15 +152,29 @@ export function CommandPalette({ onSwitchMode }: { onSwitchMode: (m: AppMode) =>
     return () => clearTimeout(t);
   }, [q, open]);
 
+  // Trial-function commands derive straight from the input — no fetch, so they
+  // appear instantly while the entity/article search debounces behind them.
+  const commands = useMemo<PaletteCommand[]>(
+    () => (q.trim().length >= 2 ? buildCommands(q) : []),
+    [q],
+  );
+
   const rows = useMemo<Row[]>(
     () => [
+      ...commands.map((c) => ({ kind: 'command' as const, cmd: c })),
       ...entities.map((e) => ({ kind: 'entity' as const, entity: e })),
       ...articles.map((a) => ({ kind: 'article' as const, article: a })),
     ],
-    [entities, articles],
+    [commands, entities, articles],
   );
 
   const choose = (row: Row) => {
+    if (row.kind === 'command') {
+      if (!row.cmd.ready || !row.cmd.link) return; // hint row — keep typing
+      setOpen(false);
+      onIntelCommand(row.cmd.link);
+      return;
+    }
     setOpen(false);
     if (row.kind === 'article') {
       if (row.article.url) window.open(row.article.url, '_blank', 'noopener');
@@ -126,15 +217,31 @@ export function CommandPalette({ onSwitchMode }: { onSwitchMode: (m: AppMode) =>
 
         <div className="max-h-[55vh] overflow-y-auto">
           {q.trim().length < 2 ? (
-            <p className="px-4 py-6 text-sm text-slate-400 text-center">Type at least 2 characters…</p>
+            <p className="px-4 py-6 text-sm text-slate-400 text-center">
+              Type at least 2 characters — or a command: TRIAL &lt;nct&gt;, TRIALS &lt;pql&gt;, KOL &lt;name&gt;, CAT, MON
+            </p>
           ) : rows.length === 0 && !loading ? (
             <p className="px-4 py-6 text-sm text-slate-400 text-center">No matches for “{q.trim()}”.</p>
           ) : (
             <>
+              {commands.length > 0 && (
+                <Group label="Trial functions">
+                  {commands.map((c, i) => (
+                    <Item key={c.id} activeRow={active === i} onMouseEnter={() => setActive(i)}
+                      onClick={() => choose({ kind: 'command', cmd: c })}>
+                      <Terminal className={`w-4 h-4 shrink-0 ${c.ready ? 'text-brand' : 'text-slate-300'}`} />
+                      <span className={`font-semibold truncate ${c.ready ? 'text-slate-700' : 'text-slate-400'}`}>{c.title}</span>
+                      <span className="text-[11px] text-slate-400 truncate">{c.hint}</span>
+                      <span className="flex-1" />
+                      {c.ready && <CornerDownLeft className="w-3 h-3 text-slate-300 shrink-0" />}
+                    </Item>
+                  ))}
+                </Group>
+              )}
               {entities.length > 0 && (
                 <Group label="Companies & assets">
                   {entities.map((e, i) => {
-                    const idx = i;
+                    const idx = commands.length + i;
                     const Icon = ENTITY_ICON[e.entity_type] || Building2;
                     return (
                       <Item key={`e${i}`} activeRow={active === idx} onMouseEnter={() => setActive(idx)} onClick={() => choose({ kind: 'entity', entity: e })}>
@@ -151,7 +258,7 @@ export function CommandPalette({ onSwitchMode }: { onSwitchMode: (m: AppMode) =>
               {articles.length > 0 && (
                 <Group label="Articles">
                   {articles.map((a, i) => {
-                    const idx = entities.length + i;
+                    const idx = commands.length + entities.length + i;
                     return (
                       <Item key={`a${i}`} activeRow={active === idx} onMouseEnter={() => setActive(idx)} onClick={() => choose({ kind: 'article', article: a })}>
                         <FileText className="w-4 h-4 text-slate-400 shrink-0" />

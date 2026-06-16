@@ -1,4 +1,0 @@
-upcomingGroups=40 pastFetchUpcomingFalse=true pastEmpty=true pastGroups=0
-shot catalyst-past-01
-restored upcoming groups=true
-RESULT: pastFetch=true pastView=true restored=true => PASS

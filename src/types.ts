@@ -41,7 +41,7 @@ export interface SummaryTemplate {
 
 export interface ModelSettings {
   useLocalModel: boolean; // Retained for backwards compatibility
-  provider?: 'gemini' | 'local' | 'openai';
+  provider?: 'gemini' | 'local' | 'openai' | 'deepseek';
   localEndpoint: string;
   localModelName: string;
   openAIApiKey?: string;

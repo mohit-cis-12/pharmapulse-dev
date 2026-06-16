@@ -7,10 +7,10 @@ Two independently-configurable *profiles* exist (see ``app.models.ai_config``):
 * ``alert``     — drives ``run_template`` + ``humanize_text`` (the
   Trigger-Alert button; defaults to OpenAI for quality).
 
-Each profile picks one of four providers — ``openai`` / ``ollama`` (local) /
-``anthropic`` / ``gemini`` — plus a model name. The active configuration is
-read from the ``ai_model_configs`` DB table; when a profile has no row, the
-environment defaults in ``app.config`` are used.
+Each profile picks one of five providers — ``openai`` / ``ollama`` (local) /
+``anthropic`` / ``gemini`` / ``deepseek`` — plus a model name. The active
+configuration is read from the ``ai_model_configs`` DB table; when a profile
+has no row, the environment defaults in ``app.config`` are used.
 
 DEGRADES GRACEFULLY. If a profile resolves to a provider with no usable key
 (or the provider call fails), the original heuristic fallbacks run, so the
@@ -44,15 +44,22 @@ _MAX_TEMPLATE_BODY_CHARS = 16000
 # --------------------------------------------------------------------------
 # RELEVANCE CRITERIA — the single place to swap in the detailed criteria form.
 # --------------------------------------------------------------------------
-RELEVANCE_CRITERIA = """\
-You are filtering news for a pharmaceutical COMPETITIVE INTELLIGENCE team that
-tracks these therapeutic areas:
+# P1-D1: the tracked-areas list is INJECTED at call time from the registry
+# (indications.llm_vocab_block), so a newly-onboarded indication's articles pass
+# relevance with no prompt edit. _DEFAULT_TRACKED_AREAS is the no-DB fallback
+# (the seeded defaults + the obesity/cardiometabolic competitive adjacency note).
+_DEFAULT_TRACKED_AREAS = """\
   - MASH  (metabolic dysfunction-associated steatohepatitis; also MASLD / NASH / NAFLD / fatty liver)
   - AUD   (alcohol use disorder)
   - ALD   (alcohol-associated / alcoholic liver disease, incl. alcoholic hepatitis)
   - Obesity / cardiometabolic — GLP-1, GIP and amylin agonists and weight-management
     drugs (e.g. semaglutide, tirzepatide, retatrutide). Tracked because these assets
-    compete directly in, and are pipeline-adjacent to, MASH.
+    compete directly in, and are pipeline-adjacent to, MASH."""
+
+RELEVANCE_CRITERIA = """\
+You are filtering news for a pharmaceutical COMPETITIVE INTELLIGENCE team that
+tracks these therapeutic areas:
+{tracked_areas}
 
 An article is RELEVANT only if its PRIMARY SUBJECT is a substantive scientific,
 clinical, regulatory, or strategic-pharma development such as:
@@ -62,8 +69,8 @@ clinical, regulatory, or strategic-pharma development such as:
   - M&A, licensing, or partnership deals that change the competitive landscape
   - commercial launches, label expansions, or market-access decisions
   - safety signals
-AND it relates to MASH, AUD, ALD, obesity/cardiometabolic, or a company/asset
-competing in those areas.
+AND it relates to one of the tracked therapeutic areas above, or a company/asset
+competing in or pipeline-adjacent to them.
 
 NOT relevant (set relevant=false even when the indication or a drug name appears):
   - Stock-price / valuation / "what this means for shareholders" / target-price commentary
@@ -150,6 +157,8 @@ def _effective_key(provider: str, configured_key: str) -> str:
         return settings.anthropic_api_key or ""
     if provider == "gemini":
         return settings.gemini_api_key or ""
+    if provider == "deepseek":
+        return settings.deepseek_api_key or ""
     return ""  # ollama needs no key
 
 
@@ -207,23 +216,36 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
     provider = cfg["provider"]
     model = cfg["model"]
 
-    if provider in ("openai", "ollama"):
+    if provider in ("openai", "ollama", "deepseek"):
         if provider == "ollama":
             base_url = cfg["endpoint"] or settings.ollama_base_url
             client = _openai_compatible_client("ollama", base_url)
+        elif provider == "deepseek":
+            base_url = cfg["endpoint"] or settings.deepseek_base_url
+            client = _openai_compatible_client(
+                _effective_key("deepseek", cfg["api_key"]), base_url
+            )
         else:
             client = _openai_compatible_client(
                 _effective_key("openai", cfg["api_key"]), None
             )
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
         kwargs: dict = {
             "model": model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
+            "messages": messages,
         }
         if want_json:
-            kwargs["response_format"] = {"type": "json_object"}
+            if provider == "deepseek" and "reasoner" in model:
+                # deepseek-reasoner rejects response_format — ask for JSON in
+                # the prompt instead; _extract_json tolerates the raw reply.
+                messages[0]["content"] += (
+                    "\n\nReply with a single valid JSON object and nothing else."
+                )
+            else:
+                kwargs["response_format"] = {"type": "json_object"}
         resp = client.chat.completions.create(**kwargs)
         content = resp.choices[0].message.content or ""
         tokens = 0
@@ -304,7 +326,7 @@ def classify_json(
 # --------------------------------------------------------------------------
 # Stage C — relevance gate (collation profile)
 # --------------------------------------------------------------------------
-def relevance_gate(title: str, body: str) -> dict:
+def relevance_gate(title: str, body: str, *, tracked_areas: str | None = None) -> dict:
     """Decide whether an article is worth full enrichment.
 
     Returns ``{"relevant": bool, "reason": str, "model": str}``.
@@ -319,7 +341,7 @@ def relevance_gate(title: str, body: str) -> dict:
             "Reply with a single JSON object and nothing else."
         )
         user = (
-            f"{RELEVANCE_CRITERIA}\n\n"
+            f"{RELEVANCE_CRITERIA.format(tracked_areas=tracked_areas or _DEFAULT_TRACKED_AREAS)}\n\n"
             'Return JSON exactly: {"relevant": <true|false>, '
             '"reason": "<one short sentence>"}\n\n'
             f"TITLE: {title}\n\nARTICLE:\n{(body or '')[:_MAX_BODY_CHARS]}"
@@ -347,7 +369,8 @@ _ENRICH_KEYS = (
 )
 
 
-def enrich(title: str, body: str, *, feed_topic: str | None = None) -> dict:
+def enrich(title: str, body: str, *, feed_topic: str | None = None,
+           tracked_areas: str | None = None) -> dict:
     """Produce the structured CI analysis for one article.
 
     Always returns a dict carrying every key in ``_ENRICH_KEYS`` plus
@@ -370,14 +393,15 @@ def enrich(title: str, body: str, *, feed_topic: str | None = None) -> dict:
             else "The 'relevant' field reflects whether the article is genuinely "
             "on-topic for the surfacing feed."
         )
+        crit = RELEVANCE_CRITERIA.format(tracked_areas=tracked_areas or _DEFAULT_TRACKED_AREAS)
         user = f"""\
-{RELEVANCE_CRITERIA}
+{crit}
 
 {topic_line}
 
 Analyse the article below and return JSON with EXACTLY these keys:
-  "relevant": true|false — is this article genuinely about the feed's therapeutic
-       area (MASH / AUD / ALD), set false for unrelated lifestyle, generic
+  "relevant": true|false — is this article genuinely about one of the tracked
+       therapeutic areas listed above, set false for unrelated lifestyle, generic
        health, off-topic finance or other-indication content
   "headline": concise headline, max 18 words
   "summary": 2-4 sentence factual summary for a CI analyst
@@ -389,7 +413,9 @@ Analyse the article below and return JSON with EXACTLY these keys:
   "products": array of drug/brand names
   "molecules": array of molecule/compound names
   "therapy_areas": array of therapy areas
-  "indications": array, each one of "MASH","AUD","ALD","Other"
+  "indications": array of the disease/condition NAMES the article is about, as free
+       text (e.g. "MASH", "breast cancer", "alcohol use disorder"); [] if none — the
+       platform resolves these names to its tracked indications post-hoc
   "geography": array of countries/regions
   "regulatory_body": e.g. "FDA","EMA","MHRA" or null
   "trial_ids": array of trial identifiers (e.g. NCT numbers)
@@ -467,7 +493,7 @@ def run_template(
     except Exception as exc:  # noqa: BLE001
         logger.warning("run_template call failed: %s", exc)
         return {
-            "content": _fallback_template_output(article_body),
+            "content": _failed_template_output(cfg, exc, article_body),
             "tokens_used": 0,
             "model": "heuristic-fallback",
         }
@@ -497,6 +523,32 @@ def _fallback_template_output(article_body: str) -> str:
     return (
         "(Alert generation unavailable — no AI model configured for the "
         "alert profile.)\n\n"
+        f"Article preview:\n{preview}"
+    )
+
+
+def _failed_template_output(cfg: dict, exc: Exception, article_body: str) -> str:
+    """Plain text for the UI when the configured model errored on the call.
+
+    Distinct from the "not configured" stub: the model IS configured, so tell
+    the admin what actually failed (quota, auth, network) instead of the
+    misleading "no AI model configured".
+    """
+    reason = str(exc)
+    if "insufficient_quota" in reason or "exceeded your current quota" in reason:
+        reason = (
+            f"the {cfg['provider']} account has no remaining credits/quota. "
+            "Add billing credits, or switch the provider in AI Settings"
+        )
+    elif "401" in reason or "invalid_api_key" in reason or "authentication" in reason.lower():
+        reason = f"the {cfg['provider']} API key was rejected. Check it in AI Settings or .env"
+    else:
+        reason = reason[:300]
+    snippet = (article_body or "").strip().splitlines()[:5]
+    preview = "\n".join(snippet)[:500]
+    return (
+        f"(Alert generation failed — {cfg['provider']}:{cfg['model']} returned an error: "
+        f"{reason}.)\n\n"
         f"Article preview:\n{preview}"
     )
 

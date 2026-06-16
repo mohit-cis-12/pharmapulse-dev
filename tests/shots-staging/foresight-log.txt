@@ -1,9 +1,0 @@
-train: trained=true n=734 brier=0.1017 acc=0.8719
-predict: prob=null model_p=undefined base=0.5902 anchor=undefined biology=none
-ask(forecast): intent=narrative hasForecast=false
-scenario: grounded=true sources=3 md_len=427
-UI foresight answer visible=true
-shot foresight-01-ask
-UI scenario result visible=true
-shot foresight-02-scenario
-RESULT: p3=false agent=false scenario=true uiAsk=true uiScenario=true => FAIL

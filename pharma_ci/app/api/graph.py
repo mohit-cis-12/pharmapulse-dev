@@ -19,6 +19,7 @@ from app.database import get_db
 from app.dependencies import get_current_user, require_admin
 from app.graph.build import build_graph
 from app.graph.store import get_store
+from app.trial_graph import build_trial_graph, infer_competes_with
 
 router = APIRouter(prefix="/graph", tags=["graph"])
 
@@ -74,6 +75,18 @@ def graph_rebuild(
     db: Session = Depends(get_db),
     _admin=Depends(require_admin),
 ) -> dict:
-    """Rebuild the knowledge graph from current platform data (admin only)."""
+    """Rebuild the knowledge graph from current platform data (admin only).
+
+    Runs the full structural rebuild, then the slice-2.2 trial→entity pass
+    (canonical sponsor/asset linking + ``competes_with`` inference) over the
+    fresh graph. The trial pass is best-effort — resolution tables may not be
+    provisioned yet — so a failure there reports instead of failing the rebuild.
+    """
     result = build_graph(db)
-    return {"ok": True, **result}
+    try:
+        trial_graph = build_trial_graph(db)
+        trial_graph["competes_with"] = infer_competes_with(db)
+    except Exception as exc:  # noqa: BLE001 — resolution/graph may not be provisioned yet
+        db.rollback()
+        trial_graph = {"error": str(exc)}
+    return {"ok": True, **result, "trial_graph": trial_graph}

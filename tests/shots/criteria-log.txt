@@ -1,5 +1,0 @@
-shot criteria-01-matrix
-HEADERS: Key Intelligence Topics	Competition Categories | 	Key MASH competitors	Large pharma in MASH	Emerging / early-stage	Adjacent / other | 
-checked cells on screen: 1
-shot criteria-02-groups
-GROUPS PANEL (first 500): Define Competition Groups (matrix columns) | Name each group and list its companies. A ticked cell alerts only when the article's company is in that group. Leave every group empty to ignore groups (a ticked topic then matches any company). | Group 1 | Madrigal | Akero | 89bio | Viking Therapeutics | Inventiva | GENFIT | Sagimet | Galectin | Group 2 | Novo Nordisk | Eli Lilly | Boehringer Ingelheim | GSK | AstraZeneca | Roche | Merck | Pfizer | Group 3 | Altimmune | Corcept | Hepion | Terns | Aligos | MetaVia | NeuroBo | Arrowhead | Alnylam | Group 4 | Re

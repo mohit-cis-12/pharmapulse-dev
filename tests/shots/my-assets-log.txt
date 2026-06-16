@@ -1,6 +1,0 @@
-PUT /me/assets status: 200
-shot assets-01-saved
-GET /me/assets => [survodutide,tirzepatide] persisted=true
-POST /synthesis status: 200
-shot assets-02-brief
-RESULT: put=200 persisted=true syn=200 => PASS

@@ -1,5 +1,6 @@
 ---
 name: mash-partnerships-alert
+indications: ["*"]
 description: >
   Generate production-grade MASH Competitive Intelligence (CI) Alerts for the "Partnerships & M&A" category,
   branded for Boehringer Ingelheim. Use whenever the user provides deal news touching a MASH/MASLD player — an

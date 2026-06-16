@@ -1,5 +1,6 @@
 ---
 name: mash-earnings-alert
+indications: ["*"]
 description: >
   Generate production-grade MASH Competitive Intelligence (CI) Alerts for the "Earnings & Financial Updates"
   category, branded for Boehringer Ingelheim. Use whenever the user provides earnings/financial news touching a

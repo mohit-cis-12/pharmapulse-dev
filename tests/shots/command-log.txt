@@ -1,8 +1,0 @@
-palette opened (Ctrl+K): true
-command GET status: 200
-result rows (buttons): 10
-shot cmd-01-results
-jumped to competitors: true | palette closed: true
-Esc closes palette: true
-shot cmd-02-closed
-RESULT: opened=true cmd=200 rows=10 jumped=true escClosed=true

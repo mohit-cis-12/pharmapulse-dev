@@ -238,7 +238,8 @@ export function NewsRow({
           <button
             onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
             title="Mute / hide"
-            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-slate-400 hover:text-slate-700"
+            aria-label="Mute or hide this item"
+            className="p-1 text-slate-300 hover:text-slate-700 transition-colors"
           >
             <VolumeX className="w-4 h-4" />
           </button>
@@ -264,33 +265,31 @@ export function NewsRow({
       <button onClick={onClick} className="w-full text-left block pr-6">
         <div className="flex items-start gap-2">
           <MaterialityBadge score={item.materiality} />
-          <p className="text-[15px] font-bold text-slate-800 leading-snug group-hover:text-brand transition-colors">
+          <p className="text-title font-bold text-slate-800 leading-snug group-hover:text-brand transition-colors line-clamp-2">
             {item.headline || item.title}
           </p>
         </div>
         {item.so_what && (
-          <p className="mt-1.5 text-[12.5px] text-brand-dark/80 italic leading-snug">
+          <p className="mt-1.5 text-meta text-brand-dark/80 italic leading-snug">
             <span className="font-semibold not-italic">So what:</span> {item.so_what}
           </p>
         )}
         {facts.length > 0 ? (
           <ul className="mt-2 space-y-1">
             {facts.slice(0, 3).map((f, i) => (
-              <li key={i} className="text-[13px] text-slate-600 leading-relaxed pl-4 relative">
+              <li key={i} className="text-body text-slate-600 leading-relaxed pl-4 relative">
                 <span className="absolute left-0 text-brand">•</span>
                 {f}
               </li>
             ))}
           </ul>
         ) : item.summary ? (
-          <p className="mt-2 text-[13px] text-slate-600 leading-relaxed line-clamp-3">
+          <p className="mt-2 text-body text-slate-600 leading-relaxed line-clamp-2">
             {item.summary}
           </p>
         ) : null}
-        <div className="flex items-center gap-2 mt-3 flex-wrap">
-          <span className="text-[12px] text-slate-400">
-            {fmtDate(item.event_date ?? item.published_at ?? item.scraped_at)}
-          </span>
+        <div className="flex items-center gap-2 mt-3 flex-wrap text-meta text-slate-400">
+          <span>{fmtDate(item.event_date ?? item.published_at ?? item.scraped_at)}</span>
           <span className="text-slate-300">•</span>
           {item.content_type && item.content_type !== 'news' && (
             <ContentTypeChip kind={item.content_type} />
@@ -298,9 +297,7 @@ export function NewsRow({
           <CategoryTag>{prettyEvent(item.event_type)}</CategoryTag>
           <PriorityPill priority={item.priority} isAlert={item.is_alert} />
           {item.source_name && (
-            <span className="text-[12px] text-slate-400">
-              Posted on <span className="text-brand font-medium">{item.source_name}</span>
-            </span>
+            <span>Posted on <span className="text-brand font-medium">{item.source_name}</span></span>
           )}
         </div>
       </button>

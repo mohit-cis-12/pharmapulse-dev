@@ -29,6 +29,8 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
+from sqlalchemy import select
+
 from app.database import SessionLocal
 from app.filtering import (
     has_excluded_keyword,
@@ -98,7 +100,11 @@ _TEXT_DATE_RE = re.compile(
 
 
 def _feed_key_for_source(source, cfg: dict) -> str | None:
-    """Resolve which News-UI feed (MASH/AUD/ALD) a source's articles belong to."""
+    """Resolve which News-UI feed (MASH/AUD/ALD) a source's articles belong to.
+
+    LEGACY fallback (P2-A4): the single-valued derivation from ``scrapegraph_config['feed_key']``
+    / ``therapy_areas``. ``_feed_keys_for_source`` (the authoritative ``source_feeds`` read)
+    prefers this only when a source has no ``source_feeds`` rows yet."""
     explicit = (cfg.get("feed_key") or "").upper()
     if explicit in KNOWN_FEEDS:
         return explicit
@@ -107,6 +113,25 @@ def _feed_key_for_source(source, cfg: dict) -> str | None:
         if up in KNOWN_FEEDS:
             return up
     return None
+
+
+def _feed_keys_for_source(db, source, cfg: dict | None = None) -> list[str]:
+    """The indication feeds a source supplies (P2-A4) — read from the AUTHORITATIVE
+    ``source_feeds`` plane (enabled rows only), sorted by key. Falls back to the legacy
+    single-value derivation (``_feed_key_for_source``) when the source has no ``source_feeds``
+    rows yet, so an un-migrated source never goes dark. Behavior-preserving today: the A3
+    backfill seeded ``source_feeds`` 1:1 from the same bindings, so ``[0]`` == the legacy key."""
+    from app.models.source_feed import SourceFeed
+    rows = db.execute(
+        select(SourceFeed.feed_key)
+        .where(SourceFeed.source_id == source.id, SourceFeed.enabled.is_(True))
+        .distinct()
+    ).scalars().all()
+    keys = sorted(k for k in rows if k)
+    if keys:
+        return keys
+    legacy = _feed_key_for_source(source, cfg if cfg is not None else (source.scrapegraph_config or {}))
+    return [legacy] if legacy else []
 
 
 def _parse_date(text: str | None) -> datetime | None:
@@ -262,7 +287,7 @@ def _scrapegraph_config(source) -> dict:
     (provider / model / endpoint / api_key) wins; otherwise the global **scrape**
     AI profile — set live from the AI Settings page — is used. Switch the model
     there between OpenAI, a local Ollama model (e.g. ``gemma3:4b``), Anthropic,
-    Gemini, or **any OpenAI-compatible** provider (DeepSeek, Kimi/Moonshot, Groq,
+    Gemini, DeepSeek, or **any OpenAI-compatible** provider (Kimi/Moonshot, Groq,
     OpenRouter, a local vLLM) by choosing ``openai`` and giving its base URL as
     the endpoint.
     """
@@ -305,13 +330,22 @@ def _scrapegraph_config(source) -> dict:
             "verbose": False,
             "headless": True,
         }
+    if provider == "deepseek":
+        return {
+            "llm": {
+                "model": f"deepseek/{model}",
+                "api_key": api_key or settings.deepseek_api_key,
+            },
+            "verbose": False,
+            "headless": True,
+        }
     # openai — and any OpenAI-compatible provider when an endpoint is supplied.
     llm: dict = {
         "model": f"openai/{model}",
         "api_key": api_key or settings.openai_api_key,
     }
     if endpoint:
-        llm["base_url"] = endpoint  # DeepSeek / Kimi / Groq / OpenRouter / vLLM …
+        llm["base_url"] = endpoint  # Kimi / Groq / OpenRouter / vLLM …
     return {"llm": llm, "verbose": False, "headless": True}
 
 
@@ -333,8 +367,9 @@ def run_listing_crawl(source) -> dict:
     ``new_raw_doc_ids`` for the full-text → enrich chain.
     """
     cfg = source.scrapegraph_config or {}
-    feed_key = _feed_key_for_source(source, cfg)
     recency_hours = cfg.get("recency_hours") or DEFAULT_RECENCY_HOURS
+    # feed_key (P2-A4) is resolved from the authoritative source_feeds plane inside the
+    # SessionLocal block below (it needs a db session); it is unused before then.
 
     counts = {
         "urls_found": 0,
@@ -411,6 +446,17 @@ def run_listing_crawl(source) -> dict:
 
     # 3. Apply the same user-tunable noise filters as the RSS path.
     with SessionLocal() as db:
+        # P2-A4: which feed(s) this source supplies, from the authoritative source_feeds plane
+        # (fallback to the legacy scrapegraph_config/therapy_areas derivation). The scalar
+        # feed_key stays the canonical-first feed for downstream filter-config + article
+        # stamping; fan-out of one article to ALL matching feeds is a later increment (B4).
+        feeds = _feed_keys_for_source(db, source, cfg)
+        feed_key = feeds[0] if feeds else None
+        # B3 EXPANSION (dormant flag-off): the feeds to attach each article to as source_crawl
+        # rows on the authoritative article_feeds plane — ALL feeds the source supplies (not just
+        # the scalar canonical-first). Resolved ONCE here. Flag OFF -> [] -> no attach (byte-identical).
+        from app.config import settings as _settings
+        expand_feeds = feeds if _settings.ingest_nm_expand else []
         fcfg = load_filter_config(db, feed_key) if feed_key else load_filter_config(db, "")
         allow = load_allowlist(db)
         listing_host = urlparse(source.url).hostname or ""
@@ -491,6 +537,16 @@ def run_listing_crawl(source) -> dict:
             )
             db.add(article)
             db.flush()
+            # B3 EXPANSION (dormant flag-off): attach the article to ALL feeds this source
+            # supplies as source_crawl rows — source-driven membership (no keyword rule, so
+            # rule/priority/group are None). Same txn as the flush. The enrich PROMOTE leaves
+            # these (it DELETEs only content_scan); the DERIVE unions them into content_indications.
+            # Flag OFF -> expand_feeds == [] -> no-op (byte-identical, gate probe stays 0).
+            if expand_feeds:
+                from app.membership import attach_article_to_feeds
+                attach_article_to_feeds(db, article.id, [
+                    {"feed_key": fk, "routing_basis": "source_crawl"} for fk in expand_feeds
+                ])
 
             counts["new_raw_doc_ids"].append(str(raw_doc.id))
             counts["urls_new"] += 1

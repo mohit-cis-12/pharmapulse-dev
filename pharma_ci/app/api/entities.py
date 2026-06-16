@@ -16,14 +16,17 @@ import re
 from collections import Counter
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select, update
+
+from app import membership
 from sqlalchemy.orm import Session
 
 from app.background_intel import find_matching_company
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.entity_intel import intel_context, intel_for_entity
 from app.llm import run_template
 from app.models.article import Article, ArticleEntity, EntityType
@@ -31,6 +34,7 @@ from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal, TrialStatusHistory
 from app.models.source import Source
 from app.models.user import AliasEntityType, EntityAlias
+from app.scope_gateway import scope_clause
 from app.sponsor_class import is_noncommercial
 from app.schemas.entity import (
     EntityArticleItem,
@@ -123,7 +127,18 @@ def merge_entities(
     }
 
 
-def _to_item(art: Article, an: ArticleAIAnalysis | None, source_name: str | None) -> EntityArticleItem:
+def _to_item(
+    art: Article, an: ArticleAIAnalysis | None, source_name: str | None, visible,
+    content_keys=None,
+) -> EntityArticleItem:
+    # About-ness (B4-pre2): the article's CONTENT membership (is_content) when classified, falling
+    # back to the feed-stamped indications only when NULL. Behavior-neutral pre-expansion.
+    if content_keys is not None and an is not None and an.content_indications is not None:
+        raw_inds = content_keys
+    elif an:
+        raw_inds = (an.content_indications if an.content_indications is not None else an.indications) or []
+    else:
+        raw_inds = []
     return EntityArticleItem(
         id=str(art.id),
         title=art.title,
@@ -135,21 +150,56 @@ def _to_item(art: Article, an: ArticleAIAnalysis | None, source_name: str | None
         created_at=art.created_at,
         priority=(an.priority.value if (an and isinstance(an.priority, Priority)) else None),
         event_type=(an.event_type if an else None),
-        indications=list(
-            (an.content_indications if an.content_indications is not None else an.indications) or []
-        ) if an else [],
+        # Value-scoped: drop a co-occurring unentitled indication (mechanism #1).
+        indications=[i for i in raw_inds if visible is ALL or i in visible],
         summary=(an.summary if an else None),
     )
 
 
+# Obvious non-entities that pollute every entity surface (the prior director
+# review flagged "Colorado" as a tracked company, "Placebo" as an asset). These
+# are hidden by default; the UI exposes a "Show unreviewed" toggle.
+JUNK_ENTITY_NAMES = frozenset({
+    'placebo', 'n/a', 'na', 'none', 'unknown', 'standard of care', 'soc',
+    'prep', 'tbd', 'various', 'other', 'control', 'comparator', 'sham',
+})
+US_STATES = frozenset({
+    'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado',
+    'connecticut', 'delaware', 'florida', 'georgia', 'hawaii', 'idaho',
+    'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine',
+    'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi',
+    'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey',
+    'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio',
+    'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina',
+    'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia',
+    'washington', 'west virginia', 'wisconsin', 'wyoming',
+})
+
+
+def is_junk_entity(name: str | None, et: EntityType) -> bool:
+    """An obvious non-entity that should not surface as a tracked competitor/asset."""
+    n = (name or '').strip().lower()
+    if not n or n in JUNK_ENTITY_NAMES:
+        return True
+    if et == EntityType.company and n in US_STATES:
+        return True
+    return False
+
+
 @router.get("", response_model=list[EntityListItem])
 def list_entities(
+    response: Response,
     type: str = Query(default="company"),
     q: str | None = Query(default=None, description="Case-insensitive name filter"),
     limit: int = Query(default=60, ge=1, le=200),
     include_noncommercial: bool = Query(
         default=False,
         description="Include academic / government / financial orgs in the company list",
+    ),
+    include_unreviewed: bool = Query(
+        default=False,
+        description="Include obvious junk entities (US states, 'placebo', 'N/A'). "
+                    "Hidden by default; the count is returned in X-Unreviewed-Count.",
     ),
     db: Session = Depends(get_db),
 ) -> list[EntityListItem]:
@@ -158,11 +208,15 @@ def list_entities(
     For ``company`` the academic / government / hospital / financial sponsors
     (NIH institutes, NHS trusts, universities, banks/conference hosts) are hidden
     by default — they pollute the competitor view. ``include_noncommercial=true``
-    shows the unfiltered list. Filtering happens in Python (regex), so we
-    over-fetch then truncate to keep the requested ``limit`` of real companies.
+    shows the unfiltered list. Obvious junk entities (US states as "companies",
+    "placebo"/"N/A" as assets) are also hidden unless ``include_unreviewed=true``;
+    how many were hidden is reported in the ``X-Unreviewed-Count`` header.
+    Filtering happens in Python (regex), so we over-fetch then truncate.
     """
     et = _parse_type(type)
     filter_noncommercial = et == EntityType.company and not include_noncommercial
+    filter_junk = not include_unreviewed
+    over_fetch = filter_noncommercial or filter_junk
     conds = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value.isnot(None)]
     if q:
         conds.append(ArticleEntity.normalized_value.ilike(f"%{q}%"))
@@ -174,7 +228,7 @@ def list_entities(
         .where(*conds)
         .group_by(ArticleEntity.normalized_value)
         .order_by(cnt.desc())
-        .limit(min(limit * 4, 200) if filter_noncommercial else limit)
+        .limit(min(limit * 4, 200) if over_fetch else limit)
     )
     rows = db.execute(stmt).all()
     items = [
@@ -183,6 +237,13 @@ def list_entities(
     ]
     if filter_noncommercial:
         items = [it for it in items if not is_noncommercial(it.name)]
+    unreviewed = 0
+    if filter_junk:
+        kept = [it for it in items if not is_junk_entity(it.name, et)]
+        unreviewed = len(items) - len(kept)
+        items = kept
+    response.headers["X-Unreviewed-Count"] = str(unreviewed)
+    response.headers["Access-Control-Expose-Headers"] = "X-Unreviewed-Count"
     return items[:limit]
 
 
@@ -198,12 +259,14 @@ def entity_synthesis(
     ),
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Grounded "So What?" brief for one entity (step A2).
 
     Convenience GET mirroring ``POST /synthesis`` with ``scope_type=entity``, so
     entity pages can render the brief without composing a request body. When no
     ``my_assets`` are passed, the caller's saved "My Assets" list is used (A5).
+    Tenant-scoped (K5.01): generated only from entitled coverage.
     """
     from app.api.watchlist import get_user_assets
     from app.synthesis import synthesize
@@ -219,6 +282,7 @@ def entity_synthesis(
         entity_type=et.value,
         days=days,
         my_assets=assets,
+        visible=visible,
     )
 
 
@@ -261,21 +325,27 @@ def asset_profile(
     entity_value: str,
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Asset/molecule profile (Plan.txt A7): trials + catalysts + competitive set.
 
     Joins the Tier-2 landscape (ClinicalTrials.gov spine) and catalyst calendar
     for one asset, so a molecule/product page shows where it is in development,
     what's coming, and which same-mechanism rivals it competes with.
-    """
+
+    Tenant-scoped (mechanism #1): the asset's trials and the same-MoA competitive
+    set are filtered to the caller's entitled indications (scope_trials). No-op for ALL."""
     et = _parse_type(entity_type)
     name = entity_value.strip()
     like = f"%{name}%"
 
     trials = list(
         db.execute(
-            select(LandscapeTrial)
-            .where(or_(LandscapeTrial.asset_norm.ilike(like), LandscapeTrial.asset.ilike(like)))
+            scope_trials(
+                select(LandscapeTrial)
+                .where(or_(LandscapeTrial.asset_norm.ilike(like), LandscapeTrial.asset.ilike(like))),
+                visible,
+            )
             .order_by(
                 LandscapeTrial.phase_rank.desc().nullslast(),
                 LandscapeTrial.primary_completion_date.asc().nullslast(),
@@ -289,12 +359,15 @@ def asset_profile(
     competitive_set: list[dict] = []
     if moa:
         rows = db.execute(
-            select(
-                LandscapeTrial.asset,
-                func.max(LandscapeTrial.phase_rank),
-                func.max(LandscapeTrial.sponsor_norm),
+            scope_trials(
+                select(
+                    LandscapeTrial.asset,
+                    func.max(LandscapeTrial.phase_rank),
+                    func.max(LandscapeTrial.sponsor_norm),
+                )
+                .where(LandscapeTrial.moa_class == moa, LandscapeTrial.asset.isnot(None)),
+                visible,
             )
-            .where(LandscapeTrial.moa_class == moa, LandscapeTrial.asset.isnot(None))
             .group_by(LandscapeTrial.asset)
             .order_by(func.max(LandscapeTrial.phase_rank).desc().nullslast())
         ).all()
@@ -365,16 +438,27 @@ def asset_profile(
 
 @router.get("/{entity_type}/{entity_value:path}", response_model=EntityDetail)
 def entity_detail(
-    entity_type: str, entity_value: str, db: Session = Depends(get_db)
+    entity_type: str,
+    entity_value: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> EntityDetail:
-    """One entity: recent news + event-type/indication breakdown + aliases."""
+    """One entity: recent news + event-type/indication breakdown + aliases.
+
+    Tenant-scoped (mechanism #1): the recent-coverage rows, the total article count
+    and the by-indication breakdown are filtered to the caller's entitlement (the
+    article's analysis content_indications ∩ visible). No-op for ALL."""
     et = _parse_type(entity_type)
     name = entity_value.strip()
     base = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value == name]
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
 
-    total = db.execute(
-        select(func.count(func.distinct(ArticleEntity.article_id))).where(*base)
-    ).scalar_one()
+    total_stmt = select(func.count(func.distinct(ArticleEntity.article_id))).where(*base)
+    if art_clause is not None:
+        total_stmt = total_stmt.join(
+            ArticleAIAnalysis, ArticleAIAnalysis.article_id == ArticleEntity.article_id
+        ).where(art_clause)
+    total = db.execute(total_stmt).scalar_one()
 
     aliases = sorted(
         {
@@ -389,27 +473,36 @@ def entity_detail(
     rows: list = []
     if total:
         art_ids = select(ArticleEntity.article_id).where(*base).distinct().subquery()
+        rows_where = [Article.id.in_(select(art_ids.c.article_id))]
+        if art_clause is not None:
+            rows_where.append(art_clause)
         rows = db.execute(
             select(Article, ArticleAIAnalysis, Source.name)
             .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id, isouter=True)
             .join(Source, Source.id == Article.source_id, isouter=True)
-            .where(Article.id.in_(select(art_ids.c.article_id)))
+            .where(*rows_where)
             .order_by(Article.created_at.desc())
             .limit(_STATS_SAMPLE)
         ).all()
 
     ev: Counter = Counter()
     ind: Counter = Counter()
+    # About-ness (B4-pre2): batch the CONTENT membership (is_content) for all sampled articles, so
+    # the indication tally counts what each article is ABOUT, not the surfacing feeds it landed in.
+    _content_by_id = membership.content_feed_keys_bulk(db, [a.id for a, _an, _src in rows])
     for _art, an, _src in rows:
         if an and an.event_type:
             ev[an.event_type] += 1
         if an:
-            # Content indication (what the article is about); fall back to the
-            # feed-stamped value only when not yet classified (NULL). An empty
-            # list means "off-topic" and correctly counts toward no indication.
-            eff = an.content_indications if an.content_indications is not None else an.indications
+            # Content membership when classified; fall back to the feed-stamped value only when
+            # NULL. An empty list means "off-topic" -> counts toward nothing. Value-scoped.
+            if an.content_indications is not None:
+                eff = _content_by_id.get(str(_art.id), [])
+            else:
+                eff = an.indications
             for i in (eff or []):
-                ind[i] += 1
+                if visible is ALL or i in visible:
+                    ind[i] += 1
 
     intel_rows = intel_for_entity(db, et.value, name)
 
@@ -421,7 +514,10 @@ def entity_detail(
         aliases=aliases,
         by_event_type=[EntityStat(label=k, count=v) for k, v in ev.most_common()],
         by_indication=[EntityStat(label=k, count=v) for k, v in ind.most_common()],
-        recent_articles=[_to_item(a, an, src) for (a, an, src) in rows[:25]],
+        recent_articles=[
+            _to_item(a, an, src, visible, _content_by_id.get(str(a.id), []))
+            for (a, an, src) in rows[:25]
+        ],
         intel=[
             EntityIntelItem(
                 id=str(r.id),
@@ -514,17 +610,28 @@ def _scrub_rival_assets(markdown: str, rival_assets: set[str]) -> str:
 
 @router.post("/{entity_type}/{entity_value:path}/battlecard")
 def battlecard(
-    entity_type: str, entity_value: str, db: Session = Depends(get_db)
+    entity_type: str,
+    entity_value: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """Generate a competitor battlecard (Markdown) from this entity's coverage."""
+    """Generate a competitor battlecard (Markdown) from this entity's coverage.
+
+    Tenant-scoped (mechanism #1): the coverage feeding the card is restricted to the
+    caller's entitled indications (the article's analysis content_indications ∩ visible).
+    Rival-company grounding is over company entities (not gateway-scoped). No-op for ALL."""
     et = _parse_type(entity_type)
     name = entity_value.strip()
     base = [ArticleEntity.entity_type == et, ArticleEntity.normalized_value == name]
     art_ids = select(ArticleEntity.article_id).where(*base).distinct().subquery()
+    rows_where = [Article.id.in_(select(art_ids.c.article_id))]
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        rows_where.append(art_clause)
     rows = db.execute(
         select(Article, ArticleAIAnalysis)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id, isouter=True)
-        .where(Article.id.in_(select(art_ids.c.article_id)))
+        .where(*rows_where)
         .order_by(Article.created_at.desc())
         .limit(25)
     ).all()

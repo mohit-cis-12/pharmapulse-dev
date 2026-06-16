@@ -52,14 +52,17 @@ export function AnalyticsView() {
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <StatCard
               label="Total Articles" value={fmtNumber(data.total_articles)}
+              sub={`last ${days}d`}
               icon={<FileText className="w-4 h-4" />} tone="blue"
             />
             <StatCard
               label="Enriched" value={fmtNumber(data.enriched_articles)}
+              sub={`last ${days}d`}
               icon={<Sparkles className="w-4 h-4" />} tone="violet"
             />
             <StatCard
               label="Duplicates Collapsed" value={fmtNumber(data.duplicate_articles)}
+              sub={`last ${days}d`}
               icon={<Copy className="w-4 h-4" />} tone="slate"
             />
             <StatCard
@@ -90,16 +93,17 @@ export function AnalyticsView() {
             </div>
           </SectionCard>
 
-          {/* Distributions */}
+          {/* Distributions — all charts draw from the one categorical palette
+              (--chart-1..6) instead of ad-hoc per-chart hex colors. */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <SectionCard title="By Feed">
-              <div className="p-5"><BarList data={data.by_feed} tone="#0f766e" /></div>
+              <div className="p-5"><BarList data={data.by_feed} tone="var(--color-chart-2)" /></div>
             </SectionCard>
             <SectionCard title="By Priority">
-              <div className="p-5"><BarList data={data.by_priority} tone="#b45309" /></div>
+              <div className="p-5"><BarList data={data.by_priority} tone="var(--color-chart-4)" /></div>
             </SectionCard>
             <SectionCard title="By Event Type">
-              <div className="p-5"><BarList data={data.by_event_type} tone="#1d4ed8" /></div>
+              <div className="p-5"><BarList data={data.by_event_type} tone="var(--color-chart-1)" /></div>
             </SectionCard>
           </div>
 
@@ -130,8 +134,8 @@ function TrendChart({ points }: { points: { date: string; count: number }[] }) {
         <div key={p.date} className="flex-1 flex flex-col items-center gap-1 group min-w-0">
           <div className="w-full flex items-end justify-center h-full">
             <div
-              className="w-full max-w-[28px] bg-pharma-accent/80 group-hover:bg-pharma-accent rounded-t transition-colors"
-              style={{ height: `${(p.count / max) * 100}%` }}
+              className="w-full max-w-[28px] rounded-t transition-opacity opacity-80 group-hover:opacity-100"
+              style={{ height: `${(p.count / max) * 100}%`, background: 'var(--color-chart-1)' }}
               title={`${p.date}: ${p.count}`}
             />
           </div>

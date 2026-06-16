@@ -69,8 +69,8 @@ Start the frontend from the repo root:
 ```
 npm run dev
 ```
-or run **`Start CI Scientists (Full Stack).bat`**, which boots the backend
-stack and the desktop app together. In the app sidebar, click **CI Pipeline**
+or run **`Launch CI Scientists.bat`** (or **`Start-Staging.ps1`**), which brings up
+the Docker stack and opens the web app. In the app sidebar, click **CI Pipeline**
 to reach the dashboard.
 
 ## Common commands

@@ -7,8 +7,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
-const PASS = process.env.PASS || 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
 
 const browser = await chromium.launch({ headless: process.env.HEADED ? false : true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
@@ -45,7 +45,10 @@ try {
   ]);
   listStatus = resp ? resp.status() : null;
   await page.waitForTimeout(1200);
-  cards = await page.getByText(/^deal$/i).count().catch(() => 0);
+  // Each deal card shows its kind badge (the raw deal_kind value); only the
+  // unclassified fallback is literally "deal". Match any of the four kinds so
+  // partnership/acquisition cards count (anchored to exclude the "Deals" nav).
+  cards = await page.getByText(/^(deal|acquisition|licensing|partnership)$/i).count().catch(() => 0);
   note(`Deals sub-nav=${subNav} listStatus=${listStatus} cards=${cards}`);
   await shot('deals-01-list');
 

@@ -1,5 +1,0 @@
-efruxifermin: found=true phase=Phase 3 insufficient=true prob=null base=0.5902 drivers=0 calib=none
-grounding gate: insufficient=true prob=null
-UI card visible=true probability text=""
-shot prediction-01
-RESULT: realOk=false gateOk=true card=true => FAIL

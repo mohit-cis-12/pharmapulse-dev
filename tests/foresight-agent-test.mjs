@@ -10,8 +10,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
-const PASS = process.env.PASS || 'Staging#Admin1';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
+const PASS = process.env.PASS || 'bhatia@770B2';
 
 const browser = await chromium.launch({ headless: process.env.HEADED ? false : true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
@@ -32,21 +32,37 @@ try {
   const token = await page.evaluate(() => localStorage.getItem('pharma_ci_token'));
   const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const api = page.context().request;
+  // Retry the heavy model/LLM POSTs — under full-suite load a single call can
+  // transiently 5xx or run long; one retry keeps the test from flaking without
+  // weakening any assertion below.
+  const postJson = async (path, data) => {
+    let lastErr = 'unknown';
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await api.post(`${BASE}${path}`, { headers: auth, timeout: 120000, ...(data ? { data } : {}) });
+        if (r.ok()) return await r.json();
+        lastErr = `status ${r.status()}`;
+        note(`retry ${path} (${lastErr}, attempt ${i + 1})`);
+      } catch (e) { lastErr = e.message; note(`retry ${path} (${lastErr}, attempt ${i + 1})`); }
+      await page.waitForTimeout(1500);
+    }
+    throw new Error(`POST ${path} failed after retries: ${lastErr}`);
+  };
 
   // 1. P3 — train the outcome model.
-  train = await (await api.post(`${BASE}/forecast/train`, { headers: auth, timeout: 90000 })).json();
+  train = await postJson('/forecast/train');
   note(`train: trained=${train.trained} n=${train.n_train} brier=${train.train_brier} acc=${train.train_acc}`);
 
   // 2. P3 — predict now ensembles the model into the anchor.
-  fc = await (await api.post(`${BASE}/predict`, { headers: auth, timeout: 90000, data: { subject_type: 'asset', subject_value: 'efruxifermin', days: 365 } })).json();
+  fc = await postJson('/predict', { subject_type: 'asset', subject_value: 'efruxifermin', days: 365 });
   note(`predict: prob=${fc.probability} model_p=${fc.model_probability} base=${fc.base_rate && fc.base_rate.p} anchor=${fc.calibration && fc.calibration.anchor} biology=${fc.biology ? fc.biology.top_targets.length : 'none'}`);
 
   // 3. P5 — agent routes a forecast question.
-  askFc = await (await api.post(`${BASE}/foresight/ask`, { headers: auth, timeout: 90000, data: { question: 'What is the probability efruxifermin is approved in MASH?' } })).json();
+  askFc = await postJson('/foresight/ask', { question: 'What is the probability efruxifermin is approved in MASH?' });
   note(`ask(forecast): intent=${askFc.intent} hasForecast=${!!askFc.forecast}`);
 
   // 4. P5 — scenario simulator (grounded on a tracked asset).
-  sc = await (await api.post(`${BASE}/foresight/scenario`, { headers: auth, timeout: 90000, data: { asset: 'resmetirom', event: 'label expansion to cirrhosis' } })).json();
+  sc = await postJson('/foresight/scenario', { asset: 'resmetirom', event: 'label expansion to cirrhosis' });
   note(`scenario: grounded=${sc.grounded} sources=${(sc.sources || []).length} md_len=${(sc.markdown || '').length}`);
 
   // 5. UI — Forecast tab: train-model control; Foresight tab: ask + scenario render.
@@ -59,8 +75,8 @@ try {
     page.waitForResponse((x) => x.url().includes('/foresight/ask'), { timeout: 60000 }).catch(() => null),
     page.locator('[data-testid=foresight-ask-run]').click(),
   ]);
-  await page.waitForTimeout(2000);
-  uiAnswer = await page.locator('[data-testid=foresight-answer]').isVisible().catch(() => false);
+  uiAnswer = await page.locator('[data-testid=foresight-answer]')
+    .waitFor({ state: 'visible', timeout: 45000 }).then(() => true).catch(() => false);
   note(`UI foresight answer visible=${uiAnswer}`);
   await shot('foresight-01-ask');
 
@@ -70,8 +86,8 @@ try {
     page.waitForResponse((x) => x.url().includes('/foresight/scenario'), { timeout: 60000 }).catch(() => null),
     page.locator('[data-testid=scenario-run]').click(),
   ]);
-  await page.waitForTimeout(2000);
-  uiScenario = await page.locator('[data-testid=scenario-result]').isVisible().catch(() => false);
+  uiScenario = await page.locator('[data-testid=scenario-result]')
+    .waitFor({ state: 'visible', timeout: 45000 }).then(() => true).catch(() => false);
   note(`UI scenario result visible=${uiScenario}`);
   await shot('foresight-02-scenario');
 

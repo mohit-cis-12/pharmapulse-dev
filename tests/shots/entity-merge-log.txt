@@ -1,7 +1,0 @@
-merge target entity: Novo Nordisk
-merge status=200 alias_created=true merged=0
-alias present on detail: true
-self-merge status (expect 422): 422
-merge panel visible: true
-shot merge-01-panel
-RESULT: merge=200 alias=true self=422 panel=true => PASS

@@ -25,7 +25,7 @@ class AIModelConfig(Base):
 
     # 'collation' | 'alert'
     profile = Column(String(32), primary_key=True)
-    # 'openai' | 'ollama' | 'anthropic' | 'gemini'
+    # 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek'
     provider = Column(String(32), nullable=False)
     model = Column(String(128), nullable=False)
     # Optional — blank means "use the key from the environment". Ollama

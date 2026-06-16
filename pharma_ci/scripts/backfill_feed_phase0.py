@@ -61,7 +61,7 @@ def run() -> None:
             updated_articles += 1
             if an is not None:
                 subj = is_subject(
-                    art.feed_key or "", ctype, art.title, an.indications
+                    db, art.feed_key or "", ctype, art.title, an.indications
                 )
                 an.subject_match = subj
                 an.materiality = score(

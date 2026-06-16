@@ -6,16 +6,20 @@ as a ReviewAction for the audit trail.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_permission
+from app.entitlements import ALL, get_visible_indications, require_article_visible
 from app.email_sender import send_email, smtp_configured, text_to_html, wrap_html
+from app.scope_gateway import scope_clause
 from app.slack_sender import send_slack, slack_configured
 from app.models.alert import (
     Alert,
@@ -31,6 +35,7 @@ from app.models.article import Article
 from app.models.enrichment import ArticleAIAnalysis
 from app.models.feed_config import FeedRecipient
 from app.models.user import User, UserRole
+from app.models.user_indication_assignment import UserIndicationAssignment
 from app.schemas.alert import (
     AlertRead,
     ReviewActionCreate,
@@ -45,20 +50,54 @@ router = APIRouter(prefix="/review", tags=["review"])
 _DEFAULT_REVIEWER_EMAIL = "reviewer@pharma-ci.local"
 
 
+def _alert_feed_key(db: Session, alert: Alert) -> str | None:
+    """The feed_key a per-article alert targets (None for a digest = all feeds)."""
+    article = db.execute(
+        select(Article).where(Article.id == alert.article_id)
+    ).scalar_one_or_none()
+    return article.feed_key if article else None
+
+
+def _assignment_recipients(db: Session, alert: Alert) -> tuple[list[str], list[str]]:
+    """P3-C1: ``(to, bcc)`` derived from user_indication_assignment (role='recipient', channel
+    to|bcc) joined to users — the scale-out, user-keyed recipient source. Digest = every indication;
+    per-article = the article's indication only. Returns ``([], [])`` when the table is empty."""
+    q = (
+        select(User.email, UserIndicationAssignment.channel)
+        .join(User, User.id == UserIndicationAssignment.user_id)
+        .where(
+            UserIndicationAssignment.role == "recipient",
+            UserIndicationAssignment.channel.in_(("to", "bcc")),
+        )
+    )
+    if alert.alert_type != AlertType.digest:
+        feed_key = _alert_feed_key(db, alert)
+        if not feed_key:
+            return [], []
+        q = q.where(UserIndicationAssignment.indication == feed_key)
+    rows = db.execute(q).all()
+    to = sorted({email for email, ch in rows if ch == "to"})
+    bcc = sorted({email for email, ch in rows if ch == "bcc"})
+    return to, bcc
+
+
 def _recipients_for_alert(db: Session, alert: Alert) -> tuple[list[str], list[str]]:
     """Resolve an alert's recipients into ``(to, bcc)`` email lists.
 
     A ``digest`` alert spans every feed, so it goes to all recipients;
     a per-article alert goes to the recipients of the article's feed only.
     ``hidden`` recipients are returned as BCC.
+
+    P3-C1: when RECIPIENTS_FROM_ASSIGNMENTS, the user_indication_assignment recipients are UNIONed
+    in ADDITIVELY — external (non-user) feed_recipients emails are never dropped; with the assignment
+    table empty this is a no-op (zero-diff).
     """
+    from app.config import settings
+
     if alert.alert_type == AlertType.digest:
         rows = db.execute(select(FeedRecipient)).scalars().all()
     else:
-        article = db.execute(
-            select(Article).where(Article.id == alert.article_id)
-        ).scalar_one_or_none()
-        feed_key = article.feed_key if article else None
+        feed_key = _alert_feed_key(db, alert)
         rows = (
             db.execute(
                 select(FeedRecipient).where(FeedRecipient.feed_key == feed_key)
@@ -66,9 +105,15 @@ def _recipients_for_alert(db: Session, alert: Alert) -> tuple[list[str], list[st
             if feed_key
             else []
         )
-    to = sorted({r.email for r in rows if not r.hidden})
-    bcc = sorted({r.email for r in rows if r.hidden})
-    return to, bcc
+    to = {r.email for r in rows if not r.hidden}
+    bcc = {r.email for r in rows if r.hidden}
+
+    if feature_flags.flag('recipients_from_assignments'):
+        a_to, a_bcc = _assignment_recipients(db, alert)
+        to |= set(a_to)
+        bcc |= set(a_bcc)
+
+    return sorted(to), sorted(bcc)
 
 
 def _docx_attachment(db: Session, alert: Alert) -> list[tuple[str, bytes, str]]:
@@ -237,9 +282,10 @@ def test_delivery(
 @router.get("/queue", response_model=ReviewQueueList)
 def review_queue(
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
     indication: str | None = Query(
         default=None,
-        description="Filter to one indication the AI tagged, e.g. MASH / AUD / ALD",
+        description="Filter to one indication the AI tagged (a registry key)",
     ),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
@@ -248,14 +294,30 @@ def review_queue(
 
     Pass ``indication`` to return only the alerts whose article the AI tagged
     for that indication — this powers the per-indication review sections.
+
+    Tenant-scoped (mechanism #1): article-backed alerts are filtered to those whose
+    analysis content_indications overlaps ``visible``; article-less rule-engine alerts
+    pass through (they have no indication column). No-op for ALL.
     """
     conditions = [Alert.status == AlertStatus.pending_review]
     if indication:
         conditions.append(ArticleAIAnalysis.indications.any(indication))
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        conditions.append(
+            or_(
+                Alert.article_id.is_(None),
+                Alert.article_id.in_(
+                    select(ArticleAIAnalysis.article_id).where(art_clause)
+                ),
+            )
+        )
 
+    # Outer joins: rule-engine alerts (slice 3.2) have no article — they must
+    # still surface in the review queue (the item builder below handles None).
     base = (
         select(Alert, Article, ArticleAIAnalysis)
-        .join(Article, Alert.article_id == Article.id)
+        .outerjoin(Article, Alert.article_id == Article.id)
         .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(*conditions)
     )
@@ -263,7 +325,7 @@ def review_queue(
     total = db.execute(
         select(func.count())
         .select_from(Alert)
-        .join(Article, Alert.article_id == Article.id)
+        .outerjoin(Article, Alert.article_id == Article.id)
         .outerjoin(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .where(*conditions)
     ).scalar_one()
@@ -292,7 +354,10 @@ def review_queue(
                 article_title=article.title if article else None,
                 article_url=article.url if article else None,
                 article_published_at=article.published_at if article else None,
-                indications=analysis.indications if analysis else None,
+                indications=(
+                    [i for i in (analysis.indications or []) if visible is ALL or i in visible]
+                    if analysis else None
+                ),
                 priority=analysis.priority if analysis else None,
                 priority_score=analysis.priority_score if analysis else None,
                 summary=analysis.summary if analysis else None,
@@ -315,6 +380,7 @@ def submit_review_action(
     alert_id: uuid.UUID,
     payload: ReviewActionCreate,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ReviewActionResult:
     """Record a reviewer decision on an alert and update its status.
 
@@ -322,10 +388,16 @@ def submit_review_action(
     reject    -> alert becomes ``rejected``
     edit      -> subject/body updated, alert stays ``pending_review``
     escalate  -> alert stays ``pending_review`` (flagged for a senior reviewer)
+
+    Tenant-scoped (mechanism #1): a reviewer may only act on an article-backed alert
+    whose analysis content_indications overlaps their entitlement (404 otherwise);
+    article-less rule-engine alerts are not article-scoped. No-op for ALL.
     """
     alert = db.get(Alert, alert_id)
     if alert is None:
         raise HTTPException(status_code=404, detail="Alert not found")
+    if alert.article_id is not None:
+        require_article_visible(db, alert.article_id, visible)
 
     # Resolve the acting user.
     if payload.user_id is not None:

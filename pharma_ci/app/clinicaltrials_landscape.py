@@ -16,9 +16,10 @@ import re
 from datetime import date, datetime, timezone
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.catalyst_windows import derive_window, lifecycle_status, precision_from_ctgov
 from app.models.intelligence import (
     Catalyst,
     LandscapeTrial,
@@ -147,7 +148,11 @@ def _parse_study(study: dict, indication: str) -> dict | None:
     raw_asset = _lead_asset(arms.get("interventions") or [])
     asset, asset_norm = _clean_asset(raw_asset) if raw_asset else (None, None)
     sponsor = (sponsor_mod.get("leadSponsor") or {}).get("name")
-    pcd, _ = _parse_partial_date(status_mod.get("primaryCompletionDateStruct"))
+    # Keep the raw primary-completion struct: its date string carries the true
+    # precision ('2026-03' vs '2026-03-15') and its type flag (ACTUAL/ESTIMATED)
+    # drives catalyst confidence (S010 P033).
+    pcd_struct = status_mod.get("primaryCompletionDateStruct") or {}
+    pcd, _ = _parse_partial_date(pcd_struct)
     cd, _ = _parse_partial_date(status_mod.get("completionDateStruct"))
     sd, _ = _parse_partial_date(status_mod.get("startDateStruct"))
     enroll = (design.get("enrollmentInfo") or {}).get("count")
@@ -171,12 +176,17 @@ def _parse_study(study: dict, indication: str) -> dict | None:
         "locations_count": len(locations) if locations else None,
         "url": f"https://clinicaltrials.gov/study/{nct}",
         "_investigators": officials,  # popped before the LandscapeTrial upsert
+        "_pcd_struct": pcd_struct,  # popped before the LandscapeTrial upsert
     }
 
 
-def fetch_landscape_studies(indication: str, max_results: int = 200) -> list[dict]:
-    """Fetch interventional Phase 1-4 studies for an indication, parsed to dicts."""
-    query = INDICATION_QUERIES.get(indication.upper())
+def fetch_landscape_studies(query: str | None, max_results: int = 200, *,
+                            indication: str = "") -> list[dict]:
+    """Fetch interventional Phase 1-4 studies for a CT.gov condition query (P1-C6).
+
+    Takes the resolved query string (the caller resolves it via the registry
+    accessor), so any enabled indication — not just the 3 built-ins — fetches."""
+    query = (query or "").strip()
     if not query:
         return []
     out: list[dict] = []
@@ -197,13 +207,13 @@ def fetch_landscape_studies(indication: str, max_results: int = 200) -> list[dic
         data = resp.json()
         studies = data.get("studies") or []
         for s in studies:
-            parsed = _parse_study(s, indication.upper())
+            parsed = _parse_study(s, (indication or "").upper())
             if parsed and parsed["phase_rank"] >= 1:  # keep Phase 1-4 only
                 out.append(parsed)
         page_token = data.get("nextPageToken")
         if not page_token or not studies:
             break
-    logger.info("ct.gov landscape: %s phased studies for %s", len(out), indication)
+    logger.info("ct.gov landscape: %s phased studies for %s", len(out), indication or query)
     return out
 
 
@@ -238,17 +248,26 @@ def _upsert_trial(db: Session, row: dict) -> LandscapeTrial:
     return existing
 
 
-def _readout_catalyst_from_trial(row: dict) -> dict | None:
-    """A future primary-completion date becomes a 'trial_readout' catalyst."""
+def _readout_catalyst_from_trial(row: dict, pcd_struct: dict | None = None) -> dict | None:
+    """A future primary-completion date becomes a 'trial_readout' catalyst.
+
+    Precision comes from the CT.gov date string ('2026-03' → month), confidence
+    from its ACTUAL/ESTIMATED type flag, and the readout window from the
+    precision — so a month-precise estimate renders as a band, not a fake day.
+    """
     pcd = row.get("primary_completion_date")
     if not pcd or pcd < date.today():
         return None
+    precision, confidence = precision_from_ctgov(
+        (pcd_struct or {}).get("date") or "", (pcd_struct or {}).get("type")
+    )
+    window_start, window_end = derive_window(pcd, precision)
     asset = row.get("asset") or "investigational agent"
     sponsor = row.get("sponsor_raw") or "Unknown sponsor"
     phase = row.get("phase") or ""
     return {
         "event_date": pcd,
-        "date_precision": "month",
+        "date_precision": precision,
         "catalyst_type": "trial_readout",
         "title": f"{asset} {phase} primary completion — {sponsor}".strip(),
         "company": sponsor,
@@ -257,21 +276,45 @@ def _readout_catalyst_from_trial(row: dict) -> dict | None:
         "nct_id": row.get("nct_id"),
         "url": row.get("url"),
         "source": "ct_gov",
-        "confidence": 0.9,
+        "confidence": confidence,
+        "window_start": window_start,
+        "window_end": window_end,
         "dedup_key": f"ctgov:{row['nct_id']}:pcd",
     }
 
 
+# A primary-completion date pushed at least this many days later counts as a
+# slip (S011 P033 lifecycle); smaller wobbles are normal CT.gov record noise.
+_SLIP_DAYS = 14
+
+
 def _upsert_catalyst(db: Session, row: dict) -> None:
+    today = date.today()
     existing = db.execute(
         select(Catalyst).where(Catalyst.dedup_key == row["dedup_key"])
     ).scalar_one_or_none()
     if existing is None:
-        db.add(Catalyst(**row))
-    else:
-        for k, v in row.items():
-            if k != "dedup_key":
-                setattr(existing, k, v)
+        cat = Catalyst(**row)
+        cat.status = lifecycle_status(today, row.get("window_end") or row["event_date"], "scheduled")
+        db.add(cat)
+        return
+    # Slip detection BEFORE the field copy: compare the stored date with the
+    # newly synced one. Pushed >= 14 days later → 'slipped' + keep the old date;
+    # pulled >= 14 days earlier → record the old date but keep the status.
+    old_date, new_date = existing.event_date, row["event_date"]
+    if old_date and new_date:
+        delta_days = (new_date - old_date).days
+        if delta_days >= _SLIP_DAYS:
+            existing.status = "slipped"
+            existing.prev_event_date = old_date
+        elif delta_days <= -_SLIP_DAYS:
+            existing.prev_event_date = old_date
+    for k, v in row.items():
+        if k != "dedup_key":
+            setattr(existing, k, v)
+    existing.status = lifecycle_status(
+        today, existing.window_end or existing.event_date, existing.status or "scheduled"
+    )
 
 
 def _store_investigators(db: Session, nct_id: str, indication: str, officials: list[dict]) -> None:
@@ -298,10 +341,13 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
 
     Returns ``{"trials": n, "catalysts": m}``. Commits inside.
     """
-    rows = fetch_landscape_studies(indication, max_results=max_results)
+    from app import indications
+    rows = fetch_landscape_studies(indications.ctgov_query_for(db, indication),
+                                   max_results=max_results, indication=indication)
     cat_count = 0
     for row in rows:
         officials = row.pop("_investigators", [])
+        pcd_struct = row.pop("_pcd_struct", None)
         _upsert_trial(db, row)
         try:
             # Savepoint so a missing investigators table can't poison the txn.
@@ -309,11 +355,21 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
                 _store_investigators(db, row["nct_id"], row["indication"], officials)
         except Exception:  # noqa: BLE001 - investigators table may not exist yet
             pass
-        cat = _readout_catalyst_from_trial(row)
+        cat = _readout_catalyst_from_trial(row, pcd_struct)
         if cat:
             _upsert_catalyst(db, cat)
             cat_count += 1
     db.commit()
+    # P1-C9: stamp per-indication sync freshness so a stale/failed sync is visible at the registry
+    # level (never silent). Sync health lives in last_synced_at (the F8 freshness-SLA reads it) — it is
+    # DECOUPLED from onboarding_status, which belongs solely to the P5 onboarding lifecycle machine
+    # (draft→…→live). A scheduled sync must never overwrite a live indication's lifecycle state.
+    try:
+        db.execute(text("UPDATE therapy_areas SET last_synced_at = now() WHERE key = :k"),
+                   {"k": indication.upper()})
+        db.commit()
+    except Exception:  # noqa: BLE001 — freshness stamp must never break the sync
+        db.rollback()
     return {"trials": len(rows), "catalysts": cat_count}
 
 
@@ -324,26 +380,100 @@ def resolve_indication_queries(db: Session) -> dict[str, str]:
     ``INDICATION_QUERIES`` remain the fallback for the seeded defaults. Falls back
     entirely to the hardcoded map if the registry table doesn't exist yet.
     """
-    queries = dict(INDICATION_QUERIES)
-    try:
-        from app.models.therapy_area import TherapyArea
+    # P1-C6: delegate to the single cached registry accessor. The per-key fallback
+    # to INDICATION_QUERIES now lives inside app.indications (one fallback home), so
+    # this is just the cached read; the literal here is seed/fallback only.
+    from app import indications
+    return indications.ctgov_queries(db)
 
-        rows = db.execute(
-            select(TherapyArea).where(TherapyArea.enabled.is_(True))
+
+def _resolution_pass(db: Session) -> dict:
+    """Slice 2.1 (D10 P068/P069): resolve the landscape's strings to canonical IDs.
+
+    * every distinct ``sponsor_norm`` → resolve as a 'company' entity,
+    * every distinct ``asset_norm``   → resolve as an 'asset' entity,
+    * every trial → get-or-create a 'trial' entity named by its NCT id plus an
+      ``NCT`` symbology row (the cross-source fast path).
+
+    Everything is idempotent (exact name_norm fast path / get-or-create), so
+    re-running on every sync is cheap. Commits inside; the caller guards with
+    try/except + rollback so resolution can never break the trial sync.
+    """
+    from app.resolution import ensure_symbology, get_or_create_entity
+    from app.resolution import resolve as resolve_entity
+
+    stats = {"companies": 0, "assets": 0, "trials": 0, "queued": 0}
+
+    for column, entity_type, key in (
+        (LandscapeTrial.sponsor_norm, "company", "companies"),
+        (LandscapeTrial.asset_norm, "asset", "assets"),
+    ):
+        values = db.execute(
+            select(column).where(column.isnot(None)).distinct()
         ).scalars().all()
-        if rows:
-            queries = {}
-            for t in rows:
-                q = (t.ct_gov_query or INDICATION_QUERIES.get(t.key) or "").strip()
-                if q:
-                    queries[t.key] = q
-    except Exception as exc:  # noqa: BLE001 - registry optional
-        logger.warning("therapy-area registry unavailable (%s) — using built-in map", exc)
-    return queries
+        for value in values:
+            if not (value or "").strip():
+                continue
+            result = resolve_entity(db, value, entity_type)
+            stats[key] += 1
+            if result["method"] == "provisional":
+                stats["queued"] += 1
+
+    nct_ids = db.execute(
+        select(LandscapeTrial.nct_id).where(LandscapeTrial.nct_id.isnot(None)).distinct()
+    ).scalars().all()
+    for nct in nct_ids:
+        ent = get_or_create_entity(db, nct, "trial")
+        ensure_symbology(
+            db, ent.id, "NCT", nct.upper(), confidence=1.0, source="ct_gov"
+        )
+        stats["trials"] += 1
+
+    db.commit()
+    return stats
+
+
+def run_global_passes(db: Session, results: dict | None = None) -> dict:
+    """P4-B3 — the 4 GLOBAL-ONCE passes that run exactly ONCE per sync cycle, AFTER the per-indication
+    fan-in: canonical-entity resolution (2.1) + trial→entity graph & competes_with (2.2), catalyst-
+    impact scoring (3.3), and the investigator/KOL projection refresh (3.4). These scan the WHOLE
+    landscape (not one indication), so running them per-indication would be 3,000× redundant — this is
+    the sync cost guardrail. Each is best-effort (a missing table/column must never break the cycle).
+    Called by ``sync_all`` today and by the chord's ``finalize_sync`` (B1) when the chord is on.
+    ``results`` (the per-indication group results) is accepted for signature parity; the passes are
+    corpus-wide and don't consume it."""
+    out: dict = {}
+    try:
+        out["entity_resolution"] = _resolution_pass(db)
+        from app.trial_graph import build_trial_graph, infer_competes_with
+
+        graph_summary = build_trial_graph(db)
+        graph_summary["competes_with"] = infer_competes_with(db)
+        out["trial_graph"] = graph_summary
+    except Exception as exc:  # noqa: BLE001 — resolution/graph may not be provisioned yet
+        logger.warning("resolution/graph pass failed (sync unaffected): %s", exc)
+        db.rollback()
+    try:
+        from app.catalyst_impact import recompute_all
+
+        out["catalyst_impact"] = {"recomputed": recompute_all(db)}
+    except Exception as exc:  # noqa: BLE001 — impact column may not be provisioned yet
+        logger.warning("catalyst impact pass failed (sync unaffected): %s", exc)
+        db.rollback()
+    try:
+        from app.investigator_profiles import refresh_investigator_profiles
+
+        out["investigator_profiles"] = {"refreshed": refresh_investigator_profiles(db)}
+    except Exception as exc:  # noqa: BLE001 — projection table may not be provisioned yet
+        logger.warning("investigator profile refresh failed (sync unaffected): %s", exc)
+        db.rollback()
+    return out
 
 
 def sync_all(db: Session, max_results: int = 200) -> dict:
-    """Sync every configured therapy area. Returns per-indication counts."""
+    """Sync every configured therapy area serially, then run the global-once passes. Returns
+    per-indication counts. (The parallel chord path — P4-B1 — calls ``sync_indication`` per task and
+    ``run_global_passes`` once in finalize; this serial path stays as the flag-off default + fallback.)"""
     out: dict[str, dict] = {}
     for ind in resolve_indication_queries(db):
         try:
@@ -351,4 +481,10 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
         except Exception as exc:  # noqa: BLE001
             logger.warning("landscape sync failed for %s: %s", ind, exc)
             out[ind] = {"error": str(exc)}
+            # A failure is visible without silence — last_synced_at goes stale (the F8 freshness-SLA
+            # flags it), plus this return + the warning log. We do NOT stamp onboarding_status: that is
+            # the lifecycle machine's column, and a transient sync error must never knock a live
+            # indication out of 'live'. One indication's failure never breaks the batch of the other 2,999.
+            db.rollback()
+    out.update(run_global_passes(db))
     return out

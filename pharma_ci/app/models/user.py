@@ -60,6 +60,10 @@ class User(Base):
         JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
     )
     is_active = Column(Boolean, nullable=False, default=True)
+    # Multi-tenancy seam (Phase-0 column; P1 §A). NULL = platform-internal — the user
+    # sees every indication (today's single-team behavior). A non-NULL tenant_id scopes
+    # the user's reads to the tenant's indication grant (app.entitlements).
+    tenant_id = Column(PGUUID(as_uuid=True), nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

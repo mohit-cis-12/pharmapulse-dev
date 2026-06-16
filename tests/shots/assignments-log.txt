@@ -1,3 +1,0 @@
-post=201 assignee=staging-admin@ciscientists.com
-assignments=1 listed=true
-RESULT: post=201 assignee=staging-admin@ciscientists.com listed=true => PASS

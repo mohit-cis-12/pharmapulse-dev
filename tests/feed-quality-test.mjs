@@ -13,7 +13,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const log = [];
 const note = (m) => { log.push(m); console.log(m); };
 const BASE = process.env.BASE || 'http://localhost:8001';
-const EMAIL = process.env.EMAIL || 'staging-admin@ciscientists.com';
+const EMAIL = process.env.EMAIL || 'dikshant.b@ciscientists.com';
 const PASS = process.env.PASS || 'bhatia@770B2';
 const FEEDS = ['MASH', 'AUD', 'ALD'];
 const OFFTOPIC = /myelo|psoriat|dermatolog|transplant|allogeneic|movement disorder|sucralose/i;
@@ -75,8 +75,12 @@ try {
     const offOnTopic = ontopic.items.filter((i) => OFFTOPIC.test(i.title || i.headline || '')).length;
     note(`  off-topic rows: Everything=${offEverywhere}  On-topic=${offOnTopic}`);
     check(offOnTopic === 0, `${f}: On-topic view hides off-topic trials`);
-    const briefOk = brief.items.every((i) => (i.materiality ?? 0) >= 60);
-    check(briefOk, `${f}: Leadership brief items all materiality >= 60 (${brief.total} items)`);
+    // Gate threshold comes from the system view's own criteria (45 at the
+    // time of writing) — asserting the live definition instead of a stale
+    // hardcoded 60 that only held while no 45-59 items existed.
+    const briefMin = byName['Leadership brief']?.criteria?.min_materiality ?? 45;
+    const briefOk = brief.items.every((i) => (i.materiality ?? 0) >= briefMin);
+    check(briefOk, `${f}: Leadership brief items all materiality >= ${briefMin} (${brief.total} items)`);
 
     note(`  totals  Everything=${everything.total}  On-topic=${ontopic.total}  Brief=${brief.total}`);
     everything.items.slice(0, 3).forEach((i, n) =>

@@ -11,6 +11,9 @@ from app.models.user import User, UserRole
 class PermissionInfo(BaseModel):
     key: str
     label: str
+    # "permission" = an edit/config capability; "section" = a top-nav visibility
+    # toggle (view.*). The Admin panel renders the two groups separately.
+    kind: str = "permission"
 
 
 class AdminUser(BaseModel):

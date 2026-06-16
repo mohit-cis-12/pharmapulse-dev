@@ -25,9 +25,11 @@ from sqlalchemy.orm import Session
 
 from app import alert_templates, background_intel, entity_intel, llm, skills_runtime
 from app.database import get_db
+from app.entitlements import get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article
 from app.models.enrichment import ArticleAIAnalysis
+from app.scope_gateway import scope_clause
 from app.skill_alerts import run_and_store
 
 router = APIRouter(tags=["article-alerts"])
@@ -156,12 +158,34 @@ def _load_article_with_body(db: Session, article_id: uuid.UUID) -> Article:
 
 
 def _detect_event_type(db: Session, article_id: uuid.UUID) -> str | None:
-    """Look up the AI-classified event_type used to auto-pick a template."""
+    """Look up the AI-classified event_type used to auto-pick a template.
+
+    Safe to read unscoped: every caller first passes through
+    ``_require_article_visible``, so by here the article is known-entitled."""
     return db.execute(
         select(ArticleAIAnalysis.event_type).where(
             ArticleAIAnalysis.article_id == article_id
         )
     ).scalar_one_or_none()
+
+
+def _require_article_visible(db: Session, article_id: uuid.UUID, visible) -> None:
+    """404 a tenant acting on an article outside its entitlement (mechanism #1).
+
+    The article is visible iff its AI analysis's content_indications overlaps
+    ``visible`` (the gateway's article rule). No-op for platform-internal/admin
+    (``visible is ALL`` → ``scope_clause`` returns None). An un-enriched article
+    (no analysis row) is not visible to a tenant — fail-closed."""
+    clause = scope_clause("ArticleAIAnalysis", visible)
+    if clause is None:
+        return
+    ok = db.execute(
+        select(ArticleAIAnalysis.article_id).where(
+            ArticleAIAnalysis.article_id == article_id, clause
+        )
+    ).first()
+    if ok is None:
+        raise HTTPException(status_code=404, detail="Article not found")
 
 
 # ── Endpoints ───────────────────────────────────────────────────────────────
@@ -223,7 +247,7 @@ def run_skill_on_text(
     extra_bg = entity_intel.intel_context_from_text(db, f"{body.title or ''}\n{text}")
     result = skills_runtime.run_skill(
         skill, title=(body.title or "").strip(), body=text, companies=[],
-        extra_background=extra_bg,
+        extra_background=extra_bg, db=db,  # P5-A1: enables the live-graph context path when flagged
     )
     if not result.ok:
         raise HTTPException(
@@ -248,9 +272,12 @@ def run_skill_on_text(
 
 @router.get("/articles/{article_id}/alert", response_model=Optional[ArticleAlertRead])
 def get_article_alert(
-    article_id: uuid.UUID, db: Session = Depends(get_db),
+    article_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ArticleAlertRead | None:
     """Return the saved alert output for one article, or ``null`` if none yet."""
+    _require_article_visible(db, article_id, visible)
     row = db.execute(
         select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
     ).scalar_one_or_none()
@@ -262,6 +289,7 @@ def trigger_article_alert_skill(
     article_id: uuid.UUID,
     body: TriggerSkillBody,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ArticleAlertRead:
     """Run a named skill on one article → flattened text + branded ``.docx``.
 
@@ -270,6 +298,7 @@ def trigger_article_alert_skill(
     its own closed corpus, asks the alert LLM for the build spec, and renders
     the branded ``.docx`` (stored in MinIO; download via the ``/docx`` route).
     """
+    _require_article_visible(db, article_id, visible)
     article = _load_article_with_body(db, article_id)
 
     skill = skills_runtime.get_skill(body.skill_id)
@@ -291,9 +320,12 @@ def trigger_article_alert_skill(
 
 @router.get("/articles/{article_id}/alert/docx")
 def download_article_alert_docx(
-    article_id: uuid.UUID, db: Session = Depends(get_db),
+    article_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> Response:
     """Stream the branded ``.docx`` for an article's current skill alert."""
+    _require_article_visible(db, article_id, visible)
     row = db.execute(
         select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
     ).scalar_one_or_none()
@@ -325,6 +357,7 @@ def trigger_article_alert(
     article_id: uuid.UUID,
     body: TriggerAlertBody = Body(default_factory=TriggerAlertBody),
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ArticleAlertRead:
     """Generate (or regenerate) the alert for one article and persist it.
 
@@ -332,6 +365,7 @@ def trigger_article_alert(
     used to auto-pick the category template. The article body — and ONLY the
     article body — is the user-message input.
     """
+    _require_article_visible(db, article_id, visible)
     article = _load_article_with_body(db, article_id)
 
     template = None
@@ -391,12 +425,14 @@ def humanize_article_alert(
     article_id: uuid.UUID,
     body: HumanizeBody,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> ArticleAlertRead:
     """Apply a humanization style template on top of the existing alert.
 
     Humanization always operates on ``base_content`` (the pre-humanization
     output) so re-applying a different style doesn't double-transform.
     """
+    _require_article_visible(db, article_id, visible)
     row = db.execute(
         select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
     ).scalar_one_or_none()

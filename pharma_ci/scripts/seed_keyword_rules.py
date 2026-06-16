@@ -110,8 +110,38 @@ STARTER_RULES: dict[str, list[dict]] = {
 }
 
 
+def _pin_slugs(db) -> int:
+    """P3 slug-pinning — give every KeywordRule a stable per-feed ``slug`` (the merge key when a rule
+    is templated as a ``keyword_rules`` entry, config_resolver list-by-slug). Idempotent: only fills
+    rows whose slug is NULL, so a slug is frozen the first time it's assigned (stable thereafter even
+    if the user later reorders rules). The slug is unique WITHIN a feed; assigned ``{tab}-{position}``
+    in a deterministic row order, suffixed ``-N`` only on collision."""
+    updated = 0
+    feed_keys = [r[0] for r in db.execute(select(KeywordRule.feed_key).distinct()).all()]
+    for feed_key in feed_keys:
+        rows = db.execute(
+            select(KeywordRule)
+            .where(KeywordRule.feed_key == feed_key)
+            .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc(),
+                      KeywordRule.created_at.asc(), KeywordRule.id.asc())
+        ).scalars().all()
+        taken = {r.slug for r in rows if r.slug}
+        for r in rows:
+            if r.slug:
+                continue
+            base = f"{r.tab}-{r.position}"
+            slug, n = base, 2
+            while slug in taken:
+                slug, n = f"{base}-{n}", n + 1
+            r.slug = slug
+            taken.add(slug)
+            updated += 1
+    db.commit()
+    return updated
+
+
 def seed() -> None:
-    """Insert starter rules into any (feed_key, tab) bucket that is empty."""
+    """Insert starter rules into any (feed_key, tab) bucket that is empty, then pin slugs."""
     inserted = 0
     with SessionLocal() as db:
         for feed_key, rules in STARTER_RULES.items():
@@ -138,7 +168,8 @@ def seed() -> None:
                 ))
                 inserted += 1
         db.commit()
-    print(f"seed_keyword_rules: inserted {inserted} new rule(s).")
+        pinned = _pin_slugs(db)
+    print(f"seed_keyword_rules: inserted {inserted} new rule(s), pinned {pinned} slug(s).")
 
 
 if __name__ == "__main__":

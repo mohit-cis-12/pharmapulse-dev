@@ -27,7 +27,7 @@ router = APIRouter(prefix="/forecast", tags=["forecast"])
 @router.get("/priors")
 def get_priors(
     phase: int = Query(default=3, ge=1, le=4, description="Current phase (1–4)"),
-    indication: str | None = Query(default=None, description="Therapy-area key (MASH/AUD/…)"),
+    indication: str | None = Query(default=None, description="Therapy-area key"),
     moa: str | None = Query(default=None, description="Mechanism class (optional)"),
     biomarker: bool = Query(default=False, description="Uses a selection biomarker?"),
     db: Session = Depends(get_db),
@@ -142,6 +142,22 @@ def run_resolve(
 ) -> dict:
     """Resolve live predictions whose outcome has since landed (admin)."""
     return {"ok": True, **resolve_pending(db)}
+
+
+@router.post("/resolve-outcomes")
+def run_resolve_outcomes(
+    db: Session = Depends(get_db),
+    _admin=Depends(require_admin),
+) -> dict:
+    """Status-history-grounded outcome resolution (admin; also weekly from beat).
+
+    Labels pending ledger rows by joining ``trial_status_history`` / the live
+    landscape status strictly AFTER each prediction's date — advanced (1) vs
+    terminated/withdrawn/suspended (0) — and scores their Brier.
+    """
+    from app.forecast.resolve import resolve_outcomes
+
+    return {"ok": True, **resolve_outcomes(db)}
 
 
 @router.post("/predictions/{prediction_id}/resolve")

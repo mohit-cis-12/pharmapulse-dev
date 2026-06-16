@@ -12,10 +12,10 @@ from __future__ import annotations
 
 import uuid
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, case, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.graph import KgEdge, KgNode
@@ -54,6 +54,40 @@ class GraphStore(ABC):
 
     @abstractmethod
     def bulk_insert_edges(self, db: Session, edges: list[dict[str, Any]]) -> None: ...
+
+    # ── incremental writes (slice 2.2 trial-graph pass; flush, no commit) ────
+    @abstractmethod
+    def upsert_node(
+        self,
+        db: Session,
+        node_type: str,
+        key: str,
+        label: str,
+        meta: dict[str, Any] | None = None,
+    ) -> str: ...
+
+    @abstractmethod
+    def get_or_create_edge(
+        self,
+        db: Session,
+        src_id: str,
+        dst_id: str,
+        rel_type: str,
+        *,
+        t_event: datetime | None = None,
+        t_valid: datetime | None = None,
+        weight: float = 1.0,
+        meta: dict[str, Any] | None = None,
+        symmetric: bool = False,
+    ) -> tuple[str, bool]: ...
+
+    @abstractmethod
+    def live_edges(self, db: Session, rel_type: str) -> list[dict[str, Any]]: ...
+
+    @abstractmethod
+    def invalidate_edges(
+        self, db: Session, edge_ids: list[str], when: datetime | None = None
+    ) -> int: ...
 
     @abstractmethod
     def stats(self, db: Session) -> dict[str, Any]: ...
@@ -95,6 +129,125 @@ class PostgresTableStore(GraphStore):
         db.bulk_insert_mappings(KgEdge, edges)
         db.commit()
 
+    # ── incremental writes (used by app.trial_graph; flush only — the caller
+    #    owns the transaction, mirroring app.resolution) ───────────────────────
+    def upsert_node(
+        self,
+        db: Session,
+        node_type: str,
+        key: str,
+        label: str,
+        meta: dict[str, Any] | None = None,
+    ) -> str:
+        """Get-or-create a node by ``(node_type, key)``; merge new meta in.
+
+        The key is lower-cased like the full builder's. An existing label is
+        only replaced when it is empty or a bare echo of the key (a placeholder
+        — e.g. a trial node labeled by its NCT id gets upgraded to the title),
+        so repeat sightings with different raw casings don't churn rows.
+        """
+        k = (key or "").strip().lower()
+        node = db.execute(
+            select(KgNode).where(KgNode.node_type == node_type, KgNode.key == k).limit(1)
+        ).scalars().first()
+        if node is None:
+            node = KgNode(
+                node_type=node_type, key=k,
+                label=(label or key or "").strip()[:512] or k,
+                meta=meta or {},
+            )
+            db.add(node)
+            db.flush()
+            return str(node.id)
+        if meta:
+            merged = {**(node.meta or {}), **meta}
+            if merged != (node.meta or {}):
+                node.meta = merged
+        lab = (label or "").strip()[:512]
+        cur = (node.label or "").strip()
+        if lab and lab != cur and (not cur or cur.lower() == node.key):
+            node.label = lab
+        db.flush()
+        return str(node.id)
+
+    def get_or_create_edge(
+        self,
+        db: Session,
+        src_id: str,
+        dst_id: str,
+        rel_type: str,
+        *,
+        t_event: datetime | None = None,
+        t_valid: datetime | None = None,
+        weight: float = 1.0,
+        meta: dict[str, Any] | None = None,
+        symmetric: bool = False,
+    ) -> tuple[str, bool]:
+        """Idempotent edge create: ``(edge_id, created)``.
+
+        An edge "exists" when a live (``t_invalid IS NULL``) row matches
+        ``src + dst + rel_type`` — either direction when ``symmetric`` (e.g.
+        ``competes_with``). An *invalidated* predecessor does not block a new
+        row: the fact gets a fresh validity interval (bi-temporal revival), so
+        the dedup key is suffixed with the new ``t_valid`` when the bare key
+        is already taken.
+        """
+        src = uuid.UUID(str(src_id))
+        dst = uuid.UUID(str(dst_id))
+        if src == dst:
+            raise ValueError("Refusing a self-edge.")
+        pairs = [(src, dst), (dst, src)] if symmetric else [(src, dst)]
+        for s, d in pairs:
+            row = db.execute(
+                select(KgEdge).where(
+                    KgEdge.src_id == s,
+                    KgEdge.dst_id == d,
+                    KgEdge.rel_type == rel_type,
+                    KgEdge.t_invalid.is_(None),
+                ).limit(1)
+            ).scalars().first()
+            if row is not None:
+                return str(row.id), False
+        valid_from = t_valid if t_valid is not None else t_event
+        dedup = f"{rel_type}:{src}->{dst}"
+        taken = db.execute(
+            select(KgEdge.id).where(KgEdge.dedup_key == dedup).limit(1)
+        ).first()
+        if taken is not None:
+            stamp = (valid_from or datetime.now(timezone.utc)).isoformat()
+            dedup = f"{dedup}@{stamp}"[:512]
+        edge = KgEdge(
+            src_id=src, dst_id=dst, rel_type=rel_type, weight=weight,
+            t_event=t_event, t_valid=valid_from, t_invalid=None,
+            meta=meta or {}, dedup_key=dedup,
+        )
+        db.add(edge)
+        db.flush()
+        return str(edge.id), True
+
+    def live_edges(self, db: Session, rel_type: str) -> list[dict[str, Any]]:
+        """All currently-believed (``t_invalid IS NULL``) edges of one type."""
+        rows = db.execute(
+            select(KgEdge).where(KgEdge.rel_type == rel_type, KgEdge.t_invalid.is_(None))
+        ).scalars().all()
+        return [_edge_dict(e) for e in rows]
+
+    def invalidate_edges(
+        self, db: Session, edge_ids: list[str], when: datetime | None = None
+    ) -> int:
+        """Bi-temporal retraction: stamp ``t_invalid`` (never delete)."""
+        ids = [uuid.UUID(str(i)) for i in edge_ids]
+        if not ids:
+            return 0
+        when = when or datetime.now(timezone.utc)
+        rows = db.execute(
+            select(KgEdge).where(KgEdge.id.in_(ids), KgEdge.t_invalid.is_(None))
+        ).scalars().all()
+        for r in rows:
+            r.t_invalid = when
+        db.flush()
+        return len(rows)
+
     # ── reads ────────────────────────────────────────────────────────────────
     def stats(self, db: Session) -> dict[str, Any]:
         node_rows = db.execute(
@@ -115,10 +268,29 @@ class PostgresTableStore(GraphStore):
         }
 
     def search(self, db: Session, q: str, limit: int = 20) -> list[dict[str, Any]]:
-        ql = f"%{(q or '').strip().lower()}%"
+        term = (q or "").strip().lower()
+        ql = f"%{term}%"
+        # Deterministic, sensible ordering. The bare LIKE scan returned rows in
+        # arbitrary physical order, which reshuffled on every graph rebuild — so
+        # "search resmetirom" could put a trial or catalyst ahead of the asset.
+        # Order: exact label match first, then a node-type priority (the entities
+        # a user usually means — company/asset/indication/MoA — ahead of
+        # trials/catalysts/people), then label.
+        type_rank = case(
+            (KgNode.node_type == "company", 0),
+            (KgNode.node_type == "asset", 1),
+            (KgNode.node_type == "indication", 2),
+            (KgNode.node_type == "moa_class", 3),
+            (KgNode.node_type == "target", 4),
+            (KgNode.node_type == "trial", 5),
+            (KgNode.node_type == "catalyst", 6),
+            (KgNode.node_type == "person", 7),
+            else_=9,
+        )
         rows = db.execute(
             select(KgNode)
             .where(or_(func.lower(KgNode.label).like(ql), func.lower(KgNode.key).like(ql)))
+            .order_by((func.lower(KgNode.label) == term).desc(), type_rank, func.lower(KgNode.label))
             .limit(limit)
         ).scalars().all()
         return [_node_dict(n) for n in rows]

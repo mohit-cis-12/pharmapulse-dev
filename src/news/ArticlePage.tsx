@@ -278,6 +278,7 @@ function ArticleBody({
   const title = a?.headline || article.title;
   const assets = [...toStringList(a?.products), ...toStringList(a?.molecules)];
   const others = [...toStringList(a?.affected_assets), ...toStringList(a?.geography)];
+  const indProv = indicationProvenance(a?.indication_source, a?.indication_confidence);
 
   return (
     <>
@@ -371,7 +372,12 @@ function ArticleBody({
 
       {/* Entity cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-5">
-        <EntityCard label="Indications" values={toStringList(a?.indications)} />
+        <EntityCard
+          label="Indications"
+          values={toStringList(a?.indications)}
+          chipTitle={indProv.title}
+          chipFlagged={indProv.flagged}
+        />
         <EntityCard label="Assets" values={assets} />
         <EntityCard label="Companies" values={toStringList(a?.companies)} />
         <EntityCard label="Trial Phase" values={a?.trial_phase ? [a.trial_phase] : []} />
@@ -478,7 +484,27 @@ function ArticleBody({
   );
 }
 
-function EntityCard({ label, values }: { label: string; values: string[] }) {
+/** Tooltip text + low-trust flag for indication provenance (P056-S012).
+    Legacy payloads (no indication_source) get neither; 'manual' assignments
+    are trusted and shown unflagged. Confidence arrives on a 0–1 scale
+    (same convention as confidence_score) but values > 1 are treated as
+    already-percent, defensively. */
+function indicationProvenance(
+  source: string | null | undefined,
+  confidence: number | null | undefined,
+): { title?: string; flagged: boolean } {
+  if (source !== 'feed_prior' && source !== 'content') return { flagged: false };
+  const conf = confidence == null
+    ? ''
+    : ` · confidence ${Math.round(confidence <= 1 ? confidence * 100 : confidence)}%`;
+  return source === 'feed_prior'
+    ? { title: `from feed routing (unverified)${conf}`, flagged: true }
+    : { title: `from article content${conf}`, flagged: false };
+}
+
+function EntityCard({
+  label, values, chipTitle, chipFlagged,
+}: { label: string; values: string[]; chipTitle?: string; chipFlagged?: boolean }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
       <p className="text-[11px] uppercase tracking-wide text-slate-400 font-semibold mb-1.5">
@@ -488,7 +514,9 @@ function EntityCard({ label, values }: { label: string; values: string[] }) {
         <span className="text-[13px] text-slate-300">—</span>
       ) : (
         <div className="flex flex-wrap gap-1">
-          {values.slice(0, 6).map((v, i) => <Chip key={i}>{v}</Chip>)}
+          {values.slice(0, 6).map((v, i) => (
+            <Chip key={i} title={chipTitle} flagged={chipFlagged}>{v}</Chip>
+          ))}
         </div>
       )}
     </div>

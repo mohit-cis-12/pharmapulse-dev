@@ -19,6 +19,8 @@ the email / Slack / review-queue body.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import datetime
 import json
 import logging
@@ -89,7 +91,66 @@ _TRIGGER_STOP = {
     "green", "grey", "teal", "masthead", "labels", "hyperlinks", "boehringer",
     "ingelheim", "client", "competitive", "intelligence",
 }
+# P1-D5: the indication vocabulary is registry + ontology driven; _INDICATIONS is the
+# offline/no-DB fallback only (the seeded keys + their common synonyms).
 _INDICATIONS = ("MASH", "MASLD", "AUD", "ALD", "NASH")
+
+# Disease acronyms render in ALL-CAPS in any derived display label (so the slug
+# "mash-earnings-alert" → "MASH Earnings Alert", never "Mash …"). Registry keys are the
+# source of truth (always upper); extend this set as new acronym-named indications onboard.
+_LABEL_ACRONYMS = frozenset({"MASH", "MASLD", "NASH", "AUD", "ALD", "PBC", "HCC"})
+
+
+def _display_label(slug: str) -> str:
+    """Title-case a skill slug for display, keeping disease acronyms all-caps (MASH, not Mash)."""
+    return " ".join(
+        w.upper() if w.upper() in _LABEL_ACRONYMS else w.capitalize()
+        for w in slug.replace("-", " ").split()
+    )
+_IND_TOKENS: tuple[frozenset, frozenset] | None = None
+_IND_TOKENS_VER: int | None = None
+
+
+def _indication_tokens() -> tuple[frozenset, frozenset]:
+    """``(enabled_keys_UPPER, tokens_lower)`` — the enabled registry keys plus their
+    ontology synonyms, lowercased (P1-D5). The lower set is the stop-set that SCOPES a
+    skill (indication tokens are excluded from trigger scoring); the upper set is what
+    ``_skill_indications`` detects. Cached per registry-version (invalidated when an
+    indication is enabled/disabled); opens its own short-lived session because skills
+    parse at import time; falls back to the literal ``_INDICATIONS`` when the
+    registry/ontology is unavailable."""
+    global _IND_TOKENS, _IND_TOKENS_VER
+    from app import indications as _ind
+    ver = _ind._registry_version()
+    if _IND_TOKENS is not None and _IND_TOKENS_VER == ver:
+        return _IND_TOKENS
+    keys: set[str] = set()
+    toks: set[str] = set()
+    try:
+        from sqlalchemy import select
+
+        from app.database import SessionLocal
+        from app.models.ontology import OntologySynonym
+        from app.ontology import normalize
+        with SessionLocal() as db:
+            for k in _ind.get_enabled_keys(db):
+                keys.add(k.upper())
+                toks.add(k.lower())
+                term = normalize(db, k, "indication")
+                if term is not None:
+                    for (syn,) in db.execute(
+                        select(OntologySynonym.synonym).where(OntologySynonym.term_id == term.id)
+                    ).all():
+                        if syn:
+                            toks.add(syn.strip().lower())
+    except Exception:  # noqa: BLE001 - registry/ontology optional; fall back to the literal
+        keys, toks = set(), set()
+    if not keys:
+        keys = {i.upper() for i in _INDICATIONS}
+        toks = {i.lower() for i in _INDICATIONS}
+    _IND_TOKENS = (frozenset(keys), frozenset(toks))
+    _IND_TOKENS_VER = ver
+    return _IND_TOKENS
 
 
 def _trigger_vocab(meta: dict, description: str) -> tuple[str, ...]:
@@ -109,7 +170,7 @@ def _trigger_vocab(meta: dict, description: str) -> tuple[str, ...]:
         # … teal masthead … green-header data tables") is not a firing signal —
         # cut it so only the *when to fire* vocabulary feeds routing.
         source = re.split(r"\bproduces\b", description, flags=re.I)[0]
-    ind_low = {i.lower() for i in _INDICATIONS}
+    ind_low = _indication_tokens()[1]
     toks = re.findall(r"[a-z][a-z\-]{2,}", source.lower())
     seen: list[str] = []
     for t in toks:
@@ -124,9 +185,15 @@ def _trigger_vocab(meta: dict, description: str) -> tuple[str, ...]:
 def _skill_indications(meta: dict, text: str) -> tuple[str, ...]:
     ind = meta.get("indications")
     if isinstance(ind, (list, tuple)) and ind:
-        return tuple(str(i).upper() for i in ind)
+        ups = tuple(str(i).upper() for i in ind)
+        # ``indications: ["*"]`` (or "any") = category-generic: the skill is NOT scoped to a single
+        # disease and auto-fires for EVERY indication, with the per-indication context supplied at run
+        # time by live_background. This is the P5-A genericization lever — no frozen-corpus disease lock.
+        if "*" in ups or "ANY" in ups:
+            return ()
+        return ups
     up = text.upper()
-    return tuple(i for i in _INDICATIONS if i in up)
+    return tuple(i for i in _indication_tokens()[0] if i in up)
 
 
 def _parse_skill(skill_dir: Path) -> Skill | None:
@@ -149,7 +216,7 @@ def _parse_skill(skill_dir: Path) -> Skill | None:
     description = str(meta.get("description") or "").strip()
     return Skill(
         id=name,
-        label=name.replace("-", " ").title(),
+        label=_display_label(name),
         description=description,
         instructions=body.strip(),
         dir=skill_dir,
@@ -237,6 +304,9 @@ def route_skill(
 # ── Closed-corpus company matching ────────────────────────────────────────────
 def _index_aliases(skill: Skill) -> list[tuple[str, str, list[str]]]:
     """Parse ``_index.md`` → list of (company_name, filename, [aliases])."""
+    # A generic / live-graph skill (P5-A) has no frozen corpus → no companies_dir.
+    if getattr(skill, "companies_dir", None) is None:
+        return []
     idx = skill.companies_dir / "_index.md"
     if not idx.is_file():
         return []
@@ -436,10 +506,11 @@ def _llm_spec(system_prompt: str, user_text: str) -> dict:
     """Call the alert LLM to produce the build_alert JSON spec.
 
     Routes through the shared ``llm._chat`` path so it honours the configured
-    alert profile for every provider (OpenAI / Ollama / Anthropic / Gemini) and
-    never sends a ``temperature`` the model rejects: GPT-5 / o-series reasoning
-    models only accept the default temperature and previously 400'd the skill
-    here ("'temperature' does not support 0.2 with this model").
+    alert profile for every provider (OpenAI / Ollama / Anthropic / Gemini /
+    DeepSeek) and never sends a ``temperature`` the model rejects: GPT-5 /
+    o-series reasoning models only accept the default temperature and
+    previously 400'd the skill here ("'temperature' does not support 0.2 with
+    this model").
     """
     from app.llm import _chat_json
 
@@ -511,6 +582,82 @@ class SkillResult:
     docx_bytes: bytes | None = None
     company: str | None = None
     error: str | None = None
+    # P5-A8: True when the live-graph context was thin (few verified facts) → the alert is flagged
+    # "preliminary — limited verified context" and biased toward [[NEEDS SOURCE: …]].
+    preliminary: bool = False
+
+
+# P5-A2/A8: minimum live-graph context score below which an alert is marked preliminary.
+_CONTEXT_SCORE_THRESH = 1.0
+
+
+def live_background(db, names: list[str], indication: str | None = None) -> tuple[str, float]:
+    """P5-A2 — assemble company background LIVE (no frozen corpus): the accumulated intel for the
+    article's entities (``entity_intel.intel_context``) + the indication's landscape competitors
+    (``competition_suggest``). Returns ``(formatted_block, context_score)``; the score (intel present
+    + competitors present) drives the A8 preliminary flag. Replaces ``match_company_profile`` for any
+    indication, so a skill needs no per-indication corpus."""
+    parts: list[str] = []
+    score = 0.0
+    try:
+        from app.entity_intel import intel_context
+        intel = intel_context(db, [n for n in (names or []) if n]) if names else ""
+        if intel.strip():
+            parts.append(intel.strip())
+            score += 1.0
+    except Exception:  # noqa: BLE001 — intel is best-effort context, never fatal
+        pass
+    if indication:
+        try:
+            from app.competition_suggest import suggest_competition_groups
+            comps = [m for g in suggest_competition_groups(db, indication) for m in g["members"]][:12]
+            if comps:
+                parts.append(f"Competitors active in {indication}: " + ", ".join(comps))
+                score += 1.0
+        except Exception:  # noqa: BLE001
+            pass
+    return "\n\n".join(parts), score
+
+
+def _build_background(
+    skill: "Skill", title: str, body: str, companies: list[str] | None,
+    extra_background: str, db, indication: str | None,
+) -> tuple[str, str, str | None, bool]:
+    """Resolve the skill's background block + the prompt's background-rule header. Returns
+    ``(background, rule_header, company_name, preliminary)``. P5-A1: the live-graph path (flag on + a
+    db) replaces the closed corpus; otherwise the byte-identical corpus path (today's default)."""
+    from app.config import settings
+
+    def _live():
+        live, score = live_background(db, companies, indication)
+        background = live or "(limited verified context — flag missing facts with [[NEEDS SOURCE: …]])"
+        if extra_background.strip():
+            background += "\n\n" + extra_background.strip()
+        rule = ("GROUNDED-CONTEXT (background comes from the verified entity graph + accumulated intel "
+                "below; the triggering release may add new facts; flag genuinely missing facts with "
+                "[[NEEDS SOURCE: …]])")
+        return background, rule, (companies or [None])[0], (score < _CONTEXT_SCORE_THRESH)
+
+    # Flag on → always the live entity-graph context (P5-A1).
+    if feature_flags.flag('live_graph_context') and db is not None:
+        return _live()
+
+    # Closed-corpus path (default — byte-identical to the original WHEN the corpus covers the article).
+    match = match_company_profile(skill, f"{title}\n{' '.join(companies or [])}\n{body}")
+    if match is None and db is not None and indication:
+        # P5-A genericization: the skill's frozen corpus has nothing for THIS indication (e.g. a generic
+        # "*" category skill firing on PBC, a non-native disease) → fall through to the live entity-graph
+        # context so the skill still serves it. A corpus-native disease (MASH) still takes the corpus
+        # path above, so the flagship is unchanged.
+        return _live()
+    company_name = match[0] if match else None
+    profile = match[1] if match else ""
+    background = profile or (
+        "(no matching company profile found — flag missing facts/links with [[NEEDS SOURCE: …]])"
+    )
+    if extra_background.strip():
+        background += "\n\n" + extra_background.strip()
+    return background, "CLOSED-CORPUS BACKGROUND (the ONLY background you may use)", company_name, False
 
 
 def run_skill(
@@ -520,31 +667,29 @@ def run_skill(
     body: str,
     companies: list[str] | None = None,
     extra_background: str = "",
+    db=None,
+    indication: str | None = None,
 ) -> SkillResult:
     """Run a skill on one article → branded ``.docx`` + text. Never raises.
 
     ``extra_background`` carries accumulated intel from past client alerts
     (the Final-Alert Debrief feed-back). It is verified internal knowledge, so
-    it is appended to the closed-corpus background and may be used freely.
+    it is appended to the background and may be used freely.
+
+    P5-A1: when ``live_graph_context`` is on and ``db`` is passed, the background is assembled LIVE
+    from the entity graph + intel + landscape competitors (no frozen corpus); otherwise the closed
+    corpus (default). ``indication`` scopes the live competitor context.
     """
     try:
-        match = match_company_profile(
-            skill, f"{title}\n{' '.join(companies or [])}\n{body}"
+        background, rule_header, company_name, preliminary = _build_background(
+            skill, title, body, companies, extra_background, db, indication
         )
-        company_name = match[0] if match else None
-        profile = match[1] if match else ""
-
-        background = profile or (
-            "(no matching company profile found — flag missing "
-            "facts/links with [[NEEDS SOURCE: …]])"
-        )
-        if extra_background.strip():
-            background += "\n\n" + extra_background.strip()
-
+        prelim_note = ("\n\nLIMITED-CONTEXT MODE: verified background is thin — be conservative and "
+                       "flag missing facts with [[NEEDS SOURCE: …]].") if preliminary else ""
         system_prompt = (
             f"{skill.instructions}\n\n"
-            "=== CLOSED-CORPUS BACKGROUND (the ONLY background you may use) ===\n"
-            + background
+            f"=== {rule_header} ===\n"
+            + background + prelim_note
             + "\n\n=== OUTPUT CONTRACT ===\n" + _SPEC_SCHEMA
         )
         user_text = f"TRIGGERING NEWS:\nTitle: {title}\n\n{body[:12000]}"
@@ -564,6 +709,7 @@ def run_skill(
             docx_bytes=docx_bytes,
             company=company_name,
             error=None if docx_bytes is not None else "docx render failed",
+            preliminary=preliminary,
         )
     except Exception as exc:  # noqa: BLE001
         logger.exception("run_skill failed for %s", skill.id)

@@ -1,6 +1,0 @@
-first asset = "Semaglutide"
-forecast: panel=true inputPrefilled="Semaglutide"(true) card=true
-shot deep-link-forecast
-graph: explorer=true center=Semaglutide
-shot deep-link-graph
-RESULT: fcPanel=true input=true card=true graph=true => PASS

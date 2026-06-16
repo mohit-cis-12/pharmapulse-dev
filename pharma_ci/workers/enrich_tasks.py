@@ -64,6 +64,36 @@ _DIGEST_SECTIONS: list[tuple[str, set[str]]] = [
 _DIGEST_FALLBACK_SECTION = "Other Watchlist Items"
 
 
+def _indication_vocabulary(db) -> set[str]:
+    """Enabled therapy-area keys — the valid indication vocabulary (B14 registry).
+
+    The content-based indication guess is filtered against this so a stray label
+    can never enter routing. Falls back to the seeded MASH/AUD/ALD defaults if
+    the registry table doesn't exist yet (same defensive pattern as
+    ``clinicaltrials_landscape.resolve_indication_queries``).
+    """
+    try:
+        from app.models.therapy_area import TherapyArea
+
+        keys = {
+            key
+            for (key,) in db.execute(
+                select(TherapyArea.key).where(TherapyArea.enabled.is_(True))
+            )
+            if key
+        }
+        if keys:
+            return keys
+    except Exception as exc:  # noqa: BLE001 - registry optional
+        logger.warning(
+            "therapy-area registry unavailable (%s) — using built-in vocabulary", exc
+        )
+        # The failed SELECT leaves the txn aborted (InFailedSqlTransaction);
+        # roll back so the caller's session stays usable.
+        db.rollback()
+    return {"MASH", "AUD", "ALD"}
+
+
 def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
     """Auto-raise a pending-review real-time alert when the feed's criteria match.
 
@@ -164,8 +194,10 @@ def enrich_article(self, article_id: str) -> dict:
                 return {"article_id": article_id, "status": "not_found"}
 
             feed_key = article.feed_key
+            from app import indications
             enrichment = llm_enrich(
                 article.title, article.cleaned_text or "", feed_topic=feed_key,
+                tracked_areas=indications.llm_vocab_block(db),  # P1-D1: registry-injected relevance vocab
             )
             elapsed_ms = int((time.perf_counter() - started) * 1000)
 
@@ -185,11 +217,44 @@ def enrich_article(self, article_id: str) -> dict:
                     "reason": "llm_relevance_false",
                 }
 
-            # Indication = the feed that surfaced this article. We override
-            # the LLM's guess so the feed-page filter is deterministic.
-            indications = [feed_key] if feed_key else (
-                enrichment.get("indications") or []
+            # Content-based indication assignment (S012): the indication is
+            # what the article is actually ABOUT, not which feed surfaced it.
+            # The content guess (title+body vs the indication vocabulary) wins
+            # when it validates against the enabled therapy areas; the feed key
+            # is only a weak, flagged fallback prior — so an off-topic CT.gov
+            # trial surfaced by the MASH feed no longer gets stamped MASH.
+            from app.materiality import (
+                derive_content_type,
+                derive_source_tier,
+                is_administrative,
+                is_subject,
+                score as materiality_score,
+                tag_indications,
             )
+
+            # P1-D4: one tagging brain — a registry keyword scan widened by ontology
+            # resolution of both the keyword hits AND the LLM's free-text disease
+            # labels (P1-D2), intersected with the enabled keys. Off-topic -> [].
+            content_inds = tag_indications(
+                db, article.title, article.cleaned_text,
+                llm_labels=enrichment.get("indications"),
+            )
+            vocab = _indication_vocabulary(db)
+            valid_content_inds = [i for i in content_inds if i in vocab]
+            if valid_content_inds:
+                indications = valid_content_inds
+                indication_source = "content"
+                indication_confidence = float(
+                    enrichment.get("confidence_score") or 0.7
+                )
+            else:
+                # No validated content signal — fall back to the feed key as a weak
+                # prior, flagged via indication_source + low confidence. (The LLM's
+                # raw free-text labels were already resolved by tag_indications above;
+                # they are NOT written here as keys — P1-D2.)
+                indications = [feed_key] if feed_key else []
+                indication_source = "feed_prior"
+                indication_confidence = 0.3
 
             # Priority — hybrid score (Plan.txt §4.7): sum the weights of
             # every priority rule the article matches, then band it. The
@@ -237,6 +302,9 @@ def enrich_article(self, article_id: str) -> dict:
                 molecules=enrichment.get("molecules"),
                 therapy_areas=enrichment.get("therapy_areas"),
                 indications=indications,
+                indication_source=indication_source,
+                indication_confidence=indication_confidence,
+                feed_prior=feed_key or None,
                 geography=enrichment.get("geography"),
                 regulatory_body=enrichment.get("regulatory_body"),
                 trial_ids=enrichment.get("trial_ids"),
@@ -257,14 +325,6 @@ def enrich_article(self, article_id: str) -> dict:
             )
             # Feed redesign (Phase 0): classify + grade so the feed sorts and the
             # Coverage views/filters work without a separate backfill pass.
-            from app.materiality import (
-                content_indications as derive_content_indications,
-                derive_content_type,
-                derive_source_tier,
-                is_administrative,
-                is_subject,
-                score as materiality_score,
-            )
             # Override the LLM when it mislabels a non-CI administrative filing
             # (equity grants, 10b5-1) as a material event — so materiality drops
             # and the leadership brief / agent exclude it deterministically.
@@ -275,13 +335,14 @@ def enrich_article(self, article_id: str) -> dict:
             article.source_tier = derive_source_tier(article.url, article.publisher)
             article.event_date = article.published_at or article.scraped_at
             analysis.subject_match = is_subject(
-                feed_key, ctype, article.title, indications
+                db, feed_key, ctype, article.title, indications
             )
-            # What the article is actually ABOUT (content-derived), kept apart from
-            # the feed-stamped `indications`. Off-topic items resolve to [].
-            analysis.content_indications = derive_content_indications(
-                article.title, article.cleaned_text
-            )
+            # DERIVE (P2 CUTOVER, decision B): content_indications[] is now a derived CACHE
+            # of the authoritative article_feeds membership plane, not a direct content-scan
+            # write (mechanism #2 / r4-fleet-coordinator.md §2c). Seed it with the raw content
+            # guess as a FAIL-SAFE; the PROMOTE+DERIVE below overwrites it from the plane. If
+            # that step fails, the array keeps this value (never empty). Off-topic -> [].
+            analysis.content_indications = content_inds
             analysis.materiality = materiality_score(
                 event_type=analysis.event_type,
                 priority=priority.value if priority else None,
@@ -289,6 +350,22 @@ def enrich_article(self, article_id: str) -> dict:
                 subject_match=analysis.subject_match,
             )
             db.add(analysis)
+            # PROMOTE (P2-2.4) then DERIVE (P2 cutover): write the content-derived membership
+            # into the authoritative article_feeds plane, then cache it back into the
+            # content_indications array — so article_feeds is the SOURCE and the array is the
+            # cache. The single-row ingest carve-out (mechanism #2 / r4-fleet-coordinator.md:134,
+            # §2c) — not a fleet rewrite, no plane lock. feed_keys_for derives the FULL plane
+            # membership (every routing_basis), the SAME rule as the N1.05 bulk reconciler
+            # (app/reconcile.py), so ingest and the batch DERIVE never disagree. PROMOTE is
+            # isolated in a SAVEPOINT; the whole step is best-effort so an article_feeds hiccup
+            # can never fail enrichment (the array keeps its fail-safe value above).
+            try:
+                from app.membership import feed_keys_for, promote_article_feeds
+                with db.begin_nested():
+                    promote_article_feeds(db, article.id, content_inds)
+                analysis.content_indications = feed_keys_for(db, article.id)
+            except Exception as promo_exc:  # noqa: BLE001
+                logger.warning("article_feeds PROMOTE/DERIVE failed for %s: %s", article.id, promo_exc)
             # Persist the LLM-extracted entities as queryable, alias-normalized
             # article_entities rows (Plan.txt §6).
             persist_article_entities(
@@ -382,7 +459,9 @@ def generate_embedding(article_id: str) -> dict:
         dup = find_semantic_duplicate(db, article, vector)
         if dup is not None:
             primary, similarity = dup
-            mark_duplicate(article, primary, similarity)
+            # ingest carve-out (guard_plane=False): mark + fold this article's article_feeds
+            # membership onto the primary + inline re-DERIVE the primary's cache (P2-D2 / G26).
+            mark_duplicate(db, article, primary, similarity)
             outcome = "duplicate"
 
         db.commit()

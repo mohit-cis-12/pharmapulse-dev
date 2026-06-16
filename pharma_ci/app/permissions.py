@@ -23,10 +23,37 @@ PERMISSION_LABELS: dict[str, str] = {
     "content.templates": "Create/edit summary & humanization templates",
     "content.backgrounds": "Create/edit drug backgrounds & doc overrides",
     "config.workflows": "Create & manage automated workflows (digests)",
+    "config.entity_resolution": "Decide entity-resolution queue items (merge / new / skip)",
 }
 
-# Stable ordered list of every permission key.
-ALL_PERMISSIONS: list[str] = list(PERMISSION_LABELS.keys())
+# Section-visibility keys — one per top-nav tab. Unlike the config keys above
+# (which ADD edit power), these RESTRICT which sections a member can see.
+#
+# Semantics (see the frontend `canViewSection`): a member sees a section iff the
+# matching ``view.*`` key is in their permissions — EXCEPT a member with NO
+# ``view.*`` key at all sees EVERY section (the backward-compatible "full
+# access" default; new members and pre-existing accounts are unrestricted).
+# Admins always see all sections. So to restrict someone to "News only", the
+# admin grants exactly ``view.news``.
+SECTION_LABELS: dict[str, str] = {
+    "view.brief": "Brief",
+    "view.news": "News",
+    "view.summarize": "Summarize",
+    "view.competitors": "Competitors",
+    "view.intelligence": "Intelligence",
+    "view.agent": "Agent",
+    "view.workflow": "Workflow",
+}
+
+# Stable ordered list of section keys.
+SECTION_KEYS: list[str] = list(SECTION_LABELS.keys())
+
+# Both edit permissions and section toggles are stored on ``User.permissions``
+# and must survive ``sanitize()``, so the combined catalogue drives it.
+ALL_LABELS: dict[str, str] = {**PERMISSION_LABELS, **SECTION_LABELS}
+
+# Stable ordered list of every storable key (edit permissions + section keys).
+ALL_PERMISSIONS: list[str] = list(ALL_LABELS.keys())
 
 
 def sanitize(keys: list[str] | None) -> list[str]:

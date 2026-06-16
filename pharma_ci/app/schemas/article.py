@@ -41,6 +41,11 @@ class ArticleAIAnalysisRead(BaseModel):
     molecules: list[str] | None = None
     therapy_areas: list[str] | None = None
     indications: list[str] | None = None
+    # Indication provenance (S012): how `indications` was assigned —
+    # content | feed_prior | manual — with confidence and the surfacing feed.
+    indication_source: str | None = None
+    indication_confidence: float | None = None
+    feed_prior: str | None = None
     geography: list[str] | None = None
     regulatory_body: str | None = None
     trial_ids: list[str] | None = None

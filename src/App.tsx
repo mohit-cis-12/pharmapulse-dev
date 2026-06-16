@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { NewsInput } from "./components/NewsInput";
@@ -25,7 +25,7 @@ import { useAuth } from "./auth/AuthContext";
 import { AdminPanel } from "./auth/AdminPanel";
 import { WorkflowsApp } from "./workflows/WorkflowsApp";
 import { EntitiesApp } from "./entities/EntitiesApp";
-import { IntelligenceApp } from "./intelligence/IntelligenceApp";
+import { IntelligenceApp, type IntelDeepLink } from "./intelligence/IntelligenceApp";
 import { MorningBriefApp } from "./brief/MorningBriefApp";
 import { CommandPalette } from "./components/CommandPalette";
 
@@ -35,6 +35,13 @@ export default function App() {
   // The TopNav at the top of the page always reflects this state and lets
   // the user jump between News / Summarize regardless of which mode is active.
   const [appMode, setAppMode] = useState<AppMode>('brief');
+  // Slice 4.1 (P002): command-palette deep link into Intelligence (TRIAL <nct>,
+  // TRIALS <pql>, KOL <name>, CAT, MON). One-shot: a fresh object per command so
+  // IntelligenceApp's prop-change effect fires; dropped on leaving Intelligence
+  // so a later manual visit doesn't replay the jump.
+  const [intelLink, setIntelLink] = useState<IntelDeepLink | null>(null);
+  useEffect(() => { if (appMode !== 'intelligence') setIntelLink(null); }, [appMode]);
+  const openIntelLink = (link: IntelDeepLink) => { setIntelLink({ ...link }); setAppMode('intelligence'); };
   const [summary, setSummary] = useState<string | null>(null);
   const [currentOriginalText, setCurrentOriginalText] = useState<string>('');
   const [currentHistoryId, setCurrentHistoryId] = useState<string | null>(null);
@@ -68,7 +75,49 @@ export default function App() {
   // RBAC: the Analysis-Hub config views are gated per permission. A member who
   // lacks a permission can't navigate there (Sidebar hides it) and is bounced
   // to the dashboard if they somehow land on it.
-  const { can, isAdmin } = useAuth();
+  const { user, can, isAdmin, isRestricted, canViewSection } = useAuth();
+
+  // Section-access gating: each top-nav mode maps to a visibility section. A
+  // restricted member can only enter modes their section list allows; every
+  // mode switch funnels through `switchMode`, and an effect bounces them off
+  // any disallowed mode (e.g. the default 'brief') to their first allowed one.
+  const MODE_SECTION: Partial<Record<AppMode, string>> = {
+    brief: 'brief',
+    news: 'news',
+    analysis: 'summarize',
+    competitors: 'competitors',
+    intelligence: 'intelligence',
+    agent: 'agent',
+    workflow: 'workflow',
+  };
+  const canAccessMode = useCallback(
+    (mode: AppMode): boolean => {
+      if (mode === 'admin') return isAdmin;
+      if (mode === 'pipeline') return isAdmin || !isRestricted;
+      const section = MODE_SECTION[mode];
+      return section ? canViewSection(section) : true;
+    },
+    // MODE_SECTION is a stable literal; deps are the auth-derived gates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isAdmin, isRestricted, canViewSection],
+  );
+  const switchMode = useCallback(
+    (mode: AppMode) => {
+      if (canAccessMode(mode)) setAppMode(mode);
+    },
+    [canAccessMode],
+  );
+
+  // If the current mode isn't allowed for this user (e.g. a News-only member
+  // landing on the default 'brief'), redirect to their first allowed section.
+  useEffect(() => {
+    if (!user) return;
+    if (canAccessMode(appMode)) return;
+    const ordered: AppMode[] = [
+      'brief', 'news', 'analysis', 'competitors', 'intelligence', 'agent', 'workflow',
+    ];
+    setAppMode(ordered.find(canAccessMode) ?? 'news');
+  }, [user, appMode, canAccessMode]);
   const viewPermission: Record<string, string | null> = {
     dashboard: null,
     templates: 'content.templates',
@@ -379,9 +428,9 @@ export default function App() {
   // regardless of which workspace is selected.
   return (
     <div className="flex flex-col h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden">
-      <TopNav appMode={appMode} onSwitchMode={setAppMode} />
-      <CommandPalette onSwitchMode={setAppMode} />
-      <KeyboardShortcuts onSwitchMode={setAppMode} />
+      <TopNav appMode={appMode} onSwitchMode={switchMode} />
+      <CommandPalette onSwitchMode={switchMode} onIntelCommand={openIntelLink} />
+      <KeyboardShortcuts onSwitchMode={switchMode} />
 
       {appMode === 'news' && <NewsApp />}
 
@@ -419,7 +468,7 @@ export default function App() {
 
       {appMode === 'intelligence' && (
         <div className="flex flex-1 min-h-0 overflow-hidden">
-          <IntelligenceApp />
+          <IntelligenceApp deepLink={intelLink} />
         </div>
       )}
 
@@ -474,6 +523,25 @@ export default function App() {
               <div className="max-w-5xl mx-auto w-full flex flex-col gap-8">
                 {effectiveView === 'dashboard' ? (
                   <>
+                    {/* Wizard step rail — frames the desk as a clear flow:
+                        pick a category/template, paste a source, generate. */}
+                    <div className="flex items-center gap-2 text-meta font-semibold text-slate-400">
+                      {[
+                        { n: 1, label: 'Choose a category', active: !summary && !skillResult },
+                        { n: 2, label: 'Add your source', active: !summary && !skillResult },
+                        { n: 3, label: 'Generate alert', active: !!(summary || skillResult || isLoading || isRunningSkill) },
+                      ].map((s, i) => (
+                        <div key={s.n} className="flex items-center gap-2">
+                          {i > 0 && <span className="text-slate-300">→</span>}
+                          <span className={`inline-flex items-center gap-1.5 ${s.active ? 'text-brand' : ''}`}>
+                            <span className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-micro font-bold ${
+                              s.active ? 'bg-brand text-white' : 'bg-slate-200 text-slate-500'}`}>{s.n}</span>
+                            {s.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
                     {/* Intelligence Intake (Top) */}
                     <section className="bg-white border border-slate-200 rounded-xl overflow-hidden flex-shrink-0 shadow-sm">
                       <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex justify-between items-center">

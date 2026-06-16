@@ -2,11 +2,18 @@
 // alert text plus a one-click download of the firm's branded .docx (decoded
 // from the base64 the backend returns — the skill rendered it from the house
 // template, so it can't be reproduced client-side).
-import { FileDown, Layers, Building2, Loader2 } from "lucide-react";
+import { FileDown, Layers, Building2 } from "lucide-react";
 import type { SkillRunResult } from "../news/api";
+import { Skeleton, TimedSkeletonStages } from "./ui/State";
 
+// Disease acronyms stay ALL-CAPS in the derived label (MASH, not Mash). Mirrors the backend
+// _display_label in skills_runtime.py. Extend as new acronym-named indications onboard.
+const ACRONYMS = new Set(["MASH", "MASLD", "NASH", "AUD", "ALD", "PBC", "HCC"]);
 function prettySkill(id: string): string {
-  return id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return id
+    .split("-")
+    .map((w) => (ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
 }
 
 function downloadDocx(r: SkillRunResult): void {
@@ -33,13 +40,18 @@ export function SkillOutput({
   error?: string | null;
 }) {
   if (isLoading) {
+    // D4: staged skeleton — labeled timer-driven stages instead of a bare
+    // spinner during the long (~10-40s) skill run.
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
-        <Loader2 className="w-8 h-8 text-pharma-accent animate-spin mb-4" />
+      <div className="flex-1 flex flex-col p-12">
         <h3 className="text-lg font-bold text-slate-700">Generating branded alert…</h3>
         <p className="text-slate-400 text-sm mt-1.5 max-w-sm">
           Matching the skill's closed corpus and rendering the house .docx.
         </p>
+        <div className="max-w-md w-full">
+          <TimedSkeletonStages stages={["Gathering sources", "Drafting", "Formatting"]} />
+          <Skeleton lines={6} className="mt-2" />
+        </div>
       </div>
     );
   }

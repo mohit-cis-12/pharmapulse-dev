@@ -1,5 +1,6 @@
 ---
 name: mash-market-access-alert
+indications: ["*"]
 description: >
   Generate production-grade MASH Competitive Intelligence (CI) Alerts for the "Market Access & Reimbursement"
   category, branded for Boehringer Ingelheim. Use whenever the user provides market-access news for a MASH/MASLD

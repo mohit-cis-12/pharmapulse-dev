@@ -68,7 +68,12 @@ def main() -> None:
             dup = find_semantic_duplicate(db, art, vector)
             if dup is not None:
                 primary, similarity = dup
-                mark_duplicate(art, primary, similarity)
+                # Per-article ingest REPLAY (embed+dedup+fold one article at a time, batch-
+                # committed) — the same single-row carve-out the live ingest uses, so
+                # guard_plane stays False (the fold + inline re-DERIVE run best-effort, no
+                # fleet lock). The corpus-wide re-cluster under the coordinator is
+                # scripts/backfill_dedup.py.
+                mark_duplicate(db, art, primary, similarity)
                 duplicates += 1
 
             # Commit in batches so a crash doesn't lose all progress.

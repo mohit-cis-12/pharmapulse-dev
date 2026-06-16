@@ -89,7 +89,8 @@ RUN pip install --default-timeout=180 --retries 5 \
     xxhash==3.4.1 \
     PyYAML==6.0.1 \
     lxml_html_clean \
-    PyMuPDF
+    PyMuPDF \
+    ijson==3.3.0
 
 # Auth — team login / RBAC layer (kept in this late layer so the heavy browser
 # layer above stays cached). bcrypt = password hashing, PyJWT = stateless
@@ -106,6 +107,12 @@ RUN pip install --default-timeout=180 --retries 5 \
 # torch 2.4.x supports NumPy 2.x (the image ships numpy 2.x); 2.2.x does not.
 RUN pip install --default-timeout=600 --retries 5 \
     torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+
+# Export engine (P092-S001) — XLSX (openpyxl) + PPTX (python-pptx) renderers.
+# New layer added last-before-COPY so every heavy layer above stays cached.
+RUN pip install --default-timeout=180 --retries 5 \
+    openpyxl==3.1.5 \
+    python-pptx==1.0.2
 
 COPY . .
 

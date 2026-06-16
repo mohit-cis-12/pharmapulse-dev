@@ -30,7 +30,7 @@ export function HomePage({
     <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="max-w-7xl mx-auto px-8 py-10">
         <h1 className="text-[28px] leading-tight font-extrabold text-brand-dark tracking-tight">
-          Welcome, Dikshant
+          News feeds
         </h1>
         <p className="text-slate-400 mt-1 mb-8">Select a news feed to explore</p>
 

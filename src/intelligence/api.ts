@@ -69,6 +69,28 @@ export function landscapeSync(): Promise<{ ok: boolean; synced: Record<string, u
   return req('/landscape/sync', { method: 'POST' });
 }
 
+// ── Matrix cell drill-down (P028-S010) — assets behind one Phase × MoA cell ────
+export interface MatrixCellAsset {
+  asset: string;
+  sponsor: string | null;
+  trial_count: number;
+  statuses: string[];
+  nct_ids: string[];
+  nearest_readout: string | null;
+}
+export interface MatrixCellDetail {
+  indication: string;
+  moa_class: string;
+  phase_rank: number;
+  assets: MatrixCellAsset[];
+  trial_count_total: number;
+}
+export function matrixCell(indication: string, moaClass: string, phaseRank: number, focus = 'competitive'): Promise<MatrixCellDetail> {
+  const p = new URLSearchParams({ moa_class: moaClass, phase_rank: String(phaseRank), focus });
+  if (indication && indication !== 'ALL') p.set('indication', indication);
+  return req<MatrixCellDetail>(`/landscape/matrix/cell?${p.toString()}`);
+}
+
 // ── Whitespace / pipeline-gap vs My Assets (F86) ────────────────────────────────
 export interface WhitespaceRow {
   moa_class: string;
@@ -141,9 +163,21 @@ export function landscapeInvestigators(indication: string): Promise<{ indication
 }
 
 // ── Catalysts (B2) ────────────────────────────────────────────────────────────
+export type CatalystStatus = 'scheduled' | 'occurred' | 'cancelled' | 'slipped';
+
+// P037/P042 impact scoring — who a catalyst hits and how hard. Optional on the
+// wire (parallel backend build); render defensively until every item carries it.
+export interface CatalystImpact {
+  magnitude: number;
+  severity_tier: 'high' | 'medium' | 'low';
+  affected_assets: { asset: string; relation: string; weight: number }[];
+  so_what: string;
+}
+
 export interface Catalyst {
   id: string;
   event_date: string;
+  /** 'day' | 'month' | 'quarter' | 'half' | 'year' */
   date_precision: string;
   catalyst_type: string;
   title: string;
@@ -154,6 +188,21 @@ export interface Catalyst {
   url: string | null;
   source: string;
   confidence: number | null;
+  // P032/S001 calendar contract (parallel backend build — render defensively
+  // until the server ships them on every item).
+  window_start: string | null;
+  window_end: string | null;
+  status: CatalystStatus;
+  prev_event_date: string | null;
+  /** P037/P042 — absent/null until the backend ships impact scoring. */
+  impact?: CatalystImpact | null;
+}
+
+export interface CatalystListOpts {
+  status?: CatalystStatus;
+  /** Inclusive ISO date (YYYY-MM-DD) range bounds; older servers ignore them. */
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export function listCatalysts(
@@ -162,11 +211,15 @@ export function listCatalysts(
   daysAhead?: number,
   limit = 300,
   upcoming = true,
+  opts: CatalystListOpts = {},
 ): Promise<Catalyst[]> {
   const p = new URLSearchParams({ upcoming: String(upcoming), limit: String(limit) });
   if (indication && indication !== 'ALL') p.set('indication', indication);
   if (catalystType && catalystType !== 'all') p.set('catalyst_type', catalystType);
   if (daysAhead) p.set('days_ahead', String(daysAhead));
+  if (opts.status) p.set('status', opts.status);
+  if (opts.dateFrom) p.set('from', opts.dateFrom);
+  if (opts.dateTo) p.set('to', opts.dateTo);
   return req<Catalyst[]>(`/catalysts?${p.toString()}`);
 }
 
@@ -491,6 +544,34 @@ export function foresightThreats(): Promise<{ my_assets: string[]; threats: Reco
 }
 export function foresightScan(assets: string[] = []): Promise<{ emitted: number; assets: string[]; note?: string }> {
   return req('/foresight/threats/scan', { method: 'POST', body: JSON.stringify({ assets }) });
+}
+
+// ── Position watch (P037/P042) — rival catalysts threatening My Assets ──────────
+export interface PositionWatchThreat {
+  my_asset: string;
+  rival_asset: string;
+  catalyst: {
+    id: string;
+    title: string;
+    catalyst_type: string;
+    event_date: string;
+    date_precision: string;
+    window_start: string | null;
+    window_end: string | null;
+    nct_id: string | null;
+    indication: string | null;
+  };
+  days_until: number;
+  threat_score: number;
+  rationale: string;
+}
+export interface PositionWatch {
+  my_assets: string[];
+  threats: PositionWatchThreat[];
+  generated_at: string;
+}
+export function positionWatch(days = 90): Promise<PositionWatch> {
+  return req<PositionWatch>(`/position-watch?days=${days}`);
 }
 
 // ── Curated event-history + analyst-in-the-loop (T4, the moat) ──────────────────

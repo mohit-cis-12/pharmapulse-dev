@@ -76,10 +76,13 @@ class Alert(Base):
     __tablename__ = "alerts"
 
     id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # Nullable: rule-engine alerts (slice 3.2 — monitor hits, catalyst slips,
+    # digests) have no source article. (The FK is dropped in the DB anyway —
+    # articles is a TimescaleDB hypertable; see 0001_initial_schema.)
     article_id = Column(
         PGUUID(as_uuid=True),
         ForeignKey("articles.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     alert_type = Column(SQLEnum(AlertType, name="alert_type_enum"), nullable=True)
@@ -171,10 +174,11 @@ class ReviewAction(Base):
     __tablename__ = "review_actions"
 
     id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # Nullable: actions on rule-engine alerts (slice 3.2) have no article.
     article_id = Column(
         PGUUID(as_uuid=True),
         ForeignKey("articles.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     alert_id = Column(

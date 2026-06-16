@@ -1,4 +1,0 @@
-predict: prob=0.6503 base=0.5902 insufficient=false
-UI card=true delta=true insufficient=false
-shot forecast-delta-01
-RESULT: card=true delta=true => PASS

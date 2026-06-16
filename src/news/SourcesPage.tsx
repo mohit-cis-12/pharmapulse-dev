@@ -363,6 +363,7 @@ function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) =
             <option value="ollama">Local (Ollama)</option>
             <option value="anthropic">Anthropic</option>
             <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
           </select>
         </div>
         <div>

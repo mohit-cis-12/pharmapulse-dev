@@ -18,8 +18,10 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, get_visible_indications
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
+from app.scope_gateway import scope_clause
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -80,6 +82,7 @@ def list_deals(
     limit: int = Query(default=100, ge=1, le=300),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> list[DealItem]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     match = [ArticleAIAnalysis.event_type == "ma_licensing"]
@@ -92,6 +95,11 @@ def list_deals(
     filters = [Article.status.notin_(_HIDDEN), or_(*match), Article.scraped_at >= cutoff]
     if indication and indication.upper() != "ALL":
         filters.append(ArticleAIAnalysis.indications.any(indication.upper()))
+    # Tenant scope (mechanism #1): only deals whose analysis content_indications
+    # overlaps the caller's entitlement (no-op for ALL).
+    art_clause = scope_clause("ArticleAIAnalysis", visible)
+    if art_clause is not None:
+        filters.append(art_clause)
 
     rows = db.execute(
         select(Article, ArticleAIAnalysis)
@@ -113,7 +121,10 @@ def list_deals(
             business_impact=an.business_impact,
             competitive_implications=an.competitive_implications,
             geography=list(an.geography or []),
-            indications=list(an.indications or []),
+            indications=[
+                i for i in (an.indications or [])
+                if visible is ALL or i in visible
+            ],
             priority=(an.priority.value if isinstance(an.priority, Priority) else None),
             url=art.canonical_url or art.url,
         )

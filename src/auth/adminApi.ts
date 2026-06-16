@@ -15,6 +15,8 @@ export interface AdminUser {
 export interface PermissionInfo {
   key: string;
   label: string;
+  /** 'permission' = an edit/config capability; 'section' = a top-nav view.* visibility toggle. */
+  kind: 'permission' | 'section';
 }
 
 export interface CreateUserPayload {

@@ -1,6 +1,0 @@
-band: p=0.7133 lo=0.377 hi=1 width=0.623 n_eff=9 drivers=["thin reference class (n=9)","the base rate, model and LLM disagree","the live track record is miscalibrated"]
-class_readthrough: moa=FGF21 analog rate=null
-readthrough endpoint: moa=THR-β agonist rate=null note="Insufficient signal — only 0 resolved THR-β agonist sibling(s) to read"
-UI band visible=true text="[36%–100%]"
-shot bands-readthrough-01
-RESULT: ciOk=true rtOk=true band=true => PASS

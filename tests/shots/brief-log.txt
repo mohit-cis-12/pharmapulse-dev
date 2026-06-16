@@ -1,7 +1,0 @@
-brief GET status: 200
-greeting visible: true
-stat labels: 4 | 'What changed' section: true
-shot brief-01-landing
-jumped to pipeline via stat card: true
-shot brief-02-after-jump
-RESULT: brief=200 greeting=true stats=4 changed=true jumped=true
