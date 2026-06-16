@@ -118,3 +118,51 @@ export interface TherapyAreaLite {
 }
 export const createTherapyArea = (key: string, label: string) =>
   post<TherapyAreaLite>('/therapy-areas', { key, label, enabled: false });
+
+// ── Registry MANAGEMENT (full-lifecycle UI control: list / edit / lifecycle / ontology) ─────────────
+export interface IndicationItem {
+  key: string;
+  label: string;
+  ct_gov_query: string | null;
+  enabled: boolean;
+  is_default: boolean;
+  position: number;
+  activity_tier: string | null;
+  onboarding_status: string | null;
+  status: string | null;            // active | deprecated
+  config_template_key: string | null;
+  ontology_term_id: string | null;
+  parent_key: string | null;
+}
+export interface IndicationPatch {
+  label?: string;
+  ct_gov_query?: string | null;
+  enabled?: boolean;
+  activity_tier?: string;
+  status?: string;                  // 'active' | 'deprecated'
+  onboarding_status?: string;
+  config_template_key?: string | null;
+  ontology_term_id?: string | null;
+}
+const patch = <T>(path: string, body: unknown) =>
+  req<T>(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+export const listIndications = (opts: { q?: string; tier?: string; onboarding_status?: string } = {}) => {
+  const p = new URLSearchParams();
+  if (opts.q) p.set('q', opts.q);
+  if (opts.tier) p.set('tier', opts.tier);
+  if (opts.onboarding_status) p.set('onboarding_status', opts.onboarding_status);
+  p.set('limit', '1000');
+  return req<IndicationItem[]>(`/therapy-areas?${p.toString()}`);
+};
+export const updateIndication = (key: string, body: IndicationPatch) =>
+  patch<IndicationItem>(`/therapy-areas/${encodeURIComponent(key)}`, body);
+export const mergeIndication = (key: string, into: string) =>
+  post<IndicationItem>(`/therapy-areas/${encodeURIComponent(key)}/merge`, { into });
+export const deleteIndication = (key: string) =>
+  req<void>(`/therapy-areas/${encodeURIComponent(key)}`, { method: 'DELETE' });
+
+// ── Ontology term search (for the MONDO bind picker) ────────────────────────────
+export interface OntologyTermLite { term_id: string; canonical_label: string; dimension: string; }
+export const searchOntologyTerms = (q: string) =>
+  req<OntologyTermLite[]>(`/ontology/terms?dimension=indication&q=${encodeURIComponent(q)}&limit=20`);

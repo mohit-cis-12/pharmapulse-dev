@@ -39,10 +39,20 @@ try {
   }
 
   // ScalingAdmin tabs render.
-  for (const tab of ['Onboard indication', 'Config templates', 'Scheduling health']) {
+  for (const tab of ['Onboard indication', 'Manage indications', 'Config templates', 'Scheduling health']) {
     const vis = await page.getByRole('button', { name: new RegExp(tab, 'i') }).first().isVisible().catch(() => false);
     check(vis, `ScalingAdmin tab "${tab}" renders`);
   }
+
+  // Manage-indications tab: the registry control table renders + lists live indications + edit controls.
+  await page.getByRole('button', { name: /Manage indications/i }).first().click().catch(() => {});
+  await page.waitForTimeout(1500);
+  const mhdr = await page.getByText(/Deprecate is the engine off-switch/i).first().isVisible().catch(() => false);
+  check(mhdr, 'Manage-indications panel renders');
+  const mrow = await page.getByText(/^MASH$/).first().isVisible().catch(() => false);
+  check(mrow, 'Manage-indications lists live indications (MASH)');
+  const tierCtl = await page.locator('select').first().isVisible().catch(() => false);
+  check(tierCtl, 'Manage-indications shows the inline tier control');
 
   // Config templates tab loads live data (ci-default exists from the migration).
   await page.getByRole('button', { name: /Config templates/i }).first().click().catch(() => {});
