@@ -37,10 +37,8 @@ def _due_sync_specs(db) -> list[tuple[str, int]]:
 @celery_app.task(name="workers.intelligence_tasks.sync_one_indication")
 def sync_one_indication(key: str, max_results: int = 200) -> dict:
     """P4-B1/B4 — sync ONE indication in its OWN session, returning the outcome as DATA (never an
-    exception) so one indication's CT.gov failure can't poison the chord or its neighbors. On error,
-    stamps the registry 'error' (visible, never silent) — the same contract as the serial sync_all."""
-    from sqlalchemy import text
-
+    exception) so one indication's CT.gov failure can't poison the chord or its neighbors. A failure
+    leaves last_synced_at stale (the F8 freshness-SLA surfaces it) — the same contract as sync_all."""
     from app.clinicaltrials_landscape import sync_indication
     from app.database import SessionLocal
 
@@ -57,13 +55,10 @@ def sync_one_indication(key: str, max_results: int = 200) -> dict:
             return {"key": key, **sync_indication(db, key, max_results=max_results)}
         except Exception as exc:  # noqa: BLE001 — failure is data, not a chord-aborting exception
             logger.warning("sync_one_indication failed for %s: %s", key, exc)
+            # Failure is visible via stale last_synced_at (F8 SLA) + this return + the log. We do NOT
+            # stamp onboarding_status — that column is the P5 lifecycle machine's, and a transient sync
+            # error must never knock a live indication out of 'live'.
             db.rollback()
-            try:
-                db.execute(text("UPDATE therapy_areas SET onboarding_status = 'error' WHERE key = :k"),
-                           {"k": key.upper()})
-                db.commit()
-            except Exception:  # noqa: BLE001
-                db.rollback()
             return {"key": key, "error": str(exc)}
 
 

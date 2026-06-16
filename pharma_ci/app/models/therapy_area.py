@@ -45,8 +45,11 @@ class TherapyArea(Base):
 
     # ── Scaling columns (P0-A2 / add_therapy_area_scaling_columns.py) ──
     activity_tier = Column(String(16), nullable=False, server_default="standard")  # hot|standard|longtail|paused
-    onboarding_status = Column(String(16), nullable=False, server_default="active")  # draft|backfilling|active|paused|error
-    last_synced_at = Column(DateTime(timezone=True), nullable=True)
+    # P5 onboarding lifecycle machine (app/onboarding.py) — draft|activating|backfilling|live|failed|
+    # paused|archived. The legacy 'active'/'error' server_default predates it; the sync path no longer
+    # writes here (sync health = last_synced_at, decoupled). New rows land 'draft' via the API.
+    onboarding_status = Column(String(16), nullable=False, server_default="active")
+    last_synced_at = Column(DateTime(timezone=True), nullable=True)  # sync freshness/health (F8 SLA reads this)
     ontology_term_id = Column(PGUUID(as_uuid=True), nullable=True, index=True)  # FK -> ontology_terms.id (DB-enforced)
     keyword_terms = Column(ARRAY(String), nullable=True)  # the topical vocab (was materiality.INDICATION_TERMS)
     config_template_key = Column(String(64), nullable=True)  # FK -> config_templates.class_key (DB-enforced)

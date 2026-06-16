@@ -108,6 +108,20 @@ def main() -> int:
             CL.sync_indication = orig
         check("re-sync of live: a sync FAILURE leaves it LIVE (never knocked to failed)",
               OB.current_status(db, _FEED) == "live", str(rs_fail))
+
+        # ── DECOUPLING: the scheduled chord/landscape sync writes sync-health to last_synced_at, NOT
+        #    onboarding_status. A sync FAILURE must leave the lifecycle state untouched (it used to stamp
+        #    the legacy 'error', clobbering a live indication's status + the re-sync gate). ──
+        from workers import intelligence_tasks as IT
+        _set_state(db, "live")
+        CL.sync_indication = _boom
+        try:
+            so = IT.sync_one_indication(_FEED)
+        finally:
+            CL.sync_indication = orig
+        db.expire_all()
+        check("scheduled sync failure does NOT clobber onboarding_status (stays live)",
+              "error" in so and OB.current_status(db, _FEED) == "live", str(so))
     finally:
         db.execute(text("DELETE FROM therapy_areas WHERE key = :k"), {"k": _FEED})
         db.commit()

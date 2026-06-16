@@ -360,13 +360,13 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
             _upsert_catalyst(db, cat)
             cat_count += 1
     db.commit()
-    # P1-C9: stamp per-indication sync freshness so a stale/failed sync is visible at
-    # the registry level (never silent), and clear a prior 'error' on a clean run.
+    # P1-C9: stamp per-indication sync freshness so a stale/failed sync is visible at the registry
+    # level (never silent). Sync health lives in last_synced_at (the F8 freshness-SLA reads it) — it is
+    # DECOUPLED from onboarding_status, which belongs solely to the P5 onboarding lifecycle machine
+    # (draft→…→live). A scheduled sync must never overwrite a live indication's lifecycle state.
     try:
-        db.execute(text(
-            "UPDATE therapy_areas SET last_synced_at = now(), "
-            "onboarding_status = CASE WHEN onboarding_status = 'error' THEN 'active' ELSE onboarding_status END "
-            "WHERE key = :k"), {"k": indication.upper()})
+        db.execute(text("UPDATE therapy_areas SET last_synced_at = now() WHERE key = :k"),
+                   {"k": indication.upper()})
         db.commit()
     except Exception:  # noqa: BLE001 — freshness stamp must never break the sync
         db.rollback()
@@ -481,14 +481,10 @@ def sync_all(db: Session, max_results: int = 200) -> dict:
         except Exception as exc:  # noqa: BLE001
             logger.warning("landscape sync failed for %s: %s", ind, exc)
             out[ind] = {"error": str(exc)}
-            # P1-C9: record the failure on the registry (visible, never silent) — and
-            # never let one indication's failure break the batch of the other 2,999.
-            try:
-                db.rollback()
-                db.execute(text("UPDATE therapy_areas SET onboarding_status = 'error' WHERE key = :k"),
-                           {"k": ind.upper()})
-                db.commit()
-            except Exception:  # noqa: BLE001
-                db.rollback()
+            # A failure is visible without silence — last_synced_at goes stale (the F8 freshness-SLA
+            # flags it), plus this return + the warning log. We do NOT stamp onboarding_status: that is
+            # the lifecycle machine's column, and a transient sync error must never knock a live
+            # indication out of 'live'. One indication's failure never breaks the batch of the other 2,999.
+            db.rollback()
     out.update(run_global_passes(db))
     return out
