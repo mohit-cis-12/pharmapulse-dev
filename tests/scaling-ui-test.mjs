@@ -25,18 +25,20 @@ try {
   await page.getByRole('button', { name: /^Sign in$/ }).click();
   await page.waitForTimeout(2500);
 
-  // Open the Analysis/Summarize hub (where the Sidebar with the Scaling entry lives).
-  await page.getByRole('button', { name: /^Summarize$/ }).first().click().catch(() => {});
-  await page.waitForTimeout(1500);
+  // Open Admin settings via the account menu (avatar → Team & Access). The scaling control plane
+  // now lives UNDER Admin settings (not the Analysis hub) — its proper home.
+  await page.locator('button.rounded-full.bg-brand-100').first().click().catch(() => {});
+  await page.waitForTimeout(600);
+  const adminItem = page.getByRole('button', { name: /Team & Access/i }).first();
+  const adminVisible = await adminItem.isVisible().catch(() => false);
+  check(adminVisible, 'Account menu exposes Admin (Team & Access)');
+  if (adminVisible) { await adminItem.click(); await page.waitForTimeout(1200); }
 
-  // Click the Sidebar "Scaling & Onboarding" entry.
-  const navBtn = page.getByRole('button', { name: /Scaling & Onboarding/i }).first();
-  const navVisible = await navBtn.isVisible().catch(() => false);
-  check(navVisible, 'Sidebar "Scaling & Onboarding" entry is visible');
-  if (navVisible) {
-    await navBtn.click();
-    await page.waitForTimeout(1500);
-  }
+  // Admin settings → Indications tab (the scaling control plane's home).
+  const indTab = page.getByRole('button', { name: /^Indications$/ }).first();
+  const indVisible = await indTab.isVisible().catch(() => false);
+  check(indVisible, 'Admin settings has the "Indications" tab');
+  if (indVisible) { await indTab.click(); await page.waitForTimeout(1200); }
 
   // ScalingAdmin tabs render.
   for (const tab of ['Onboard indication', 'Manage indications', 'Config templates', 'Scheduling health']) {

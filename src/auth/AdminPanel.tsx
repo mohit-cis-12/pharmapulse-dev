@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { AiModelsSettings } from '../news/AiModelsSettings';
+import ScalingAdmin from '../onboarding/ScalingAdmin';
 import { AlertRules } from './AlertRules';
 import { ResolutionQueue } from './ResolutionQueue';
 import { useAuth } from './AuthContext';
@@ -29,7 +30,7 @@ import {
 
 export function AdminPanel() {
   const { user: me, refresh: refreshMe } = useAuth();
-  const [tab, setTab] = useState<'team' | 'ai' | 'resolution' | 'alerts'>('team');
+  const [tab, setTab] = useState<'team' | 'indications' | 'ai' | 'resolution' | 'alerts'>('team');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,6 +73,14 @@ export function AdminPanel() {
                 }`}
               >
                 Team &amp; Access
+              </button>
+              <button
+                onClick={() => setTab('indications')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                  tab === 'indications' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
+                }`}
+              >
+                Indications
               </button>
               <button
                 onClick={() => setTab('ai')}
@@ -118,7 +127,9 @@ export function AdminPanel() {
           )}
         </div>
 
-        {tab === 'ai' ? (
+        {tab === 'indications' ? (
+          <ScalingAdmin />
+        ) : tab === 'ai' ? (
           <AiModelsSettings />
         ) : tab === 'resolution' ? (
           <ResolutionQueue />

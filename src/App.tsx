@@ -7,7 +7,6 @@ import { SkillOutput } from "./components/SkillOutput";
 import { TemplateManager } from "./components/TemplateManager";
 import { DrugBackgroundManager } from "./components/DrugBackgroundManager";
 import { DebriefPanel } from "./debrief/DebriefPanel";
-import ScalingAdmin from "./onboarding/ScalingAdmin";
 import { TopNav, type AppMode } from "./components/TopNav";
 import { KeyboardShortcuts } from "./components/KeyboardShortcuts";
 import { NewsSummary, SummaryTemplate, DrugBackground, ModelSettings, UserProfile, HumanizationTemplate } from "./types";
@@ -54,7 +53,7 @@ export default function App() {
   const [skillError, setSkillError] = useState<string | null>(null);
   const [history, setHistory] = useState<NewsSummary[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [view, setView] = useState<'dashboard' | 'templates' | 'backgrounds' | 'debrief' | 'scaling'>('dashboard');
+  const [view, setView] = useState<'dashboard' | 'templates' | 'backgrounds' | 'debrief'>('dashboard');
   const [templates, setTemplates] = useState<SummaryTemplate[]>([]);
   const [humanizationTemplates, setHumanizationTemplates] = useState<HumanizationTemplate[]>([]);
   const [backgrounds, setBackgrounds] = useState<DrugBackground[]>([]);
@@ -124,7 +123,6 @@ export default function App() {
     templates: 'content.templates',
     backgrounds: 'content.backgrounds',
     debrief: 'content.backgrounds',
-    scaling: 'content.templates',
   };
   const reqPerm = viewPermission[view];
   const effectiveView = reqPerm && !can(reqPerm) ? 'dashboard' : view;
@@ -662,8 +660,6 @@ export default function App() {
                       onDeleteDocOverride={handleDeleteDocOverride}
                     />
                   </div>
-                ) : effectiveView === 'scaling' ? (
-                  <ScalingAdmin />
                 ) : (
                   <DebriefPanel />
                 )}
