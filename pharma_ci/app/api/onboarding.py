@@ -57,6 +57,31 @@ def activate_indication(
     return {"key": key, "onboarding_status": state, "backfill_enqueued": enqueued}
 
 
+@router.post("/{key}/resync")
+def resync_indication(key: str, db: Session = Depends(get_db), _admin=Depends(require_admin)) -> dict:
+    """Re-run the landscape sync + trial-membership backfill for a LIVE indication NOW — e.g. right
+    after editing its CT.gov query — instead of waiting for the next scheduled dispatcher cadence.
+    Reuses the idempotent onboarding_backfill task (upserts); on a live indication a success is a
+    live→live no-op and a FAILURE leaves it live (live→failed is not a valid edge, so it is swallowed —
+    a re-sync can never knock a live feed to 'failed'). Onboarding a draft uses /activate instead."""
+    try:
+        cur = onboarding.current_status(db, key)
+    except onboarding.UnknownFeed:
+        raise HTTPException(status_code=404, detail=f"no therapy_area {key!r}")
+    if cur != "live":
+        raise HTTPException(
+            status_code=409,
+            detail=f"re-sync requires a 'live' indication, got {cur!r}; use activate to onboard a draft",
+        )
+    try:
+        from workers.onboarding_tasks import onboarding_backfill
+        onboarding_backfill.apply_async(args=(key,))
+        enqueued = True
+    except Exception:  # noqa: BLE001 — broker may be down in some envs; report it, don't 500
+        enqueued = False
+    return {"key": key, "onboarding_status": cur, "resync_enqueued": enqueued}
+
+
 @router.post("/{key}/rollback")
 def rollback_indication(key: str, db: Session = Depends(get_db), _admin=Depends(require_admin)) -> dict:
     """Return a failed onboarding cleanly to draft (no half-live state)."""

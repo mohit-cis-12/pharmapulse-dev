@@ -56,6 +56,17 @@ try {
   const tierCtl = await page.locator('select').first().isVisible().catch(() => false);
   check(tierCtl, 'Manage-indications shows the inline tier control');
 
+  // Open a live indication's edit drawer → the UI-control actions render: "Re-sync now" (live-only,
+  // re-runs the landscape+trial backfill on demand) and "Delete complete feed" (the typed-confirm purge).
+  const mashEdit = page.locator('tr', { has: page.getByText(/^MASH$/) }).getByRole('button', { name: /^Edit$/ }).first();
+  if (await mashEdit.isVisible().catch(() => false)) { await mashEdit.click(); await page.waitForTimeout(800); }
+  const resyncVis = await page.getByRole('button', { name: /Re-sync now/i }).first().isVisible().catch(() => false);
+  check(resyncVis, 'Edit drawer shows "Re-sync now" for a live indication');
+  const purgeVis = await page.getByRole('button', { name: /Delete complete feed/i }).first().isVisible().catch(() => false);
+  check(purgeVis, 'Edit drawer shows "Delete complete feed" (complete-feed purge)');
+  // Close the drawer so it doesn't overlap the next tab's controls.
+  if (await mashEdit.isVisible().catch(() => false)) { await page.getByRole('button', { name: /^Close$/ }).first().click().catch(() => {}); await page.waitForTimeout(400); }
+
   // Config templates tab loads live data (ci-default exists from the migration).
   await page.getByRole('button', { name: /Config templates/i }).first().click().catch(() => {});
   await page.waitForTimeout(1500);

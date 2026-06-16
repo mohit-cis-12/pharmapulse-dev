@@ -86,6 +86,28 @@ def main() -> int:
         check("failed → rollback → draft, then activate works again",
               OB.current_status(db, _FEED) == "draft" and OB.activate(db, _FEED) == "backfilling", "")
         db.commit()
+
+        # ── re-sync (live convenience, the /resync endpoint): running the same backfill on a LIVE
+        #    indication keeps it live on success (live→live no-op) and CANNOT knock it to 'failed' on a
+        #    sync error (live→failed is not a valid edge → swallowed). This is the safety guarantee the
+        #    /therapy-areas/{key}/resync endpoint relies on to refresh a live feed without risk. ──
+        _set_state(db, "live")
+        CL.sync_indication = lambda db, key, max_results=200: {"trials": 7}
+        try:
+            rs_ok = OT.onboarding_backfill(_FEED)
+        finally:
+            CL.sync_indication = orig
+        check("re-sync of live: success keeps it live (no-op)",
+              rs_ok["status"] == "live" and OB.current_status(db, _FEED) == "live", str(rs_ok))
+
+        _set_state(db, "live")
+        CL.sync_indication = _boom
+        try:
+            rs_fail = OT.onboarding_backfill(_FEED)
+        finally:
+            CL.sync_indication = orig
+        check("re-sync of live: a sync FAILURE leaves it LIVE (never knocked to failed)",
+              OB.current_status(db, _FEED) == "live", str(rs_fail))
     finally:
         db.execute(text("DELETE FROM therapy_areas WHERE key = :k"), {"k": _FEED})
         db.commit()
@@ -96,7 +118,8 @@ def main() -> int:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
         return 1
     print("RESULT: PASS — onboarding activate (draft→backfilling + enable + query, non-draft rejected) "
-          "+ immediate backfill (→live / →failed recoverable) + retry via rollback (P5-C4/C5)")
+          "+ immediate backfill (→live / →failed recoverable) + retry via rollback + live re-sync safety "
+          "(success no-op / failure stays live) (P5-C4/C5)")
     return 0
 
 

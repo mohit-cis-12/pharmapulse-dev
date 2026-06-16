@@ -9,7 +9,7 @@ import {
   Activity, Check, GitMerge, Link2, Loader2, Pencil, RefreshCw, Search, Trash2, Users, X,
 } from 'lucide-react';
 import {
-  listIndications, updateIndication, mergeIndication, purgeIndication, searchOntologyTerms,
+  listIndications, updateIndication, mergeIndication, purgeIndication, resyncIndication, searchOntologyTerms,
   listRecipients, addRecipient, removeRecipient,
   type IndicationItem, type IndicationPatch, type OntologyTermLite, type RecipientItem,
 } from './api';
@@ -37,6 +37,7 @@ export default function IndicationsAdmin() {
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [editKey, setEditKey] = useState<string | null>(null);
 
@@ -83,6 +84,7 @@ export default function IndicationsAdmin() {
         </div>
       </div>
       {error && <div className="rounded bg-red-50 text-red-700 text-sm px-3 py-2">{error}</div>}
+      {notice && <div className="rounded bg-green-50 text-green-700 text-sm px-3 py-2">{notice}</div>}
 
       <div className="border rounded overflow-hidden">
         <table className="w-full text-sm">
@@ -143,6 +145,7 @@ export default function IndicationsAdmin() {
                         onSave={(body) => apply(it.key, body)}
                         onMerge={async (into) => { setBusyKey(it.key); try { await mergeIndication(it.key, into); setEditKey(null); refresh(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusyKey(null); } }}
                         onPurge={async (confirm) => { setBusyKey(it.key); try { await purgeIndication(it.key, confirm); setEditKey(null); refresh(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusyKey(null); } }}
+                        onResync={async () => { setBusyKey(it.key); setError(null); setNotice(null); try { const r = await resyncIndication(it.key); setNotice(r.resync_enqueued ? `Re-sync queued for ${it.key} — landscape + trial backfill running in the background.` : `Re-sync accepted for ${it.key}, but the task broker is unreachable (will catch up on the next cadence).`); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusyKey(null); } }}
                         allKeys={items.map((x) => x.key).filter((k) => k !== it.key)} />
                     </td></tr>
                   )}
@@ -160,12 +163,13 @@ export default function IndicationsAdmin() {
   );
 }
 
-// Per-indication edit drawer: label / CT.gov query / config class, ontology bind, merge, delete.
-function EditPanel({ item, busy, onSave, onMerge, onPurge, allKeys }: {
+// Per-indication edit drawer: label / CT.gov query / config class, ontology bind, re-sync (live), merge, purge.
+function EditPanel({ item, busy, onSave, onMerge, onPurge, onResync, allKeys }: {
   item: IndicationItem; busy: boolean;
   onSave: (b: IndicationPatch) => void;
   onMerge: (into: string) => void;
   onPurge: (confirm: string) => void;
+  onResync: () => void;
   allKeys: string[];
 }) {
   const [label, setLabel] = useState(item.label);
@@ -197,10 +201,19 @@ function EditPanel({ item, busy, onSave, onMerge, onPurge, allKeys }: {
         <label className="block text-xs text-slate-500">Config-template class</label>
         <input value={tmpl} onChange={(e) => setTmpl(e.target.value)} placeholder="ci-default"
           className="w-full text-sm border rounded px-2 py-1" />
-        <button disabled={busy} onClick={() => onSave({ label, ct_gov_query: query || null, config_template_key: tmpl || null })}
-          className="inline-flex items-center gap-1 text-sm bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Save changes
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={busy} onClick={() => onSave({ label, ct_gov_query: query || null, config_template_key: tmpl || null })}
+            className="inline-flex items-center gap-1 text-sm bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700">
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Save changes
+          </button>
+          {item.onboarding_status === 'live' && (
+            <button disabled={busy} onClick={onResync}
+              title="Re-run the landscape + trial backfill now (e.g. after editing the CT.gov query) instead of waiting for the next scheduled cadence"
+              className="inline-flex items-center gap-1 text-sm border border-slate-300 text-slate-700 px-3 py-1.5 rounded hover:bg-slate-100">
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Re-sync now
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="space-y-3">

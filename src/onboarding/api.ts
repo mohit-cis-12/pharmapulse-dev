@@ -76,6 +76,11 @@ export const activateIndication = (key: string, ctGovQuery?: string) =>
 export const rollbackIndication = (key: string) =>
   req<{ key: string; onboarding_status: string }>(
     `/therapy-areas/${encodeURIComponent(key)}/rollback`, { method: 'POST' });
+// Re-run the landscape sync + trial-membership backfill for a LIVE indication NOW (e.g. after editing
+// its CT.gov query) instead of waiting for the next scheduled cadence. Idempotent; a failure leaves it live.
+export const resyncIndication = (key: string) =>
+  req<{ key: string; onboarding_status: string; resync_enqueued: boolean }>(
+    `/therapy-areas/${encodeURIComponent(key)}/resync`, { method: 'POST' });
 
 // ── Generated config drafts (P5-B1/B2/B4/B5) ────────────────────────────────────
 export interface ConfigDraft {
