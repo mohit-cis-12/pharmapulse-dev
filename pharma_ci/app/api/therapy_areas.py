@@ -253,6 +253,40 @@ def delete_therapy_area(
     return {"ok": True}
 
 
+@router.delete("/{key}/purge")
+def purge_therapy_area(
+    key: str, confirm: str = Query(...), db: Session = Depends(get_db), admin=Depends(require_admin)
+) -> dict:
+    """DESTRUCTIVE — delete the indication AND ALL of its data: every membership plane, config table,
+    trial/landscape/catalyst/signal/article row, recipients and history keyed on it. Unlike the safe
+    DELETE (drafts only, refuses if data exists), this purges a LIVE feed completely. Irreversible.
+    Requires ``?confirm=<KEY>`` (must equal the indication key); defaults cannot be purged.
+
+    Dependent tables are discovered from the schema (every table with an ``indication`` / ``feed_key``
+    column), so a newly-added feed-keyed table is purged automatically."""
+    t = _get(db, key)
+    if (confirm or "").strip().upper() != t.key.upper():
+        raise HTTPException(status_code=422, detail="confirm must equal the indication key to purge.")
+    if t.is_default:
+        raise HTTPException(status_code=422, detail="Default therapy areas cannot be purged.")
+    cols = db.execute(text(
+        "SELECT table_name, column_name FROM information_schema.columns "
+        "WHERE column_name IN ('indication', 'feed_key') AND table_schema = 'public'"
+    )).all()
+    purged: dict[str, int] = {}
+    for tbl, col in cols:
+        res = db.execute(text(f'DELETE FROM "{tbl}" WHERE {col} = :k'), {"k": t.key})
+        if res.rowcount:
+            purged[tbl] = res.rowcount
+    db.execute(text("DELETE FROM therapy_area_aliases WHERE therapy_area_id = :id"), {"id": str(t.id)})
+    db.delete(t)
+    db.commit()
+    from app.audit import record
+    record(db, admin, "therapy_area.purge", target=t.key, detail=json.dumps(purged))
+    bump_registry_version()
+    return {"ok": True, "purged": purged, "total": sum(purged.values())}
+
+
 # ─────────────────────── A7' — non-destructive rename / merge ───────────────────────
 # The key is the immutable join token across the whole corpus, so rename/merge are
 # METADATA ops (alias insert + label flip), NEVER an UPDATE-key + corpus re-stamp

@@ -161,6 +161,12 @@ export const mergeIndication = (key: string, into: string) =>
   post<IndicationItem>(`/therapy-areas/${encodeURIComponent(key)}/merge`, { into });
 export const deleteIndication = (key: string) =>
   req<void>(`/therapy-areas/${encodeURIComponent(key)}`, { method: 'DELETE' });
+// Complete-feed purge: delete the indication AND all its data (every plane/config/history). Requires
+// the key as confirmation. Irreversible — unlike deleteIndication (drafts only).
+export const purgeIndication = (key: string, confirm: string) =>
+  req<{ ok: boolean; purged: Record<string, number>; total: number }>(
+    `/therapy-areas/${encodeURIComponent(key)}/purge?confirm=${encodeURIComponent(confirm)}`,
+    { method: 'DELETE' });
 
 // ── Alert recipients per indication (who receives its alerts; RECIPIENTS_FROM_ASSIGNMENTS) ────────────
 export interface RecipientItem { user_id: string; email: string; channel: string | null; }

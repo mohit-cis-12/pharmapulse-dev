@@ -1,6 +1,7 @@
 // Indication registry control panel — manage EVERY indication from the UI, no backend access needed.
 // List + filter, edit (label / CT.gov query / tier / config-template class), lifecycle (deprecate /
-// reinstate / merge / delete), and bind the disease ontology term (MONDO) via search. Consumes the
+// reinstate / merge / purge the complete feed), and bind the disease ontology term (MONDO) via search.
+// "Delete complete feed" is an irreversible purge of every plane/config/history (typed-key confirm). Consumes the
 // /therapy-areas + /ontology APIs (all admin-gated). Pairs with the Onboard wizard (which CREATES new
 // indications); this panel MANAGES the ones that exist.
 import { useEffect, useMemo, useState } from 'react';
@@ -8,7 +9,7 @@ import {
   Activity, Check, GitMerge, Link2, Loader2, Pencil, RefreshCw, Search, Trash2, Users, X,
 } from 'lucide-react';
 import {
-  listIndications, updateIndication, mergeIndication, deleteIndication, searchOntologyTerms,
+  listIndications, updateIndication, mergeIndication, purgeIndication, searchOntologyTerms,
   listRecipients, addRecipient, removeRecipient,
   type IndicationItem, type IndicationPatch, type OntologyTermLite, type RecipientItem,
 } from './api';
@@ -141,7 +142,7 @@ export default function IndicationsAdmin() {
                       <EditPanel item={it} busy={busyKey === it.key}
                         onSave={(body) => apply(it.key, body)}
                         onMerge={async (into) => { setBusyKey(it.key); try { await mergeIndication(it.key, into); setEditKey(null); refresh(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusyKey(null); } }}
-                        onDelete={async () => { setBusyKey(it.key); try { await deleteIndication(it.key); setEditKey(null); refresh(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusyKey(null); } }}
+                        onPurge={async (confirm) => { setBusyKey(it.key); try { await purgeIndication(it.key, confirm); setEditKey(null); refresh(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusyKey(null); } }}
                         allKeys={items.map((x) => x.key).filter((k) => k !== it.key)} />
                     </td></tr>
                   )}
@@ -160,11 +161,11 @@ export default function IndicationsAdmin() {
 }
 
 // Per-indication edit drawer: label / CT.gov query / config class, ontology bind, merge, delete.
-function EditPanel({ item, busy, onSave, onMerge, onDelete, allKeys }: {
+function EditPanel({ item, busy, onSave, onMerge, onPurge, allKeys }: {
   item: IndicationItem; busy: boolean;
   onSave: (b: IndicationPatch) => void;
   onMerge: (into: string) => void;
-  onDelete: () => void;
+  onPurge: (confirm: string) => void;
   allKeys: string[];
 }) {
   const [label, setLabel] = useState(item.label);
@@ -172,6 +173,7 @@ function EditPanel({ item, busy, onSave, onMerge, onDelete, allKeys }: {
   const [tmpl, setTmpl] = useState(item.config_template_key ?? '');
   const [mergeInto, setMergeInto] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
+  const [purgeText, setPurgeText] = useState('');
 
   // ontology search/bind
   const [oq, setOq] = useState('');
@@ -240,13 +242,19 @@ function EditPanel({ item, busy, onSave, onMerge, onDelete, allKeys }: {
 
           <div className="ml-auto">
             {confirmDel
-              ? <span className="inline-flex items-center gap-1 text-sm">
-                  <span className="text-red-600">Delete {item.key}?</span>
-                  <button disabled={busy} onClick={onDelete} className="text-red-600 hover:underline">Yes</button>
-                  <button onClick={() => setConfirmDel(false)} className="text-slate-400 hover:underline"><X className="w-3.5 h-3.5" /></button>
+              ? <span className="inline-flex items-center gap-1.5 text-sm">
+                  <span className="text-red-600">Type <b>{item.key}</b> to permanently delete the feed + ALL its data:</span>
+                  <input value={purgeText} onChange={(e) => setPurgeText(e.target.value)} autoFocus
+                    className="w-24 text-sm border border-red-300 rounded px-1.5 py-0.5" />
+                  <button disabled={busy || purgeText.trim().toUpperCase() !== item.key.toUpperCase()}
+                    onClick={() => onPurge(purgeText.trim())}
+                    className="text-white bg-red-600 px-2 py-0.5 rounded text-xs hover:bg-red-700 disabled:opacity-40">
+                    {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Purge'}
+                  </button>
+                  <button onClick={() => { setConfirmDel(false); setPurgeText(''); }} className="text-slate-400 hover:underline"><X className="w-3.5 h-3.5" /></button>
                 </span>
               : <button onClick={() => setConfirmDel(true)} className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-red-600">
-                  <Trash2 className="w-3.5 h-3.5" /> Delete
+                  <Trash2 className="w-3.5 h-3.5" /> Delete complete feed
                 </button>}
           </div>
         </div>
