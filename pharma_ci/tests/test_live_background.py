@@ -59,12 +59,19 @@ def main() -> int:
         empty_block, empty_score = SR.live_background(db, names=[], indication="ZZNOIND")
         check("no indication data → empty block, low score", empty_block == "" and empty_score == 0.0, "")
 
-        # ── _build_background flag dispatch ──
+        # ── _build_background dispatch ──
         settings.live_graph_context = False
+        # flag OFF + no db → the original closed-corpus path (no live graph to fall back to)
+        _bg0, rule_nodb, _co0, _p0 = SR._build_background(_Skill(), "T", "B", ["AcmeBio"], "", None, _IND)
+        check("flag OFF + no db → closed-corpus rule header (original path preserved)",
+              rule_nodb == "CLOSED-CORPUS BACKGROUND (the ONLY background you may use)", rule_nodb)
+        # flag OFF + db + indication + corpus MISS → live-graph FALLBACK. P5-A genericization: a
+        # category-generic skill firing on a non-native indication (its frozen corpus has no match)
+        # still gets grounded per-indication context instead of an empty closed-corpus background.
         bg_off, rule_off, _co, prelim_off = SR._build_background(
             _Skill(), "T", "B", ["AcmeBio"], "", db, _IND)
-        check("flag OFF → closed-corpus rule header (today's behavior)",
-              rule_off == "CLOSED-CORPUS BACKGROUND (the ONLY background you may use)" and prelim_off is False, rule_off)
+        check("flag OFF + corpus miss + db → live-graph fallback (genericization)",
+              rule_off.startswith("GROUNDED-CONTEXT"), rule_off[:30])
 
         settings.live_graph_context = True
         bg_on, rule_on, _co2, prelim_on = SR._build_background(

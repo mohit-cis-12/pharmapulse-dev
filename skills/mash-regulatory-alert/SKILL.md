@@ -1,5 +1,6 @@
 ---
 name: mash-regulatory-alert
+indications: ["*"]
 description: >
   Generate production-grade MASH Competitive Intelligence (CI) Alerts for the "Regulatory Approvals &
   Designations" category, branded for Boehringer Ingelheim. Use this skill whenever the user provides a

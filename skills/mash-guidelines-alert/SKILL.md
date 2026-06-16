@@ -1,5 +1,6 @@
 ---
 name: mash-guidelines-alert
+indications: ["*"]
 description: >
   Generate production-grade MASH Competitive Intelligence (CI) Alerts for the "Guidelines & Medical Affairs"
   category, branded for Boehringer Ingelheim. Use whenever the user provides a medical-society guideline or

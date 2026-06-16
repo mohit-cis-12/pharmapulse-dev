@@ -170,7 +170,13 @@ def _trigger_vocab(meta: dict, description: str) -> tuple[str, ...]:
 def _skill_indications(meta: dict, text: str) -> tuple[str, ...]:
     ind = meta.get("indications")
     if isinstance(ind, (list, tuple)) and ind:
-        return tuple(str(i).upper() for i in ind)
+        ups = tuple(str(i).upper() for i in ind)
+        # ``indications: ["*"]`` (or "any") = category-generic: the skill is NOT scoped to a single
+        # disease and auto-fires for EVERY indication, with the per-indication context supplied at run
+        # time by live_background. This is the P5-A genericization lever — no frozen-corpus disease lock.
+        if "*" in ups or "ANY" in ups:
+            return ()
+        return ups
     up = text.upper()
     return tuple(i for i in _indication_tokens()[0] if i in up)
 
@@ -607,7 +613,7 @@ def _build_background(
     db) replaces the closed corpus; otherwise the byte-identical corpus path (today's default)."""
     from app.config import settings
 
-    if settings.live_graph_context and db is not None:
+    def _live():
         live, score = live_background(db, companies, indication)
         background = live or "(limited verified context — flag missing facts with [[NEEDS SOURCE: …]])"
         if extra_background.strip():
@@ -615,11 +621,20 @@ def _build_background(
         rule = ("GROUNDED-CONTEXT (background comes from the verified entity graph + accumulated intel "
                 "below; the triggering release may add new facts; flag genuinely missing facts with "
                 "[[NEEDS SOURCE: …]])")
-        company_name = (companies or [None])[0]
-        return background, rule, company_name, (score < _CONTEXT_SCORE_THRESH)
+        return background, rule, (companies or [None])[0], (score < _CONTEXT_SCORE_THRESH)
 
-    # Closed-corpus path (default — byte-identical to the original).
+    # Flag on → always the live entity-graph context (P5-A1).
+    if settings.live_graph_context and db is not None:
+        return _live()
+
+    # Closed-corpus path (default — byte-identical to the original WHEN the corpus covers the article).
     match = match_company_profile(skill, f"{title}\n{' '.join(companies or [])}\n{body}")
+    if match is None and db is not None and indication:
+        # P5-A genericization: the skill's frozen corpus has nothing for THIS indication (e.g. a generic
+        # "*" category skill firing on PBC, a non-native disease) → fall through to the live entity-graph
+        # context so the skill still serves it. A corpus-native disease (MASH) still takes the corpus
+        # path above, so the flagship is unchanged.
+        return _live()
     company_name = match[0] if match else None
     profile = match[1] if match else ""
     background = profile or (

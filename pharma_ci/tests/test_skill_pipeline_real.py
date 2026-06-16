@@ -80,6 +80,15 @@ def main() -> int:
         check(f"routes to {expected}", hit is not None and hit.id == expected,
               hit.id if hit else "None")
 
+    # ── P5-A genericization: the skills are indication-agnostic (indications=()) and auto-fire for ANY
+    # indication, not just MASH — so a newly-onboarded indication (e.g. PBC) gets the right category. ──
+    check("skills are category-generic (no single-indication lock)",
+          all(s.indications == () for s in skills.values()), str({k: s.indications for k, s in skills.items()}))
+    for expected, headline in _CASES:
+        hit = SR.route_skill(headline, indications=["PBC"])   # a non-MASH indication
+        check(f"auto-fires {expected} for a non-MASH indication (PBC)",
+              hit is not None and hit.id == expected, hit.id if hit else "None")
+
     # ── render: each skill's REAL build_alert.py + REAL branded template → a valid .docx ──
     for sid, sk in sorted(skills.items()):
         data = SR._render_docx(sk, _SPEC)

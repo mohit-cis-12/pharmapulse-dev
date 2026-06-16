@@ -1,5 +1,6 @@
 ---
 name: mash-pipeline-alert
+indications: ["*"]
 description: >
   Generate production-grade MASH Competitive Intelligence (CI) Alerts for the "Pipeline & Clinical
   Development" category, branded for Boehringer Ingelheim. Use whenever the user provides pipeline/clinical news
