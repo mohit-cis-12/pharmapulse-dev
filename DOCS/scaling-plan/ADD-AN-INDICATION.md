@@ -33,8 +33,11 @@ The lifecycle of the onboarding itself is a state machine in [app/onboarding.py]
 
 ## 2. The fastest path — the Onboarding Wizard (UI)
 
-The headline experience: **type a disease name, review what the AI drafts, approve, activate.** In the
-app, open **Scaling & Onboarding → Onboard** (the React wizard,
+The headline experience: **type a disease name, review what the AI drafts, approve, activate.** The whole
+indication control plane lives under **Admin settings** — click your **avatar (top-right) → Team & Access**,
+then the **Indications** tab. Its sub-tabs are **Onboard indication** (the wizard), **Manage indications**
+(edit / lifecycle / re-sync / purge — §7), **Config templates**, and **Scheduling health**. To add one,
+open **Onboard indication** (the React wizard,
 [src/onboarding/OnboardingWizard.tsx](src/onboarding/OnboardingWizard.tsx)). The stepper is:
 
 1. **Name it** — enter the key (e.g. `PBC`) and label (`Primary Biliary Cholangitis`). Creates the
@@ -145,13 +148,32 @@ ALL GREEN, incl. `test_zero_diff`).
 
 ## 7. Retiring / changing an indication (lifecycle)
 
-- **Deprecate (retire)** — `PATCH /therapy-areas/PBC {"status":"deprecated"}`. The deprecate off-switch
-  uniformly drops it from the engine: scheduler, sync, the canonical live-keys reader, `default_key`,
-  and the alert/monitor sweeps all stop processing it (historical data is kept).
-- **Reinstate** — `PATCH {"status":"active"}` brings it straight back.
+All of these are in **Admin settings → Indications → Manage indications**: open a row's **Edit** drawer
+(or use the inline tier/lifecycle controls). The API equivalents:
+
+- **Re-sync now** *(live only)* — re-runs the landscape sync + trial-membership backfill on demand, e.g.
+  right after you edit the CT.gov query, instead of waiting for the next scheduled cadence. Button in the
+  Edit drawer; API `POST /therapy-areas/PBC/resync`. Idempotent (upserts); a re-sync failure leaves the
+  indication **live** (it can never knock a live feed to `failed`). Drafts use **activate** instead.
+- **Deprecate (retire)** — `PATCH /therapy-areas/PBC {"status":"deprecated"}` (set the **Lifecycle** to
+  deprecated). The deprecate off-switch uniformly drops it from the engine: scheduler, sync, the canonical
+  live-keys reader, `default_key`, and the alert/monitor sweeps all stop processing it (historical data is
+  kept). **Reinstate** with `PATCH {"status":"active"}`.
 - **Merge** — `POST /therapy-areas/{src}/merge {"into": dst}` aliases the old key to a target
   (non-destructive; history resolves to the target).
 - **Rename** — alias-based, never a destructive key change.
+- **Delete complete feed (purge)** — the irreversible one. In the Edit drawer, **Delete complete feed** →
+  type the key to confirm → **Purge**. API `DELETE /therapy-areas/PBC/purge?confirm=PBC`. Unlike deprecate
+  (a reversible off-switch that keeps the data), purge **deletes the indication AND all of its data** —
+  every membership plane, config table, trial/landscape/catalyst/signal/article row, recipients and
+  history keyed on it (discovered from the schema, so a newly-added feed-keyed table is purged too).
+  Defaults cannot be purged. Use deprecate unless you truly want the feed and its corpus gone.
+
+> **Note on `onboarding_status` vocabulary.** Pre-state-machine indications can carry legacy values
+> (`active`/`error`) instead of the canonical `draft/activating/backfilling/live/failed/paused/archived`.
+> Run [scripts/normalize_onboarding_status.py](pharma_ci/scripts/normalize_onboarding_status.py) once to
+> map any operationally-live indication to `live` (idempotent; staging already normalized). The Re-sync
+> button is gated on `live`, so normalize first if a clearly-live feed isn't offering it.
 
 ---
 
