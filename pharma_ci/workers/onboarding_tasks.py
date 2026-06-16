@@ -25,6 +25,16 @@ def onboarding_backfill(key: str, max_results: int = 200) -> dict:
     with SessionLocal() as db:
         try:
             result = sync_indication(db, key, max_results=max_results)
+            # Propagate the freshly-pulled landscape trials into the AUTHORITATIVE trial_indications
+            # membership plane (idempotent, coordinator-locked ON CONFLICT DO NOTHING) — otherwise the
+            # new indication's trials are absent from every membership-scoped read + fail the zero-diff
+            # gate. Best-effort: a propagation hiccup must not abort an otherwise-good backfill.
+            try:
+                from app.backfill import backfill_trial_indications
+                ti = backfill_trial_indications(db, requested_by=f"onboard:{key}")
+                result = {**result, "trial_indications_rows": ti.get("rows", 0)}
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("onboarding_backfill %s: trial_indications propagation skipped: %s", key, exc)
             onboarding.transition(db, key, "live")
             db.commit()
             logger.info("onboarding_backfill %s → live: %s", key, result)

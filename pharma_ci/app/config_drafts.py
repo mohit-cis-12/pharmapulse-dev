@@ -105,6 +105,13 @@ def _promote_keyword_rules(db: Session, indication: str, payload) -> int:
                            priority=r.get("priority", "medium"), group_no=r.get("group_no", 1),
                            position=r.get("position", i), slug=r.get("slug")))
         n += 1
+    if n:
+        # G21 slug-pinning: a rule's slug is a stable per-feed reference (config_resolver merges
+        # keyword_rules BY slug). A draft rarely carries one, so pin any NULL slug now — same
+        # idempotent {tab}-{position} assignment the seed uses — or this feed fails the invariant.
+        db.flush()
+        from scripts.seed_keyword_rules import _pin_slugs
+        _pin_slugs(db)
     return n
 
 

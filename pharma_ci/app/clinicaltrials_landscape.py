@@ -180,7 +180,8 @@ def _parse_study(study: dict, indication: str) -> dict | None:
     }
 
 
-def fetch_landscape_studies(query: str | None, max_results: int = 200) -> list[dict]:
+def fetch_landscape_studies(query: str | None, max_results: int = 200, *,
+                            indication: str = "") -> list[dict]:
     """Fetch interventional Phase 1-4 studies for a CT.gov condition query (P1-C6).
 
     Takes the resolved query string (the caller resolves it via the registry
@@ -206,13 +207,13 @@ def fetch_landscape_studies(query: str | None, max_results: int = 200) -> list[d
         data = resp.json()
         studies = data.get("studies") or []
         for s in studies:
-            parsed = _parse_study(s, indication.upper())
+            parsed = _parse_study(s, (indication or "").upper())
             if parsed and parsed["phase_rank"] >= 1:  # keep Phase 1-4 only
                 out.append(parsed)
         page_token = data.get("nextPageToken")
         if not page_token or not studies:
             break
-    logger.info("ct.gov landscape: %s phased studies for %s", len(out), indication)
+    logger.info("ct.gov landscape: %s phased studies for %s", len(out), indication or query)
     return out
 
 
@@ -341,7 +342,8 @@ def sync_indication(db: Session, indication: str, max_results: int = 200) -> dic
     Returns ``{"trials": n, "catalysts": m}``. Commits inside.
     """
     from app import indications
-    rows = fetch_landscape_studies(indications.ctgov_query_for(db, indication), max_results=max_results)
+    rows = fetch_landscape_studies(indications.ctgov_query_for(db, indication),
+                                   max_results=max_results, indication=indication)
     cat_count = 0
     for row in rows:
         officials = row.pop("_investigators", [])
