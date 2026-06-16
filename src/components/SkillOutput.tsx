@@ -6,8 +6,14 @@ import { FileDown, Layers, Building2 } from "lucide-react";
 import type { SkillRunResult } from "../news/api";
 import { Skeleton, TimedSkeletonStages } from "./ui/State";
 
+// Disease acronyms stay ALL-CAPS in the derived label (MASH, not Mash). Mirrors the backend
+// _display_label in skills_runtime.py. Extend as new acronym-named indications onboard.
+const ACRONYMS = new Set(["MASH", "MASLD", "NASH", "AUD", "ALD", "PBC", "HCC"]);
 function prettySkill(id: string): string {
-  return id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return id
+    .split("-")
+    .map((w) => (ACRONYMS.has(w.toUpperCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
 }
 
 function downloadDocx(r: SkillRunResult): void {

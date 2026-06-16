@@ -69,6 +69,12 @@ def _valid_docx(data: bytes | None) -> bool:
 def main() -> int:
     skills = SR.load_skills(force=True)
     check("all six shipped category skills load", len(skills) == 6, f"{sorted(skills)}")
+
+    # The disease acronym renders ALL-CAPS in the derived display label (the user-facing skill name):
+    # the slug "mash-earnings-alert" → "MASH Earnings Alert", never "Mash …".
+    labels = [sk.label for sk in skills.values()]
+    check("derived skill labels keep MASH all-caps (never 'Mash')",
+          all(lbl.startswith("MASH ") and "Mash" not in lbl for lbl in labels), str(sorted(labels)))
     for sid in [c[0] for c in _CASES]:
         sk = skills.get(sid)
         check(f"{sid}: parsed with a build script + template",

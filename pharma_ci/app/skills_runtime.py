@@ -94,6 +94,19 @@ _TRIGGER_STOP = {
 # P1-D5: the indication vocabulary is registry + ontology driven; _INDICATIONS is the
 # offline/no-DB fallback only (the seeded keys + their common synonyms).
 _INDICATIONS = ("MASH", "MASLD", "AUD", "ALD", "NASH")
+
+# Disease acronyms render in ALL-CAPS in any derived display label (so the slug
+# "mash-earnings-alert" → "MASH Earnings Alert", never "Mash …"). Registry keys are the
+# source of truth (always upper); extend this set as new acronym-named indications onboard.
+_LABEL_ACRONYMS = frozenset({"MASH", "MASLD", "NASH", "AUD", "ALD", "PBC", "HCC"})
+
+
+def _display_label(slug: str) -> str:
+    """Title-case a skill slug for display, keeping disease acronyms all-caps (MASH, not Mash)."""
+    return " ".join(
+        w.upper() if w.upper() in _LABEL_ACRONYMS else w.capitalize()
+        for w in slug.replace("-", " ").split()
+    )
 _IND_TOKENS: tuple[frozenset, frozenset] | None = None
 _IND_TOKENS_VER: int | None = None
 
@@ -203,7 +216,7 @@ def _parse_skill(skill_dir: Path) -> Skill | None:
     description = str(meta.get("description") or "").strip()
     return Skill(
         id=name,
-        label=name.replace("-", " ").title(),
+        label=_display_label(name),
         description=description,
         instructions=body.strip(),
         dir=skill_dir,

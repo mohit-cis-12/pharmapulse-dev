@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import {
   Loader2, Radar, CalendarDays, ListChecks, ExternalLink, Sparkles, Newspaper, RefreshCw,
 } from 'lucide-react';
-import { useAuth } from '../auth/AuthContext';
 import { Skeleton, TimedSkeletonStages } from '../components/ui/State';
 import { getMorningBrief, getBriefNarrative, type MorningBrief, type BriefNarrative, type BriefSignal } from './api';
 import type { AppMode } from '../components/TopNav';
@@ -30,7 +29,6 @@ const CAT_STYLE: Record<string, string> = {
 };
 
 export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) => void }) {
-  const { user } = useAuth();
   const [brief, setBrief] = useState<MorningBrief | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,16 +57,12 @@ export function MorningBriefApp({ onSwitchMode }: { onSwitchMode: (m: AppMode) =
       .finally(() => setNarrLoading(false));
   }
 
-  const name = (user?.name || user?.email || '').split(/[ @]/)[0];
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
       <div className="max-w-5xl mx-auto w-full p-6 md:p-8">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-slate-800">
-            {greeting}{name ? `, ${name}` : ''}.
+            Your brief
           </h1>
           {brief && (
             <p className="text-sm text-slate-400 mt-1">
