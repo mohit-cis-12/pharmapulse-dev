@@ -55,6 +55,7 @@ services:
     build: .
     command: >
       sh -c "alembic upgrade head &&
+             python scripts/reconcile_schema.py &&
              python scripts/add_user_login_columns.py &&
              python scripts/setup_auth.py &&
              python scripts/create_workflow_tables.py &&
