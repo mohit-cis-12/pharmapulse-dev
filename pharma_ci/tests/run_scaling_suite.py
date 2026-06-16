@@ -35,7 +35,7 @@ SUITE = [
     # P1 — MONDO ingest + ontology rollup + A6 integration
     "test_landscape_fetch_indication",
     "test_ingest_mondo", "test_ingest_mondo_scale", "test_ingest_mondo_reingest",
-    "test_ontology_rollup", "test_mondo_a6_integration",
+    "test_ontology_rollup", "test_indication_rollup_tagging", "test_mondo_a6_integration",
     # standing gate
     "test_zero_diff",
 ]

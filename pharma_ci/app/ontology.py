@@ -137,19 +137,51 @@ def keys_for_rollup(db: Session, indication_key: str) -> set[str]:
     return keys_under(db, term_id) | {indication_key}
 
 
-def indication_keys_for(db: Session, labels: list[str]) -> list[str]:
-    """Normalize ``labels`` in the 'indication' dimension → uppercased canonical keys.
+def registry_key_for_term(db: Session, term_id) -> str | None:
+    """The tracked registry indication whose ontology term is ``term_id`` OR its NEAREST ancestor — so
+    a resolved disease SUBTYPE (e.g. 'alcoholic hepatitis', a child of ALD's term in the MONDO DAG)
+    maps to the indication that COVERS it (ALD). None when no tracked indication is at or above the
+    term. The content-tagging inverse of ``keys_under`` (which rolls DOWN); needed because the full
+    MONDO ingest turns former curated synonyms into their own subtype terms."""
+    from app.models.therapy_area import TherapyArea
 
-    The enrichment bridge: each content label is resolved through the ontology
-    (label or synonym), and the surviving canonical labels are uppercased into
-    the MASH/AUD/ALD-style keys the therapy-area vocabulary uses. Unresolved
-    labels are dropped. Order-preserving, deduped.
+    if term_id is None:
+        return None
+    bound = dict(db.execute(
+        select(TherapyArea.ontology_term_id, TherapyArea.key)
+        .where(TherapyArea.ontology_term_id.isnot(None), TherapyArea.enabled.is_(True))
+    ).all())
+    if not bound:
+        return None
+    if term_id in bound:
+        return bound[term_id]
+    for anc in ancestors(db, term_id):   # BFS up → the nearest tracked ancestor wins
+        if anc.id in bound:
+            return bound[anc.id]
+    return None
+
+
+def indication_keys_for(db: Session, labels: list[str]) -> list[str]:
+    """Normalize ``labels`` in the 'indication' dimension → uppercased tracked-indication keys.
+
+    The enrichment bridge: each content label is resolved through the ontology (label or synonym),
+    then ROLLED UP to the nearest tracked registry indication via ``registry_key_for_term`` — so a
+    disease subtype the full MONDO ingest split into its own term (e.g. 'alcoholic hepatitis', under
+    ALD) still tags its covering indication (ALD). A seeded term that already IS the registry key
+    falls back to its canonical label. Unresolved / untracked labels are dropped; order-preserving,
+    deduped. (Before the MONDO ingest this just uppercased the canonical label — which silently
+    dropped any synonym that became a distinct MONDO term.)
     """
     keys: list[str] = []
     for label in labels or []:
         term = normalize(db, label, "indication")
-        if term is not None and term.canonical_label:
-            keys.append(term.canonical_label.upper())
+        if term is None:
+            continue
+        key = registry_key_for_term(db, term.id)
+        if key is None and term.canonical_label:
+            key = term.canonical_label   # a seeded term whose canonical label IS the registry key
+        if key:
+            keys.append(key.upper())
     return list(dict.fromkeys(keys))
 
 
