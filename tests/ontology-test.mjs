@@ -45,8 +45,14 @@ try {
   check(nashBody.canonical_label === 'MASH', `NASH -> MASH (got ${nashBody.canonical_label})`);
   const nafld = await (await normalize('NAFLD', 'indication')).json();
   check(nafld.canonical_label === 'MASLD', `NAFLD -> MASLD (got ${nafld.canonical_label})`);
+  // alcoholic hepatitis: after the full real-MONDO ingest this is its OWN disease term (a subtype),
+  // not just an ALD synonym — but it must still ROLL UP to ALD via the DAG (that is what associates
+  // its content with the ALD indication). Verify the rollup, which is the property that matters.
   const ah = await (await normalize('alcoholic hepatitis', 'indication')).json();
-  check(ah.canonical_label === 'ALD', `alcoholic hepatitis -> ALD (got ${ah.canonical_label})`);
+  check(!!ah.term_id, `alcoholic hepatitis resolves to a term (got ${ah.canonical_label})`);
+  const ahAnc = await (await req.get(`${BASE}/ontology/terms/${ah.term_id}/ancestors`, { headers: hdr })).json();
+  const rollsToAld = Array.isArray(ahAnc) && ahAnc.some((a) => /alcoholic liver disease|^ALD$/i.test(a.canonical_label));
+  check(rollsToAld, `alcoholic hepatitis rolls up to ALD via the DAG (anc: ${(ahAnc || []).map((a) => a.canonical_label).slice(0, 3).join(', ')})`);
   const t2dm = await (await normalize('T2DM', 'indication')).json();
   check(t2dm.canonical_label === 'T2D', `T2DM -> T2D (got ${t2dm.canonical_label})`);
   const miss = await normalize('flurbergastis', 'indication');
