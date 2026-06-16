@@ -162,6 +162,16 @@ export const mergeIndication = (key: string, into: string) =>
 export const deleteIndication = (key: string) =>
   req<void>(`/therapy-areas/${encodeURIComponent(key)}`, { method: 'DELETE' });
 
+// ── Alert recipients per indication (who receives its alerts; RECIPIENTS_FROM_ASSIGNMENTS) ────────────
+export interface RecipientItem { user_id: string; email: string; channel: string | null; }
+export const listRecipients = (key: string) =>
+  req<RecipientItem[]>(`/therapy-areas/${encodeURIComponent(key)}/recipients`);
+export const addRecipient = (key: string, email: string, channel: string) =>
+  post<RecipientItem>(`/therapy-areas/${encodeURIComponent(key)}/recipients`, { email, channel });
+export const removeRecipient = (key: string, userId: string) =>
+  req<{ ok: boolean }>(`/therapy-areas/${encodeURIComponent(key)}/recipients/${encodeURIComponent(userId)}`,
+    { method: 'DELETE' });
+
 // ── Ontology term search (for the MONDO bind picker) ────────────────────────────
 export interface OntologyTermLite { term_id: string; canonical_label: string; dimension: string; }
 export const searchOntologyTerms = (q: string) =>

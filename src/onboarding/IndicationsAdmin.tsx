@@ -5,11 +5,12 @@
 // indications); this panel MANAGES the ones that exist.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Activity, Check, GitMerge, Link2, Loader2, Pencil, RefreshCw, Search, Trash2, X,
+  Activity, Check, GitMerge, Link2, Loader2, Pencil, RefreshCw, Search, Trash2, Users, X,
 } from 'lucide-react';
 import {
   listIndications, updateIndication, mergeIndication, deleteIndication, searchOntologyTerms,
-  type IndicationItem, type IndicationPatch, type OntologyTermLite,
+  listRecipients, addRecipient, removeRecipient,
+  type IndicationItem, type IndicationPatch, type OntologyTermLite, type RecipientItem,
 } from './api';
 
 const TIERS = ['hot', 'standard', 'longtail', 'paused'];
@@ -183,6 +184,7 @@ function EditPanel({ item, busy, onSave, onMerge, onDelete, allKeys }: {
   };
 
   return (
+    <div className="space-y-4">
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="space-y-2">
         <label className="block text-xs text-slate-500">Label</label>
@@ -248,6 +250,67 @@ function EditPanel({ item, busy, onSave, onMerge, onDelete, allKeys }: {
                 </button>}
           </div>
         </div>
+      </div>
+    </div>
+    <RecipientsSection indicationKey={item.key} />
+    </div>
+  );
+}
+
+// Per-indication alert recipients (P3-C1) — which team users receive this indication's alerts.
+function RecipientsSection({ indicationKey }: { indicationKey: string }) {
+  const [rows, setRows] = useState<RecipientItem[]>([]);
+  const [email, setEmail] = useState('');
+  const [channel, setChannel] = useState('to');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const load = () => { listRecipients(indicationKey).then(setRows).catch(() => setRows([])); };
+  useEffect(load, [indicationKey]);
+
+  const add = async () => {
+    if (!email.trim()) return;
+    setBusy(true); setErr(null);
+    try { await addRecipient(indicationKey, email.trim(), channel); setEmail(''); load(); }
+    catch (e: unknown) { setErr(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(false); }
+  };
+  const remove = async (userId: string) => {
+    setBusy(true); setErr(null);
+    try { await removeRecipient(indicationKey, userId); load(); }
+    catch (e: unknown) { setErr(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="border-t pt-3">
+      <div className="flex items-center gap-2 mb-2">
+        <Users className="w-4 h-4 text-slate-400" />
+        <span className="text-xs font-semibold uppercase text-slate-500">Alert recipients</span>
+        <span className="text-[11px] text-slate-400">(active when "Recipients from assignments" is on)</span>
+      </div>
+      {err && <div className="rounded bg-red-50 text-red-700 text-xs px-2 py-1 mb-2">{err}</div>}
+      <div className="flex flex-wrap gap-1.5 mb-2">
+        {rows.map((r) => (
+          <span key={r.user_id} className="inline-flex items-center gap-1 text-xs bg-slate-100 rounded px-2 py-1">
+            {r.email}<span className="text-slate-400">·{r.channel ?? 'access'}</span>
+            <button disabled={busy} onClick={() => remove(r.user_id)} className="text-slate-400 hover:text-red-600">
+              <X className="w-3 h-3" />
+            </button>
+          </span>
+        ))}
+        {rows.length === 0 && <span className="text-xs text-slate-400">No recipients assigned.</span>}
+      </div>
+      <div className="flex gap-1.5">
+        <input value={email} onChange={(e) => setEmail(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') add(); }}
+          placeholder="team member email" className="flex-1 text-sm border rounded px-2 py-1" />
+        <select value={channel} onChange={(e) => setChannel(e.target.value)} className="text-sm border rounded px-1">
+          <option value="to">To</option>
+          <option value="bcc">Bcc</option>
+        </select>
+        <button disabled={busy || !email.trim()} onClick={add}
+          className="text-sm bg-slate-700 text-white px-3 rounded hover:bg-slate-800 disabled:opacity-50">Add</button>
       </div>
     </div>
   );

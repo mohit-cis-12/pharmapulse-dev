@@ -21,6 +21,8 @@ from app.dependencies import get_current_user, require_admin
 from app.entitlements import get_visible_indications, require_indication_visible
 from app.indications import bump_registry_version, validate_key
 from app.models.therapy_area import TherapyArea
+from app.models.user import User
+from app.models.user_indication_assignment import UserIndicationAssignment
 from app.scope_gateway import scope_query
 
 router = APIRouter(prefix="/therapy-areas", tags=["therapy-areas"])
@@ -322,3 +324,74 @@ def merge_therapy_area(
            detail=json.dumps({"src": src.key, "dst": dst.key}))
     bump_registry_version()
     return _item(dst)
+
+
+# ── Alert recipients (P3-C1) — which users receive this indication's alerts. Populates
+# user_indication_assignment (role='recipient'); read by the RECIPIENTS_FROM_ASSIGNMENTS union. ─────────
+class RecipientItem(BaseModel):
+    user_id: str
+    email: str
+    channel: str | None   # to | bcc (delivery) ; null = access-only
+
+
+class RecipientAdd(BaseModel):
+    email: str
+    channel: str = "to"
+
+
+@router.get("/{key}/recipients", response_model=list[RecipientItem])
+def list_indication_recipients(
+    key: str, db: Session = Depends(get_db), _admin=Depends(require_admin)
+) -> list[RecipientItem]:
+    """The users assigned to receive this indication's alerts."""
+    _get(db, key)
+    rows = db.execute(
+        select(User.id, User.email, UserIndicationAssignment.channel)
+        .join(UserIndicationAssignment, UserIndicationAssignment.user_id == User.id)
+        .where(UserIndicationAssignment.indication == key.upper(),
+               UserIndicationAssignment.role == "recipient")
+        .order_by(User.email)
+    ).all()
+    return [RecipientItem(user_id=str(uid), email=em, channel=ch) for uid, em, ch in rows]
+
+
+@router.post("/{key}/recipients", response_model=RecipientItem, status_code=201)
+def add_indication_recipient(
+    key: str, payload: RecipientAdd, db: Session = Depends(get_db), admin=Depends(require_admin)
+) -> RecipientItem:
+    """Assign a (team) user as a recipient of this indication's alerts. Idempotent on (user, indication)."""
+    _get(db, key)
+    user = db.execute(
+        select(User).where(User.email == payload.email.strip().lower())
+    ).scalar_one_or_none()
+    if user is None:
+        raise HTTPException(status_code=404, detail=f"No user with email {payload.email!r}.")
+    channel = payload.channel if payload.channel in ("to", "bcc") else "to"
+    existing = db.execute(select(UserIndicationAssignment).where(
+        UserIndicationAssignment.user_id == user.id,
+        UserIndicationAssignment.indication == key.upper(),
+        UserIndicationAssignment.role == "recipient")).scalar_one_or_none()
+    if existing is not None:
+        existing.channel = channel
+    else:
+        db.add(UserIndicationAssignment(user_id=user.id, indication=key.upper(),
+                                        role="recipient", channel=channel))
+    db.commit()
+    from app.audit import record
+    record(db, admin, "indication.recipient.add", target=key, detail=f"{payload.email} ({channel})")
+    return RecipientItem(user_id=str(user.id), email=user.email, channel=channel)
+
+
+@router.delete("/{key}/recipients/{user_id}")
+def remove_indication_recipient(
+    key: str, user_id: str, db: Session = Depends(get_db), admin=Depends(require_admin)
+) -> dict:
+    """Unassign a user from this indication's alert recipients."""
+    db.execute(text(
+        "DELETE FROM user_indication_assignment "
+        "WHERE user_id = :u AND indication = :k AND role = 'recipient'"),
+        {"u": user_id, "k": key.upper()})
+    db.commit()
+    from app.audit import record
+    record(db, admin, "indication.recipient.remove", target=key, detail=str(user_id))
+    return {"ok": True}
