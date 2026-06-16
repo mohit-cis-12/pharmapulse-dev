@@ -8,6 +8,8 @@ Scheduled from ``workers.celery_app`` beat (minute=15); also callable on-demand.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import logging
 from datetime import datetime, timedelta, timezone
 
@@ -95,7 +97,7 @@ def evaluate_due_monitors() -> dict:
     with SessionLocal() as db:
         from app.indications import get_enabled_keys
         live_keys = {k.upper() for k in get_enabled_keys(db)}  # deprecation off-switch (cached)
-        tiers = tier_map(db) if settings.tier_monitor_cadence else None  # P4-C2
+        tiers = tier_map(db) if feature_flags.flag('tier_monitor_cadence') else None  # P4-C2
         monitors = db.execute(
             select(Monitor)
             .where(Monitor.status == "active")

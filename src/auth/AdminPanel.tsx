@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { AiModelsSettings } from '../news/AiModelsSettings';
+import FeatureFlagsAdmin from '../onboarding/FeatureFlagsAdmin';
 import ScalingAdmin from '../onboarding/ScalingAdmin';
 import { AlertRules } from './AlertRules';
 import { ResolutionQueue } from './ResolutionQueue';
@@ -30,7 +31,7 @@ import {
 
 export function AdminPanel() {
   const { user: me, refresh: refreshMe } = useAuth();
-  const [tab, setTab] = useState<'team' | 'indications' | 'ai' | 'resolution' | 'alerts'>('team');
+  const [tab, setTab] = useState<'team' | 'indications' | 'flags' | 'ai' | 'resolution' | 'alerts'>('team');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,6 +84,14 @@ export function AdminPanel() {
                 Indications
               </button>
               <button
+                onClick={() => setTab('flags')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                  tab === 'flags' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
+                }`}
+              >
+                Feature flags
+              </button>
+              <button
                 onClick={() => setTab('ai')}
                 className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
                   tab === 'ai' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
@@ -129,6 +138,8 @@ export function AdminPanel() {
 
         {tab === 'indications' ? (
           <ScalingAdmin />
+        ) : tab === 'flags' ? (
+          <FeatureFlagsAdmin />
         ) : tab === 'ai' ? (
           <AiModelsSettings />
         ) : tab === 'resolution' ? (

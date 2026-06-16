@@ -29,6 +29,7 @@ from app.api import (
     deals,
     debrief,
     dedup_review,
+    feature_flags,
     entities,
     onboarding as onboarding_api,
     events,
@@ -159,6 +160,7 @@ app.include_router(therapy_areas.router)
 app.include_router(config_templates.router)
 app.include_router(scheduling.router)
 app.include_router(onboarding_api.router)
+app.include_router(feature_flags.router)
 app.include_router(dedup_review.router)
 app.include_router(collections.router)
 app.include_router(audit.router)

@@ -6,6 +6,8 @@ as a ReviewAction for the audit trail.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import uuid
 from datetime import datetime, timezone
 
@@ -106,7 +108,7 @@ def _recipients_for_alert(db: Session, alert: Alert) -> tuple[list[str], list[st
     to = {r.email for r in rows if not r.hidden}
     bcc = {r.email for r in rows if r.hidden}
 
-    if settings.recipients_from_assignments:
+    if feature_flags.flag('recipients_from_assignments'):
         a_to, a_bcc = _assignment_recipients(db, alert)
         to |= set(a_to)
         bcc |= set(a_bcc)

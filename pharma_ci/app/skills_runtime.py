@@ -19,6 +19,8 @@ the email / Slack / review-queue body.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import datetime
 import json
 import logging
@@ -624,7 +626,7 @@ def _build_background(
         return background, rule, (companies or [None])[0], (score < _CONTEXT_SCORE_THRESH)
 
     # Flag on → always the live entity-graph context (P5-A1).
-    if settings.live_graph_context and db is not None:
+    if feature_flags.flag('live_graph_context') and db is not None:
         return _live()
 
     # Closed-corpus path (default — byte-identical to the original WHEN the corpus covers the article).

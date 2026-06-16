@@ -11,6 +11,8 @@ Called by ``workers.intelligence_tasks.refresh_catalysts`` (daily beat) and the
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import logging
 import re
 from datetime import date, datetime, timedelta, timezone
@@ -136,7 +138,7 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     # P4-D3: when tier-weighting, fetch a wider recency pool (capped) and re-rank so hot-indication
     # articles fill the SAME `limit` budget first — the LLM loop below still processes ≤ `limit` rows.
-    fetch_limit = limit * 4 if settings.tier_weighted_catalysts else limit
+    fetch_limit = limit * 4 if feature_flags.flag('tier_weighted_catalysts') else limit
     rows = db.execute(
         select(Article, ArticleAIAnalysis)
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
@@ -145,7 +147,7 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
         .order_by(Article.created_at.desc())
         .limit(fetch_limit)
     ).all()
-    if settings.tier_weighted_catalysts:
+    if feature_flags.flag('tier_weighted_catalysts'):
         from app.scheduling import tier_map
         rows = _tier_weighted_select(rows, tier_map(db), limit)
 

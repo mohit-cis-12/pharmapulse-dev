@@ -27,6 +27,8 @@ Dedup, by layer:
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import hashlib
 import logging
 import uuid
@@ -448,7 +450,7 @@ def sweep(db: Session) -> dict:
     from app.indications import get_enabled_keys
     live_keys = {k.upper() for k in get_enabled_keys(db)}  # deprecation off-switch (cached, no fan-out)
 
-    tiers = tier_map(db) if (settings.tier_sweep_cadence or settings.tier_alert_cap) else {}
+    tiers = tier_map(db) if (feature_flags.flag('tier_sweep_cadence') or feature_flags.flag('tier_alert_cap')) else {}
     fired_immediate = 0
     queued_digest = 0
     candidates_seen = 0
@@ -462,7 +464,7 @@ def sweep(db: Session) -> dict:
     cache: dict[tuple[str, datetime], list[dict]] = {}
 
     for rule in rules:
-        if settings.tier_sweep_cadence and not is_sweep_due(
+        if feature_flags.flag('tier_sweep_cadence') and not is_sweep_due(
             _rule_effective_tier(rule, tiers), rule.last_swept_at, now
         ):
             skipped_not_due += 1
@@ -489,12 +491,12 @@ def sweep(db: Session) -> dict:
                     skipped_deprecated += 1
                     continue
                 if rule.urgency == "immediate":
-                    if settings.cross_indication_dedup and _cross_indication_dup(candidate, fired_clusters):
+                    if feature_flags.flag('cross_indication_dedup') and _cross_indication_dup(candidate, fired_clusters):
                         # P4-C9: this exact event already fired this sweep (under another indication) —
                         # one deal/readout across N indications = ONE alert, not N.
                         deduped_cross_indication += 1
                         continue
-                    if (settings.tier_alert_cap and ind
+                    if (feature_flags.flag('tier_alert_cap') and ind
                             and over_alert_cap(fired_by_ind.get(ind, 0),
                                                tiers.get(str(ind).upper(), "standard"))):
                         # P4-C7: this indication hit its per-sweep immediate ceiling — roll to digest
@@ -569,7 +571,7 @@ def flush_digest(db: Session) -> dict:
         .order_by(AlertDigestItem.occurred_at.asc().nullslast(), AlertDigestItem.created_at.asc())
     ).scalars().all()
 
-    groups = group_digest_items(items, settings.digest_rollup_by_indication)
+    groups = group_digest_items(items, feature_flags.flag('digest_rollup_by_indication'))
 
     digests_created = 0
     flushed = 0

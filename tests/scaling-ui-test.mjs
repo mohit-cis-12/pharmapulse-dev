@@ -74,6 +74,16 @@ try {
   const wizard = await page.getByText(/Onboard an indication|Create draft/i).first().isVisible().catch(() => false);
   check(wizard, 'Onboarding wizard step 1 renders');
 
+  // Admin → Feature flags tab: the engine-switch control panel renders + lists flags with toggles.
+  await page.getByRole('button', { name: /^Feature flags$/ }).first().click().catch(() => {});
+  await page.waitForTimeout(1200);
+  const flagsHdr = await page.getByText(/scaling-plan engine switches/i).first().isVisible().catch(() => false);
+  check(flagsHdr, 'Feature-flags panel renders');
+  const flagRow = await page.getByText(/Config resolver cache|Registry feed dispatchers/i).first().isVisible().catch(() => false);
+  check(flagRow, 'Feature-flags panel lists the scaling flags');
+  const toggle = await page.locator('button[role=switch]').first().isVisible().catch(() => false);
+  check(toggle, 'Feature-flags panel shows the toggle switches');
+
   await page.screenshot({ path: `${OUT}/scaling-admin.png` });
 } catch (e) {
   note('FATAL: ' + (e && e.message));

@@ -12,6 +12,8 @@ queue topology, routing, retry policy and the Beat schedule.
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 from celery import Celery
 from celery.schedules import crontab
 from kombu import Queue
@@ -286,7 +288,7 @@ celery_app.conf.beat_schedule = {
 
 # P4-A7 — the per-indication news beats (legacy 6 hardcoded, or 2 registry dispatchers) are chosen by
 # the cutover flag at beat startup. Mutually exclusive: a feed is fetched by ONE path, never both.
-celery_app.conf.beat_schedule.update(_periodic_feed_beats(settings.use_feed_dispatchers))
+celery_app.conf.beat_schedule.update(_periodic_feed_beats(feature_flags.flag('use_feed_dispatchers')))
 
 
 if __name__ == "__main__":  # pragma: no cover

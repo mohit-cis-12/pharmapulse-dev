@@ -8,6 +8,8 @@ Scheduled from ``workers.celery_app`` beat; also callable on-demand from the API
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 import logging
 
 from workers.celery_app import celery_app
@@ -93,7 +95,7 @@ def sync_landscape(max_results: int = 200) -> dict:
     from app.config import settings
     from app.database import SessionLocal
 
-    if settings.use_sync_chord:
+    if feature_flags.flag('use_sync_chord'):
         from celery import chord, group
 
         with SessionLocal() as db:
@@ -122,7 +124,7 @@ def dispatch_sync_backfill() -> dict:
     broken indication is caught up rather than abandoned; only runs when the chord path is on."""
     from app.config import settings
 
-    if not settings.use_sync_chord:
+    if not feature_flags.flag('use_sync_chord'):
         return {"enqueued": 0, "skipped": "use_sync_chord off"}
 
     from app.database import SessionLocal

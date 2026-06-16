@@ -24,6 +24,8 @@ zero-diff gate) — only the SOURCE moves from raw ``feed_key``-scoped rows to t
 """
 from __future__ import annotations
 
+from app import feature_flags
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -187,7 +189,7 @@ def _merged_payload(db: Session, class_key: str) -> dict:
     from app.config import settings
 
     chain = _chain(db, class_key)
-    use_cache = settings.config_resolver_cache
+    use_cache = feature_flags.flag('config_resolver_cache')
     if use_cache:
         sig = (class_key, tuple((t.class_key, t.version) for t in chain))
         cached = _MERGED_CACHE.get(sig)

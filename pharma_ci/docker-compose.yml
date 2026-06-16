@@ -159,6 +159,7 @@ services:
              python scripts/add_config_template_ontology_link.py &&
              python scripts/convert_llm_usage_hypertable.py &&
              python scripts/create_ctgov_contract_status_view.py &&
+             python scripts/create_feature_flags_table.py &&
              python scripts/add_phase0_indexes.py"
     depends_on:
       postgres:

@@ -166,3 +166,22 @@ export const deleteIndication = (key: string) =>
 export interface OntologyTermLite { term_id: string; canonical_label: string; dimension: string; }
 export const searchOntologyTerms = (q: string) =>
   req<OntologyTermLite[]>(`/ontology/terms?dimension=indication&q=${encodeURIComponent(q)}&limit=20`);
+
+// ── Feature flags (scaling-plan engine switches; runtime override, UI-controlled) ────────────────────
+export interface FeatureFlag {
+  key: string;
+  label: string;
+  group: string;
+  description: string;
+  restart_required: boolean;
+  enabled: boolean;
+  env_default: boolean;
+  source: 'override' | 'env';
+  updated_by: string | null;
+  updated_at: string | null;
+}
+export const listFeatureFlags = () => req<FeatureFlag[]>('/admin/feature-flags');
+export const setFeatureFlag = (key: string, enabled: boolean) =>
+  patch<FeatureFlag[]>(`/admin/feature-flags/${encodeURIComponent(key)}`, { enabled });
+export const clearFeatureFlag = (key: string) =>
+  req<FeatureFlag[]>(`/admin/feature-flags/${encodeURIComponent(key)}`, { method: 'DELETE' });
