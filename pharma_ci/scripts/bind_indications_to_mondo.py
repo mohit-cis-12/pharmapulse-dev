@@ -48,6 +48,7 @@ _INDICATION_MONDO = {
     "MASH": "MONDO:0007027",   # metabolic dysfunction-associated steatohepatitis (MASH / NASH)
     "AUD":  "MONDO:0002046",   # MONDO label 'alcohol abuse'; broadest AUD-cluster leaf (dependence = synonym)
     "ALD":  "MONDO:0043693",   # alcoholic liver disease (broad), not the alcoholic hepatitis subtype
+    "PBC":  "MONDO:0005388",   # primary biliary cholangitis (broad; the numbered MONDO terms are subtypes)
 }
 
 
