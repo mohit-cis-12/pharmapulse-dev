@@ -1,0 +1,43 @@
+# BC_HRP content-classification vocabulary (therapy_areas.keyword_terms).
+# Scanned (lowercase substring) against article title+body by app.materiality.content_indications
+# to decide whether an article is ABOUT HR+/HER2- breast cancer (sets article_feeds.is_content).
+# Keep terms DISTINCTIVE — no short/ambiguous tokens (substring match, no word boundary).
+# Editable by an analyst in Admin -> Indications (keyword_terms) or by re-running the loader.
+#
+# -- disease + biomarker phrases --
+breast cancer
+breast carcinoma
+mammary carcinoma
+metastatic breast cancer
+advanced breast cancer
+early breast cancer
+hr-positive breast
+hr+/her2-
+hr+ her2-
+hormone receptor-positive
+hormone receptor positive
+er-positive breast
+estrogen receptor-positive
+estrogen receptor positive
+her2-negative
+her2 negative
+her2-low
+her2 low
+esr1 mutation
+esr1-mutant
+esr1m
+pik3ca
+selective estrogen receptor degrader
+# -- BC-specific drug generics (CDK4/6i, SERD, PI3K/AKT — overwhelmingly breast cancer) --
+elacestrant
+camizestrant
+giredestrant
+imlunestrant
+vepdegestrant
+atirmociclib
+inavolisib
+alpelisib
+capivasertib
+abemaciclib
+ribociclib
+palbociclib

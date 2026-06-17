@@ -115,6 +115,22 @@ class Settings(BaseSettings):
     # zero-diff (A)≡(B) probe legitimately goes >0 (the hard gate stays green).
     ingest_nm_expand: bool = False
 
+    # Content-qualified routing (cross-feed leak fix). With ingest_nm_expand ON, a shared source
+    # would otherwise surface EVERY crawled article into EVERY feed it supplies, regardless of
+    # content (source_crawl rows). source_crawl_surface_all=False stops that content-blind fan-out
+    # (the article still routes via its scalar feed_key + the content-scan PROMOTE). Set True only
+    # to restore the legacy "firehose" surfacing behavior.
+    source_crawl_surface_all: bool = False
+    # strict_topic_match: a keyword rule's company/other column ALONE cannot qualify an article —
+    # a topical column (asset short-circuit, or indication/trial_acronym) must also hit. Stops a
+    # shared big-pharma name (e.g. "Roche") from routing an off-topic article into a feed.
+    strict_topic_match: bool = True
+    # strings_route_content: the per-feed keyword RULES (analyst "strings") are a content-routing
+    # signal for ALL ingestion (scraped + RSS), UNIONED with the keyword_terms/ontology classifier
+    # in tag_indications — so a scraped article qualifying a feed's string is collated under that
+    # feed. Off = strings drive discovery/RSS-matching only (legacy).
+    strings_route_content: bool = True
+
     # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads
     # its raw per-feed rows). ON = consumers that have been wired read their effective config through
     # config_resolver.resolve (the feed's class template ⊕ its stored overrides) instead — proven

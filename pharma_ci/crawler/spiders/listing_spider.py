@@ -46,16 +46,18 @@ from app.models.article import Article, ArticleStatus
 from app.models.document import ExtractionMethod, ExtractionStatus, RawDocument
 from crawler.clinicaltrials import fetch_recent_trials, is_clinicaltrials_url
 from crawler.openfda import fetch_openfda, is_openfda_url
+from crawler.pubmed import fetch_pubmed, is_pubmed_url
 from crawler.sec_edgar import fetch_sec_edgar, is_sec_url
 from crawler.spiders.base_spider import content_hash, url_hash
 from crawler.stealth_fetcher import stealth_fetch
 
 logger = logging.getLogger(__name__)
 
-# Default look-back window for the listing monitor. The user wants "last 24h"
-# strictly but keeps 3 days for safety; a source can override via
-# scrapegraph_config["recency_hours"] or the feed's Filter page.
-DEFAULT_RECENCY_HOURS = 72
+# Default look-back window for the listing monitor: "today's news only" (24h).
+# A source can widen this via scrapegraph_config["recency_hours"] (e.g. CT.gov /
+# PubMed query sources use 168). Enforced at the listing gate AND, after the
+# article page is fetched, on the VERIFIED publish date (workers/crawl_tasks.py).
+DEFAULT_RECENCY_HOURS = 24
 # Never queue more than this many links from one listing page per run — a guard
 # against a layout that makes every nav link look like an article.
 MAX_CANDIDATES = 40
@@ -172,6 +174,28 @@ def _looks_like_article(href: str, text: str) -> bool:
     # article even without an obvious /news/ prefix or date.
     long_slug = len(text.strip()) >= _MIN_HEADLINE_CHARS and path.count("-") >= 2
     return has_hint or has_year or long_slug
+
+
+# Non-article downloads/boilerplate that IR / results pages list (PDFs, decks,
+# transcripts, results appendices). These are date-poor and not news; dropping
+# them up front avoids fetching-then-discarding the bulk of the undated junk.
+_NON_ARTICLE_EXT = re.compile(r"\.(pdf|pptx?|xlsx?|docx?|zip)(\?|$)", re.I)
+_NON_ARTICLE_TEXT = (
+    "(pdf", "pdf -", "download the presentation", "download pdf",
+    "results appendix", "clinical trials appendix", "earnings call transcript",
+    "conference presentation", "webcast", "conference call replay",
+    "meet the management", "fact sheet",
+)
+
+
+def _is_non_article(href: str, text: str) -> bool:
+    """True for a non-news download/deck/transcript link (applies to every
+    extraction path: CSS, heuristic and LLM candidates)."""
+    path = urlparse(href or "").path.lower()
+    if _NON_ARTICLE_EXT.search(path):
+        return True
+    hay = f"{path} {(text or '').lower()}"
+    return any(s in hay for s in _NON_ARTICLE_TEXT)
 
 
 def _nearby_date(tag) -> datetime | None:
@@ -394,6 +418,9 @@ def run_listing_crawl(source) -> dict:
     elif is_sec_url(source.url):
         candidates = fetch_sec_edgar(source.url, recency_hours)
         status_code, tier_name = 200, "api"
+    elif is_pubmed_url(source.url):
+        candidates = fetch_pubmed(source.url, recency_hours, auth_config=source.auth_config)
+        status_code, tier_name = 200, "api"
     else:
         # 1. Stealth-fetch the listing page (HTTP-first unless forced to a browser).
         res = stealth_fetch(source.url, force_browser=cfg.get("force_browser", False))
@@ -456,7 +483,11 @@ def run_listing_crawl(source) -> dict:
         # rows on the authoritative article_feeds plane — ALL feeds the source supplies (not just
         # the scalar canonical-first). Resolved ONCE here. Flag OFF -> [] -> no attach (byte-identical).
         from app.config import settings as _settings
-        expand_feeds = feeds if _settings.ingest_nm_expand else []
+        # Content-qualified routing: do NOT surface a crawled article into every feed the (shared)
+        # source supplies regardless of content. The scalar feed_key still stamps it and the
+        # enrich content-scan PROMOTE creates the real about-ness membership. Set
+        # source_crawl_surface_all=True to restore the legacy content-blind firehose surfacing.
+        expand_feeds = feeds if (_settings.ingest_nm_expand and _settings.source_crawl_surface_all) else []
         fcfg = load_filter_config(db, feed_key) if feed_key else load_filter_config(db, "")
         allow = load_allowlist(db)
         listing_host = urlparse(source.url).hostname or ""
@@ -465,6 +496,7 @@ def run_listing_crawl(source) -> dict:
         # the gate (only recalls naming a tracked drug/company pass).
         apply_include_gate = not (
             is_clinicaltrials_url(source.url) or is_sec_url(source.url)
+            or is_pubmed_url(source.url)
         )
 
         for cand in candidates[: MAX_CANDIDATES * 2]:
@@ -474,6 +506,10 @@ def run_listing_crawl(source) -> dict:
             title = (cand.get("title") or "").strip() or "(untitled)"
             # Skip self-links back to the listing index itself.
             if urlparse(link).path.rstrip("/") == urlparse(source.url).path.rstrip("/"):
+                continue
+            # Skip non-article downloads/decks/transcripts (date-poor boilerplate).
+            if _is_non_article(link, title):
+                counts["urls_filtered_out"] += 1
                 continue
 
             uh = url_hash(link)

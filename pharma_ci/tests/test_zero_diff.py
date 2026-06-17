@@ -8,15 +8,15 @@ registry-valid membership. If this gate is green, the writer switch (2.5) change
 observable for current reads (it only drops any non-registry keys, an intentional cleanup).
 This test must stay green through 2.4 PROMOTE, gate 2.5 DERIVE, and the ingest CUTOVER.
 
-SEMANTIC DECISION (B) — RESOLVED 2026-06-14: ``content_indications[]`` DERIVEs to the FULL
-``article_feeds`` membership (EVERY ``routing_basis`` — content_scan + future keyword_rule /
-manual), NOT just the content_scan subset. This matches ``app/reconcile.py`` (which
-aggregates all feed_keys with no routing_basis filter) and ``r4-fleet-coordinator.md`` §2c
-("content_indications becomes set(feed_keys) & live_keys") / X3. The ARTICLE gate below
-therefore compares against the FULL plane. Today ``article_feeds`` holds only content_scan
-rows, so (B) full-membership == (A) content_scan-subset — the cutover is a VERIFIED no-op;
-the routing_basis breakdown + (A)≡(B) probe make the divergence point (the first
-keyword_rule/manual row) VISIBLE, at which point content_indications legitimately expands.
+SEMANTIC DECISION — CONTENT-QUALIFIED ROUTING (revised 2026-06-17): ``content_indications[]``
+DERIVEs to the CONTENT (``is_content=true``) ``article_feeds`` membership — the about-ness set —
+NOT the full surfacing∪content union. This is the cross-feed-leak fix: a shared source surfacing
+an article into a feed it isn't about (``is_content=false``) must NOT make that feed a
+content member. The enrich DERIVE caches ``content_feed_keys_for`` (B2) and the feed display
+filters ``is_content`` (``feed_membership_clause``, B1). The ARTICLE gate below therefore compares
+``content_indications`` against the ``is_content`` subset of the plane. (Superseded the earlier
+2026-06-14 decision-B "full membership" rule; surfacing rows still live on ``article_feeds`` for
+an explicit firehose view but are excluded from about-ness.)
 
 Read-only. Run:
     docker compose -p pharmaci_staging run --rm --no-deps api python tests/test_zero_diff.py
@@ -58,7 +58,8 @@ _ARTICLE_GATE = text("""
 WITH derived AS (
   SELECT af.article_id, array_agg(DISTINCT af.feed_key ORDER BY af.feed_key) AS keys
   FROM article_feeds af
-  WHERE EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
+  WHERE af.is_content
+    AND EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
   GROUP BY af.article_id
 ),
 current_valid AS (
@@ -82,7 +83,8 @@ _ARTICLE_RAW = text("""
 WITH derived AS (
   SELECT af.article_id, array_agg(DISTINCT af.feed_key ORDER BY af.feed_key) AS keys
   FROM article_feeds af
-  WHERE EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
+  WHERE af.is_content
+    AND EXISTS (SELECT 1 FROM article_ai_analysis aa WHERE aa.article_id = af.article_id)
   GROUP BY af.article_id
 ),
 current_raw AS (
@@ -166,7 +168,7 @@ def main() -> int:
         orphan_af = db.execute(_ORPHAN_AF).scalar_one()
         preenrich_af = db.execute(_PREENRICH_AF).scalar_one()
 
-        check("ARTICLE zero-diff: FULL article_feeds membership == content_indications ∩ registry (gate, decision B; enriched articles)",
+        check("ARTICLE zero-diff: CONTENT article_feeds membership (is_content) == content_indications ∩ registry (gate; content-qualified routing; enriched articles)",
               art_gate == 0, f"{art_gate} articles differ")
         check("TRIAL zero-diff: every landscape indication is in trial_indications (gate)",
               trial_gate == 0, f"{trial_gate} trials differ")

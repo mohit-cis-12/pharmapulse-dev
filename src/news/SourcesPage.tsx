@@ -14,7 +14,37 @@ import {
 import { Loading, ErrorState } from './components';
 import { Breadcrumb } from './RecipientsPage';
 
-const FEEDS = ['MASH', 'AUD', 'ALD'];
+// Offline fallback only — the live list comes from the registry (useFeedKeys).
+// Mirrors the seeded defaults so the pickers still work if /therapy-areas is
+// unreachable; matches the fallback pattern used elsewhere in the app.
+const FALLBACK_FEEDS = ['MASH', 'AUD', 'ALD'];
+
+// Process-local cache so the registry is fetched once across all the pickers.
+let _feedKeysCache: string[] | null = null;
+
+/** The live feed keys from the therapy-area registry (enabled, non-deprecated,
+    ordered by position). Falls back to the seeded defaults until the fetch
+    resolves / if it fails — so a newly onboarded indication (e.g. BC_HRP) shows
+    up in every source picker with no code change. */
+function useFeedKeys(): string[] {
+  const [feeds, setFeeds] = useState<string[]>(_feedKeysCache ?? FALLBACK_FEEDS);
+  useEffect(() => {
+    if (_feedKeysCache) { setFeeds(_feedKeysCache); return; }
+    let alive = true;
+    newsApi.listTherapyAreas()
+      .then((tas) => {
+        const keys = tas
+          .filter((t) => t.enabled && t.status !== 'deprecated')
+          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+          .map((t) => t.key);
+        _feedKeysCache = keys.length ? keys : FALLBACK_FEEDS;
+        if (alive) setFeeds(_feedKeysCache);
+      })
+      .catch(() => { /* keep the fallback */ });
+    return () => { alive = false; };
+  }, []);
+  return feeds;
+}
 const STATUS_STYLE: Record<SourceStatusT, string> = {
   active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   degraded: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -47,6 +77,7 @@ export function SourcesPage({
   const [health, setHealth] = useState<SourceHealth | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkMsg, setCheckMsg] = useState<string | null>(null);
+  const feeds = useFeedKeys();
 
   const PAGE = 200;
 
@@ -183,7 +214,7 @@ export function SourcesPage({
           <select value={feedFilter} onChange={(e) => setFeedFilter(e.target.value)}
             className="text-sm border border-slate-200 rounded-md px-3 py-2 bg-white outline-none focus:border-brand">
             <option value="">All feeds</option>
-            {FEEDS.map((f) => <option key={f} value={f}>{f}</option>)}
+            {feeds.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
           <button onClick={load}
             className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50">
@@ -191,7 +222,7 @@ export function SourcesPage({
           </button>
         </div>
 
-        {adding && <AddSource onAdded={(s) => { setItems((xs) => [s, ...xs]); setAdding(false); }} onCancel={() => setAdding(false)} />}
+        {adding && <AddSource defaultFeed={indication} onAdded={(s) => { setItems((xs) => [s, ...xs]); setAdding(false); }} onCancel={() => setAdding(false)} />}
 
         {error && <ErrorState message={error} />}
         {loading && <Loading label="Loading sources…" />}
@@ -298,6 +329,7 @@ function SourceRow({ source, onChanged }: { source: Source; onChanged: (s: Sourc
 
 function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) => void }) {
   const cfg = source.scrapegraph_config ?? {};
+  const feeds = useFeedKeys();
   const [url, setUrl] = useState(source.url);
   const [feed, setFeed] = useState(cfgStr(source, 'feed_key'));
   const [recency, setRecency] = useState(cfgStr(source, 'recency_hours') || '72');
@@ -340,7 +372,7 @@ function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) =
           <select value={feed} onChange={(e) => setFeed(e.target.value)}
             className="mt-1 w-full text-[13px] border border-slate-200 rounded-md px-2 py-2 bg-white outline-none focus:border-brand">
             <option value="">— none —</option>
-            {FEEDS.map((f) => <option key={f} value={f}>{f}</option>)}
+            {feeds.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
         </div>
         <div>
@@ -383,10 +415,13 @@ function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) =
   );
 }
 
-function AddSource({ onAdded, onCancel }: { onAdded: (s: Source) => void; onCancel: () => void }) {
+function AddSource({ onAdded, onCancel, defaultFeed }: {
+  onAdded: (s: Source) => void; onCancel: () => void; defaultFeed?: string;
+}) {
+  const feeds = useFeedKeys();
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
-  const [feed, setFeed] = useState('MASH');
+  const [feed, setFeed] = useState(defaultFeed || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -418,7 +453,7 @@ function AddSource({ onAdded, onCancel }: { onAdded: (s: Source) => void; onCanc
           className="text-[13px] border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
         <select value={feed} onChange={(e) => setFeed(e.target.value)}
           className="text-[13px] border border-slate-200 rounded-md px-3 py-2 bg-white outline-none focus:border-brand">
-          {FEEDS.map((f) => <option key={f} value={f}>{f}</option>)}
+          {feeds.map((f) => <option key={f} value={f}>{f}</option>)}
           <option value="">No feed</option>
         </select>
       </div>

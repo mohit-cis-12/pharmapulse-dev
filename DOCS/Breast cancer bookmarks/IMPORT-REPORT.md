@@ -1,0 +1,297 @@
+# Breast Cancer bookmark import — report (BC_HRP)
+
+- Total unique links: **885**
+- LOAD (written to CSV): **626**  → `pharma_ci/scripts/breast_cancer_sources.csv`
+- DEFER (search/query strings — next step): **81**
+- SKIP (social/video — unsupported by crawler): **175**
+- EXCLUDE (tools / admin pages — not monitorable): **3**
+
+## LOAD — source_type breakdown
+- company: 329
+- investor: 226
+- regulator: 53
+- news: 18
+
+## DEFER — search/query STRINGS (hold for the strings step)
+- www.google.com: 50
+- pubmed.ncbi.nlm.nih.gov: 30
+- classic.clinicaltrials.gov: 1
+
+<details><summary>defer URLs</summary>
+
+- https://classic.clinicaltrials.gov/ct2/search/advanced?cond=&term=(%22Breast%22%20OR%20%22Mammary%22)%20AND%20(%22Cancer%22%20OR%20%22Neoplasms%22%20OR%20%22Tumor%22%20OR%20%22Malignant%20neoplasm%22%20OR%20%22Tumour%22%20OR%20%22Malignancy%22%20OR%20%22Malignant%20tumor%22%20OR%20%22Neoplasia%22%20OR%20%22Neoplastic%20syndrome%22%20OR%20%22Malignant%20tumour%22)&cntry=&state=&city=&dist=
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Trodelvy%22+OR+%22Sacituzumab+Govitecan%22+OR+%22GS-0132%22+OR+%22GS0132%22+OR+%22GS+0132%22+OR+%22hRS7-SN38%22+OR+%22IMMU-132%22+OR+%22IMMU132%22+OR+%22IMMU+132%22+OR+%22Sacituzumab+govitecan-hziy%22+OR+%22TROP-2-SN-38%22%29+AND+%28%22Gilead+Sciences%22+%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F29-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Verzenio%22+OR+%22Abemaciclib%22+OR+%22Abemaciclib+mesylate%22+OR+%22Bemaciclib%22+OR+%22Bemaciclib+mesylate%22+OR+%22LY+2835219%22+OR+%22LY-2835219%22+OR+%22LY2835219%22+OR+%22Verzenios%22+OR+%22Imlunestrant%22+OR+%22Imlunestrant+tosylate+-+Eli+Lilly+and+Company%22+OR+%22LY-3484356%22+OR+%22LY3484356%22+OR+%22LY+3484356%22%29+AND+%28%22Eli+Lilly%27+%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Kisqali%22+OR+%22Ribociclib%22+OR+%22LEE-011%22+OR+%22LEE+011%22+OR+%22LEE011%22+OR+%22LEE-011A%22+OR+%22LEE011A%22+OR+%22LEE+011A%22+OR+%22Afinitor%22+OR+%22Everolimus%22+OR+%22Absorb%22+OR+%22Absorb+BVS%22+OR+%22Afinitor%22+OR+%22Afinitor+DISPERZ%22+OR+%22RAD-001%22+OR+%22SDZ+RAD%22+OR+%22Votubia%22+OR+%22Zortress%22+OR+%22Piqray%22+OR+%22Alpelisib%22+OR+%22Alpericive%22+OR+%22BYL-719%22+OR+%22BYL719%22+OR+%22BYL+719%22+OR+%22NVP-BYL-719%22+OR+%22Vijoice%22%29+AND+%28%22Novartis%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Fulvestrant%22+OR+%22Faslodex%22+OR+%22ICI+182780%22+OR+%22Trastuzumab+deruxtecan%22+OR+%22Enhertu%22+OR+%22DS-8201%22+OR+%22ENHERTU%22+OR+%22fam-trastuzumab+deruxtecan%22+OR+%22T-DXd%22+OR+%22VRN-101099%22+OR+%22Capivasertib%22+OR+%22Truqap%22+OR+%22AZD+5363%22+OR+%22Camizestrant%22+OR+%22AZD9833%22+OR+%22AZD-9833%22+OR+%22AZD+9833%22%29+AND+%28%22Astrazeneca%22+OR+%22Daiichi+Sankyo%2F+Astrazeneca%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lerociclib%22+OR+%22GB491%22+OR+%22GB+491%22+OR+%22GB+491%22+OR+%22EQ-132%22+OR+%22EQ132%22+OR+%22EQ132%22+OR+%22G1T-38%22+OR+%22G1T38%22+OR+%22G1T+38%22%29+AND+%28%22Genor+Biopharma%22+OR+%22G1+Therapeutics%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lasofoxifene%22+OR+%22CP-336156%22+OR+%22CP336156%22+OR+%22CP+336156%22+OR+%22CP-336156-CB%22+OR+%22Fablyn%22+OR+%22Lasofoxifene+tartrate%22+OR+%22Oporia%22%29+AND+%28%22Sermonix+Pharmaceuticals%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Palazestrant%22+OR+%22OP-1250%22+OR+%22OP1250%22+OR+%22OP+1250%22%29+AND+%28%22Olema+Pharmaceuticals%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22DB-1303%22+OR+%22DB1303%22+OR+%22DB+1303%22+OR+%22BNT+323%22+OR+%22BNT-323%22+OR+%22BNT323%22%29+AND+%28%22DualityBio%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Trastuzumab+rezetecan%22+OR+%22SHR-A1811%22+OR+%22SHRA1811%22+OR+%22SHR+A1811%22%29+AND+%28%22Jiangsu+HengRui+Medicine%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Datopotamab+deruxtecan%22+OR+%22Dato-DXd%22+OR+%22DS+1062a%22+OR+%22DS-1062a%22+OR+%22DS1062a%22+OR+%22DS-1062%22+OR+%22DS1062%22+OR+%22DS+1062%22OR+%22S-1062a%22+OR+%22TROP2-directed+ADC%22%29+AND+%28%22Daiichi+Sankyo%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Gedatolisib%22+OR+%22PF-05212384%22+OR+%22PF05212384%22+OR+%22PF+05212384%22+OR+%22PF-5212384%22+OR+%22PF5212384%22+OR+%22PF+5212384%22+OR+%22PKI-587%22+OR+%22PKI587%22+OR+%22PKI-587%22%29+AND+%28%22Celcuity%22%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Taragarestrant%22+OR+%22D0502%22+OR+%22D-0502%22+OR+%22D+0502%22+%29+AND+%28%22InventisBio%22%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Ipatasertib%22+OR+%22GCD+0068%22+OR+%22GCD-0068%22+OR+%22GCD0068%22+OR+%22GDC-0068%22+OR+%22GDC0068%22+OR+%22GDC+0068%22+OR+%22RG-7440%22+OR+%22RG7440%22+OR+%22RG+7440%22+OR+%22RO5532961%22+OR+%22RO-5532961%22+OR+%22RO+5532961%22%29+AND+%28%22Roche%22%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SKB264%22+OR+%22SKB-264%22+OR+%22SKB264%22+OR+%22MK-2870%22+OR+%22MK2870%22+OR+%22MK+2870%22%29+AND+%28%22Kelun-Biotech%22+OR+%22Merck%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Afuresertib%22+OR+%222110183%22+OR+%22Afuresertib+hydrochloride%22+OR+%22ASB-183%22+OR+%22GSK-2110183%22+OR+%22GSK2110183B%22+OR+%22GSK2110183C%22+OR+%22LAE+002%22%29+AND+%28%22Laekna+Therapeutics%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Vepdegestrant%22+OR+%22ARV-471%22+OR+%22ARV471%22+OR+%22ARV+471%22+OR+%22PF-07850327%22+OR+%22PF07850327%22+OR+%22PF+07850327%22+%29+AND+%28%22Arvinas+AND+Pfizer%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Disitamab+Vedotin+%2F+RC48-ADC%22+OR+%22Disitamab+Vedotin+%2F+RC48-ADC-48-ADC%22+OR+%22Disitamab+Vedotin+%2F+RC48-ADC+48-ADC%22%29+AND+%28%22RemeGen%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Enfortumab+vedotin%22+OR+%22PADCEV%22+OR+%22AGS-22C3%22+OR+%22AGS+22C3%22+OR+%22AGS22C3%22+OR+%22AGS-+2C3%22+OR+%22AGS-22CE%22+OR+%22AGS22CE%22+OR+%22AGS+22CE%22+OR+%22AGS-22M6E%22+OR+%22AGS22M6E%22+OR+%22AGS+22M6E%22+OR+%22AGS-22ME%22+OR+%22AGS22ME%22+OR+%22AGS+22ME%22+OR+%22AGS-M6%22+OR+%22AGSM6%22+OR+%22AGS+M6%22+OR+%22ASG-22CE%22+OR+%22ASG22CE%22+OR+%22ASG+22CE%22+OR+%22ASG-22M6E%22+OR+%22ASG22M6E%22+OR+%22ASG+22M6E%22+OR+%22ASG-22ME%22+OR+%22ASG22ME%22+OR+%22ASG+22ME%22+OR+%22Enfortumab%22+OR+%22Enfortumab+vedotin-ejfv%22%29+AND+%28%22Astellas+Pharma%22+OR+%22Seagen%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BL-B01D1%22+OR+%22BLB01D1%22+OR+%22BL+B01D1%22%29+AND+%28%22Sichuan+Baili+Pharmaceutical%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Binimetinib%22+OR+%22ARRY-162%22+OR+%22ARRY162%22+OR+%22ARRY+162%22+OR+%22ARRY-438162%22+OR+%22ARRY438162%22+OR+%22ARRY+438162%22+OR+%22Balimek%22+OR+%22MEK-162%22+OR+%22MEK162%22+OR+%22MEK+162%22+OR+%22MEKTOVI%22+OR+%22ONO-7703%22+OR+%22ONO7703%22+OR+%22ONO+7703%22+OR+%22PF-06811462%22+OR+%22PF06811462%22+OR+%22PF+06811462%22%29+AND+%28%22Array+Biopharma%22+OR+%22Ono+Pharmaceutical%22+OR+%22Pierre+Fabre%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Endoxifen%22+OR+%22%28Z%29-endoxifen%22%29+AND+%28%22Atossa+Therapeutics%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BB-1701%22+OR+%22BB-1701%22+OR+%22BB+1701%22%29+AND+%28%22Eisai+Co+Ltd%2FBliss+Biopharmaceutical%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ARX788%22+OR+%22ARX-788%22+OR+%22ARX+788%22%29+AND+%28%22Ambrx%2C+Inc.%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TFX06%22+OR+%22TFX+06%22+OR+%22TFX-06%22%29+AND+%28%22Shenzhen+Yangli+Pharmaceutical+Technology%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22PRO1184%22+OR+%22PRO-1184%22+OR+%22PRO+1184%22%29+AND+%28%22ProfoundBio+US+Co%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22NTQ1062%22+OR+%22NTQ+1062%22+OR+%22NTQ-1062%22%29+AND+%28%22Nanjing+Chia-tai+Tianqing+Pharmaceutical%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22HRS8080%22+RD+%22HRS+8080%22+RD+%22HRS-8080%22%29+AND+%28%22Shandong+Suncadia+Medicine+Co.%2C+Ltd.%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TQB2102%22+OR+%22TQB+2102%22+OR+%22TQB-2102%22%29+AND+%28%22Chia+Tai+Tianqing+Pharmaceutical+Group%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview
+- https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Breast%22+OR+%22Mammary%22%29+AND+%28%22Cancer%22+OR+%22Neoplasms%22+OR+%22Tumor%22+OR+%22Malignant+neoplasm%22+OR+%22Tumour%22+OR+%22Malignancy%22+OR+%22Malignant+tumor%22+OR+%22Neoplasia%22+OR+%22Neoplastic+syndrome%22+OR+%22Malignant+tumour%22%29&filter=dates.2026%2F3%2F23-2026%2F3%2F24&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview
+- https://pubmed.ncbi.nlm.nih.gov/?term=Afuresertib&filter=dates.2026%2F5%2F16-3000%2F12%2F12&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview
+- https://www.google.com/search?q=(%22PF-07220060%22+OR+%22PF07220060%22+OR+%22PF+07220060%22)+AND+(%22Pfizer%22)&sca_esv=2ddd7ca3bd86c00a&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n5rFDsBPLMxJSPbkgbYHq1EKe5JsA:1774417446080&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiD7rmMrLqTAxX_xTgGHbXTIVAQpwV6BAgFEAc&biw=1525&bih=649&dpr=1.26
+- https://www.google.com/search?q=%28%22Piqray%22+OR+%22Alpelisib%22+OR+%22Alpericive%22+OR+%22BYL-719%22+OR+%22BYL719%22+OR+%22BYL+719%22+OR+%22NVP-BYL-719%22+OR+%22Vijoice%22%29+AND+%28%22Novartis%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifNa5v8lYcosacOhSbVXJFg-07DCeg%3A1762780026666&ei=euMRaeuvKIGbseMP-Or8-Ac&ved=0ahUKEwjr1Lmq0-eQAxWBTWwGHXg1H38Q4dUDCBE&uact=5&oq=%28%22Piqray%22+OR+%22Alpelisib%22+OR+%22Alpericive%22+OR+%22BYL-719%22+OR+%22BYL719%22+OR+%22BYL+719%22+OR+%22NVP-BYL-719%22+OR+%22Vijoice%22%29+AND+%28%22Novartis%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAifigiUGlxcmF5IiBPUiAiQWxwZWxpc2liIiBPUiAiQWxwZXJpY2l2ZSIgT1IgIkJZTC03MTkiIE9SICJCWUw3MTkiIE9SICJCWUwgNzE5IiBPUiAiTlZQLUJZTC03MTkiIE9SICJWaWpvaWNlIikgQU5EICgiTm92YXJ0aXMiKTIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIHECMYJxjqAjIQEAAYAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBATIQEC4YAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBATIQEC4YAxi0AhjqAhiPAdgBATIQEAAYAxi0AhjqAhiPAdgBAUj_CFC_BVi_BXABeACQAQCYAQCgAQCqAQC4AQPIAQD4AQH4AQKYAgGgAgqoAhSYAwrxBZAO06jpXSK2ugYGCAEQARgKkgcBMaAHALIHALgHAMIHAzMtMcgHCA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Datopotamab+deruxtecan%22+OR+%22Dato-DXd%22+OR+%22DS+1062a%22+OR+%22DS-1062a%22+OR+%22DS1062a%22+OR+%22DS-1062%22+OR+%22DS1062%22+OR+%22DS+1062%22OR+%22S-1062a%22+OR+%22TROP2-directed+ADC%22%29+AND+%28%22Daiichi+Sankyo%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifOtLhxdGUd17ldZUR2TWIfb5uprZw%3A1762780008397&ei=aOMRaf_wF-WfseMPjNLRoAQ&ved=0ahUKEwj_xN6h0-eQAxXlT2wGHQxpFEQQ4dUDCBE&uact=5&oq=%28%22Datopotamab+deruxtecan%22+OR+%22Dato-DXd%22+OR+%22DS+1062a%22+OR+%22DS-1062a%22+OR+%22DS1062a%22+OR+%22DS-1062%22+OR+%22DS1062%22+OR+%22DS+1062%22OR+%22S-1062a%22+OR+%22TROP2-directed+ADC%22%29+AND+%28%22Daiichi+Sankyo%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAisgEoIkRhdG9wb3RhbWFiIGRlcnV4dGVjYW4iIE9SICJEYXRvLURYZCIgT1IgIkRTIDEwNjJhIiBPUiAiRFMtMTA2MmEiIE9SICJEUzEwNjJhIiBPUiAiRFMtMTA2MiIgT1IgIkRTMTA2MiIgT1IgIkRTIDEwNjIiT1IgIlMtMTA2MmEiIE9SICJUUk9QMi1kaXJlY3RlZCBBREMiKSBBTkQgKCJEYWlpY2hpIFNhbmt5byIpMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBSN0XUMgCWMgCcAF4AJABAJgBAKABAKoBALgBA8gBAPgBAfgBApgCAaACCqgCFJgDCvEF6lYMSOH2rpS6BgYIARABGAqSBwExoAcAsgcAuAcAwgcDMy0xyAcI&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Capivasertib%22+OR+%22Truqap%22+OR+%22AZD+5363%22+OR+%22AZD-5363%22+OR+%22AZD5363%22%29+AND+%28%22Astrazeneca%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifMWyqSey6TRFYOfqDw5HBryQinJAg%3A1762779991896&ei=V-MRacmFNuSZseMP0tawsAw&ved=0ahUKEwiJje-Z0-eQAxXkTGwGHVIrDMYQ4dUDCBE&uact=5&oq=%28%22Capivasertib%22+OR+%22Truqap%22+OR+%22AZD+5363%22+OR+%22AZD-5363%22+OR+%22AZD5363%22%29+AND+%28%22Astrazeneca%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiWSgiQ2FwaXZhc2VydGliIiBPUiAiVHJ1cWFwIiBPUiAiQVpEIDUzNjMiIE9SICJBWkQtNTM2MyIgT1IgIkFaRDUzNjMiKSBBTkQgKCJBc3RyYXplbmVjYSIpSLEIUMACWMACcAF4AJABAJgBhQGgAYUBqgEDMC4xuAEDyAEA-AEB-AECmAIBoAIKqAIUwgIHECMYJxjqAsICEBAAGAMYtAIY6gIYjwHYAQHCAhAQLhgDGLQCGOoCGI8B2AEBmAMK8QVq4BGAbYjyMboGBggBEAEYCpIHATGgB5kBsgcAuAcAwgcDMy0xyAcI&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Trastuzumab+deruxtecan%22+OR+%22Enhertu%22+OR+%22DS+8201%22+OR+%22DS-8201%22+OR+%22DS8201%22+OR+OR+%22ENHERTU%22+OR+%22fam-trastuzumab+deruxtecan%22+OR+%22fam-trastuzumab+deruxtecan-nxki%22+OR+%22T-DXd%22%29+AND+%28%22Daiichi+Sankyo%22+OR+%22Astrazeneca%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifOSh_fBeufmjuk9dqDpfdgWh4EPTg%3A1762779980077&ei=TOMRacW4BKyYseMPs5a66Ao&ved=0ahUKEwjFjp6U0-eQAxUsTGwGHTOLDq0Q4dUDCBE&uact=5&oq=%28%22Trastuzumab+deruxtecan%22+OR+%22Enhertu%22+OR+%22DS+8201%22+OR+%22DS-8201%22+OR+%22DS8201%22+OR+OR+%22ENHERTU%22+OR+%22fam-trastuzumab+deruxtecan%22+OR+%22fam-trastuzumab+deruxtecan-nxki%22+OR+%22T-DXd%22%29+AND+%28%22Daiichi+Sankyo%22+OR+%22Astrazeneca%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAi1QEoIlRyYXN0dXp1bWFiIGRlcnV4dGVjYW4iIE9SICJFbmhlcnR1IiBPUiAiRFMgODIwMSIgT1IgIkRTLTgyMDEiIE9SICJEUzgyMDEiIE9SIE9SICJFTkhFUlRVIiBPUiAiZmFtLXRyYXN0dXp1bWFiIGRlcnV4dGVjYW4iIE9SICJmYW0tdHJhc3R1enVtYWIgZGVydXh0ZWNhbi1ueGtpIiBPUiAiVC1EWGQiKSBBTkQgKCJEYWlpY2hpIFNhbmt5byIgT1IgIkFzdHJhemVuZWNhIilIAFAAWABwAHgAkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Fulvestrant%22+OR+%22Faslodex%22%29+AND+%28%22Astrazeneca%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifN_FReGIQwrs0OuwxqzcXXaYsJgQQ%3A1762779920108&ei=EOMRaei1BtSMseMPzvqnsA8&ved=0ahUKEwjo_dH30ueQAxVURmwGHU79CfYQ4dUDCBE&uact=5&oq=%28%22Fulvestrant%22+OR+%22Faslodex%22%29+AND+%28%22Astrazeneca%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiMSgiRnVsdmVzdHJhbnQiIE9SICJGYXNsb2RleCIpIEFORCAoIkFzdHJhemVuZWNhIikyCBAAGIAEGKIEMgUQABjvBTIIEAAYgAQYogQyCBAAGIAEGKIEMggQABiABBiiBEjjMlDkAljvLnABeAGQAQCYAZkBoAHnBaoBAzAuNrgBA8gBAPgBAfgBApgCB6ACiwaoAhTCAgcQIxgnGOoCwgINEC4Y0QMYxwEYJxjqAsICEBAAGAMYtAIY6gIYjwHYAQHCAhAQLhgDGLQCGOoCGI8B2AEBmAMP8QVTXDht3IlSe7oGBggBEAEYCpIHAzEuNqAH7hiyBwMwLja4B_wFwgcHMC42LjAuMcgHGg&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Ibrance%22+OR+%22Palbociclib%22+OR+%22IBRANCE%22+OR+%22PD-0332991%22+OR+%22PD0332991%22+OR+%22PD+0332991%22+OR+%22PF332991%22+OR+%22PF+332991%22%29+AND+%28%22Pfizer%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifMBXytHnhSkq-H58NwqN5wAMyTYdQ%3A1762779859132&ei=0-IRabXaB9PKseMP_OuBgAY&ved=0ahUKEwj1j8ja0ueQAxVTZWwGHfx1AGAQ4dUDCBE&uact=5&oq=%28%22Ibrance%22+OR+%22Palbociclib%22+OR+%22IBRANCE%22+OR+%22PD-0332991%22+OR+%22PD0332991%22+OR+%22PD+0332991%22+OR+%22PF332991%22+OR+%22PF+332991%22%29+AND+%28%22Pfizer%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAihAEoIklicmFuY2UiIE9SICJQYWxib2NpY2xpYiIgT1IgIklCUkFOQ0UiIE9SICJQRC0wMzMyOTkxIiBPUiAiUEQwMzMyOTkxIiBPUiAiUEQgMDMzMjk5MSIgT1IgIlBGMzMyOTkxIiBPUiAiUEYgMzMyOTkxIikgQU5EICgiUGZpemVyIilIAFAAWABwAHgBkAEAmAEAoAEAqgEAuAEDyAEA-AEC-AEBmAIAoAIAmAMAkgcAoAcAsgcAuAcAwgcAyAcA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Afinitor%22+OR+%22Everolimus%22+OR+%22Afinitor%22+OR+%22RAD-001%22%29+AND+%28%22Novartis%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifNOXOA_7HytjfFrDaCVavDA_0wRGQ%3A1762779811053&ei=o-IRacj1AoHVseMP__rfgQ4&ved=0ahUKEwiI09HD0ueQAxWBamwGHX_9N-AQ4dUDCBE&uact=5&oq=%28%22Afinitor%22+OR+%22Everolimus%22+OR+%22Afinitor%22+OR+%22RAD-001%22%29+AND+%28%22Novartis%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiSCgiQWZpbml0b3IiIE9SICJFdmVyb2xpbXVzIiBPUiAiQWZpbml0b3IiIE9SICJSQUQtMDAxIikgQU5EICgiTm92YXJ0aXMiKUjh1wFQyAJY98IBcAJ4AJABAJgBvQGgAZYHqgEDMC42uAEDyAEA-AEB-AECmAIBoAIQqAIUwgIHECMYJxjqAsICDRAuGNEDGMcBGCcY6gLCAhAQABgDGLQCGOoCGI8B2AEBmAMQ8QVc6ym7hl3LK7oGBggBEAEYCpIHATGgB_AMsgcAuAcAwgcDMy0xyAcO&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Kisqali%22+OR+%22Ribociclib%22+OR+%22LEE-011%22+OR+%22LEE+011%22+OR+%22LEE011%22%29+AND+%28%22Novartis%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifMiXZENgP22fctd6ex2KhDuucW-1A%3A1762779797766&ei=leIRabe0Ls6SseMPo8mHgQ4&ved=0ahUKEwj30qa90ueQAxVOSWwGHaPkIeAQ4dUDCBE&uact=5&oq=%28%22Kisqali%22+OR+%22Ribociclib%22+OR+%22LEE-011%22+OR+%22LEE+011%22+OR+%22LEE011%22%29+AND+%28%22Novartis%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiUigiS2lzcWFsaSIgT1IgIlJpYm9jaWNsaWIiIE9SICJMRUUtMDExIiBPUiAiTEVFIDAxMSIgT1IgIkxFRTAxMSIpIEFORCAoIk5vdmFydGlzIilIpw1QAFiRA3AAeACQAQCYAXegAd0CqgEDMC4zuAEDyAEA-AEBmAIAoAIAmAMAkgcAoAe3A7IHALgHAMIHAMgHAA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Trodelvy%22+OR+%22Sacituzumab+Govitecan%22+OR+%22GS-0132%22+OR+%22GS0132%22+OR+%22GS+0132%22+OR+OR+%22Sacituzumab+govitecan-hziy%22%29+AND+%28%22Gilead+Sciences%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifPSHY6DGOg8sq4_zCCiuNvWnWLB_A%3A1762779523282&ei=g-ERafH3EKuTseMPzOy_-Q8&ved=0ahUKEwixxbW60eeQAxWrSWwGHUz2L_8Q4dUDCBE&uact=5&oq=%28%22Trodelvy%22+OR+%22Sacituzumab+Govitecan%22+OR+%22GS-0132%22+OR+%22GS0132%22+OR+%22GS+0132%22+OR+OR+%22Sacituzumab+govitecan-hziy%22%29+AND+%28%22Gilead+Sciences%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiiAEoIlRyb2RlbHZ5IiBPUiAiU2FjaXR1enVtYWIgR292aXRlY2FuIiBPUiAiR1MtMDEzMiIgT1IgIkdTMDEzMiIgT1IgIkdTIDAxMzIiIE9SIE9SICJTYWNpdHV6dW1hYiBnb3ZpdGVjYW4taHppeSIpIEFORCAoIkdpbGVhZCBTY2llbmNlcyIpMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMg0QLhjRAxjHARgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMgcQIxgnGOoCMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhAQABgDGLQCGOoCGI8B2AEBMhIQABgDGLQCGOoCGAoYjwHYAQEyEBAAGAMYtAIY6gIYjwHYAQEyEBAAGAMYtAIY6gIYjwHYAQEyEBAAGAMYtAIY6gIYjwHYAQEyEBAAGAMYtAIY6gIYjwHYAQEyEBAAGAMYtAIY6gIYjwHYAQEyEBAAGAMYtAIY6gIYjwHYAQFImLYBUIAJWKSfAXABeACQAQCYAQCgAQCqAQC4AQPIAQD4AQH4AQKYAgGgAg6oAhSYAw7xBVpbMVgqBovuugYGCAEQARgKkgcBMaAHALIHALgHAMIHAzMtMcgHCw&sclient=gws-wiz-serp
+- https://www.google.com/search?q=%28%22Verzenio%22+OR+%22Abemaciclib%22+OR+%22LY+2835219%22+OR+%22LY-2835219%22+OR+%22LY2835219%22+OR+%22Verzenios%22%29+AND+%28%22Eli+Lilly%22%29&sca_esv=ed6f5ed44ddb5799&biw=1366&bih=599&tbs=qdr%3Ad&sxsrf=AE3TifNKTOXzdPJ6KUovWfwOhuCwuQAs8A%3A1762779769510&ei=eeIRadXvHqqRseMP0K2v2Ac&ved=0ahUKEwiVkOqv0ueQAxWqSGwGHdDWC3sQ4dUDCBE&uact=5&oq=%28%22Verzenio%22+OR+%22Abemaciclib%22+OR+%22LY+2835219%22+OR+%22LY-2835219%22+OR+%22LY2835219%22+OR+%22Verzenios%22%29+AND+%28%22Eli+Lilly%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAibSgiVmVyemVuaW8iIE9SICJBYmVtYWNpY2xpYiIgT1IgIkxZIDI4MzUyMTkiIE9SICJMWS0yODM1MjE5IiBPUiAiTFkyODM1MjE5IiBPUiAiVmVyemVuaW9zIikgQU5EICgiRWxpIExpbGx5IilIAFAAWABwAHgBkAEAmAEAoAEAqgEAuAEDyAEA-AEBmAIAoAIAmAMA4gMFEgExIECSBwCgBwCyBwC4BwDCBwDIBwA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=(%22Orserdu%22+OR+%22Elacestrant%22+OR+%22RAD+1901%22+OR+%22RAD1901%22+OR+%22RAD-1901%22)+AND+(%22Menarini%22)&sca_esv=ed6f5ed44ddb5799&sxsrf=AE3TifOxWKgv-CzjcGQo2YL6waD1_qDtvw:1762779646349&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiH-oz10eeQAxXQUGwGHZfBJEoQpwV6BAgDEAc&biw=1366&bih=599&dpr=1
+- https://www.google.com/search?q=%28%22Inluriyo%22+OR+%22INLURIYO%22+OR+%22Imlunestrant%22%29+AND+%28%22Eli+Lilly%22+OR+%22Lilly%22%29&sca_esv=37a1d56e91fd2a24&rlz=1C1CHBF_enIN1136IN1137&biw=1356&bih=577&tbs=qdr%3Ad&sxsrf=ANbL-n7OkoGFKaOjyiB6ow4tjz3Z3MHgDQ%3A1776421647666&ei=DwviaeqoKN-6seMPx_DXuA0&ved=0ahUKEwiq7J6q1vSTAxVfXWwGHUf4FdcQ4dUDCBE&uact=5&oq=%28%22Inluriyo%22+OR+%22INLURIYO%22+OR+%22Imlunestrant%22%29+AND+%28%22Eli+Lilly%22+OR+%22Lilly%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiSSgiSW5sdXJpeW8iIE9SICJJTkxVUklZTyIgT1IgIkltbHVuZXN0cmFudCIpIEFORCAoIkVsaSBMaWxseSIgT1IgIkxpbGx5IikyBxAjGCcYrgJIuRVQAFiVEXAAeACQAQCYAYICoAGsBaoBBTAuMS4yuAEDyAEA-AEBmAIDoAK7BZgDAJIHAzItM6AHkhCyBwMyLTO4B7sFwgcFMC4yLjHIBwqACAA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=(%22VEPPANU%22+OR+%22Vepdegestrant%22+OR+%22ARV-471%22+OR+%22ARV471%22+OR+%22ARV+471%22+OR+%22PF-07850327%22+OR+%22PF07850327%22+OR+%22PF+07850327%22)+AND+(%22Arvinas%22+OR+%22Pfizer%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&tbs=qdr:d&sxsrf=ANbL-n7OylzOW9nwHzWdJK1NKM09zDk1Vw:1779432753770&ei=Mf0PatHHLoiiseMPr93R0QI&start=30&sa=N&sstk=AU9db-DmZRsL7mIs1MVwuT1Bbjjaxr2oolUkdfMUhMiSaG7iAZDwwfTMSVqA_9DknVpDgKKvCOne-Kim1mFzTHAcYi4quNkDgsPc431GH1kfW5CQN8KgBlCXdmOWDr6QauluW0KyxHFv0Hxt7bFlxDJSSl6rokg-OrQ&ved=2ahUKEwiRpMLJp8yUAxUIUWwGHa9uNCo4FBDy0wN6BAgdEAk&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Lerociclib%22+OR+%22GB491%22+OR+%22GB+491%22+OR+%22GB+491%22+OR+%22EQ-132%22+OR+%22EQ132%22+OR+%22EQ132%22+OR+%22G1T-38%22+OR+%22G1T38%22+OR+%22G1T+38%22)+AND+(%22Genor+Biopharma%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&tbas=0&sxsrf=ANbL-n4_KCQPld1qg71kXmJtsIIvF1pKDQ:1776166961990&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwj83tLGoe2TAxVTV2wGHS9ZGB8QpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Vepdegestrant%22+OR+%22ARV-471%22+OR+%22ARV471%22+OR+%22ARV+471%22+OR+%22PF-07850327%22+OR+%22PF07850327%22+OR+%22PF+07850327%22)+AND+(%22Arvinas%22+OR+%22Pfizer%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7mC2Li1agjuqPNX6Px6TsLDNziwQ:1776166780480&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiusIzwoO2TAxXWS2wGHcb-KhgQpwV6BAgGEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22INLURIYO%22+OR+%22Imlunestrant%22+OR+%22LY-3484356%22+OR+%22LY3484356%22+OR+%22LY+3484356%22)+AND+(%22Eli+Lilly%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6KILC1gR8BfX6I2zZ9uZrvy6IyXA:1776166786542&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwibq_7yoO2TAxUGcGwGHWKLEbgQpwV6BAgGEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Gedatolisib%22+OR+%22PF-05212384%22+OR+%22PF05212384%22+OR+%22PF+05212384%22+OR+%22PKI-587%22+OR+%22PKI587%22)+AND+(%22Celcuity%22+OR+%22Pfizer%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n5Ubly8CqOMMx7PVDDjYaeN32E-bQ:1776166789391&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiGpKz0oO2TAxWDR2wGHS43EokQpwV6BAgNEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Camizestrant%22+OR+%22AZD9833%22+OR+%22AZD-9833%22+OR+%22AZD+9833%22+OR+%22AZ14066724%22+OR+%22AZ-14066724%22+OR+%22AZ+14066724%22)+AND+(%22AstraZeneca%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n66L7LIVUuhuC6bHje13i8R21Zo-g:1776166791964&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwj3n8n1oO2TAxUvQ2cHHWngCQ8QpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Giredestrant%22+OR+%22GDC-9545%22+OR+%22GDC9545%22+OR+%22GDC+9545%22+OR+%22RG-6171%22+OR+%22RG6171%22+OR+%22RG+6171%22+OR+%22RO-7197597%22+OR+%22RO7197597%22+OR+%22RO+7197597%22)+AND+(%22Roche%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n5cYKXuUszNqdzEqvUOgCUOP6oMzg:1776166794426&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwigyt_2oO2TAxXjTWcHHT-BFh0QpwV6BAgIEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Lasofoxifene%22+OR+%22CP-336156%22+OR+%22CP336156%22+OR+%22CP+336156%22+OR+%22CP-336156-CB%22+OR+%22Fablyn%22+OR+%22Lasofoxifene+tartrate%22+OR+%22Oporia%22)+AND+(%22Sermonix+Pharmaceuticals%22+OR+%22LeonaBio%22+OR+%22Henlius%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4-4iXENSiS2rElOuBzmVBWvkB_SQ:1776166807197&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjx_er8oO2TAxVfd2wGHYBvFOAQpwV6BAgGEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Palazestrant%22+OR+%22OP-1250%22+OR+%22OP1250%22+OR+%22OP+1250%22)+AND+(%22Olema+Pharmaceuticals%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4-djHYK8oo8kVcr43XIJnJZC5neA:1776166809833&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwi__Iv-oO2TAxUwRmwGHbUFEMsQpwV6BAgNEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Trastuzumab+rezetecan%22+OR+%22SHR-A1811%22+OR+%22SHRA1811%22+OR+%22SHR+A1811%22)+AND+(%22Jiangsu+Hengrui%22+OR+%22Hengrui%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6NSoW5c6-LPRyH9qElHvs_-PVf7w:1776166812880&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwi4-cX_oO2TAxULS2wGHbBKLBcQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Trastuzumab+pamirtecan%22+OR+%22DB-1303%22+OR+%22DB1303%22+OR+%22DB+1303%22+OR+%22BNT-323%22+OR+%22BNT323%22+OR+%22BNT+323%22)+AND+(%22DualityBio%22+OR+%22BioNTech%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4WC5EnrVntYN98mvI0bm0hc7k7Sg:1776166815585&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjdgOuAoe2TAxU5ZWwGHWbhCzUQpwV6BAgGEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Culmerciclib%22+OR+%22TQB3616%22+OR+%22TQB+3616%22+OR+%22TQB-3616%22)+AND+(%22Chia+Tai+Tianqing%22+OR+%22Sino+Biopharma%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4jCiY2wZ3mTeArJGb6_TTRG9sdJA:1776166818365&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiyy5SCoe2TAxWqcmwGHY4pHcgQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Fovinaciclib%22+OR+%22FCN-437c%22+OR+%22FCN437c%22+OR+%22FCN+437c%22)+AND+(%22Fosun+Pharma%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6wFrYGLP9RQTFZsaPPIdTJ6iNZMg:1776166820941&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwje67GDoe2TAxW1T2wGHcJQDFIQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Taragarestrant%22+OR+%22D0502%22+OR+%22D-0502%22+OR+%22D+0502%22)+AND+(%22InventisBio%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6lJcUOow56DmMkkkMvhy5up3G5cw:1776166823564&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjm8dGEoe2TAxXBd2wGHcHQIkAQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Ipatasertib%22+OR+%22GDC-0068%22+OR+%22GDC0068%22+OR+%22GDC+0068%22+OR+%22RG-7440%22+OR+%22RG7440%22+OR+%22RG+7440%22+OR+%22RO-5532961%22+OR+%22RO5532961%22+OR+%22RO+5532961%22)+AND+(%22Roche%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6JbesQ3ySNf9dFBXxumODrZhe3YQ:1776166826140&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjOo--Foe2TAxXuUGwGHehHKhsQpwV6BAgJEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Sacituzumab+Tirumotecan%22+OR+%22sac-TMT%22+OR+%22SKB264%22+OR+%22SKB-264%22+OR+%22MK-2870%22+OR+%22MK2870%22+OR+%22MK+2870%22)+AND+(%22Kelun-Biotech%22+OR+%22Merck%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7-jdiSPpaAoin1RA6BZw_ammvgAQ:1776166828752&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiQk46Hoe2TAxUZT2wGHY9XJ-4QpwV6BAgIEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Anbenitamab+repodatecan%22+OR+%22JSKN003%22+OR+%22JSKN-003%22+OR+%22JSKN+003%22+OR+%22KN003%22)+AND+(%22Alphamab+Oncology%22+OR+%22CSPC%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7PZFXetwLju5p2FB0A9heeJv23LA:1776166831260&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwic3qeIoe2TAxUzamwGHYYhJeYQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22BL-B01D1%22+OR+%22BLB01D1%22+OR+%22BL+B01D1%22+OR+%22Izalontamab+brengitecan%22+OR+%22Iza+Bren%22)+AND+(%22Sichuan+Baili%22+OR+%22BMS%22+OR+%22Bristol+Myers+Squibb%22+OR+%22SystImmune%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n5XkODOnBJYhcBggISgVG4E5ZBGRQ:1776166833810&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwj8o8OJoe2TAxXhZmwGHfXrLJYQpwV6BAgEEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Atirmociclib%22+OR+%22PF-07220060%22+OR+%22PF07220060%22+OR+%22PF+07220060%22)+AND+(%22Pfizer%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7au9E7dKIMbjGqDJOSZ-sEfp_uBg:1776166837609&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjUl6uLoe2TAxVIbWwGHYtLFB4QpwV6BAgGEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Afuresertib%22+OR+%22Afuresertib+hydrochloride%22+OR+%22GSK-2110183%22+OR+%22GSK2110183B%22+OR+%22GSK2110183C%22+OR+%22ASB-183%22+OR+%222110183%22+OR+%22LAE002%22+OR+%22LAE-002%22+OR+%22LAE+002%22)+AND+(%22Laekna%22+OR+%22Qilu%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7Fy5W_ppGZQsM8yPBUOyJLThXyMg:1776166840164&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwi6mseMoe2TAxW7cWwGHRc0MqEQpwV6BAgHEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Disitamab+Vedotin%22+OR+%22RC48-ADC%22+OR+%22RC48+ADC%22+OR+%22RC+48+ADC%22+OR+%22Aidixi%22)+AND+(%22RemeGen%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7m3osQM7Cj4N7njsHKU4anKb9J1g:1776166842588&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjUjduNoe2TAxVzTmwGHR4UDN0QpwV6BAgHEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22ESG401%22+OR+%22ESG+401%22+OR+%22ESG-401%22)+AND+(%22Escugen%22+OR+%22Levena%22+OR+%22Qilu%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n5DaITQ-89wT9g5hNPva_-gOfF8tA:1776166844943&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiX4uqOoe2TAxX5SWwGHZHpI24QpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Trastuzumab+brengitecan%22+OR+%22BL-M07D1%22+OR+%22BL+M07D1%22+OR+%22BLM07D1%22)+AND+(%22Sichuan+Baili%22+OR+%22BMS%22+OR+%22SystImmune%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n67ZQDkZEwxcKsM852YVF4Z0ttC4A:1776166847393&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjPsoCQoe2TAxVZR2wGHcKuBa0QpwV6BAgHEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Prifetrastat%22+OR+%22PF-07248144%22+OR+%22PF07248144%22+OR+%22PF+07248144%22)+AND+(%22Pfizer%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4IYDQUhI0xBwxzDIXFyigSxEwHuw:1776166851050&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiA0N-Roe2TAxV_XWwGHfZCGPgQpwV6BAgKEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22SIM0270%22+OR+%22SIM-0270%22+OR+%22SIM+0270%22)+AND+(%22Simcere%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4GRrY6kaC7V3jro5nPPfigcOfepw:1776166854469&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjGprCToe2TAxUNcGwGHVTJDfgQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22TQB2102%22+OR+%22TQB+2102%22+OR+%22TQB-2102%22)+AND+(%22Chia+Tai+Tianqing%22+OR+%22Sino+Biopharma%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6CBhcm7avYTHCiZhKxbCqvDXBPuA:1776166856920&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjH6MWUoe2TAxU2TmwGHY-gB2QQpwV6BAgHEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Z-Endoxifen%22+OR+%22Endoxifen%22+OR+%22(Z)-endoxifen%22)+AND+(%22Atossa%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7pRvZRE9SFqty7cRvgSnNHIIeuew:1776166860334&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjBnZaWoe2TAxVjU2wGHeeHDkEQpwV6BAgHEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22BB-1701%22+OR+%22BB1701%22+OR+%22BB+1701%22)+AND+(%22Eisai%22+OR+%22Bliss+Biopharmaceutical%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7lX_EibSQ5sBOEzJJjblgg0UESQQ:1776166864325&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjV7YmYoe2TAxWme2wGHbYSM00QpwV6BAgHEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22JNJ-0683%22+OR+%22JNJ0683%22+OR+%22JNJ+0683%22+OR+%22ARX788%22+OR+%22ARX+788%22+OR+%22ARX-788%22)+AND+(%22Ambrx%22+OR+%22Johnson+%26+Johnson%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7Z9ejIgQH1Whpzc6Q6mO2mTuX0_A:1776166866982&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwi6h6yZoe2TAxUdRWcHHfjjC8AQpwV6BAgJEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22FDA022-BB05%22+OR+%22FDA022BB05%22+OR+%22FDA022+BB05%22)+AND+(%22Shanghai+Fudan-Zhangjiang%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6u5Jn4lDeTRrvNqpPwzsIjD1yZfg:1776166870659&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiFxoyboe2TAxVOSGwGHXHVMPAQpwV6BAgEEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22FWD1802%22+OR+%22FWD+1802%22+OR+%22FWD-1802%22)+AND+(%22Forward+Pharmaceuticals%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n7MbZW33yLyCWx9AGSSyX2cg4zMxg:1776166874965&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwi_nZOdoe2TAxXHSWwGHSvEMlIQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22YL202%22+OR+%22YL+202%22+OR+%22YL-202%22+OR+%22BNT326%22+OR+%22BNT-326%22+OR+%22BNT+326%22)+AND+(%22MediLink%22+OR+%22BioNTech%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n6mVpaq_n_q5cwL0sHr2Eg9ct7nqg:1776166877702&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwiZrLqeoe2TAxWpUGcHHY8SPV8QpwV6BAgEEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=%28%22BGB-43395%22+OR+%22BGB43395%22+OR+%22BGB+43395%22%29+AND+%28%22BeOne%22%29&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&biw=1356&bih=577&tbs=qdr%3Ad&sxsrf=ANbL-n47Dxz18UCGlmFrVswYhbtYjsTxLw%3A1776167142379&ei=5ijeadnyFv24seMP54-UqQw&ved=0ahUKEwjZ_dScou2TAxV9XGwGHecHJcUQ4dUDCBE&uact=5&oq=%28%22BGB-43395%22+OR+%22BGB43395%22+OR+%22BGB+43395%22%29+AND+%28%22BeOne%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiOCgiQkdCLTQzMzk1IiBPUiAiQkdCNDMzOTUiIE9SICJCR0IgNDMzOTUiKSBBTkQgKCJCZU9uZSIpMggQABiABBiiBDIFEAAY7wVI2StQAFjGJXAAeACQAQCYAaMDoAGUGKoBCTAuOC4yLjIuMbgBA8gBAPgBAZgCBaAC1QfCAgcQIxgnGK4CmAMAkgcFMC4zLjKgB6s-sgcFMC4zLjK4B9UHwgcDMC41yAcLgAgA&sclient=gws-wiz-serp
+- https://www.google.com/search?q=(%22Tersolisib%22+OR+%22STX-478%22+OR+%22STX478%22+OR+%22STX+478%22+OR+%22LY4064809%22+OR+%22LY-4064809%22+OR+%22LY+4064809%22)+AND+(%22Scorpion+Therapeutics%22+OR+%22Eli+Lilly%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&sxsrf=ANbL-n4v_UZjSAuHO6JbdRP7jcVxhWOaWg:1776166885999&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjn6LSioe2TAxWua2wGHTAdHBkQpwV6BAgFEAc&biw=1356&bih=577&dpr=1.42
+- https://www.google.com/search?q=(%22Etcamah%22+OR+%22Camizestrant%22)+AND+(%22AstraZeneca%22)&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&tbs=qdr:d&sxsrf=ANbL-n7klBtu3NNuM9nr-EQtLDTqWOqdwg:1781592038623&ei=5u8warPTJYCiseMP4uuAyAc&start=40&sa=N&sstk=AU9db-CxbDRmxALzf5-YWVE34Dh64Flm_gImUx_GWMhlfHOj6nPt8TescVBpPzfWzZMn1oWNt43JmlEdJS2piiOuvh8rgt6A1oxhyu_wRLM5dqMMFQ5cup6Hd_Aj8a8P5Vs2huujBQpDZHVbk03zoH-Aq4xrzRBVNUsE8AqkfLHSPFX_75xPf4Ix4vUFDdH6EQ&ved=2ahUKEwiz3uLEk4uVAxUAUWwGHeI1AHk4HhDy0wN6BAggEAs&biw=1525&bih=649&dpr=1.26
+- https://www.google.com/search?q=(%22Breast%22+OR+%22Mammary%22)+AND+(%22Cancer%22+OR+%22Neoplasms%22+OR+%22Tumor%22+OR+%22Malignant+neoplasm%22+OR+%22Tumour%22+OR+%22Malignancy%22+OR+%22Malignant+tumor%22+OR+%22Neoplasia%22+OR+%22Neoplastic+syndrome%22+OR+%22Malignant+tumour%22)&rlz=1C1VDKB_enIN1037IN1041&oq=(%22Breast%22+OR+%22Mammary%22)+AND+(%22Cancer%22+OR+%22Neoplasms%22+OR+%22Tumor%22+OR+%22Malignant+neoplasm%22+OR+%22Tumour%22+OR+%22Malignancy%22+OR+%22Malignant+tumor%22+OR+%22Neoplasia%22+OR+%22Neoplastic+syndrome%22+OR+%22Malignant+tumour%22)&gs_lcrp=EgZjaHJvbWUqBggAEEUYOzIGCAAQRRg7MgYIARBFGDsyBggCEEUYOzIGCAMQRRg7MgYIBBBFGEEyBggFEEUYQdIBCTEzMDhqMGoxNagCALACAA&sourceid=chrome&ie=UTF-8
+- https://www.google.com/search?q=%28%22Etcamah%22+OR+%22Camizestrant%22%29+AND+%28%22AstraZeneca%22%29&sca_esv=fa300c1ed4c4332d&rlz=1C1CHBF_enIN1136IN1137&biw=1525&bih=649&tbs=qdr%3Ad&sxsrf=ANbL-n6UkYTJhxPKRrSbWt4D-_ZEWPeNjg%3A1779861682877&ei=sogWapSeNdGr4-EP4v_RwAY&ved=0ahUKEwiUv-265diUAxXR1TgGHeJ_FGgQ4dUDCBI&uact=5&oq=%28%22Etcamah%22+OR+%22Camizestrant%22%29+AND+%28%22AstraZeneca%22%29&gs_lp=Egxnd3Mtd2l6LXNlcnAiMSgiRXRjYW1haCIgT1IgIkNhbWl6ZXN0cmFudCIpIEFORCAoIkFzdHJhWmVuZWNhIikyBRAAGO8FMgUQABjvBTIIEAAYgAQYogQyCBAAGIAEGKIEMggQABiABBiiBEjUfVAAWM1ocAB4AJABAJgB9AGgAd8JqgEFMC42LjG4AQPIAQD4AQL4AQGYAgWgAqYHmAMAkgcFMC4zLjKgB60VsgcFMC4zLjK4B6YHwgcFMC4xLjTIBxOACAE&sclient=gws-wiz-serp
+
+</details>
+
+## SKIP — social/video (need external tooling)
+- x.com: 47
+- www.facebook.com: 44
+- www.linkedin.com: 40
+- www.ispot.tv: 24
+- www.youtube.com: 16
+- twitter.com: 4
+
+<details><summary>skip URLs</summary>
+
+- https://twitter.com/TumorBoardTues
+- https://twitter.com/BreastCaConnect
+- https://twitter.com/OncLive
+- https://twitter.com/OncBrothers
+- https://www.facebook.com/search/top?q=%22Trastuzumab%20rezetecan%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top/?q=%22Trastuzumab%20pamirtecan%22
+- https://www.facebook.com/search/top/?q=%22DB-1303%22
+- https://www.facebook.com/search/top/?q=%22BNT323%22
+- https://www.facebook.com/search/top/?q=%22Culmerciclib%22
+- https://www.facebook.com/search/top/?q=%22Taragarestrant%22
+- https://www.facebook.com/search/top/?q=%22Sacituzumab%20Tirumotecan%22
+- https://www.facebook.com/search/top/?q=%22SKB264%22
+- https://www.facebook.com/search/top/?q=%22JSKN003%22
+- https://www.facebook.com/search/top/?q=%22%20Izalontamab%20brengitecan%22
+- https://www.facebook.com/search/top/?q=%22Atirmociclib%22
+- https://www.facebook.com/search/top/?q=%22Afuresertib%22
+- https://www.facebook.com/search/top/?q=%22Aidixi%22
+- https://www.facebook.com/search/top/?q=%22Disitamab%20Vedotin%22
+- https://www.facebook.com/search/top/?q=%22ESG401%22
+- https://www.facebook.com/search/top/?q=%22Prifetrastat%22
+- https://www.facebook.com/search/top/?q=%22SIM0270%22
+- https://www.facebook.com/search/top/?q=%22TQB2102%22
+- https://www.facebook.com/search/top?q=%22BGB-43395%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22NTQ1062%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top/?q=%22STX-478%22
+- https://www.facebook.com/search/top/?q=%22Tersolisib%22
+- https://www.facebook.com/search/top/?q=%22Gedatolisib%22
+- https://www.facebook.com/search/top/?q=Atirmociclib
+- https://www.facebook.com/search/top/?q=Afuresertib
+- https://www.facebook.com/search/top/?q=Palazestrant
+- https://www.facebook.com/search/top/?q=KISQALI
+- https://www.facebook.com/search/top/?q=Lasofoxifene
+- https://www.facebook.com/search/top/?q=Gedatolisib
+- https://www.facebook.com/search/top/?q=Giredestrant
+- https://www.facebook.com/search/top/?q=Camizestrant
+- https://www.facebook.com/search/top/?q=%22Verzenio%22
+- https://www.facebook.com/search/top?q=%22Orserdu%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top/?q=%22Trodelvy%22
+- https://www.facebook.com/search/top/?q=%22Kisqali%22
+- https://www.facebook.com/search/top?q=%22Afinitor%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22Ibrance%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22Faslodex%22
+- https://www.facebook.com/search/top?q=%22ENHERTU%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22Truqap%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22DATROWAY%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22Piqray%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top?q=%22Verzenio%22&filters=eyJyZWNlbnRfcG9zdHM6MCI6IntcIm5hbWVcIjpcInJlY2VudF9wb3N0c1wiLFwiYXJnc1wiOlwiXCJ9In0%3D
+- https://www.facebook.com/search/top/?q=Vepdegestrant
+- https://www.ispot.tv/search/rigel-pharmaceuticals
+- https://www.ispot.tv/search/orserdu
+- https://www.ispot.tv/search/trodelvy
+- https://www.ispot.tv/search/verzenio
+- https://www.ispot.tv/search/kisqali
+- https://www.ispot.tv/search/ibrance
+- https://www.ispot.tv/search/piqray
+- https://www.ispot.tv/search/truqap
+- https://www.ispot.tv/search/datroway
+- https://www.ispot.tv/search/enhertu
+- https://www.ispot.tv/search/astrazeneca
+- https://www.ispot.tv/search/novartis
+- https://www.ispot.tv/search/lilly
+- https://www.ispot.tv/search/pfizer
+- https://www.ispot.tv/search/roche
+- https://www.ispot.tv/search/daiichi-sankyo
+- https://www.ispot.tv/search/arvinas
+- https://www.ispot.tv/search/inluriyo
+- https://www.ispot.tv/search/imlunestrant
+- https://www.ispot.tv/search/Camizestrant
+- https://www.ispot.tv/search/Giredestrant
+- https://www.ispot.tv/search/Palazestrant
+- https://www.ispot.tv/search/Vepdegestrant
+- https://www.ispot.tv/search/Gedatolisib
+- https://www.linkedin.com/feed/hashtag/?keywords=orserdu
+- https://www.linkedin.com/feed/hashtag/?keywords=elacestrant
+- https://www.linkedin.com/feed/hashtag/?keywords=trodelvy
+- https://www.linkedin.com/feed/hashtag/?keywords=verzenio
+- https://www.linkedin.com/feed/hashtag/?keywords=abemaciclib
+- https://www.linkedin.com/feed/hashtag/?keywords=kisqali
+- https://www.linkedin.com/feed/hashtag/?keywords=gedatolisib
+- https://www.linkedin.com/search/results/all/?keywords=%23DB-1303&origin=GLOBAL_SEARCH_HEADER&sid=VEd
+- https://www.linkedin.com/search/results/all/?keywords=palazestrant&origin=SWITCH_SEARCH_VERTICAL&sid=Imj
+- https://www.linkedin.com/feed/hashtag/?keywords=lasofoxifene
+- https://www.linkedin.com/search/results/all/?keywords=Giredestrant&origin=GLOBAL_SEARCH_HEADER&sid=w_9
+- https://www.linkedin.com/feed/hashtag/?keywords=camizestrant
+- https://www.linkedin.com/feed/hashtag/?keywords=imlunestrant
+- https://www.linkedin.com/search/results/all/?keywords=GB491&origin=GLOBAL_SEARCH_HEADER&sid=%403Q
+- https://www.linkedin.com/feed/hashtag/?keywords=fulvestrant
+- https://www.linkedin.com/feed/hashtag/?keywords=enhertu
+- https://www.linkedin.com/feed/hashtag/?keywords=capivasertib
+- https://www.linkedin.com/feed/hashtag/?keywords=ipatasertib
+- https://www.linkedin.com/feed/hashtag/?keywords=piqray
+- https://www.linkedin.com/feed/hashtag/?keywords=palbociclib
+- https://www.linkedin.com/feed/hashtag/?keywords=ibrance
+- https://www.linkedin.com/search/results/all/?keywords=Datopotamab&origin=GLOBAL_SEARCH_HEADER&sid=%3ATS
+- https://www.linkedin.com/search/results/all/?keywords=MK-2870&origin=GLOBAL_SEARCH_HEADER&sid=2ll
+- https://www.linkedin.com/search/results/all/?keywords=Enfortumab%20vedotin&origin=GLOBAL_SEARCH_HEADER&sid=T9p
+- https://www.linkedin.com/search/results/all/?keywords=BL-B01D1&origin=GLOBAL_SEARCH_HEADER&sid=TXw
+- https://www.linkedin.com/feed/hashtag/?keywords=binimetinib
+- https://www.linkedin.com/feed/hashtag/?keywords=endoxifen
+- https://www.linkedin.com/search/results/all/?keywords=FWD1802&origin=GLOBAL_SEARCH_HEADER&sid=A~Y
+- https://www.linkedin.com/search/results/all/?keywords=%23YL202&origin=GLOBAL_SEARCH_HEADER&sid=-.w
+- https://www.linkedin.com/search/results/all/?keywords=SGN-B6A&origin=GLOBAL_SEARCH_HEADER&sid=DqW
+- https://www.linkedin.com/search/results/all/?keywords=SGN-B7H4V&origin=GLOBAL_SEARCH_HEADER&sid=VwS
+- https://www.linkedin.com/search/results/all/?keywords=PRO1184&origin=GLOBAL_SEARCH_HEADER&sid=5aZ
+- https://www.linkedin.com/feed/hashtag/?keywords=taselisib
+- https://www.linkedin.com/search/results/all/?keywords=AND019&origin=GLOBAL_SEARCH_HEADER&sid=R5!
+- https://www.linkedin.com/search/results/all/?keywords=LX-039&origin=GLOBAL_SEARCH_HEADER&sid=X7%40
+- https://www.linkedin.com/search/results/all/?keywords=Afuresertib&origin=GLOBAL_SEARCH_HEADER&sid=uW(
+- https://www.linkedin.com/feed/hashtag/?keywords=metastaticbreastcancer
+- https://www.linkedin.com/feed/hashtag/?keywords=esr1m
+- https://www.linkedin.com/feed/hashtag/?keywords=serd
+- https://www.linkedin.com/feed/hashtag/?keywords=breastcancer
+- https://www.youtube.com/@MenariniGroup/videos
+- https://www.youtube.com/@astrazeneca/videos
+- https://www.youtube.com/@GileadSciencesInc/videos
+- https://www.youtube.com/@EliLillyandCompany/videos
+- https://www.youtube.com/@Novartis/videos
+- https://www.youtube.com/@daiichisankyoeurope/videos
+- https://www.youtube.com/@roche/videos
+- https://www.youtube.com/@sermonixpharmaceuticals2558/videos
+- https://www.youtube.com/@AbbVie/videos
+- https://www.youtube.com/results?search_query=DATROWAY
+- https://www.youtube.com/results?search_query=imlunestrant
+- https://www.youtube.com/results?search_query=Camizestrant
+- https://www.youtube.com/results?search_query=Vepdegestrant
+- https://www.youtube.com/results?search_query=Palazestrant
+- https://www.youtube.com/results?search_query=TRUQAP
+- https://www.youtube.com/results?search_query=DATROWAY&sp=EgIIAw%253D%253D
+- https://x.com/ASCO
+- https://x.com/PTarantinoMD
+- https://x.com/oncodaily
+- https://x.com/METUPUKorg
+- https://x.com/TargetedOnc
+- https://x.com/raffcolo
+- https://x.com/DrSGraff
+- https://x.com/search?f=live&q=(%22Orserdu%22%20OR%20%22Elacestrant%22)&src=typed_query
+- https://x.com/search?q=(%22Trodelvy%22%20OR%20%22Sacituzumab%20Govitecan%22%20OR%20%22IMMU132%22)&src=typed_query&f=live
+- https://x.com/search?f=live&q=(%22Verzenio%22%20OR%20%22Abemaciclib%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22Kisqali%22%20OR%20%22Ribociclib%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22Afinitor%22%20OR%20%22Everolimus%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22Ibrance%22%20OR%20%22Palbociclib%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22Faslodex%22%20OR%20%22Fulvestrant%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22ENHERTU%22%20OR%20%22Trastuzumab%20OR%20deruxtecan%22%20OR%20%22T-DXd%22%20OR%20%22DS-8201%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22Truqap%22%20OR%20%22Capivasertib%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22DATROWAY%22%20OR%20%22Datopotamab%20OR%20deruxtecan%22%20OR%20%22Dato-DXd%22)&src=typed_query
+- https://x.com/search?f=live&q=(%22Piqray%22%20OR%20%22Alpelisib%22)&src=typed_query
+- https://x.com/search?q=(%22Lerociclib%22%20OR%20%22GB491%22%20OR%20%22Rujianing%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22INLURIYO%22%20OR%20%22Imlunestrant%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22VEPPANU%22%20OR%20%22Vepdegestrant%22%20OR%20%22ARV-471%22%20OR%20%22PF-07850327%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22VEPPANU%22%20OR%20%22Vepdegestrant%22)&src=typeahead_click&f=live
+- https://x.com/search?q=(%22Camizestrant%22%20OR%20%22AZD9833%22%20OR%20%22AZD-9833%22%20OR%20%22AZD%209833%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Giredestrant%22%20OR%20%22GDC-9545%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Lasofoxifene%22%20OR%20%22HLX78%22%20OR%20%22HLX-78%22%20OR%20%22HLX%2078%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Palazestrant%22%20OR%20%22OP-1250%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Trastuzumab%20rezetecan%22%20OR%20%22SHR-A1811%22%20OR%20%22SHRA1811%22%20OR%20%22SHR%20A1811%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Trastuzumab%20pamirtecan%22%20OR%20%22DB-1303%22%20OR%20%22DB1303%22%20OR%20%22DB%201303%22%20OR%20%22BNT-323%22%20OR%20%22BNT323%22%20OR%20%22BNT%20323%22)&src=typed_query&f=live
+- https://x.com/search?f=live&q=(%22Taragarestrant%22%20OR%20%22D-0502%22)&src=typed_query
+- https://x.com/search?q=(%22Ipatasertib%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Sacituzumab%20Tirumotecan%22%20OR%20%22sac-TMT%22%20OR%20%22SKB264%22%20OR%20%22SKB-264%22%20OR%20%22MK-2870%22%20OR%20%22MK2870%22%20OR%20%22MK%202870%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Anbenitamab%20repodatecan%22%20OR%20%22JSKN003%22%20OR%20%22JSKN-003%22%20OR%20%22JSKN%20003%22)&src=typed_query&f=live
+- https://x.com/search?f=live&q=(%22BL-B01D1%22%20OR%20%22BLB01D1%22%20OR%20%22Izalontamab%20OR%20brengitecan%22%20OR%20%22Iza%20OR%20Bren%22)&src=typed_query
+- https://x.com/search?q=(%22Atirmociclib%22%20%20OR%20%22PF-07220060%22%20OR%20%22PF07220060%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Afuresertib%22%20OR%20%22LAE002%22%20OR%20%22LAE-002%22%20OR%20%22LAE%20002%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Disitamab%20OR%20Vedotin%22%20OR%20%22RC48-ADC%22%20OR%20%22RC48%22%20OR%20%22Aidixi%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22ESG401%22%20OR%20%22ESG%20401%22%20OR%20%22ESG-401%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Trastuzumab%20brengitecan%22%20OR%20%22BL-M07D1%22%20OR%20%22BL%20M07D1%22%20OR%20%22BLM07D1%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Prifetrastat%22%20OR%20%22PF-07248144%22%20OR%20%22PF07248144%22%20OR%20%22PF%2007248144%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22SIM0270%22%20OR%20%22SIM-0270%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22TQB2102%22%20OR%20%22TQB%202102%22%20OR%20%22TQB-2102%22)&src=typed_query&f=live
+- https://x.com/search?f=live&q=(%22NTQ1062%22%20OR%20%22NTQ-1062%22)&src=typed_query
+- https://x.com/search?q=(%22BGB-43395%22%20OR%20%22BGB43395%22%20OR%20%22BGB%2043395%22)&src=typed_query&f=live
+- https://x.com/search?q=(%22Tersolisib%22%20OR%20%22STX-478%22%20OR%20%22STX478%22%20OR%20%22STX%20478%22%20OR%20%22LY4064809%22%20OR%20%22LY-4064809%22%20OR%20%22LY%204064809%22)&src=typed_query&f=live
+- https://x.com/search?f=live&q=(Gedatolisib%20OR%20PF-05212384%20OR%20PF05212384)&src=typed_query
+- https://x.com/search?q=(%22Culmerciclib%22%20OR%20%22TQB3616%22%20OR%20%20%22Saitanxin%22)&src=typed_query&f=live
+- https://x.com/dradityabardia
+
+</details>
+
+## EXCLUDE — tools / admin pages (not monitorable)
+- https://menarinistemlineoncology.eazeeview.com/admin_panel/dashboard.php
+- https://www.sciqst.com/
+- https://www.xml-sitemaps.com/

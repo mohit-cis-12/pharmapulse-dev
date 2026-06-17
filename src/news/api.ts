@@ -377,6 +377,16 @@ export interface ArticleCommentItem {
   is_mine: boolean;
 }
 
+/** A registered indication/feed as returned by GET /therapy-areas (the registry).
+    Only the fields the feed pickers need. */
+export interface TherapyAreaLite {
+  key: string;
+  label: string;
+  enabled: boolean;
+  status?: string | null;          // 'active' | 'deprecated'
+  position?: number;
+}
+
 export const newsApi = {
   feedHome: () => request<FeedHome>('/feed/home'),
 
@@ -544,6 +554,11 @@ export const newsApi = {
     request<AiProfile>(`/ai-settings/${profile}`, {
       method: 'PUT', body: JSON.stringify(body),
     }),
+
+  // ── Therapy-area registry (the live indication/feed list) ─────────────
+  // Drives the feed pickers so they reflect every registered indication
+  // (MASH/AUD/ALD/BC_HRP/…) instead of a hardcoded list. Read-open endpoint.
+  listTherapyAreas: () => request<TherapyAreaLite[]>('/therapy-areas'),
 
   // ── Source registry (monitored URLs) ──────────────────────────────────
   listSources: (params: {
