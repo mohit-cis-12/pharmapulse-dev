@@ -174,6 +174,7 @@ def match_entry_to_rules(
         # Fallback: AND across the remaining non-empty columns.
         all_other_columns_match = True
         any_other_column_nonempty = False
+        topical_hit = False           # did a feed-SPECIFIC column (indication/trial) hit?
         for column, raw_values in terms.items():
             if column == "asset":
                 continue
@@ -184,9 +185,18 @@ def match_entry_to_rules(
             if not _term_hits(text, values):
                 all_other_columns_match = False
                 break
+            if column in ("indication", "trial_acronym"):
+                topical_hit = True
         # Skip rules whose only populated column was asset (we already missed
         # it above) — without other columns to confirm, we won't match here.
         if any_other_column_nonempty and all_other_columns_match:
+            # strict_topic_match: a company/other column ALONE cannot qualify an article — a
+            # topical signal (the asset short-circuit above, or an indication/trial_acronym hit)
+            # is required. Stops a shared big-pharma name (e.g. "Roche") routing an off-topic
+            # article into a feed whose rule carries that company. (Cross-feed leak fix, C1.)
+            from app.config import settings
+            if settings.strict_topic_match and not topical_hit:
+                continue
             return rule
     return None
 

@@ -360,10 +360,13 @@ def enrich_article(self, article_id: str) -> dict:
             # isolated in a SAVEPOINT; the whole step is best-effort so an article_feeds hiccup
             # can never fail enrichment (the array keeps its fail-safe value above).
             try:
-                from app.membership import feed_keys_for, promote_article_feeds
+                from app.membership import content_feed_keys_for, promote_article_feeds
                 with db.begin_nested():
                     promote_article_feeds(db, article.id, content_inds)
-                analysis.content_indications = feed_keys_for(db, article.id)
+                # Cache the CONTENT (about-ness) membership only, not the full surfacing∪content
+                # union — so content_indications never carries an off-topic shared-source feed
+                # (the cross-feed leak fix; B2). Surfacing membership still lives on article_feeds.
+                analysis.content_indications = content_feed_keys_for(db, article.id)
             except Exception as promo_exc:  # noqa: BLE001
                 logger.warning("article_feeds PROMOTE/DERIVE failed for %s: %s", article.id, promo_exc)
             # Persist the LLM-extracted entities as queryable, alias-normalized

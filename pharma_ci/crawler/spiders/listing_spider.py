@@ -46,6 +46,7 @@ from app.models.article import Article, ArticleStatus
 from app.models.document import ExtractionMethod, ExtractionStatus, RawDocument
 from crawler.clinicaltrials import fetch_recent_trials, is_clinicaltrials_url
 from crawler.openfda import fetch_openfda, is_openfda_url
+from crawler.pubmed import fetch_pubmed, is_pubmed_url
 from crawler.sec_edgar import fetch_sec_edgar, is_sec_url
 from crawler.spiders.base_spider import content_hash, url_hash
 from crawler.stealth_fetcher import stealth_fetch
@@ -394,6 +395,9 @@ def run_listing_crawl(source) -> dict:
     elif is_sec_url(source.url):
         candidates = fetch_sec_edgar(source.url, recency_hours)
         status_code, tier_name = 200, "api"
+    elif is_pubmed_url(source.url):
+        candidates = fetch_pubmed(source.url, recency_hours, auth_config=source.auth_config)
+        status_code, tier_name = 200, "api"
     else:
         # 1. Stealth-fetch the listing page (HTTP-first unless forced to a browser).
         res = stealth_fetch(source.url, force_browser=cfg.get("force_browser", False))
@@ -456,7 +460,11 @@ def run_listing_crawl(source) -> dict:
         # rows on the authoritative article_feeds plane — ALL feeds the source supplies (not just
         # the scalar canonical-first). Resolved ONCE here. Flag OFF -> [] -> no attach (byte-identical).
         from app.config import settings as _settings
-        expand_feeds = feeds if _settings.ingest_nm_expand else []
+        # Content-qualified routing: do NOT surface a crawled article into every feed the (shared)
+        # source supplies regardless of content. The scalar feed_key still stamps it and the
+        # enrich content-scan PROMOTE creates the real about-ness membership. Set
+        # source_crawl_surface_all=True to restore the legacy content-blind firehose surfacing.
+        expand_feeds = feeds if (_settings.ingest_nm_expand and _settings.source_crawl_surface_all) else []
         fcfg = load_filter_config(db, feed_key) if feed_key else load_filter_config(db, "")
         allow = load_allowlist(db)
         listing_host = urlparse(source.url).hostname or ""
@@ -465,6 +473,7 @@ def run_listing_crawl(source) -> dict:
         # the gate (only recalls naming a tracked drug/company pass).
         apply_include_gate = not (
             is_clinicaltrials_url(source.url) or is_sec_url(source.url)
+            or is_pubmed_url(source.url)
         )
 
         for cand in candidates[: MAX_CANDIDATES * 2]:

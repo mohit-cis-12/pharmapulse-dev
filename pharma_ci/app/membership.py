@@ -72,18 +72,23 @@ def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
     return marked
 
 
-def feed_membership_clause(article_model, feed_key):
+def feed_membership_clause(article_model, feed_key, *, content_only: bool = True):
     """B2 read-switch (P2 expansion): a WHERE predicate selecting ``article_model`` rows that
     are members of ``feed_key``. Branches on ``INGEST_NM_EXPAND``:
-      - ON  → reads the AUTHORITATIVE ``article_feeds`` plane, so an article that is a member of
-              N feeds shows in all N (the expansion).
+      - ON  → reads the AUTHORITATIVE ``article_feeds`` plane. With ``content_only`` (the default),
+              it selects ONLY rows the content scan classified as ABOUT this feed (``is_content``),
+              so a shared source's surfacing-only row never places an off-topic article in the feed
+              (the cross-feed leak fix). Pass ``content_only=False`` for an explicit firehose view
+              that also shows surfacing memberships.
       - OFF → keeps the scalar ``article_model.feed_key`` column — BYTE-IDENTICAL to today.
-    ``article_model`` is the ``Article`` ORM class (or an alias). Default (flag off) is a no-op
-    vs. the legacy `Article.feed_key == feed_key`, so wiring this in is dormant until the flip."""
+    ``article_model`` is the ``Article`` ORM class (or an alias)."""
     from app.config import settings
     if settings.ingest_nm_expand:
+        conds = [ArticleFeed.feed_key == feed_key]
+        if content_only:
+            conds.append(ArticleFeed.is_content.is_(True))
         return article_model.id.in_(
-            select(ArticleFeed.article_id).where(ArticleFeed.feed_key == feed_key)
+            select(ArticleFeed.article_id).where(*conds)
         )
     return article_model.feed_key == feed_key
 
