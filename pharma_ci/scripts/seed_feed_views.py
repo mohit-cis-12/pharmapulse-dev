@@ -20,9 +20,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.database import SessionLocal  # noqa: E402
+from app.indications import get_enabled_keys  # noqa: E402
 from app.models.feed_view import FeedView  # noqa: E402
 
-FEEDS = ["MASH", "AUD", "ALD"]
+# Offline fallback only — the live feed list comes from the registry so every
+# registered indication (e.g. BC_HRP) gets the system preset views, no code change.
+FALLBACK_FEEDS = ["MASH", "AUD", "ALD"]
 
 PRESETS = [
     {
@@ -64,15 +67,16 @@ PRESETS = [
 def seed() -> None:
     inserted = 0
     with SessionLocal() as db:
+        feeds = get_enabled_keys(db) or FALLBACK_FEEDS
         # Rebuild system presets only; leave user views intact.
         for v in (
             db.query(FeedView)
-            .filter(FeedView.is_system.is_(True), FeedView.feed_key.in_(FEEDS))
+            .filter(FeedView.is_system.is_(True), FeedView.feed_key.in_(feeds))
             .all()
         ):
             db.delete(v)
         db.flush()
-        for feed in FEEDS:
+        for feed in feeds:
             for preset in PRESETS:
                 db.add(
                     FeedView(
