@@ -53,10 +53,11 @@ from crawler.stealth_fetcher import stealth_fetch
 
 logger = logging.getLogger(__name__)
 
-# Default look-back window for the listing monitor. The user wants "last 24h"
-# strictly but keeps 3 days for safety; a source can override via
-# scrapegraph_config["recency_hours"] or the feed's Filter page.
-DEFAULT_RECENCY_HOURS = 72
+# Default look-back window for the listing monitor: "today's news only" (24h).
+# A source can widen this via scrapegraph_config["recency_hours"] (e.g. CT.gov /
+# PubMed query sources use 168). Enforced at the listing gate AND, after the
+# article page is fetched, on the VERIFIED publish date (workers/crawl_tasks.py).
+DEFAULT_RECENCY_HOURS = 24
 # Never queue more than this many links from one listing page per run — a guard
 # against a layout that makes every nav link look like an article.
 MAX_CANDIDATES = 40
@@ -173,6 +174,28 @@ def _looks_like_article(href: str, text: str) -> bool:
     # article even without an obvious /news/ prefix or date.
     long_slug = len(text.strip()) >= _MIN_HEADLINE_CHARS and path.count("-") >= 2
     return has_hint or has_year or long_slug
+
+
+# Non-article downloads/boilerplate that IR / results pages list (PDFs, decks,
+# transcripts, results appendices). These are date-poor and not news; dropping
+# them up front avoids fetching-then-discarding the bulk of the undated junk.
+_NON_ARTICLE_EXT = re.compile(r"\.(pdf|pptx?|xlsx?|docx?|zip)(\?|$)", re.I)
+_NON_ARTICLE_TEXT = (
+    "(pdf", "pdf -", "download the presentation", "download pdf",
+    "results appendix", "clinical trials appendix", "earnings call transcript",
+    "conference presentation", "webcast", "conference call replay",
+    "meet the management", "fact sheet",
+)
+
+
+def _is_non_article(href: str, text: str) -> bool:
+    """True for a non-news download/deck/transcript link (applies to every
+    extraction path: CSS, heuristic and LLM candidates)."""
+    path = urlparse(href or "").path.lower()
+    if _NON_ARTICLE_EXT.search(path):
+        return True
+    hay = f"{path} {(text or '').lower()}"
+    return any(s in hay for s in _NON_ARTICLE_TEXT)
 
 
 def _nearby_date(tag) -> datetime | None:
@@ -483,6 +506,10 @@ def run_listing_crawl(source) -> dict:
             title = (cand.get("title") or "").strip() or "(untitled)"
             # Skip self-links back to the listing index itself.
             if urlparse(link).path.rstrip("/") == urlparse(source.url).path.rstrip("/"):
+                continue
+            # Skip non-article downloads/decks/transcripts (date-poor boilerplate).
+            if _is_non_article(link, title):
+                counts["urls_filtered_out"] += 1
                 continue
 
             uh = url_hash(link)

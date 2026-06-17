@@ -333,6 +333,7 @@ def fetch_and_extract(url: str, *, pace: bool = True) -> dict | None:
                 quality=0.5,
                 word_count=d_wc,
                 language=(parsed.language if parsed else None),
+                date=(parsed.date if parsed else None),
             )
             return base
 
@@ -347,5 +348,6 @@ def fetch_and_extract(url: str, *, pace: bool = True) -> dict | None:
         quality=parsed.quality_score,
         word_count=parsed.word_count,
         language=parsed.language,
+        date=parsed.date,   # article-page published date (for recency verification)
     )
     return base

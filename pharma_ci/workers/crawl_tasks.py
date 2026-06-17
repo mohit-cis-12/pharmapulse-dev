@@ -354,6 +354,34 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                 article.url = final_url
                 article.canonical_url = final_url
             article_id = str(article.id)
+            # Scrape-only-recent (HTML listing sources): the listing row may have carried no
+            # date, so VERIFY the article's true date from the fetched PAGE, then drop it if it
+            # isn't within the source's recency window. RSS/Google-News (source_id NULL) and the
+            # query-API connectors (CT.gov/PubMed/SEC/openFDA) are exempt — already dated/filtered.
+            if article.source_id is not None:
+                from datetime import timezone as _tz
+                from app.filtering import is_stale
+                from app.models.article import ArticleStatus
+                from app.models.source import Source
+                from crawler.clinicaltrials import is_clinicaltrials_url
+                from crawler.openfda import is_openfda_url
+                from crawler.pubmed import is_pubmed_url
+                from crawler.sec_edgar import is_sec_url
+                src = db.get(Source, article.source_id)
+                is_api = bool(src) and (
+                    is_clinicaltrials_url(src.url) or is_openfda_url(src.url)
+                    or is_sec_url(src.url) or is_pubmed_url(src.url)
+                )
+                if src is not None and not is_api:
+                    page_date = result.get("date") if result else None
+                    if article.published_at is None and page_date is not None:
+                        if page_date.tzinfo is None:
+                            page_date = page_date.replace(tzinfo=_tz.utc)
+                        article.published_at = page_date
+                    recency = int((src.scrapegraph_config or {}).get("recency_hours") or 24)
+                    if article.published_at is None or is_stale(article.published_at, recency):
+                        article.status = ArticleStatus.filtered_out
+                        article_id = None   # stale/undatable -> don't enrich; never reaches a feed
         db.commit()
 
     if article_id is not None:

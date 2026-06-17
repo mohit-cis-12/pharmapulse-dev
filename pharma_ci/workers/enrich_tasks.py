@@ -333,7 +333,9 @@ def enrich_article(self, article_id: str) -> dict:
             ctype = derive_content_type(article.url)
             article.content_type = ctype
             article.source_tier = derive_source_tier(article.url, article.publisher)
-            article.event_date = article.published_at or article.scraped_at
+            # Rank by the TRUE publish date; leave NULL when undated (don't fall back to
+            # scraped_at, which would lift undated items to the top of the feed as if fresh).
+            article.event_date = article.published_at
             analysis.subject_match = is_subject(
                 db, feed_key, ctype, article.title, indications
             )

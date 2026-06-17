@@ -34,7 +34,9 @@ router = APIRouter(prefix="/feed", tags=["feed"])
 # The feed sorts and dates on this: the true development date, falling back to
 # publish then scrape time. Sort key == display key, which is what kills the
 # "backdated / out-of-order" symptom.
-_EVENT_DATE = func.coalesce(Article.event_date, Article.published_at, Article.scraped_at)
+# Rank/recency key = TRUE publish date only (NOT scraped_at) — an undated item must
+# not sort as fresh; it sinks to the bottom (NULLS LAST) and is excluded from windowed views.
+_EVENT_DATE = func.coalesce(Article.event_date, Article.published_at)
 
 
 def resolve_view(db: Session, feed_key: str, view_id: str | None) -> tuple[FeedView | None, dict]:
