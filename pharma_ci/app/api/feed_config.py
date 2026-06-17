@@ -164,6 +164,10 @@ def save_keyword_rules(
             group_no=rule.group_no or 1, position=i,
         ))
     db.commit()
+    # Drop the cached rules_by_feed read (app.keyword_rules) fleet-wide so string-routing picks up
+    # the edit within ~1s; keyword-rule writes don't otherwise bump the registry version.
+    from app.indications import bump_registry_version
+    bump_registry_version()
     return list_keyword_rules(feed_key, tab, db)
 
 

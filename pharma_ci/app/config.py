@@ -125,6 +125,11 @@ class Settings(BaseSettings):
     # a topical column (asset short-circuit, or indication/trial_acronym) must also hit. Stops a
     # shared big-pharma name (e.g. "Roche") from routing an off-topic article into a feed.
     strict_topic_match: bool = True
+    # strings_route_content: the per-feed keyword RULES (analyst "strings") are a content-routing
+    # signal for ALL ingestion (scraped + RSS), UNIONED with the keyword_terms/ontology classifier
+    # in tag_indications — so a scraped article qualifying a feed's string is collated under that
+    # feed. Off = strings drive discovery/RSS-matching only (legacy).
+    strings_route_content: bool = True
 
     # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads
     # its raw per-feed rows). ON = consumers that have been wired read their effective config through

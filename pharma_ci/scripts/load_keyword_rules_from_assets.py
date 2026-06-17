@@ -43,7 +43,41 @@ from app.models.feed_config import KeywordRule  # noqa: E402
 # being silently buried below explicitly-Low assets.
 _PRIORITY = {"high": "high", "medium": "medium", "low": "low", "unspecified": "medium"}
 _QUOTED = re.compile(r'"([^"]+)"')
-_GROUP = re.compile(r"\(([^()]*)\)")
+
+# Excel categorical / common-English values that must NEVER become an asset match term —
+# they leak from misaligned rows (e.g. a Priority "High" / ESRm "Yes" landing in asset/company)
+# or fragmented descriptive names ("TROP2 CAR-NK Cells" -> "Cells"). A bare common word as an
+# asset term matches almost everything and cross-contaminates feeds.
+_META_STOP = {
+    "high", "medium", "low", "unspecified", "yes", "no", "all comers", "approved",
+    "preclinical", "filed", "submitted", "pre-registration", "none", "na", "study",
+    "cells", "cell", "therapy", "combination", "vaccine", "molecule", "small molecule",
+    "adc", "mab", "trop",
+}
+
+
+def _is_asset_like(term: str) -> bool:
+    """A token qualifies as a drug-identifier match term: not a meta/common word, and either
+    contains a digit/hyphen or is a distinctive word (len >= 6). Bare short common words (High,
+    Cells, Yes, TROP) are rejected — they match everything and leak across feeds."""
+    tl = term.strip().lower()
+    if not tl or tl in _META_STOP:
+        return False
+    if any(c.isdigit() for c in tl) or "-" in tl:
+        return True
+    return len(tl) >= 6
+
+
+def _clean_asset_terms(terms: list[str]) -> list[str]:
+    """Drop meta/common-word junk; keep drug identifiers. De-duplicated, order-preserving."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for t in terms:
+        t = t.strip()
+        if _is_asset_like(t) and t.lower() not in seen:
+            seen.add(t.lower())
+            out.append(t)
+    return out
 
 # 4 competition categories for HR+/HER2- breast cancer, matched on MoA text.
 # group_no ties a rule to the feed's FeedCompetitionGroup of the same number.
@@ -67,20 +101,23 @@ def _slugify(text: str, prefix: str = "asset") -> str:
 
 
 def _parse_google(s: str) -> tuple[list[str], list[str]]:
-    """(asset_terms, company_terms) from a `(A OR B) AND (Co)` string.
+    """(asset_terms, company_terms) from a ``(A OR B) AND (Co)`` string.
 
-    Falls back to a parenthesis-free form (``"A" OR "B" AND "Co"``) by splitting on
-    the first top-level ``AND`` — covers the handful of rows missing their parens."""
-    groups = _GROUP.findall(s or "")
-    if not groups:
-        parts = re.split(r"\s+AND\s+", s or "", maxsplit=1)
-        asset = _QUOTED.findall(parts[0]) or [t.strip() for t in parts[0].split(" OR ") if t.strip()]
-        company = _QUOTED.findall(parts[1]) if len(parts) > 1 else []
-        return asset, company
-    asset = _QUOTED.findall(groups[0]) or [t.strip() for t in groups[0].split(" OR ") if t.strip()]
-    company: list[str] = []
-    for g in groups[1:]:
-        company += _QUOTED.findall(g) or [t.strip() for t in g.split(" OR ") if t.strip()]
+    Paren-AGNOSTIC: extract the QUOTED terms and split asset|company on the first top-level
+    ``AND``. Extracting quotes (not parenthesised groups) means a synonym with INTERNAL parens
+    like ``"(Z)-endoxifen"`` survives intact (the old group regex matched the inner ``(Z)`` and
+    truncated it to ``Z``). Falls back to ``OR``-splitting when a chunk has no quotes."""
+    s = (s or "").strip()
+    if not s:
+        return [], []
+    parts = re.split(r"\s+AND\s+", s, maxsplit=1)
+
+    def _toks(chunk: str) -> list[str]:
+        q = _QUOTED.findall(chunk)
+        return q or [t.strip(" ()") for t in chunk.split(" OR ") if t.strip(" ()")]
+
+    asset = _toks(parts[0])
+    company = _toks(parts[1]) if len(parts) > 1 else []
     return asset, company
 
 
@@ -125,6 +162,10 @@ def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by
             if not asset_terms and synthesize_missing:
                 asset_terms = _synonyms_from_ct(a.get("ct_keyword_string", "")) or [a.get("asset", "")]
                 company_terms = [c.strip() for c in re.split(r"[/,]", a.get("company", "")) if c.strip()]
+            # Drop meta/common-word junk (misaligned rows, fragmented names) so a rule never
+            # matches on a bare word like "High"/"Cells". A rule with no drug-identifier asset
+            # term left is not a real asset → skip it.
+            asset_terms = _clean_asset_terms(asset_terms)
             if not asset_terms:
                 no_terms += 1
                 continue
@@ -152,6 +193,9 @@ def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by
             ))
             inserted += 1
         db.commit()
+    # Invalidate the cached rules_by_feed (app.keyword_rules) so string-routing sees the new rules.
+    from app.indications import bump_registry_version
+    bump_registry_version()
     print(f"load_keyword_rules: feed {feed_key} — inserted {inserted}, skipped {skipped} existing, "
           f"{no_terms} asset(s) with no usable terms.")
     return 0

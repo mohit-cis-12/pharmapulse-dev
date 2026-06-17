@@ -163,9 +163,11 @@ def tag_indications(db, title: str | None, body: str | None = None,
     """The single content -> enabled-key tagging brain (P1-D4).
 
     Union of (a) a keyword scan of title+body against each enabled indication's
-    registry ``keyword_terms`` (``content_indications``, P1-C5), and (b) ontology
+    registry ``keyword_terms`` (``content_indications``, P1-C5), (b) ontology
     resolution (label/synonym) of those hits PLUS any FREE-TEXT disease labels the
-    LLM extracted (P1-D2, e.g. "fatty liver disease" -> MASH, "alcoholism" -> AUD);
+    LLM extracted (P1-D2, e.g. "fatty liver disease" -> MASH, "alcoholism" -> AUD),
+    and (c) per-feed keyword-RULE ("string") matches (``app.keyword_rules.feeds_for_text``)
+    so the same analyst strings that drive Google-News discovery also route scraped content;
     intersected with the enabled registry keys and deduped. Off-topic content -> [].
 
     This centralizes tagging so enrichment, dashboard, RAG and brief all resolve
@@ -187,6 +189,18 @@ def tag_indications(db, title: str | None, body: str | None = None,
                     keys.append(k)
         except Exception:  # noqa: BLE001 - ontology optional; never break tagging
             db.rollback()
+    # (c) keyword-RULE (the analyst "strings") match — so the SAME strings that drive Google-News
+    # discovery + RSS matching ALSO route scraped content: an article qualifying a feed's string is
+    # ABOUT that feed. Unioned with (a)/(b); honours strict_topic_match. Flag-gated + best-effort.
+    try:
+        from app.config import settings
+        if settings.strings_route_content:
+            from app.keyword_rules import feeds_for_text
+            for k in feeds_for_text(db, title, body):
+                if k in enabled:
+                    keys.append(k)
+    except Exception:  # noqa: BLE001 - string routing optional; never break tagging
+        db.rollback()
     return list(dict.fromkeys(keys))
 
 

@@ -366,7 +366,18 @@ def enrich_article(self, article_id: str) -> dict:
                 # Cache the CONTENT (about-ness) membership only, not the full surfacing∪content
                 # union — so content_indications never carries an off-topic shared-source feed
                 # (the cross-feed leak fix; B2). Surfacing membership still lives on article_feeds.
-                analysis.content_indications = content_feed_keys_for(db, article.id)
+                content = content_feed_keys_for(db, article.id)
+                analysis.content_indications = content
+                # Keep the scalar Article.feed_key consistent with the content routing — readers
+                # that still use the scalar (alert_criteria auto-alert gate, dedup) must point at a
+                # feed the article is actually ABOUT, not the source's first feed. Pick the
+                # registry-order-primary content feed (content is sorted alphabetically).
+                if content:
+                    from app import indications as _ind
+                    order = {k: i for i, k in enumerate(_ind.get_enabled_keys(db))}
+                    primary = min(content, key=lambda k: order.get(k, 1_000))
+                    if primary and article.feed_key != primary:
+                        article.feed_key = primary
             except Exception as promo_exc:  # noqa: BLE001
                 logger.warning("article_feeds PROMOTE/DERIVE failed for %s: %s", article.id, promo_exc)
             # Persist the LLM-extracted entities as queryable, alias-normalized
