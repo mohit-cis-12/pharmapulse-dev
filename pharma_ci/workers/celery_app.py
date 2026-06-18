@@ -67,7 +67,21 @@ celery_app.conf.update(
             "retry_backoff": True,
             "retry_backoff_max": 600,
             "retry_jitter": True,
-        }
+            # Backstop against the 2026-06-17 deadlock: a task with no time limit
+            # that hangs on a network call (LLM / scrape) holds its pool slot
+            # FOREVER; once all slots hang, the worker is frozen. Generous global
+            # ceiling so legitimately-long batch/feed jobs (sync_landscape,
+            # fetch_feed's paced query sweep) survive; the per-item I/O tasks
+            # below get TIGHT limits so a single hang frees its slot in ~2 min.
+            "soft_time_limit": 3300,  # 55 min — raises SoftTimeLimitExceeded (catchable)
+            "time_limit": 3600,       # 60 min — hard SIGKILL of the pool child
+        },
+        # Per-item I/O tasks — a hung fetch / scrape / LLM call must NOT pin a
+        # slot. These run thousands of times, so they are where the pool dies.
+        "workers.crawl_tasks.fetch_full_text": {"soft_time_limit": 90, "time_limit": 120},
+        "workers.crawl_tasks.crawl_source": {"soft_time_limit": 150, "time_limit": 180},
+        "workers.enrich_tasks.enrich_article": {"soft_time_limit": 120, "time_limit": 150},
+        "workers.enrich_tasks.generate_embedding": {"soft_time_limit": 60, "time_limit": 90},
     },
     # Queue topology. ``crawl_low`` is the rate-capped overflow queue used
     # for medium-priority fetch_full_text dispatches — concurrency=2 caps the

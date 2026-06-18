@@ -41,6 +41,13 @@ _MIN_KEY_LEN = 20
 _MAX_BODY_CHARS = 8000
 _MAX_TEMPLATE_BODY_CHARS = 16000
 
+# Wall-clock timeout (seconds) on EVERY LLM API call. Without it a stalled
+# provider response hangs the calling task forever — the 2026-06-17 ingestion
+# freeze was enrich_article stuck on a no-timeout DeepSeek call, which (with no
+# Celery time limit either) deadlocked all 8 worker slots. Belt to the Celery
+# time-limit braces.
+_LLM_TIMEOUT_S = 60
+
 # --------------------------------------------------------------------------
 # RELEVANCE CRITERIA — the single place to swap in the detailed criteria form.
 # --------------------------------------------------------------------------
@@ -236,6 +243,7 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
         kwargs: dict = {
             "model": model,
             "messages": messages,
+            "timeout": _LLM_TIMEOUT_S,
         }
         if want_json:
             if provider == "deepseek" and "reasoner" in model:
@@ -265,6 +273,7 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
             max_tokens=max_tokens,
             system=sys_prompt,
             messages=[{"role": "user", "content": user}],
+            timeout=_LLM_TIMEOUT_S,
         )
         content = "".join(
             block.text for block in resp.content if getattr(block, "type", "") == "text"
@@ -278,7 +287,10 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
         from google import genai
         from google.genai import types as genai_types
 
-        client = genai.Client(api_key=_effective_key("gemini", cfg["api_key"]))
+        client = genai.Client(
+            api_key=_effective_key("gemini", cfg["api_key"]),
+            http_options=genai_types.HttpOptions(timeout=_LLM_TIMEOUT_S * 1000),
+        )
         gen_config = genai_types.GenerateContentConfig(
             system_instruction=system,
             response_mime_type="application/json" if want_json else "text/plain",
