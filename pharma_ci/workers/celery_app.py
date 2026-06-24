@@ -20,6 +20,17 @@ from kombu import Queue
 
 from app.config import settings
 
+# Crash-safety: never write core dumps. Under concurrency the stealth Chromium
+# can segfault; an unbounded RLIMIT_CORE lets the kernel write multi-GB cores
+# that fill the disk and take down the co-located Postgres/Redis/MinIO (the
+# 80GB disk-fill failure mode). Belt to the docker-compose `ulimits: core: 0`.
+try:
+    import resource as _resource
+
+    _resource.setrlimit(_resource.RLIMIT_CORE, (0, 0))
+except Exception:  # noqa: BLE001 — non-POSIX / restricted env; compose ulimit still applies
+    pass
+
 celery_app = Celery(
     "pharma_ci",
     broker=settings.celery_broker_url,
@@ -59,25 +70,37 @@ celery_app.conf.update(
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
+    # Recycle each pool child after N tasks so a slowly-leaked Chromium / RSS
+    # creep (orphaned browser subprocesses, fragmented memory) is reclaimed
+    # periodically instead of accumulating until the worker can't fork / OOMs.
+    worker_max_tasks_per_child=75,
     # Retry defaults — 3 attempts with exponential backoff.
     task_default_retry_delay=30,
+    # GLOBAL time-limit ceiling — backstop against the 2026-06-17 deadlock: a task
+    # with no time limit that hangs on a network call (LLM / scrape) holds its pool
+    # slot FOREVER; once all slots hang, the worker is frozen. This generous ceiling
+    # lets legitimately-long batch/feed jobs (sync_landscape, fetch_feed's paced
+    # query sweep) survive, while the per-item I/O tasks below get TIGHT per-task
+    # limits so a single hang frees its slot in ~2 min.
+    #
+    # CRITICAL: the ceiling MUST live here as the app-level default, NOT in
+    # task_annotations["*"]. Celery's resolve_all() applies the specific-task
+    # annotation FIRST and the "*" wildcard LAST, so a "*" annotation OVERWRITES
+    # every per-task limit — which silently pinned ALL per-item tasks at 3300/3600
+    # (the 2026-06-24 enrichment-stranding bug). App-level task_*_time_limit is the
+    # lowest-precedence default, which per-task annotations correctly override.
+    task_soft_time_limit=3300,  # 55 min — raises SoftTimeLimitExceeded (catchable)
+    task_time_limit=3600,       # 60 min — hard SIGKILL of the pool child
     task_annotations={
         "*": {
             "max_retries": 3,
             "retry_backoff": True,
             "retry_backoff_max": 600,
             "retry_jitter": True,
-            # Backstop against the 2026-06-17 deadlock: a task with no time limit
-            # that hangs on a network call (LLM / scrape) holds its pool slot
-            # FOREVER; once all slots hang, the worker is frozen. Generous global
-            # ceiling so legitimately-long batch/feed jobs (sync_landscape,
-            # fetch_feed's paced query sweep) survive; the per-item I/O tasks
-            # below get TIGHT limits so a single hang frees its slot in ~2 min.
-            "soft_time_limit": 3300,  # 55 min — raises SoftTimeLimitExceeded (catchable)
-            "time_limit": 3600,       # 60 min — hard SIGKILL of the pool child
         },
         # Per-item I/O tasks — a hung fetch / scrape / LLM call must NOT pin a
         # slot. These run thousands of times, so they are where the pool dies.
+        # These override the app-level ceiling above (annotations beat defaults).
         "workers.crawl_tasks.fetch_full_text": {"soft_time_limit": 90, "time_limit": 120},
         "workers.crawl_tasks.crawl_source": {"soft_time_limit": 150, "time_limit": 180},
         "workers.enrich_tasks.enrich_article": {"soft_time_limit": 120, "time_limit": 150},
