@@ -125,6 +125,15 @@ def fetch_feed(self, feed_key: str) -> dict:
             logger.info("fetch_feed: no keyword rules for feed %s", feed_key)
             return counts
 
+        # CLAIM the feed for the google channel up front — BEFORE the long, paced
+        # query sweep, not only at completion. A many-rule feed (BC_HRP: 200+
+        # rules) sweeps for ~25 min, longer than the 15-min google dispatch
+        # interval, so stamping only at the end let every intervening dispatch
+        # tick re-enqueue a DUPLICATE concurrent sweep (4+ piled up and hammered
+        # Google News into 503s). The up-front stamp makes the feed "not due"
+        # while this fetch is in flight; the end-of-run stamp below refreshes it.
+        record_fetch_attempt(db, feed_key, channel="google")
+
         # User-tunable filter config — blocked publishers, exclude keywords,
         # recency window — applied to every Google News result at ingest.
         fcfg = load_filter_config(db, feed_key)
