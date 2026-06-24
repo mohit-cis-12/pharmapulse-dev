@@ -46,6 +46,11 @@ logger = logging.getLogger(__name__)
 
 _FETCH_TIMEOUT = 20.0
 
+# Circuit breaker: abort a Google News sweep after this many CONSECUTIVE 429/503
+# responses. Google soft-blocks the IP under load; continuing to fire the
+# remaining queries only deepens the block and returns nothing.
+_MAX_CONSECUTIVE_BLOCKS = 3
+
 # Anything older than this is dropped at ingest time. Google News' when:1d
 # already filters server-side but isn't strict — leftover 30-hour items still
 # show up. Pair with that operator for a real "today only" feed.
@@ -142,6 +147,7 @@ def fetch_feed(self, feed_key: str) -> dict:
         # from trusted publishers are ingested.
         allow = load_allowlist(db)
 
+        consecutive_blocks = 0   # circuit breaker for Google rate-limiting (429/503)
         for idx, q in enumerate(queries):
             # Pace every Google News RSS hit through the shared human-pacing
             # layer. Weighted random 2-40 s with a hard 12-req/60 s ceiling
@@ -161,7 +167,6 @@ def fetch_feed(self, feed_key: str) -> dict:
                     timeout=_FETCH_TIMEOUT,
                     follow_redirects=True,
                 )
-                feed = feedparser.parse(resp.text)
             except Exception as exc:  # noqa: BLE001
                 logger.warning(
                     "fetch_feed: query %s failed: %s", q["rule_id"], exc
@@ -169,6 +174,27 @@ def fetch_feed(self, feed_key: str) -> dict:
                 counts["queries_failed"] += 1
                 continue
 
+            # Circuit breaker: a 429/503 means Google is rate-limiting this IP.
+            # Plowing through the remaining 200+ queries while blocked only
+            # deepens and prolongs the soft-block (and returns nothing). Bail out
+            # of the whole sweep after a few consecutive blocks so the feed backs
+            # off; its per-channel stamp is already set, so it won't retry until
+            # the next cadence window — by which time the block has cleared.
+            if resp.status_code in (429, 503):
+                counts["queries_failed"] += 1
+                consecutive_blocks += 1
+                if consecutive_blocks >= _MAX_CONSECUTIVE_BLOCKS:
+                    logger.warning(
+                        "fetch_feed %s: Google rate-limited (%d consecutive %s) — "
+                        "aborting sweep after %d/%d queries",
+                        feed_key, consecutive_blocks, resp.status_code, idx + 1, len(queries),
+                    )
+                    counts["rate_limited"] = True
+                    break
+                continue
+            consecutive_blocks = 0
+
+            feed = feedparser.parse(resp.text)
             entries = feed.entries or []
             counts["urls_found"] += len(entries)
 

@@ -13,7 +13,7 @@ here fixes that — see :func:`app.scheduling.select_due_indications`.
 """
 from __future__ import annotations
 
-from sqlalchemy import Column, DateTime, ForeignKey, String
+from sqlalchemy import Column, DateTime, String
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.database import Base
@@ -24,15 +24,14 @@ class FeedFetchState(Base):
 
     __tablename__ = "feed_fetch_state"
 
-    # FK mirrors the DDL (REFERENCES therapy_areas(key) ON DELETE CASCADE) so the
-    # ORM knows feed_fetch_state depends on therapy_areas — without it, mixed
-    # inserts (seed a feed + its fetch-state in one flush) can emit in the wrong
-    # order and FK-violate.
-    feed_key = Column(
-        String(32),
-        ForeignKey("therapy_areas.key", ondelete="CASCADE"),
-        primary_key=True,
-    )
+    # NB: the DB column has a real FK to therapy_areas(key), but we deliberately
+    # do NOT declare it on the ORM model. A declared ForeignKey makes SQLAlchemy
+    # resolve the therapy_areas Table at commit time, which raises
+    # NoReferencedTableError whenever record_fetch_attempt runs in an import
+    # context that hasn't loaded the TherapyArea model — fragile import-order
+    # coupling. Insert ordering in tests is handled by committing the parent
+    # therapy_areas row before the feed_fetch_state row instead.
+    feed_key = Column(String(32), primary_key=True)
     channel = Column(String(16), primary_key=True)  # "google" | "publisher"
     cursor = Column(JSONB, nullable=True)
     fetched_at = Column(DateTime(timezone=True), nullable=True)
