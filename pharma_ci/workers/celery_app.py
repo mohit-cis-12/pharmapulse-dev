@@ -259,6 +259,14 @@ celery_app.conf.beat_schedule = {
         "task": "workers.health_tasks.check_source_health",
         "schedule": crontab(minute=20),
     },
+    # Self-heal stranded ingestion: every 15 min (offset), re-dispatch enrich for
+    # any article stuck in `processing` past the few-second happy path — a worker
+    # restart drops in-flight enrich tasks and nothing else retries them, so they
+    # would otherwise stay invisible forever (the 2026-06-24 stranding).
+    "reenqueue-stranded-articles-every-15-min": {
+        "task": "workers.enrich_tasks.reenqueue_stranded_articles",
+        "schedule": crontab(minute="8,23,38,53"),
+    },
     # ── Tier-2 intelligence layer ────────────────────────────────────────────
     # Landscape: refresh the CT.gov pipeline model + readout catalysts daily at
     # 04:40 UTC (quiet window). Catalysts: LLM-extract corpus catalysts daily at

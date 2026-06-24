@@ -415,6 +415,45 @@ def enrich_article(self, article_id: str) -> dict:
         raise self.retry(exc=exc) from exc
 
 
+@celery_app.task(name="workers.enrich_tasks.reenqueue_stranded_articles")
+def reenqueue_stranded_articles(max_age_minutes: int = 15, limit: int = 300) -> dict:
+    """Self-heal: re-dispatch enrichment for articles stuck in ``processing``.
+
+    The happy path is fetch -> fetch_full_text -> ``enrich_article``, which flips
+    the article to ``processed`` / ``filtered_out`` within seconds. But a worker
+    restart (deploy, crash, or the health-watchdog recreating the container)
+    drops any in-flight ``enrich_article`` task — and NOTHING else ever retries
+    it, so the article is stranded in ``processing`` forever with full text but
+    no ``article_ai_analysis`` (and is therefore invisible in the feed, which
+    INNER-JOINs the analysis). This happened twice on 2026-06-24 (98 then 56
+    articles, each needing a manual re-enqueue).
+
+    This periodic sweep re-dispatches ``enrich_article`` for every article still
+    ``processing`` after ``max_age_minutes`` (well past the few-second happy
+    path). ``enrich_article`` is idempotent — it just re-runs the relevance gate
+    and analysis over the article's ``cleaned_text`` (always at least the RSS
+    snippet) — and flips the status, so a swept article stops matching next tick;
+    there is no re-sweep loop. ``limit`` bounds the burst so a large backlog
+    drains over several ticks instead of flooding the enrich queue at once.
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age_minutes)
+    with SessionLocal() as db:
+        ids = db.execute(
+            select(Article.id)
+            .where(Article.status == ArticleStatus.processing, Article.created_at < cutoff)
+            .order_by(Article.created_at.asc())
+            .limit(limit)
+        ).scalars().all()
+    for aid in ids:
+        enrich_article.delay(str(aid))
+    if ids:
+        logger.info(
+            "reenqueue_stranded_articles: re-dispatched enrich for %d stranded "
+            "(processing > %d min)", len(ids), max_age_minutes,
+        )
+    return {"reenqueued": len(ids)}
+
+
 @celery_app.task(name="workers.enrich_tasks.generate_embedding")
 def generate_embedding(article_id: str) -> dict:
     """Embed an article, then run Level-3 semantic dedup.
