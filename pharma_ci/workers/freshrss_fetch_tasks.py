@@ -474,9 +474,11 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
         # "low" or unset → snippet-only, no fetch
 
     # Stamp the fetch attempt so the UI's "Last fetch" stat advances every
-    # tick — even when no articles passed the gates this run.
+    # tick — even when no articles passed the gates this run. channel="publisher"
+    # stamps the per-channel feed_fetch_state row the dispatcher reads for the
+    # publisher cadence (must be separate from the google stamp).
     with SessionLocal() as db:
-        record_fetch_attempt(db, feed_key)
+        record_fetch_attempt(db, feed_key, channel="publisher")
 
     logger.info(
         "fetch_publisher_feed %s: seen=%s blocked=%s not_allowlisted=%s "
@@ -699,7 +701,9 @@ def fetch_all_feeds(self) -> dict:
 
     with SessionLocal() as db:
         for fk in counts["feeds"]:
-            record_fetch_attempt(db, fk)   # stamp every enabled feed, == legacy per-feed stamp
+            # Converged path is the publisher (FreshRSS) stream → stamp the
+            # publisher channel so its per-channel cadence advances.
+            record_fetch_attempt(db, fk, channel="publisher")
 
     logger.info(
         "fetch_all_feeds: feeds=%s seen=%s matched=%s dup=%s disposed=%s new=%s marked_read=%s",

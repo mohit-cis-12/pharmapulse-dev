@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 
 from app.database import SessionLocal
-from app.models.feed_filter import FeedFilterConfig
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.therapy_area import TherapyArea
 from workers import feed_dispatch_tasks as D
 from workers.celery_app import _periodic_feed_beats, celery_app
@@ -50,8 +50,9 @@ def main() -> int:
           routes.get("workers.feed_dispatch_tasks.*", {}).get("queue") == "dispatch", str(routes.get("workers.feed_dispatch_tasks.*")))
 
     # ── A2: dispatch_due_feeds fan-out (send_task mocked) ──
-    # back-date 4h: HOT due on both channels (pub 20m / google 120m), LONGTAIL not (pub 360m / google
-    # 720m), PAUSED never. The one window where hot is due and longtail isn't for BOTH channels.
+    # back-date 4h on the PER-CHANNEL feed_fetch_state stamp: HOT due on both channels (pub 20m /
+    # google 120m), LONGTAIL not (pub 360m / google 720m), PAUSED never. The one window where hot is
+    # due and longtail isn't for BOTH channels.
     now_old = datetime.now(timezone.utc) - timedelta(hours=4)
     sent: list[dict] = []
     orig_send = celery_app.send_task
@@ -62,8 +63,12 @@ def main() -> int:
         pos = 980
         for key, tier in feeds.items():
             db.add(TherapyArea(key=key, label=key, position=pos, enabled=True, activity_tier=tier))
-            db.add(FeedFilterConfig(feed_key=key, last_fetch_at=now_old))
             pos += 1
+        db.commit()  # parent rows first — feed_fetch_state.feed_key FKs therapy_areas.key
+        # Per-channel stamp (the dispatcher reads feed_fetch_state, not the shared last_fetch_at).
+        for key in feeds:
+            db.add(FeedFetchState(feed_key=key, channel="publisher", fetched_at=now_old))
+            db.add(FeedFetchState(feed_key=key, channel="google", fetched_at=now_old))
         db.commit()
 
         sent.clear()
@@ -89,7 +94,7 @@ def main() -> int:
     finally:
         celery_app.send_task = orig_send
         db.rollback()
-        db.execute(text("DELETE FROM feed_filter_configs WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
+        db.execute(text("DELETE FROM feed_fetch_state WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.execute(text("DELETE FROM therapy_areas WHERE key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.commit()
         db.close()

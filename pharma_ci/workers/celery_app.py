@@ -16,6 +16,7 @@ from app import feature_flags
 
 from celery import Celery
 from celery.schedules import crontab
+from celery.signals import worker_process_init
 from kombu import Queue
 
 from app.config import settings
@@ -51,6 +52,25 @@ celery_app = Celery(
         "workers.registry_tasks",
     ],
 )
+
+
+@worker_process_init.connect
+def _reset_db_pool_on_fork(**_kwargs) -> None:
+    """Give every prefork pool child its OWN SQLAlchemy connection pool.
+
+    The engine + pool are created once in the parent at import time. Celery's
+    prefork pool then ``fork()``s children that inherit the parent's pooled
+    psycopg2 connections (the live TCP sockets). psycopg2 connections are NOT
+    fork-safe: if two children transmit on the same inherited socket, the
+    libpq protocol stream corrupts and queries fail with
+    ``DatabaseError('... PGRES_TUPLES_OK and no message from the libpq')`` —
+    the intermittent 2026-06-24 fetch_publisher_feed failures. Disposing the
+    pool in each child forces it to open fresh, private connections lazily.
+    """
+    from app.database import engine
+
+    engine.dispose()
+
 
 # Recommended per-queue worker concurrency (applied via the worker CLI).
 # ``crawl_low`` runs at concurrency=2 so medium-priority full-text fetches

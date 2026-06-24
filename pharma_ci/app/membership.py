@@ -10,6 +10,8 @@ reads happens here, not scattered across endpoints (the same single-accessor dis
 """
 from __future__ import annotations
 
+import uuid
+
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,24 @@ from app.models.article_feed import ArticleFeed
 from app.models.trial_indication import TrialIndication
 
 _PROMOTE_BASIS = "content_scan"   # routing_basis for content-derived (PROMOTE) memberships
+
+
+def _as_uuid_or_none(value) -> str | None:
+    """Return ``str(value)`` iff it parses as a UUID, else ``None``.
+
+    ``article_feeds.matched_rule_id`` is a UUID column, but not every rule that
+    surfaces an article has a UUID id: the supplementary include-keywords
+    Google query emits the synthetic marker ``"include-keywords"`` (see
+    ``query_builder.feed_queries``). Coercing a non-UUID id to NULL keeps the
+    provenance optional instead of aborting the whole INSERT — and the rolled-back
+    transaction was silently dropping every article in that fetch_feed run.
+    """
+    if not value:
+        return None
+    try:
+        return str(uuid.UUID(str(value)))
+    except (ValueError, AttributeError, TypeError):
+        return None
 
 
 def promote_article_feeds(db: Session, article_id, feed_keys) -> int:
@@ -127,7 +147,7 @@ def attach_article_to_feeds(db: Session, article_id, matches) -> int:
                 "aid": str(article_id), "fk": fk,
                 "mb": m.get("matched_by") or rb, "rb": rb,
                 "kp": m.get("keyword_priority"), "kg": m.get("keyword_group"),
-                "mr": str(mr) if mr else None,
+                "mr": _as_uuid_or_none(mr),
             },
         )
         inserted += res.rowcount or 0

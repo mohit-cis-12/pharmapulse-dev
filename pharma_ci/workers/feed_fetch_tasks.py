@@ -300,9 +300,11 @@ def fetch_feed(self, feed_key: str) -> dict:
         # 'low' / unset → skip; the RSS snippet is already on the article.
 
     # Stamp the fetch attempt so the UI's "Last fetch" stat advances every
-    # tick — even when no articles passed the gates this run.
+    # tick — even when no articles passed the gates this run. channel="google"
+    # stamps the per-channel feed_fetch_state row the dispatcher reads for the
+    # google cadence (must be separate from the publisher stamp).
     with SessionLocal() as db:
-        record_fetch_attempt(db, feed_key)
+        record_fetch_attempt(db, feed_key, channel="google")
 
     logger.info(
         "fetch_feed %s: queries=%s found=%s new=%s dup=%s blocked=%s "

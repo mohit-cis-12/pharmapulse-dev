@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, text
 
 from app.database import SessionLocal
-from app.models.feed_filter import FeedFilterConfig
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.scheduler_run import SchedulerRun
 from app.models.therapy_area import TherapyArea
 from app.scheduling import record_scheduler_run, scheduling_health
@@ -42,10 +42,14 @@ def main() -> int:
         pos = 960
         for key, tier in feeds.items():
             db.add(TherapyArea(key=key, label=key, position=pos, enabled=True, activity_tier=tier))
-            # H1 fetched 5h ago (hot publisher 20m → overdue >2×=40m); H2 never; L1 fetched 5h ago
-            last = None if key == f"{_PREFIX}H2" else now - timedelta(hours=5)
-            db.add(FeedFilterConfig(feed_key=key, last_fetch_at=last))
             pos += 1
+        db.commit()  # parent rows first — feed_fetch_state.feed_key FKs therapy_areas.key
+        # H1 fetched 5h ago (hot publisher 20m → overdue >2×=40m); H2 never (no row → None);
+        # L1 fetched 5h ago. Per-channel feed_fetch_state stamp (what health/dispatcher read).
+        for key in feeds:
+            if key == f"{_PREFIX}H2":
+                continue  # never fetched → leave the row absent
+            db.add(FeedFetchState(feed_key=key, channel="publisher", fetched_at=now - timedelta(hours=5)))
         db.commit()
 
         # ── scheduling_health ──
@@ -83,7 +87,7 @@ def main() -> int:
         # scheduler_runs has no production writer yet (dispatcher only runs when use_feed_dispatchers
         # is on), so the only rows are the ones this test just committed — clean those up by recency.
         db.execute(text("DELETE FROM scheduler_runs WHERE ran_at >= now() - interval '10 minutes'"))
-        db.execute(text("DELETE FROM feed_filter_configs WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
+        db.execute(text("DELETE FROM feed_fetch_state WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.execute(text("DELETE FROM therapy_areas WHERE key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.commit()
         db.close()

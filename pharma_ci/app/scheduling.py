@@ -16,10 +16,13 @@ Pure + isolated: nothing calls these yet — the A2 dispatcher wiring + A1 beat 
 behind the A7 cutover flag. ``is_due`` / ``jittered_offset`` are pure functions; ``select_due_*`` is the
 only DB toucher (one indexed outer-join, batched — never N per-key round-trips).
 
-NOTE (v1): there is a single per-feed ``feed_filter_configs.last_fetch_at`` stamp (set by
-``filtering.record_fetch_attempt``), not a per-channel one — so the publisher/google channels share
-the last-activity timestamp while differing in cadence INTERVAL. Per-channel stamping is a later
-refinement (an additive column); the cadence map already differentiates the interval by channel.
+NOTE: due-ness is keyed off the PER-CHANNEL ``feed_fetch_state.fetched_at`` stamp (set by
+``filtering.record_fetch_attempt(db, feed_key, channel=...)``), NOT the single shared
+``feed_filter_configs.last_fetch_at``. The shared stamp was a real bug: the publisher channel
+fetches far more often than google (hot: 20 min vs 120 min), so its frequent stamping kept resetting
+the shared timestamp below the google cadence and google NEVER ran. ``feed_filter_configs.last_fetch_at``
+is retained purely as the UI's "Last fetch" stat. A feed with no per-channel row yet → ``last is None``
+→ due immediately (so a newly-onboarded feed fetches on the next tick).
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.feed_filter import FeedFilterConfig
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.therapy_area import TherapyArea
 
 # Minutes between fetches, keyed by (tier, channel). 'paused' is never selected; an unknown tier
@@ -165,8 +168,12 @@ def select_due_indications(db: Session, channel: str, now: datetime | None = Non
     batched; the due fraction stays small as the longtail grows."""
     now = now or datetime.now(timezone.utc)
     rows = db.execute(
-        select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
-        .outerjoin(FeedFilterConfig, FeedFilterConfig.feed_key == TherapyArea.key)
+        select(TherapyArea.key, TherapyArea.activity_tier, FeedFetchState.fetched_at)
+        .outerjoin(
+            FeedFetchState,
+            (FeedFetchState.feed_key == TherapyArea.key)
+            & (FeedFetchState.channel == channel),
+        )
         .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
     ).all()
     return [key for key, tier, last in rows if is_due(tier, channel, last, now)]
@@ -201,8 +208,12 @@ def scheduling_health(db: Session, channel: str = "publisher", now: datetime | N
     ``healthy`` is the overall AND across tiers."""
     now = now or datetime.now(timezone.utc)
     rows = db.execute(
-        select(TherapyArea.key, TherapyArea.activity_tier, FeedFilterConfig.last_fetch_at)
-        .outerjoin(FeedFilterConfig, FeedFilterConfig.feed_key == TherapyArea.key)
+        select(TherapyArea.key, TherapyArea.activity_tier, FeedFetchState.fetched_at)
+        .outerjoin(
+            FeedFetchState,
+            (FeedFetchState.feed_key == TherapyArea.key)
+            & (FeedFetchState.channel == channel),
+        )
         .where(TherapyArea.enabled.is_(True), TherapyArea.status != "deprecated")
     ).all()
     out: dict[str, dict] = {}

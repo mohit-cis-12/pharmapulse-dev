@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 
 from app.database import SessionLocal
-from app.models.feed_filter import FeedFilterConfig
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.therapy_area import TherapyArea
 from app.scheduling import FRESHNESS_SLA_HOURS, scheduling_health
 
@@ -36,10 +36,13 @@ def main() -> int:
         seed = {f"{_PREFIX}HOT": ("hot", now - timedelta(minutes=10)),
                 f"{_PREFIX}LT": ("longtail", now - timedelta(hours=60))}
         pos = 890
-        for key, (tier, last) in seed.items():
+        for key, (tier, _last) in seed.items():
             db.add(TherapyArea(key=key, label=key, position=pos, enabled=True, activity_tier=tier))
-            db.add(FeedFilterConfig(feed_key=key, last_fetch_at=last))
             pos += 1
+        db.commit()  # parent rows first — feed_fetch_state.feed_key FKs therapy_areas.key
+        # scheduling_health reads the per-channel feed_fetch_state stamp.
+        for key, (_tier, last) in seed.items():
+            db.add(FeedFetchState(feed_key=key, channel="publisher", fetched_at=last))
         db.commit()
 
         h = scheduling_health(db, channel="publisher", now=now)
@@ -52,15 +55,15 @@ def main() -> int:
               tiers["longtail"]["sla_breach"] is True, str(tiers.get("longtail")))
         check("overall healthy is False when any tier breaches", h["healthy"] is False, str(h["healthy"]))
 
-        # a never-fetched indication breaches regardless of recency
+        # a never-fetched indication breaches regardless of recency: no feed_fetch_state row at all
+        # → the outer-join yields fetched_at=None → "never fetched".
         db.add(TherapyArea(key=f"{_PREFIX}NEW", label="new", position=895, enabled=True, activity_tier="hot"))
-        db.add(FeedFilterConfig(feed_key=f"{_PREFIX}NEW", last_fetch_at=None))
         db.commit()
         h2 = scheduling_health(db, channel="publisher", now=now)
         check("a never-fetched indication breaches its tier's SLA",
               h2["tiers"]["hot"]["sla_breach"] is True, str(h2["tiers"].get("hot")))
     finally:
-        db.execute(text("DELETE FROM feed_filter_configs WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
+        db.execute(text("DELETE FROM feed_fetch_state WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.execute(text("DELETE FROM therapy_areas WHERE key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.commit()
         db.close()

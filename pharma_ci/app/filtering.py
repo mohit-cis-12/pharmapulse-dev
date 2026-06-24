@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 from sqlalchemy.orm import Session
 
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.feed_filter import FeedFilterConfig
 from app.models.source_allowlist import SourceAllowlist
 from app.query_builder import _term_pattern
@@ -200,18 +201,33 @@ def has_included_keyword(text: str, include_kws: list[str]) -> bool:
     return _keyword_hit(text, include_kws)
 
 
-def record_fetch_attempt(db: Session, feed_key: str) -> None:
-    """Stamp ``feed_filter_configs.last_fetch_at`` with the current time.
+def record_fetch_attempt(db: Session, feed_key: str, channel: str | None = None) -> None:
+    """Stamp the most-recent-fetch time for ``feed_key``.
 
-    Called by both ingestion tasks at completion so the UI's "Last fetch"
-    stat reflects worker activity (every cron tick), independent of whether
-    any articles were ingested on that run.
+    Always advances ``feed_filter_configs.last_fetch_at`` — the UI's "Last fetch"
+    stat — so it reflects worker activity (every cron tick), independent of
+    whether any articles were ingested on that run.
+
+    When ``channel`` is given ("google" | "publisher"), ALSO stamps the
+    per-channel ``feed_fetch_state`` row that the tier-aware dispatcher reads to
+    decide when that channel is next due. This MUST be per-channel: the two
+    channels have different cadences (hot tier: publisher 20 min, google
+    120 min), and a single shared stamp let the frequent publisher fetch keep
+    resetting it below the google threshold, permanently starving google (which
+    then never ran). See :func:`app.scheduling.select_due_indications`.
     """
+    now = datetime.now(timezone.utc)
     row = db.get(FeedFilterConfig, feed_key)
     if row is None:
         row = FeedFilterConfig(feed_key=feed_key)
         db.add(row)
-    row.last_fetch_at = datetime.now(timezone.utc)
+    row.last_fetch_at = now
+    if channel:
+        state = db.get(FeedFetchState, (feed_key, channel))
+        if state is None:
+            state = FeedFetchState(feed_key=feed_key, channel=channel)
+            db.add(state)
+        state.fetched_at = now
     db.commit()
 
 
