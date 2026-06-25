@@ -15,6 +15,63 @@ const PAGE = 25;
 const inputCls =
   'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 outline-none focus:border-pharma-accent bg-white';
 
+// Process-local cache so the indication registry is fetched once across pickers.
+let _feedKeysCache: string[] | null = null;
+
+/** Live indication feed keys from the therapy-area registry (enabled, non-deprecated,
+    by position). A newly onboarded indication shows up in the picker with no code change. */
+function useFeedKeys(): string[] {
+  const [feeds, setFeeds] = useState<string[]>(_feedKeysCache ?? []);
+  useEffect(() => {
+    if (_feedKeysCache) { setFeeds(_feedKeysCache); return; }
+    let alive = true;
+    api.listTherapyAreas()
+      .then((tas) => {
+        const keys = tas
+          .filter((t) => t.enabled && t.status !== 'deprecated')
+          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+          .map((t) => t.key);
+        _feedKeysCache = keys;
+        if (alive) setFeeds(keys);
+      })
+      .catch(() => { /* leave empty — the form still saves, just without feeds */ });
+    return () => { alive = false; };
+  }, []);
+  return feeds;
+}
+
+/** Toggle-chip multi-select for indication feeds — a source can monitor several. */
+function FeedMultiSelect({
+  feeds, selected, onChange,
+}: {
+  feeds: string[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const toggle = (f: string) =>
+    onChange(selected.includes(f) ? selected.filter((x) => x !== f) : [...selected, f]);
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {feeds.map((f) => {
+        const on = selected.includes(f);
+        return (
+          <button
+            type="button" key={f} onClick={() => toggle(f)} aria-pressed={on}
+            className={`text-xs font-semibold px-2.5 py-1 rounded-full border transition-colors ${
+              on
+                ? 'bg-pharma-accent text-white border-pharma-accent'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-pharma-accent'
+            }`}
+          >
+            {f}
+          </button>
+        );
+      })}
+      {feeds.length === 0 && <span className="text-xs text-slate-400">No indications registered</span>}
+    </div>
+  );
+}
+
 // ── SourcesView ─────────────────────────────────────────────────────────────
 
 export function SourcesView() {
@@ -156,6 +213,15 @@ export function SourcesView() {
                       <td className="px-6 py-3">
                         <p className="font-semibold text-slate-700 leading-tight">{s.name}</p>
                         <p className="text-[11px] text-slate-400 truncate max-w-xs">{s.url}</p>
+                        {s.feed_keys && s.feed_keys.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {s.feed_keys.map((f) => (
+                              <span key={f} className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-pharma-accent/10 text-pharma-accent">
+                                {f}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-3"><Tag>{s.source_type}</Tag></td>
                       <td className="px-3 py-3 text-slate-500">{s.scraping_method}</td>
@@ -307,6 +373,20 @@ function SourceDetailDrawer({
                 <DetailField label="Last success">{fmtDate(detail.last_success_at)}</DetailField>
               </div>
 
+              {/* Feeds this source supplies */}
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">
+                  Feeds — indications monitored
+                </p>
+                {detail.feed_keys && detail.feed_keys.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {detail.feed_keys.map((f) => <Tag key={f}>{f}</Tag>)}
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-400">Not assigned to any feed — edit to add.</p>
+                )}
+              </div>
+
               {/* Force scrape */}
               <div>
                 <p className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">
@@ -402,6 +482,8 @@ function SourceFormModal({
     notes: source?.notes ?? '',
     status: (source?.status ?? 'active') as SourceStatus,
   });
+  const feeds = useFeedKeys();
+  const [selectedFeeds, setSelectedFeeds] = useState<string[]>(source?.feed_keys ?? []);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -427,6 +509,7 @@ function SourceFormModal({
         crawl_batch_group: form.crawl_batch_group || undefined,
         parser_class: form.parser_class || undefined,
         notes: form.notes || undefined,
+        feed_keys: selectedFeeds,
       };
       if (isEdit) {
         await api.updateSource(source.id, body);
@@ -470,6 +553,13 @@ function SourceFormModal({
               onChange={(e) => set('url', e.target.value)}
               className={inputCls} placeholder="https://..."
             />
+          </FormField>
+
+          <FormField label="Feeds — indications this source monitors for">
+            <FeedMultiSelect feeds={feeds} selected={selectedFeeds} onChange={setSelectedFeeds} />
+            <p className="text-[11px] text-slate-400 mt-1.5">
+              Tap to toggle. A source can monitor several indications at once (e.g. MASH + Breast Cancer + AUD, but not ALD).
+            </p>
           </FormField>
 
           <div className="grid grid-cols-2 gap-4">

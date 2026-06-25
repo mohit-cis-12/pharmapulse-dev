@@ -206,6 +206,9 @@ export interface Source {
   use_generic_parser: boolean;
   status: SourceStatus;
   trust_score: number;
+  // Indication feeds this source supplies (authoritative source_feeds plane);
+  // a source can monitor for several indications at once.
+  feed_keys?: string[] | null;
   crawl_batch_group: string | null;
   parser_quality_score: number | null;
   last_checked_at: string | null;
@@ -258,6 +261,8 @@ export interface SourceCreate {
   source_type: SourceTypeT;
   scraping_method: ScrapingMethod;
   trust_score: number;
+  // Assign this source to one or more indication feeds; the API syncs source_feeds.
+  feed_keys?: string[] | null;
   country?: string;
   company_mapping?: string;
   crawl_frequency_minutes?: number;
@@ -555,8 +560,20 @@ export interface DedupItem {
 export interface DedupCluster { primary: DedupItem; duplicates: DedupItem[]; count: number; }
 export interface DedupClusters { clusters: DedupCluster[]; cluster_count: number; }
 
+/** A registered indication/feed (the therapy-area registry) — only the fields the
+    source feed-picker needs. */
+export interface TherapyAreaLite {
+  key: string;
+  label: string;
+  enabled: boolean;
+  status?: string | null;   // 'active' | 'deprecated'
+  position?: number;
+}
+
 export const api = {
   health: () => request<HealthResponse>('/health'),
+
+  listTherapyAreas: () => request<TherapyAreaLite[]>('/therapy-areas'),
 
   dashboardStats: () => request<DashboardStats>('/dashboard/stats'),
 
