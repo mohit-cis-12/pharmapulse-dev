@@ -58,6 +58,47 @@ const cfgStr = (s: Source, k: string): string => {
 };
 const isCT = (s: Source) => s.url.includes('clinicaltrials.gov');
 
+/** The indication feeds a source supplies. Prefers the authoritative feed_keys
+    (source_feeds plane); falls back to the legacy single scrapegraph_config.feed_key
+    for sources not yet migrated, so older rows still display a feed. */
+const feedsOf = (s: Source): string[] =>
+  s.feed_keys && s.feed_keys.length
+    ? s.feed_keys
+    : (cfgStr(s, 'feed_key') ? [cfgStr(s, 'feed_key')] : []);
+
+/** Toggle-chip multi-select for indication feeds — a source can feed several. */
+function FeedMultiSelect({
+  feeds, selected, onChange,
+}: {
+  feeds: string[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const toggle = (f: string) =>
+    onChange(selected.includes(f) ? selected.filter((x) => x !== f) : [...selected, f]);
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {feeds.map((f) => {
+        const on = selected.includes(f);
+        return (
+          <button
+            type="button" key={f} onClick={() => toggle(f)}
+            aria-pressed={on}
+            className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${
+              on
+                ? 'bg-brand text-white border-brand'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-brand'
+            }`}
+          >
+            {f}
+          </button>
+        );
+      })}
+      {feeds.length === 0 && <span className="text-[11px] text-slate-400">No indications registered</span>}
+    </div>
+  );
+}
+
 export function SourcesPage({
   indication, onHome, onOpenFeed,
 }: {
@@ -135,7 +176,7 @@ export function SourcesPage({
   }, [items]);
 
   const visible = items.filter((s) => {
-    if (feedFilter && cfgStr(s, 'feed_key') !== feedFilter) return false;
+    if (feedFilter && !feedsOf(s).includes(feedFilter)) return false;
     if (q && !`${s.name} ${s.url}`.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   });
@@ -273,7 +314,7 @@ function SourceRow({ source, onChanged }: { source: Source; onChanged: (s: Sourc
     finally { setBusy(false); }
   };
 
-  const feed = cfgStr(source, 'feed_key') || '—';
+  const feedKeys = feedsOf(source);
   const kind = isCT(source) ? 'CT.gov API' : 'listing';
 
   return (
@@ -284,7 +325,13 @@ function SourceRow({ source, onChanged }: { source: Source; onChanged: (s: Sourc
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-semibold text-slate-800 truncate">{source.name}</span>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_STYLE[source.status]}`}>{source.status}</span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand border border-brand-100">{feed}</span>
+            {feedKeys.length === 0 ? (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-50 text-slate-400 border border-slate-200">—</span>
+            ) : (
+              feedKeys.map((f) => (
+                <span key={f} className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand border border-brand-100">{f}</span>
+              ))
+            )}
             <span className="text-[10px] text-slate-400">{kind}</span>
           </div>
           <a href={source.url} target="_blank" rel="noreferrer"
@@ -331,7 +378,7 @@ function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) =
   const cfg = source.scrapegraph_config ?? {};
   const feeds = useFeedKeys();
   const [url, setUrl] = useState(source.url);
-  const [feed, setFeed] = useState(cfgStr(source, 'feed_key'));
+  const [selectedFeeds, setSelectedFeeds] = useState<string[]>(feedsOf(source));
   const [recency, setRecency] = useState(cfgStr(source, 'recency_hours') || '72');
   const [forceBrowser, setForceBrowser] = useState(cfg['force_browser'] === true);
   const [provider, setProvider] = useState(cfgStr(source, 'provider'));
@@ -343,14 +390,15 @@ function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) =
     setBusy(true); setErr('');
     try {
       const newCfg: Record<string, unknown> = { ...cfg };
-      newCfg['feed_key'] = feed || undefined;
       newCfg['recency_hours'] = Number(recency) || 72;
       newCfg['force_browser'] = forceBrowser;
       if (provider) newCfg['provider'] = provider; else delete newCfg['provider'];
       if (model) newCfg['model'] = model; else delete newCfg['model'];
+      // feed_keys drives the source_feeds links; the API mirrors the primary back
+      // into scrapegraph_config.feed_key + therapy_areas for legacy readers.
       const body: SourceUpdate = {
         url: url.trim(),
-        therapy_areas: feed ? [feed] : null,
+        feed_keys: selectedFeeds,
         scrapegraph_config: newCfg,
       };
       const updated = await newsApi.updateSource(source.id, body);
@@ -366,15 +414,13 @@ function EditPanel({ source, onSaved }: { source: Source; onSaved: (s: Source) =
         <input value={url} onChange={(e) => setUrl(e.target.value)}
           className="mt-1 w-full text-[13px] border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand font-mono" />
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div>
-          <label className="text-[11px] font-semibold text-slate-500">Feed</label>
-          <select value={feed} onChange={(e) => setFeed(e.target.value)}
-            className="mt-1 w-full text-[13px] border border-slate-200 rounded-md px-2 py-2 bg-white outline-none focus:border-brand">
-            <option value="">— none —</option>
-            {feeds.map((f) => <option key={f} value={f}>{f}</option>)}
-          </select>
+      <div>
+        <label className="text-[11px] font-semibold text-slate-500">Feeds — tap to assign this source to one or more indications</label>
+        <div className="mt-1.5">
+          <FeedMultiSelect feeds={feeds} selected={selectedFeeds} onChange={setSelectedFeeds} />
         </div>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
           <label className="text-[11px] font-semibold text-slate-500">Recency (h)</label>
           <input value={recency} onChange={(e) => setRecency(e.target.value)} inputMode="numeric"
@@ -421,7 +467,7 @@ function AddSource({ onAdded, onCancel, defaultFeed }: {
   const feeds = useFeedKeys();
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
-  const [feed, setFeed] = useState(defaultFeed || '');
+  const [selectedFeeds, setSelectedFeeds] = useState<string[]>(defaultFeed ? [defaultFeed] : []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -435,9 +481,9 @@ function AddSource({ onAdded, onCancel, defaultFeed }: {
         source_type: url.includes('clinicaltrials.gov') ? 'clinical' : 'company',
         scraping_method: 'scrapy',
         trust_score: 7,
-        therapy_areas: feed ? [feed] : null,
+        feed_keys: selectedFeeds,
         scrapegraph_config: {
-          mode: 'auto', feed_key: feed || undefined, recency_hours: 72,
+          mode: 'auto', recency_hours: 72,
           kind: url.includes('clinicaltrials.gov') ? 'clinicaltrials' : 'listing',
         },
       });
@@ -448,14 +494,13 @@ function AddSource({ onAdded, onCancel, defaultFeed }: {
 
   return (
     <div className="mt-4 bg-brand-50/40 border border-brand-100 rounded-xl p-4 space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)"
-          className="text-[13px] border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
-        <select value={feed} onChange={(e) => setFeed(e.target.value)}
-          className="text-[13px] border border-slate-200 rounded-md px-3 py-2 bg-white outline-none focus:border-brand">
-          {feeds.map((f) => <option key={f} value={f}>{f}</option>)}
-          <option value="">No feed</option>
-        </select>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name (optional)"
+        className="w-full text-[13px] border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+      <div>
+        <label className="text-[11px] font-semibold text-slate-500">Feeds — tap to assign this source to one or more indications</label>
+        <div className="mt-1.5">
+          <FeedMultiSelect feeds={feeds} selected={selectedFeeds} onChange={setSelectedFeeds} />
+        </div>
       </div>
       <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://company.com/news  ·  or a clinicaltrials.gov/search?term=… URL"
         className="w-full text-[13px] border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand font-mono" />

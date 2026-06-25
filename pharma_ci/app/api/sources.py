@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_permission
+from app.indications import get_enabled_keys
 from app.models.source import (
     ScrapingMethod,
     Source,
@@ -18,6 +19,7 @@ from app.models.source import (
     SourceStatus,
     SourceType,
 )
+from app.models.source_feed import SourceFeed
 from app.schemas.source import (
     ScrapeQueuedResponse,
     SourceCreate,
@@ -42,6 +44,83 @@ def _latest_run(db: Session, source_id: uuid.UUID) -> SourceCrawlRun | None:
         .limit(1)
     )
     return db.execute(stmt).scalar_one_or_none()
+
+
+def _feed_keys_for(db: Session, source_id: uuid.UUID) -> list[str]:
+    """The indication feeds a source is linked to (enabled ``source_feeds`` rows)."""
+    rows = db.execute(
+        select(SourceFeed.feed_key).where(
+            SourceFeed.source_id == source_id, SourceFeed.enabled.is_(True)
+        )
+    ).scalars().all()
+    return sorted(rows)
+
+
+def _feed_keys_bulk(db: Session, source_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[str]]:
+    """feed_keys for many sources in one query (avoids N+1 on the list endpoint)."""
+    if not source_ids:
+        return {}
+    out: dict[uuid.UUID, list[str]] = {sid: [] for sid in source_ids}
+    rows = db.execute(
+        select(SourceFeed.source_id, SourceFeed.feed_key).where(
+            SourceFeed.source_id.in_(source_ids), SourceFeed.enabled.is_(True)
+        )
+    ).all()
+    for sid, fk in rows:
+        out.setdefault(sid, []).append(fk)
+    return {sid: sorted(v) for sid, v in out.items()}
+
+
+def _normalize_feed_keys(db: Session, feed_keys: list[str]) -> tuple[list[str], list[str]]:
+    """Upper-case + de-dup the requested keys, splitting valid (registered, enabled)
+    from unknown. Validation is against the LIVE registry — nothing hardcoded."""
+    valid_registry = {k.upper() for k in get_enabled_keys(db)}
+    seen: set[str] = set()
+    valid: list[str] = []
+    unknown: list[str] = []
+    for raw in feed_keys:
+        k = (raw or "").strip().upper()
+        if not k or k in seen:
+            continue
+        seen.add(k)
+        (valid if k in valid_registry else unknown).append(k)
+    return valid, unknown
+
+
+def _sync_source_feeds(db: Session, source_id: uuid.UUID, feed_keys: list[str]) -> None:
+    """Make the source's ``source_feeds`` links exactly ``feed_keys``: add missing
+    (or re-enable disabled) links, delete the ones no longer wanted. Caller validates
+    the keys first. The crawler reads this N:M plane first, so the source then routes
+    to every listed feed (``listing_spider._feed_keys_for_source``)."""
+    want = set(feed_keys)
+    existing = {
+        row.feed_key: row
+        for row in db.execute(
+            select(SourceFeed).where(SourceFeed.source_id == source_id)
+        ).scalars()
+    }
+    for fk in want:
+        row = existing.get(fk)
+        if row is None:
+            db.add(SourceFeed(source_id=source_id, feed_key=fk, enabled=True))
+        elif not row.enabled:
+            row.enabled = True
+    for fk, row in existing.items():
+        if fk not in want:
+            db.delete(row)
+
+
+def _mirror_legacy_feed(source: Source, feed_keys: list[str]) -> None:
+    """Keep the legacy 1:1 fields in sync with the multi-feed links so older readers
+    (and the per-source crawler fallback) still see a feed: ``therapy_areas`` mirrors
+    the full set, ``scrapegraph_config.feed_key`` holds the first."""
+    source.therapy_areas = feed_keys or None
+    cfg = dict(source.scrapegraph_config or {})
+    if feed_keys:
+        cfg["feed_key"] = feed_keys[0]
+    else:
+        cfg.pop("feed_key", None)
+    source.scrapegraph_config = cfg or None
 
 
 @router.get("", response_model=SourceList)
@@ -81,12 +160,14 @@ def list_sources(
         .all()
     )
 
-    return SourceList(
-        total=total,
-        limit=limit,
-        offset=offset,
-        items=[SourceRead.model_validate(r) for r in rows],
-    )
+    feeds_by_source = _feed_keys_bulk(db, [r.id for r in rows])
+    items = []
+    for r in rows:
+        read = SourceRead.model_validate(r)
+        read.feed_keys = feeds_by_source.get(r.id, [])
+        items.append(read)
+
+    return SourceList(total=total, limit=limit, offset=offset, items=items)
 
 
 @router.post(
@@ -96,16 +177,26 @@ def list_sources(
     dependencies=[Depends(require_permission("config.sources"))],
 )
 def create_source(body: SourceCreate, db: Session = Depends(get_db)) -> SourceRead:
-    """Create a new monitored source."""
-    source = Source(**body.model_dump())
+    """Create a new monitored source, optionally linked to one or more indication feeds."""
+    data = body.model_dump()
+    requested_feeds = data.pop("feed_keys", None)
+
+    source = Source(**data)
     db.add(source)
     try:
+        db.flush()  # assign source.id so we can write the source_feeds links
+        if requested_feeds is not None:
+            feed_keys, _unknown = _normalize_feed_keys(db, requested_feeds)
+            _mirror_legacy_feed(source, feed_keys)
+            _sync_source_feeds(db, source.id, feed_keys)
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="A source with this URL already exists")
     db.refresh(source)
-    return SourceRead.model_validate(source)
+    read = SourceRead.model_validate(source)
+    read.feed_keys = _feed_keys_for(db, source.id)
+    return read
 
 
 @router.get("/stats/summary", response_model=SourceStatsSummary)
@@ -160,6 +251,7 @@ def get_source(source_id: uuid.UUID, db: Session = Depends(get_db)) -> SourceDet
         raise HTTPException(status_code=404, detail="Source not found")
 
     detail = SourceDetail.model_validate(source)
+    detail.feed_keys = _feed_keys_for(db, source_id)
     run = _latest_run(db, source_id)
     if run is not None:
         detail.latest_crawl_run = SourceCrawlRunRead.model_validate(run)
@@ -201,15 +293,25 @@ def update_source(
     source = db.get(Source, source_id)
     if source is None:
         raise HTTPException(status_code=404, detail="Source not found")
-    for field, value in body.model_dump(exclude_unset=True).items():
+    data = body.model_dump(exclude_unset=True)
+    requested_feeds = data.pop("feed_keys", None)
+    for field, value in data.items():
         setattr(source, field, value)
+    # Sync the N:M feed links AFTER the scalar fields are applied, so the legacy
+    # mirror lands on the just-updated scrapegraph_config (not the old one).
+    if requested_feeds is not None:
+        feed_keys, _unknown = _normalize_feed_keys(db, requested_feeds)
+        _sync_source_feeds(db, source.id, feed_keys)
+        _mirror_legacy_feed(source, feed_keys)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="A source with this URL already exists")
     db.refresh(source)
-    return SourceRead.model_validate(source)
+    read = SourceRead.model_validate(source)
+    read.feed_keys = _feed_keys_for(db, source.id)
+    return read
 
 
 @router.post(

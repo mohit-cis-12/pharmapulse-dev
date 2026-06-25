@@ -319,6 +319,9 @@ export interface Source {
   status: SourceStatusT;
   trust_score: number;
   therapy_areas: string[] | null;
+  // The indication feeds this source supplies (authoritative source_feeds plane).
+  // A source can feed several indications at once.
+  feed_keys?: string[] | null;
   scrapegraph_config: Record<string, unknown> | null;
   last_success_at: string | null;
   last_checked_at: string | null;
@@ -341,6 +344,8 @@ export interface SourceCreate {
   scraping_method: string;
   trust_score: number;
   therapy_areas?: string[] | null;
+  // Link this source to one OR MORE indication feeds; the API syncs source_feeds.
+  feed_keys?: string[] | null;
   scrapegraph_config?: Record<string, unknown> | null;
 }
 

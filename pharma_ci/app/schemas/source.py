@@ -47,6 +47,10 @@ class SourceRead(BaseModel):
     country: str | None = None
     company_mapping: str | None = None
     therapy_areas: list[str] | None = None
+    # The indication feeds this source supplies, read from the authoritative
+    # ``source_feeds`` N:M plane. A source can feed many indications at once
+    # (e.g. one FDA page → BC_HRP + AUD + ALD). Populated by the API endpoints.
+    feed_keys: list[str] | None = None
     crawl_frequency_minutes: int
     scraping_method: ScrapingMethod
     parser_class: str | None = None
@@ -115,6 +119,10 @@ class SourceCreate(BaseModel):
     country: str | None = None
     company_mapping: str | None = None
     therapy_areas: list[str] | None = None
+    # Indication feeds this source supplies. When provided, the API syncs the
+    # ``source_feeds`` N:M plane (add/remove links) so the source routes to EVERY
+    # listed feed — not just one. Each key is validated against the live registry.
+    feed_keys: list[str] | None = None
     crawl_frequency_minutes: int = 60
     crawl_batch_group: str | None = None
     parser_class: str | None = None
@@ -140,6 +148,10 @@ class SourceUpdate(BaseModel):
     country: str | None = None
     company_mapping: str | None = None
     therapy_areas: list[str] | None = None
+    # Replace the source's full set of indication-feed links. When present, the
+    # API syncs ``source_feeds`` to exactly these keys (links added/removed) so a
+    # source can be (un)assigned to multiple indications at once.
+    feed_keys: list[str] | None = None
     crawl_frequency_minutes: int | None = None
     crawl_batch_group: str | None = None
     parser_class: str | None = None
