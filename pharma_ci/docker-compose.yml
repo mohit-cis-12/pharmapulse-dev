@@ -297,6 +297,19 @@ services:
     ulimits:
       core: 0             # match the house disk-fill guard — never write core dumps
 
+  # One-shot: pull the local models into the ollama volume on `docker compose up`
+  # so a fresh clone has working embeddings (bge-m3) + local chat (gemma3:4b) with
+  # NO API key. Idempotent — a pull is a no-op if the model is already present.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_started
+    environment:
+      OLLAMA_HOST: "http://ollama:11434"
+    entrypoint: ["sh", "-c", "sleep 3; ollama pull bge-m3 && ollama pull gemma3:4b"]
+    restart: "no"
+
 volumes:
   postgres_data:
   redis_data:

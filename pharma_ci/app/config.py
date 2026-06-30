@@ -53,10 +53,11 @@ class Settings(BaseSettings):
     # Embedding model for semantic search + semantic dedup. Must be able to
     # output 1024-dim vectors (text-embedding-3-small supports `dimensions`).
     embedding_model: str = "text-embedding-3-small"
-    # Embeddings provider: "openai" (default), "voyage", or "ollama" (local).
-    # Voyage is reached via its REST API (no extra SDK); voyage-3 outputs 1024-dim.
-    # Ollama is local & keyless (see ollama_base_url + ollama_embedding_model).
-    embedding_provider: str = "openai"
+    # Embeddings provider: "ollama" (default — LOCAL, keyless), "openai", or
+    # "voyage". Ollama serves bge-m3 (1024-dim) from the in-stack service, so a
+    # fresh clone gets working semantic dedup/search with no API key. Override
+    # with EMBEDDING_PROVIDER=openai (+OPENAI_API_KEY) / =voyage (+VOYAGE_API_KEY).
+    embedding_provider: str = "ollama"
     voyage_model: str = "voyage-3"
     # Ollama (local, keyless) embedding model. bge-m3 (BAAI) is 1024-dim and
     # multilingual (EN + ZH) — it matches the vector(1024) column AND our mixed

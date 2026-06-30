@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Targeted newswire RSS feeds for the breast-cancer (BC_HRP) indication.
+  Each is a Google News RSS *search* scoped to one newswire (site:) + BC terms,
+  so it returns clean, pre-filtered press releases instead of a firehose.
+
+  Import into FreshRSS (the publisher-feed aggregator) so freshrss_fetch_tasks
+  routes matches into BC_HRP — the same path the Google Alert feeds use:
+    docker exec <freshrss-container> php ./cli/import-for-user.php \
+      --user <freshrss_user> --filename /path/to/newswire_bc_google_news.opml
+
+  NOTE: the `rss` scraping_method SOURCE path does NOT create Articles (it only
+  ingests RawDocuments); FreshRSS is the correct home for ad-hoc RSS feeds.
+-->
+<opml version="2.0">
+  <head><title>BC Newswire Targeted (Google News RSS)</title></head>
+  <body>
+    <outline text="Newswire BC" title="Newswire BC">
+      <outline type="rss" text="PR Newswire - Breast Cancer" title="PR Newswire - Breast Cancer" xmlUrl="https://news.google.com/rss/search?q=site%3Aprnewswire.com%20%28%22breast%20cancer%22%20OR%20abemaciclib%20OR%20Verzenio%20OR%20Trodelvy%20OR%20Enhertu%20OR%20%22HER2%22%20OR%20%22HR%2B%22%20OR%20%22triple%20negative%22%20OR%20mastectomy%20OR%20%22ER-positive%22%29&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>
+      <outline type="rss" text="Business Wire - Breast Cancer" title="Business Wire - Breast Cancer" xmlUrl="https://news.google.com/rss/search?q=site%3Abusinesswire.com%20%28%22breast%20cancer%22%20OR%20abemaciclib%20OR%20Verzenio%20OR%20Trodelvy%20OR%20Enhertu%20OR%20%22HER2%22%20OR%20%22HR%2B%22%20OR%20%22triple%20negative%22%20OR%20mastectomy%20OR%20%22ER-positive%22%29&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>
+      <outline type="rss" text="GlobeNewswire - Breast Cancer" title="GlobeNewswire - Breast Cancer" xmlUrl="https://news.google.com/rss/search?q=site%3Aglobenewswire.com%20%28%22breast%20cancer%22%20OR%20abemaciclib%20OR%20Verzenio%20OR%20Trodelvy%20OR%20Enhertu%20OR%20%22HER2%22%20OR%20%22HR%2B%22%20OR%20%22triple%20negative%22%20OR%20mastectomy%20OR%20%22ER-positive%22%29&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>
+    </outline>
+  </body>
+</opml>
