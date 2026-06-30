@@ -281,10 +281,10 @@ export interface AlertCriteriaState {
 
 // ── AI model settings ───────────────────────────────────────────────────────
 
-export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek';
+export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek' | 'voyage';
 
 export interface AiProfile {
-  profile: 'collation' | 'alert' | 'scrape';
+  profile: 'collation' | 'alert' | 'scrape' | 'embeddings';
   provider: AiProvider;
   model: string;
   endpoint: string;
@@ -295,7 +295,9 @@ export interface AiSettings {
   collation: AiProfile;
   alert: AiProfile;
   scrape: AiProfile;
+  embeddings: AiProfile;
   providers: AiProvider[];
+  embedding_providers: AiProvider[];
 }
 
 export interface AiProfileUpdate {
@@ -555,7 +557,7 @@ export const newsApi = {
   // ── AI model settings ─────────────────────────────────────────────────
   aiSettings: () => request<AiSettings>('/ai-settings'),
 
-  saveAiProfile: (profile: 'collation' | 'alert' | 'scrape', body: AiProfileUpdate) =>
+  saveAiProfile: (profile: 'collation' | 'alert' | 'scrape' | 'embeddings', body: AiProfileUpdate) =>
     request<AiProfile>(`/ai-settings/${profile}`, {
       method: 'PUT', body: JSON.stringify(body),
     }),

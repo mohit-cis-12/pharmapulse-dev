@@ -181,6 +181,9 @@ services:
     # The on-demand full-text endpoint may launch the stealth browser, which
     # crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"
+    init: true            # PID 1 reaper — reap orphaned Chromium subprocesses (no zombies)
+    ulimits:
+      core: 0             # never write core dumps — the 80GB disk-fill guard
     ports:
       # Localhost-only: the team reaches this through the Tailscale proxy
       # (`tailscale serve` → http://localhost:8000), never directly.
@@ -212,10 +215,13 @@ services:
     command: >
       celery -A workers.celery_app worker
       --loglevel=info
-      --concurrency=${CELERY_CONCURRENCY:-8}
+      --concurrency=${CELERY_CONCURRENCY:-4}
       --queues=crawl,crawl_low,filter,enrich,dispatch,ctgov
     # The stealth browser (Chromium) crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"
+    init: true            # PID 1 reaper — reap orphaned Chromium subprocesses (no zombies)
+    ulimits:
+      core: 0             # never write core dumps — the 80GB disk-fill guard
     volumes:
       - ../TEMPLATES:/app/templates:ro
       - ../skills:/app/skills:ro
@@ -225,6 +231,8 @@ services:
       redis:
         condition: service_healthy
       minio:
+        condition: service_started
+      ollama:
         condition: service_started
       init:
         condition: service_completed_successfully
@@ -275,9 +283,24 @@ services:
       CRON_MIN: "3,33"        # internal poll cron — twice per hour
       FRESHRSS_ENV: production
 
+  # Local embeddings server — Ollama serving bge-m3 (BAAI, 1024-dim, multilingual
+  # EN+ZH) for Level-3 semantic dedup + semantic search. No API key, no cost,
+  # fully offline. The worker reaches it at http://ollama:11434/v1 (OpenAI-
+  # compatible, EMBEDDING_PROVIDER=ollama). Model lives in the ollama_data volume
+  # so it survives restarts and isn't re-pulled. No host port published — reached
+  # only over the internal Docker network.
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ulimits:
+      core: 0             # match the house disk-fill guard — never write core dumps
+
 volumes:
   postgres_data:
   redis_data:
   minio_data:
   freshrss_data:
   freshrss_extensions:
+  ollama_data:

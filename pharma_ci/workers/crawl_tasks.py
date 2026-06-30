@@ -5,7 +5,7 @@ import logging
 import random
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 
 from app.database import SessionLocal
 from app.models.document import ExtractionMethod, ExtractionStatus, RawDocument
@@ -81,6 +81,21 @@ def dispatch_listing_sources() -> dict:
     """
     dispatched = 0
     with SessionLocal() as db:
+        # Honour each source's crawl_frequency_minutes: a source is "due" only
+        # when its last check is older than its interval (5-min grace so a
+        # freq=30 source still fires every 30-min tick). This previously fired
+        # EVERY active source every tick regardless of frequency — which made a
+        # per-source slow cadence impossible. Honouring the field is what lets
+        # the heavier force_browser company sites run at e.g. 240 min while the
+        # rest stay at 30, and it trims redundant crawls fleet-wide.
+        due = or_(
+            Source.last_checked_at.is_(None),
+            Source.last_checked_at
+            <= func.now()
+            - func.make_interval(
+                0, 0, 0, 0, 0, func.greatest(Source.crawl_frequency_minutes - 5, 1)
+            ),
+        )
         source_ids = (
             db.execute(
                 select(Source.id).where(
@@ -88,6 +103,7 @@ def dispatch_listing_sources() -> dict:
                     Source.scraping_method.in_(
                         [ScrapingMethod.scrapy, ScrapingMethod.playwright]
                     ),
+                    due,
                 )
             )
             .scalars()

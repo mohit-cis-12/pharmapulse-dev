@@ -118,6 +118,23 @@ def _profile_defaults(profile: str) -> dict:
             "api_key": "",
             "endpoint": "",
         }
+    if profile == "embeddings":
+        # Embeddings profile — drives app.embeddings (semantic search / dedup).
+        # Model default tracks the provider: ollama -> bge-m3, voyage -> voyage-3,
+        # else the OpenAI model — never hand the OpenAI model to a local server.
+        prov = (settings.embedding_provider or "openai").strip().lower()
+        if prov == "ollama":
+            emb_model, emb_endpoint = settings.ollama_embedding_model, settings.ollama_base_url
+        elif prov == "voyage":
+            emb_model, emb_endpoint = settings.voyage_model, ""
+        else:
+            emb_model, emb_endpoint = settings.embedding_model, ""
+        return {
+            "provider": prov,
+            "model": emb_model,
+            "api_key": "",
+            "endpoint": emb_endpoint,
+        }
     return {
         "provider": settings.collation_provider,
         "model": settings.collation_model,

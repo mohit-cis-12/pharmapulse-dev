@@ -27,10 +27,46 @@ from app.slack_sender import send_slack
 logger = logging.getLogger(__name__)
 
 UNHEALTHY = {"failed", "degraded", "stale"}
+# A source that crawls "successfully" (no error, links found) but only ever
+# yields boilerplate — many articles ingested, ZERO ever reaching `processed`
+# (every one filtered_out as nav/CTA junk). This is the silent failure mode of a
+# generic scrape against a JS-rendered listing page (it scrapes its own menu).
+# Surfaced in the health snapshot so it stops hiding behind a green crawl.
+EXTRACTION_BROKEN = "extraction_broken"
+_MIN_ARTICLES_FOR_BROKEN = 15
 
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def extraction_broken_ids(db: Session, min_total: int = _MIN_ARTICLES_FOR_BROKEN) -> set[str]:
+    """Source ids that have produced >= ``min_total`` articles but 0 ``processed``.
+
+    One cheap GROUP BY over ``articles`` — the signal that a source's extraction
+    is returning junk (or the publisher is purely off-topic) even though the
+    crawl itself reports success. Conservative ``min_total`` avoids flagging a
+    young or low-volume source that simply hasn't surfaced a kept article yet.
+    """
+    from sqlalchemy import func as _func
+    from sqlalchemy import select as _select
+
+    from app.models.article import Article, ArticleStatus
+
+    rows = db.execute(
+        _select(
+            Article.source_id,
+            _func.count().label("total"),
+            _func.count()
+            .filter(Article.status == ArticleStatus.processed)
+            .label("proc"),
+        )
+        .where(Article.source_id.isnot(None))
+        .group_by(Article.source_id)
+    ).all()
+    return {
+        str(sid) for sid, total, proc in rows if total >= min_total and (proc or 0) == 0
+    }
 
 
 def classify(source: Source, now: datetime | None = None) -> str:
@@ -80,12 +116,17 @@ def _source_dict(s: Source, health: str) -> dict:
 def evaluate(db: Session) -> dict:
     """Read-only health snapshot: counts by health + the unhealthy source list."""
     now = _now()
+    broken = extraction_broken_ids(db)
     counts: Counter = Counter()
     unhealthy: list[dict] = []
     for s in db.query(Source).all():
         h = classify(s, now)
+        # Overlay extraction_broken on an otherwise-"healthy" source: the crawl
+        # works but the source has never yielded a processed article.
+        if h == "healthy" and str(s.id) in broken:
+            h = EXTRACTION_BROKEN
         counts[h] += 1
-        if h in UNHEALTHY:
+        if h in UNHEALTHY or h == EXTRACTION_BROKEN:
             unhealthy.append(_source_dict(s, h))
     unhealthy.sort(key=lambda x: x["consecutive_failures"], reverse=True)
     return {"counts": dict(counts), "unhealthy": unhealthy, "checked_at": now.isoformat()}
@@ -163,6 +204,13 @@ def run_health_check(db: Session, notify: bool = True) -> dict:
         logger.info("source-health alert: newly=%d recovered=%d (%s)", len(newly), len(recovered), detail)
 
     snapshot = evaluate(db)
+    broken_n = snapshot["counts"].get(EXTRACTION_BROKEN, 0)
+    if broken_n:
+        logger.warning(
+            "source-health: %d source(s) extraction_broken (crawl succeeds but 0 "
+            "processed — boilerplate-only; candidates for force_browser / RSS)",
+            broken_n,
+        )
     return {
         "newly": len(newly),
         "recovered": len(recovered),

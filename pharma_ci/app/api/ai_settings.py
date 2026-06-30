@@ -20,6 +20,7 @@ from app.dependencies import require_permission
 from app.llm import resolve_profile
 from app.models.ai_config import AIModelConfig
 from app.schemas.ai_config import (
+    EMBEDDING_PROVIDERS,
     VALID_PROVIDERS,
     AIProfileRead,
     AIProfileUpdate,
@@ -51,7 +52,9 @@ def get_ai_settings() -> AISettingsRead:
         collation=_profile_read("collation"),
         alert=_profile_read("alert"),
         scrape=_profile_read("scrape"),
+        embeddings=_profile_read("embeddings"),
         providers=sorted(VALID_PROVIDERS),
+        embedding_providers=sorted(EMBEDDING_PROVIDERS),
     )
 
 
@@ -67,14 +70,17 @@ def update_ai_profile(
 ) -> AIProfileRead:
     """Update one AI profile (``collation`` or ``alert``)."""
     profile = profile.strip().lower()
-    if profile not in ("collation", "alert", "scrape"):
+    if profile not in ("collation", "alert", "scrape", "embeddings"):
         raise HTTPException(status_code=404, detail=f"Unknown profile: {profile}")
 
     provider = payload.provider.strip().lower()
-    if provider not in VALID_PROVIDERS:
+    # Embeddings use a different provider catalog than chat LLMs (Voyage is
+    # embeddings-only; the chat providers can't embed). Validate per profile.
+    allowed = EMBEDDING_PROVIDERS if profile == "embeddings" else VALID_PROVIDERS
+    if provider not in allowed:
         raise HTTPException(
             status_code=422,
-            detail=f"Unknown provider: {provider}. Valid: {sorted(VALID_PROVIDERS)}",
+            detail=f"Unknown provider: {provider}. Valid: {sorted(allowed)}",
         )
 
     row = db.get(AIModelConfig, profile)

@@ -53,12 +53,25 @@ class Settings(BaseSettings):
     # Embedding model for semantic search + semantic dedup. Must be able to
     # output 1024-dim vectors (text-embedding-3-small supports `dimensions`).
     embedding_model: str = "text-embedding-3-small"
+    # Embeddings provider: "openai" (default), "voyage", or "ollama" (local).
+    # Voyage is reached via its REST API (no extra SDK); voyage-3 outputs 1024-dim.
+    # Ollama is local & keyless (see ollama_base_url + ollama_embedding_model).
+    embedding_provider: str = "openai"
+    voyage_model: str = "voyage-3"
+    # Ollama (local, keyless) embedding model. bge-m3 (BAAI) is 1024-dim and
+    # multilingual (EN + ZH) — it matches the vector(1024) column AND our mixed
+    # English/Chinese pharma sources (Innovent, Simcere, Alphamab, Fosun, …), so a
+    # Chinese-language PR and its English re-report embed into the same space.
+    ollama_embedding_model: str = "bge-m3"
 
     # Per-process AI defaults. These seed the ai_model_configs table on first
     # run; afterwards the in-app AI Settings page is the source of truth.
     # News collation is high-volume → defaults to the free local model.
     # Alert generation is low-volume → defaults to OpenAI for quality.
-    ollama_base_url: str = "http://host.docker.internal:11434/v1"
+    # In-stack Ollama service (docker-compose `ollama`), OpenAI-compatible API.
+    # Was host.docker.internal for a host-run Ollama; now points at the container
+    # so chat-ollama AND embeddings-ollama both reach the bundled server.
+    ollama_base_url: str = "http://ollama:11434/v1"
     # DeepSeek is OpenAI-SDK-compatible — same SDK, different base URL.
     deepseek_base_url: str = "https://api.deepseek.com"
     collation_provider: str = "ollama"

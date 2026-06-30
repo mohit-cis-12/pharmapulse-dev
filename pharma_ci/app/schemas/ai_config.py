@@ -7,7 +7,12 @@ from pydantic import BaseModel, Field
 # OpenRouter, Together, a local vLLM, …) is reached by picking ``openai`` and
 # setting a custom ``endpoint`` (base URL) + that provider's API key.
 VALID_PROVIDERS = {"openai", "ollama", "anthropic", "gemini", "deepseek"}
-VALID_PROFILES = {"collation", "alert", "scrape"}
+# Embeddings are a separate concern from chat LLMs — Voyage is embeddings-only
+# (it can't do chat) and DeepSeek/Anthropic have NO embeddings API at all, so the
+# embeddings profile uses its own catalog. "ollama" = local, keyless, offline
+# (bge-m3, 1024-dim). DeepSeek is intentionally absent: it has no /embeddings.
+EMBEDDING_PROVIDERS = {"openai", "voyage", "ollama"}
+VALID_PROFILES = {"collation", "alert", "scrape", "embeddings"}
 
 
 class AIProfileRead(BaseModel):
@@ -43,4 +48,6 @@ class AISettingsRead(BaseModel):
     collation: AIProfileRead
     alert: AIProfileRead
     scrape: AIProfileRead
+    embeddings: AIProfileRead
     providers: list[str]
+    embedding_providers: list[str]

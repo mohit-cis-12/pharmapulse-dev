@@ -464,7 +464,7 @@ def generate_embedding(article_id: str) -> dict:
     shows the story once, not five times.
     """
     from app.dedup import find_semantic_duplicate, mark_duplicate
-    from app.embeddings import embed_text
+    from app.embeddings import active_model_name, embed_text
 
     with SessionLocal() as db:
         article = db.get(Article, article_id)
@@ -506,7 +506,7 @@ def generate_embedding(article_id: str) -> dict:
             ArticleEmbedding(
                 article_id=article.id,
                 embedding=vector,
-                model_name=settings.embedding_model,
+                model_name=active_model_name(),
             )
         )
 

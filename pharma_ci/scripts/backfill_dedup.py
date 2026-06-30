@@ -21,10 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import delete, select, text  # noqa: E402
 
-from app.config import settings  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 from app.dedup import find_semantic_duplicate, mark_duplicate  # noqa: E402
-from app.embeddings import embed_text, embeddings_enabled  # noqa: E402
+from app.embeddings import (  # noqa: E402
+    EMBED_DIM,
+    active_model_name,
+    embed_text,
+    embeddings_enabled,
+)
 from app.fleet_coordinator import acquire_planes, register_rewrite  # noqa: E402
 from app.models.article import Article, ArticleStatus, DedupLevel  # noqa: E402
 from app.models.enrichment import ArticleAIAnalysis, ArticleEmbedding  # noqa: E402
@@ -33,7 +37,21 @@ from app.reconcile import reconcile_content_indications  # noqa: E402
 
 def run() -> None:
     if not embeddings_enabled():
-        print("backfill_dedup: no OpenAI key — embeddings disabled, nothing to do.")
+        print("backfill_dedup: embeddings provider not configured — nothing to do.")
+        return
+
+    # LIVE PROBE before any destructive change. embeddings_enabled() only checks
+    # config (key length / ollama), NOT that the provider actually returns a
+    # vector. Without this, a 429/dead-server backfill would reset prior dedup
+    # then write ZERO embeddings and still print "success" — a silent no-op that
+    # wipes clustering. Abort loudly instead.
+    probe = embed_text("connectivity probe — FDA approves a breast cancer therapy")
+    if probe is None or len(probe) != EMBED_DIM:
+        print(
+            "backfill_dedup: embeddings provider did NOT return a usable vector "
+            f"(provider tag: {active_model_name()}) — aborting before any change. "
+            "Check the embeddings profile / that the ollama server + model are up."
+        )
         return
 
     with SessionLocal() as db:
@@ -61,17 +79,17 @@ def run() -> None:
                 select(ArticleAIAnalysis).where(ArticleAIAnalysis.article_id == a.id)
             ).scalar_one_or_none()
             if an is not None and (an.headline or an.summary):
-                text = " ".join(p for p in (an.headline, an.summary) if p)
+                embed_input = " ".join(p for p in (an.headline, an.summary) if p)
             else:
-                text = a.cleaned_text or a.title or ""
-            vec = embed_text(text)
+                embed_input = a.cleaned_text or a.title or ""
+            vec = embed_text(embed_input)
             if vec is None:
                 continue
             db.execute(
                 delete(ArticleEmbedding).where(ArticleEmbedding.article_id == a.id)
             )
             db.add(ArticleEmbedding(
-                article_id=a.id, embedding=vec, model_name=settings.embedding_model,
+                article_id=a.id, embedding=vec, model_name=active_model_name(),
             ))
             reembedded += 1
         db.commit()

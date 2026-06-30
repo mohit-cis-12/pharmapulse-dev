@@ -1,14 +1,15 @@
 // AI Models — pick the provider + model for each backend AI process. One place
 // for every LLM-powered feature (consolidated into the Admin home).
 //
-// Three independently-configured profiles, all persisted server-side via
+// Four independently-configured profiles, all persisted server-side via
 // /ai-settings (ai_model_configs):
 //   • collation — relevance gate + article summary (runs on every article).
 //   • alert     — all generation: alerts, the Summarize hub, the morning brief,
 //                 battlecards, So-What synthesis and the agent.
 //   • scrape    — LLM page extraction when a site needs AI reading.
+//   • embeddings — vector embeddings for semantic search & dedup (OpenAI/Voyage).
 import { useCallback, useEffect, useState } from 'react';
-import { Cpu, Server, Globe2, Bell, Save, Bot } from 'lucide-react';
+import { Cpu, Server, Globe2, Bell, Save, Bot, Boxes } from 'lucide-react';
 import {
   newsApi, type AiProvider, type AiProfile, type AiSettings, type AiProfileUpdate,
 } from './api';
@@ -20,6 +21,7 @@ const PROVIDER_LABEL: Record<AiProvider, string> = {
   anthropic: 'Anthropic Claude',
   gemini: 'Google Gemini',
   deepseek: 'DeepSeek',
+  voyage: 'Voyage AI',
 };
 
 const PROVIDER_HINT: Record<AiProvider, string> = {
@@ -28,6 +30,7 @@ const PROVIDER_HINT: Record<AiProvider, string> = {
   anthropic: 'Cloud API. Uses your Anthropic key. e.g. claude-haiku-4-5.',
   gemini: 'Cloud API. Uses your Gemini key. e.g. gemini-2.0-flash.',
   deepseek: 'Cloud API. Uses your DeepSeek key (DEEPSEEK_API_KEY when blank). e.g. deepseek-chat.',
+  voyage: 'Cloud embeddings API. Uses your Voyage key (VOYAGE_API_KEY when blank). Must output 1024-dim, e.g. voyage-3.',
 };
 
 const MODEL_PLACEHOLDER: Record<AiProvider, string> = {
@@ -36,6 +39,7 @@ const MODEL_PLACEHOLDER: Record<AiProvider, string> = {
   anthropic: 'claude-haiku-4-5',
   gemini: 'gemini-2.0-flash',
   deepseek: 'deepseek-chat',
+  voyage: 'voyage-3',
 };
 
 // Curated model choices per cloud provider, cheapest-relevant first hints in the
@@ -69,6 +73,26 @@ const MODEL_OPTIONS: Record<AiProvider, { id: string; label: string }[]> = {
     { id: 'deepseek-chat', label: 'DeepSeek Chat — fast & cheap (default)' },
     { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner — reasoning' },
   ],
+  // Voyage is embeddings-only — not a chat provider, so no chat models here.
+  voyage: [],
+};
+
+// Embedding model choices — used only by the Embeddings card. Both providers
+// must output 1024 dimensions to match the article_embeddings vector column.
+const EMBED_MODEL_OPTIONS: Record<AiProvider, { id: string; label: string }[]> = {
+  ollama: [],
+  anthropic: [],
+  gemini: [],
+  deepseek: [],
+  openai: [
+    { id: 'text-embedding-3-small', label: 'text-embedding-3-small — 1024d (default)' },
+    { id: 'text-embedding-3-large', label: 'text-embedding-3-large — 1024d, higher quality' },
+  ],
+  voyage: [
+    { id: 'voyage-3', label: 'voyage-3 — 1024d (default)' },
+    { id: 'voyage-3.5', label: 'voyage-3.5 — 1024d' },
+    { id: 'voyage-3-large', label: 'voyage-3-large — 1024d, higher quality' },
+  ],
 };
 
 /** Self-contained AI-model settings (no breadcrumb) — embeds in the Admin panel. */
@@ -92,9 +116,8 @@ export function AiModelsSettings() {
     <div>
       <p className="text-sm text-slate-500 mb-5">
         Choose which AI model powers each process. News collation runs on every
-        article — keep it on a local model to avoid API credits. The Alert
-        Generation model powers all generation features (alerts, the Summarize
-        hub, the morning brief, battlecards, synthesis and the agent).
+        article — keep it on a fast/cheap model. The Alert Generation model powers
+        all generation features. Embeddings power semantic search &amp; dedup.
       </p>
 
       {error && <ErrorState message={error} />}
@@ -126,6 +149,15 @@ export function AiModelsSettings() {
             providers={data.providers}
             onSaved={(p) => setData((d) => (d ? { ...d, scrape: p } : d))}
           />
+          <ProfileCard
+            title="Embeddings (semantic search & dedup)"
+            subtitle="Vector embeddings for semantic search and duplicate detection. Separate from the chat models above — must output 1024 dimensions. Voyage AI is supported (add VOYAGE_API_KEY to use it)."
+            icon={<Boxes className="w-4 h-4" />}
+            profile={data.embeddings}
+            providers={data.embedding_providers}
+            modelOptions={EMBED_MODEL_OPTIONS}
+            onSaved={(p) => setData((d) => (d ? { ...d, embeddings: p } : d))}
+          />
         </div>
       )}
     </div>
@@ -135,11 +167,12 @@ export function AiModelsSettings() {
 function ProviderIcon({ provider }: { provider: AiProvider }) {
   if (provider === 'ollama') return <Server className="w-4 h-4 text-slate-600" />;
   if (provider === 'openai') return <Cpu className="w-4 h-4 text-slate-600" />;
+  if (provider === 'voyage') return <Boxes className="w-4 h-4 text-slate-600" />;
   return <Globe2 className="w-4 h-4 text-slate-600" />;
 }
 
 function ProfileCard({
-  title, subtitle, icon, profile, providers, onSaved,
+  title, subtitle, icon, profile, providers, onSaved, modelOptions = MODEL_OPTIONS,
 }: {
   title: string;
   subtitle: string;
@@ -147,6 +180,7 @@ function ProfileCard({
   profile: AiProfile;
   providers: AiProvider[];
   onSaved: (p: AiProfile) => void;
+  modelOptions?: Record<AiProvider, { id: string; label: string }[]>;
 }) {
   const [provider, setProvider] = useState<AiProvider>(profile.provider);
   const [model, setModel] = useState(profile.model);
@@ -156,11 +190,11 @@ function ProfileCard({
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const presetIds = (p: AiProvider) => MODEL_OPTIONS[p].map((m) => m.id);
+  const presetIds = (p: AiProvider) => (modelOptions[p] ?? []).map((m) => m.id);
   // Show the free-text box (instead of the dropdown) when the saved model isn't a
   // curated preset for this provider — so existing custom ids stay editable.
   const [freeText, setFreeText] = useState(
-    MODEL_OPTIONS[profile.provider].length > 0 &&
+    (modelOptions[profile.provider] ?? []).length > 0 &&
       !presetIds(profile.provider).includes(profile.model),
   );
 
@@ -169,7 +203,7 @@ function ProfileCard({
   const switchProvider = (next: AiProvider) => {
     setProvider(next);
     setSaved(false);
-    const presets = MODEL_OPTIONS[next];
+    const presets = modelOptions[next] ?? [];
     if (presets.length === 0) {
       // Local (Ollama): free-text model name.
       if (!model || model === MODEL_PLACEHOLDER[provider]) setModel(MODEL_PLACEHOLDER[next]);
@@ -204,6 +238,7 @@ function ProfileCard({
   };
 
   const isCloud = provider !== 'ollama';
+  const opts = modelOptions[provider] ?? [];
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -252,7 +287,7 @@ function ProfileCard({
         {/* Model — dropdown for cloud providers, free text for local / custom */}
         <div>
           <label className="text-[12px] font-semibold text-slate-500">Model</label>
-          {MODEL_OPTIONS[provider].length > 0 && !freeText ? (
+          {opts.length > 0 && !freeText ? (
             <select
               value={presetIds(provider).includes(model) ? model : CUSTOM}
               onChange={(e) => {
@@ -263,7 +298,7 @@ function ProfileCard({
               }}
               className="mt-1 w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand bg-white"
             >
-              {MODEL_OPTIONS[provider].map((m) => (
+              {opts.map((m) => (
                 <option key={m.id} value={m.id}>{m.label}</option>
               ))}
               <option value={CUSTOM}>Custom… (type any model id)</option>
@@ -276,10 +311,10 @@ function ProfileCard({
                 placeholder={MODEL_PLACEHOLDER[provider]}
                 className="mt-1 w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand font-mono"
               />
-              {MODEL_OPTIONS[provider].length > 0 && (
+              {opts.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => { setFreeText(false); setModel(MODEL_OPTIONS[provider][0].id); setSaved(false); }}
+                  onClick={() => { setFreeText(false); setModel(opts[0].id); setSaved(false); }}
                   className="mt-1 text-[11px] text-brand hover:underline"
                 >
                   ← Choose from the model list
