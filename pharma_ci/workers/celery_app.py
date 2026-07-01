@@ -149,6 +149,9 @@ celery_app.conf.update(
         # P4-B2: the per-indication CT.gov sync fan-out runs on a dedicated low-concurrency lane so a
         # 3,000-wide chord is polite to CT.gov and never exhausts the DB pool / crawl fleet.
         "workers.intelligence_tasks.sync_one_indication": {"queue": "ctgov"},
+        # Per-capture CT.gov change scrape for a just-enriched trial-update article —
+        # same polite CT.gov lane so it never competes with the crawl/enrich fleet.
+        "workers.intelligence_tasks.compute_trial_change_for_article": {"queue": "ctgov"},
         # P5-C5: the onboarding backfill is a single bounded CT.gov sync — same polite lane.
         "workers.onboarding_tasks.*": {"queue": "ctgov"},
     },

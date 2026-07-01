@@ -68,6 +68,25 @@ export interface RelatedArticle {
   similarity_score: number | null;
 }
 
+export interface TrialChangeField {
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  magnitude: string | null;
+  direction: string | null;
+  materiality: number;
+  so_what?: string | null;
+}
+
+export interface TrialChangeSidecar {
+  nct_id: string;
+  version_from: number | null;
+  version_to: number | null;
+  version_from_date: string | null;
+  version_to_date: string | null;
+  changes: TrialChangeField[];
+}
+
 export interface FeedNewsItem {
   article_id: string;
   title: string;
@@ -94,6 +113,8 @@ export interface FeedNewsItem {
   subject_match: boolean | null;
   is_alert: boolean;
   duplicates: RelatedArticle[];
+  // Present on trial-update items: the exact CT.gov version-to-version diff.
+  trial_change?: TrialChangeSidecar | null;
 }
 
 export interface FeedCriteria {
@@ -224,6 +245,8 @@ export interface ArticleDetail {
   // Semantic-dedup cluster.
   duplicates: RelatedArticle[];
   primary: RelatedArticle | null;
+  // For CT.gov trial-update articles: the exact version-to-version change.
+  trial_change?: TrialChangeSidecar | null;
 }
 
 // ── Feed-config types ───────────────────────────────────────────────────────

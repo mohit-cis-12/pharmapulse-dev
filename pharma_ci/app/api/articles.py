@@ -122,6 +122,14 @@ def get_article(
     )
     detail.entities = [ArticleEntityRead.model_validate(e) for e in entities]
 
+    # For a CT.gov trial-update article, attach the exact version-to-version
+    # change (matched by the trial's NCT) so the article page shows what changed.
+    if article.content_type == "trial_update":
+        from app import trial_change_feed
+        nct = trial_change_feed.extract_nct(article.canonical_url, article.url)
+        if nct:
+            detail.trial_change = trial_change_feed.sidecar_for_nct(db, nct)
+
     # Semantic-dedup cluster: if this article is a duplicate, link to its
     # primary; if it is a primary, list the reports that duplicate it.
     if article.duplicate_of is not None:

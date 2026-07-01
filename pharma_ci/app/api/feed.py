@@ -19,6 +19,7 @@ from app.indications import all_areas, is_valid_feed
 from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
+from app import trial_change_feed
 from app.models.feed_view import FeedMute, FeedView
 from app.models.source import Source
 from app.schemas.feed import (
@@ -239,6 +240,29 @@ def duplicates_for(
     return out
 
 
+def _trial_change_sidecars_for_page(db: Session, articles: list) -> dict:
+    """``{article_id: TrialChangeSidecar}`` for the trial-update articles on a feed
+    page, matched by the trial's NCT id parsed from the article URL.
+
+    The feed already captures CT.gov trial updates as articles; this attaches the
+    exact version-to-version change (the most-recent material version bump) to the
+    SAME item — no separate feed rows. One query for the whole page."""
+    nct_by_article: dict = {}
+    for a in articles:
+        if a.content_type == "trial_update":
+            nct = trial_change_feed.extract_nct(a.canonical_url, a.url)
+            if nct:
+                nct_by_article[a.id] = nct
+    if not nct_by_article:
+        return {}
+    sidecars = trial_change_feed.sidecars_for_ncts(db, list(nct_by_article.values()))
+    return {
+        aid: sidecars[nct]
+        for aid, nct in nct_by_article.items()
+        if nct in sidecars
+    }
+
+
 def _feed_rows(
     db: Session,
     indication: str,
@@ -300,11 +324,16 @@ def _feed_rows(
         .offset(offset)
     ).all()
 
-    dup_map = duplicates_for(db, [a.id for a, _an, _src, _al in rows])
-    items = [
-        _row_to_item(a, an, src, bool(al), dup_map.get(a.id, []))
-        for a, an, src, al in rows
-    ]
+    page_articles = [a for a, _an, _src, _al in rows]
+    dup_map = duplicates_for(db, [a.id for a in page_articles])
+    # Attach the CT.gov version-to-version diff to the trial-update items the feed
+    # already captured (matched by NCT) — inline, no separate rows.
+    tc_map = _trial_change_sidecars_for_page(db, page_articles)
+    items = []
+    for a, an, src, al in rows:
+        item = _row_to_item(a, an, src, bool(al), dup_map.get(a.id, []))
+        item.trial_change = tc_map.get(a.id)
+        items.append(item)
     return total, items
 
 

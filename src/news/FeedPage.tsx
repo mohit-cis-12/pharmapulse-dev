@@ -1,7 +1,7 @@
 // Feed detail — the full news list for one indication feed.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Search, SlidersHorizontal, Settings, ChevronDown,
+  Search, SlidersHorizontal, Settings, ChevronDown, ArrowLeft,
   KeyRound, Bell, Users, RefreshCw, Trash2, Funnel, ShieldCheck, Database,
   VolumeX, Activity,
 } from 'lucide-react';
@@ -10,8 +10,10 @@ import {
   Loading, ErrorState, EmptyState, PriorityPill, CategoryTag,
   prettyEvent, fmtDate, toStringList,
 } from './components';
+import { useScrollToTop, ScrollToTopButton } from './ScrollToTop';
 import { useAuth } from '../auth/AuthContext';
 import { SETTINGS_PERMISSION, type SettingsScreen } from './NewsApp';
+import { TrialChangeFieldRow, ChangeProvenance } from './TrialChangeDiff';
 
 export function FeedPage({
   indication, onOpenArticle, onHome, onSettings,
@@ -32,6 +34,9 @@ export function FeedPage({
   const [viewId, setViewId] = useState<string>('');
   // Transient "Fetching…" / "Queued" toast banner shown beneath the header.
   const [fetchNotice, setFetchNotice] = useState<string | null>(null);
+  // Back-to-top FAB — tracks the feed scroll container (the page scrolls inside
+  // this div, not the window).
+  const { ref: scrollRef, visible: showTop, scrollToTop } = useScrollToTop();
 
   // Load the feed's views once per indication; default-select the default view.
   useEffect(() => {
@@ -83,10 +88,21 @@ export function FeedPage({
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto">
+    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
       <div className="max-w-5xl mx-auto px-8 py-8">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-[13px] mb-3">
+      {/* Breadcrumb — sticky so "News" (home) stays reachable while reading a
+          long feed. Bleeds to the content width with a translucent backdrop so
+          rows scroll cleanly underneath. */}
+      <div className="sticky top-0 z-20 -mx-8 px-8 py-3 mb-3 bg-pharma-bg/90 backdrop-blur-sm border-b border-slate-100 flex items-center gap-1.5 text-[13px]">
+        <button
+          onClick={onHome}
+          title="Back to all feeds"
+          className="flex items-center gap-1 text-slate-500 font-medium hover:text-brand transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back
+        </button>
+        <span className="w-px h-3.5 bg-slate-200" />
         <button onClick={onHome} className="text-brand font-medium hover:underline">
           News
         </button>
@@ -216,6 +232,7 @@ export function FeedPage({
         ))}
       </div>
       </div>
+      <ScrollToTopButton visible={showTop} onClick={scrollToTop} />
     </div>
   );
 }
@@ -274,7 +291,21 @@ export function NewsRow({
             <span className="font-semibold not-italic">So what:</span> {item.so_what}
           </p>
         )}
-        {facts.length > 0 ? (
+        {item.trial_change && item.trial_change.changes.length > 0 ? (
+          // CT.gov version-to-version diff — the EXACT field-level change(s).
+          <div className="mt-2.5 rounded-lg border border-indigo-100 bg-indigo-50/40 px-3 py-2.5 space-y-2">
+            {item.trial_change.changes.map((c, i) => (
+              <TrialChangeFieldRow key={i} c={c} showSoWhat={false} />
+            ))}
+            <ChangeProvenance
+              versionFrom={item.trial_change.version_from}
+              versionTo={item.trial_change.version_to}
+              versionFromDate={item.trial_change.version_from_date}
+              versionToDate={item.trial_change.version_to_date}
+              className="text-[11px] text-slate-400 pt-0.5"
+            />
+          </div>
+        ) : facts.length > 0 ? (
           <ul className="mt-2 space-y-1">
             {facts.slice(0, 3).map((f, i) => (
               <li key={i} className="text-body text-slate-600 leading-relaxed pl-4 relative">

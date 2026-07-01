@@ -2,28 +2,11 @@
 // changes for a feed, grouped by trial into a trajectory, each with a diff,
 // magnitude, so-what and version provenance.
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, ArrowRight, ExternalLink, TrendingDown, TrendingUp, AlertOctagon, MapPin } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { newsApi, type TrialChange } from './api';
 import { Loading, ErrorState, EmptyState } from './components';
 import { Breadcrumb } from './RecipientsPage';
-
-const FIELD_LABEL: Record<string, string> = {
-  status: 'Status', enrollment: 'Enrollment', primary_completion: 'Primary completion',
-  completion: 'Completion', start: 'Start date', phase: 'Phase', sites: 'Sites',
-  sponsor: 'Sponsor', primary_outcomes: 'Primary endpoints', eligibility: 'Eligibility',
-};
-
-function DirIcon({ field, direction }: { field: string; direction: string | null }) {
-  if (field === 'status' && direction === 'flip') return <AlertOctagon className="w-3.5 h-3.5 text-rose-500" />;
-  if (field === 'sites') return <MapPin className="w-3.5 h-3.5 text-indigo-500" />;
-  if (direction === 'down' || direction === 'slip') return <TrendingDown className="w-3.5 h-3.5 text-amber-500" />;
-  if (direction === 'up' || direction === 'accel') return <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />;
-  return <Activity className="w-3.5 h-3.5 text-slate-400" />;
-}
-
-function matBand(m: number) {
-  return m >= 75 ? 'bg-rose-100 text-rose-700' : m >= 50 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500';
-}
+import { TrialChangeFieldRow, matBand } from './TrialChangeDiff';
 
 export function TrialChangesPage({
   indication, onHome, onOpenFeed,
@@ -114,24 +97,7 @@ export function TrialChangesPage({
                 <div className="divide-y divide-slate-50">
                   {list.map((c) => (
                     <div key={c.id} className="px-5 py-3">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <DirIcon field={c.field} direction={c.direction} />
-                        <span className="text-[13px] font-bold text-slate-700">{FIELD_LABEL[c.field] ?? c.field}</span>
-                        <span className="text-[13px] text-slate-500 flex items-center gap-1.5">
-                          <span className="line-through decoration-slate-300">{c.old_value ?? '—'}</span>
-                          <ArrowRight className="w-3 h-3 text-slate-400" />
-                          <span className="font-semibold text-slate-700">{c.new_value ?? '—'}</span>
-                        </span>
-                        {c.magnitude && (
-                          <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{c.magnitude}</span>
-                        )}
-                        <span className={`ml-auto px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums ${matBand(c.materiality)}`}>m {c.materiality}</span>
-                      </div>
-                      {c.so_what && <p className="text-[12.5px] text-brand-dark/80 italic mt-1 ml-5"><span className="font-semibold not-italic">So what:</span> {c.so_what}</p>}
-                      <p className="text-[11px] text-slate-400 mt-1 ml-5">
-                        Compared CT.gov v{c.version_from ?? '?'}{c.version_from_date ? ` (${c.version_from_date})` : ''}
-                        {' → '}v{c.version_to ?? '?'}{c.version_to_date ? ` (${c.version_to_date})` : ''}
-                      </p>
+                      <TrialChangeFieldRow c={c} showSoWhat showProvenance />
                     </div>
                   ))}
                 </div>

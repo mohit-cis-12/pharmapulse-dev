@@ -21,6 +21,31 @@ class RelatedArticle(BaseModel):
     similarity_score: float | None = None
 
 
+class TrialChangeField(BaseModel):
+    """One graded field-level CT.gov change (status / dates / enrollment / sites /
+    …) carried inline on a feed item so the row can show the EXACT delta."""
+
+    field: str
+    old_value: str | None = None
+    new_value: str | None = None
+    magnitude: str | None = None
+    direction: str | None = None
+    materiality: int = 0
+    so_what: str | None = None
+
+
+class TrialChangeSidecar(BaseModel):
+    """The CT.gov version-to-version diff attached to a trial-update feed item:
+    the version provenance plus every field that changed in that version bump."""
+
+    nct_id: str
+    version_from: int | None = None
+    version_to: int | None = None
+    version_from_date: str | None = None
+    version_to_date: str | None = None
+    changes: list[TrialChangeField] = []
+
+
 class FeedNewsItem(BaseModel):
     """One enriched article as shown in a feed list."""
 
@@ -55,6 +80,11 @@ class FeedNewsItem(BaseModel):
     is_alert: bool = False
     # Semantic-dedup cluster — the same story reported by other outlets.
     duplicates: list[RelatedArticle] = []
+    # For trial-update items born from a CT.gov version bump: the exact
+    # field-level diff (status, dates, enrollment, locations, …) with version
+    # provenance, so the feed row can render "Recruiting → Terminated",
+    # "Primary completion 2026-09 → 2027-03 (slipped 6 mo)", etc. Null for news.
+    trial_change: TrialChangeSidecar | None = None
 
 
 class FeedNewsList(BaseModel):

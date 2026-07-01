@@ -205,38 +205,113 @@ def resolve_forecast_outcomes() -> dict:
 
 
 @celery_app.task(name="workers.intelligence_tasks.detect_trial_changes")
-def detect_trial_changes(limit: int = 80) -> dict:
+def detect_trial_changes(
+    limit: int = 80, feed_limit: int = 150, feed_recency_days: int = 3
+) -> dict:
     """Pull CT.gov record history for tracked trials and persist graded changes.
 
-    Ongoing capture for Phase 3 — runs over the most-recently-synced trials and
-    upserts trial_versions + trial_changes. Best-effort per trial.
+    Ongoing capture for Phase 3 — runs over the most-recently-synced landscape
+    trials PLUS the trials the news feed just captured as trial-update articles
+    (so their exact version-to-version change is computed for the very items the
+    feed shows), upserting trial_versions + trial_changes. Best-effort per trial.
     """
     import time
 
     from sqlalchemy import select
 
+    from datetime import datetime, timedelta, timezone
+
     from app.database import SessionLocal
+    from app.models.article import Article
     from app.models.intelligence import LandscapeTrial
+    from app.trial_change_feed import extract_nct
     from app.trial_history import record_changes_for_trial
 
     total = 0
     ok = 0
     with SessionLocal() as db:
-        trials = db.execute(
+        # Build the detection set, newest-relevant first, de-duplicated by NCT:
+        #   (1) the landscape trial spine (most-recently-synced), and
+        #   (2) trials the NEWS FEED just captured as trial-update articles — so the
+        #       exact change is computed for the very items the feed shows. This is
+        #       the single change-scraping workflow; the read path then attaches the
+        #       diff to those articles by NCT (app/trial_change_feed.py).
+        targets: dict[str, dict] = {}
+        order: list[str] = []
+
+        def _add(nct, indication=None, asset=None, sponsor=None, title=None):
+            if nct and nct not in targets:
+                targets[nct] = {"indication": indication, "asset": asset,
+                                "sponsor": sponsor, "title": title}
+                order.append(nct)
+
+        for t in db.execute(
             select(LandscapeTrial)
             .order_by(LandscapeTrial.last_synced_at.desc().nullslast())
             .limit(limit)
-        ).scalars().all()
-        for t in trials:
+        ).scalars().all():
+            _add(t.nct_id, t.indication, t.asset, t.sponsor_raw, t.title)
+
+        # Fresh feed captures (last few days) — bounds the daily cost while keeping
+        # newly-captured trial updates' diffs current. A one-shot backfill script
+        # covers the historical backlog.
+        cutoff = datetime.now(timezone.utc) - timedelta(days=feed_recency_days)
+        for url, canon, feed_key, title in db.execute(
+            select(Article.url, Article.canonical_url, Article.feed_key, Article.title)
+            .where(
+                Article.content_type == "trial_update",
+                Article.scraped_at >= cutoff,
+            )
+            .order_by(Article.scraped_at.desc().nullslast())
+            .limit(feed_limit)
+        ).all():
+            _add(extract_nct(canon, url), indication=feed_key, title=title)
+
+        for nct in order:
+            meta = targets[nct]
             try:
                 total += record_changes_for_trial(
-                    db, t.nct_id, indication=t.indication, asset=t.asset,
-                    sponsor=t.sponsor_raw, title=t.title, deep=True,
+                    db, nct, indication=meta["indication"], asset=meta["asset"],
+                    sponsor=meta["sponsor"], title=meta["title"], deep=True,
                 )
                 ok += 1
             except Exception as exc:  # noqa: BLE001
-                logger.warning("detect_trial_changes %s failed: %s", t.nct_id, exc)
+                logger.warning("detect_trial_changes %s failed: %s", nct, exc)
             time.sleep(0.3)
-    result = {"trials_ok": ok, "trials_total": len(trials), "new_changes": total}
+    result = {"trials_ok": ok, "trials_total": len(order), "new_changes": total}
     logger.info("detect_trial_changes done: %s", result)
     return result
+
+
+@celery_app.task(
+    name="workers.intelligence_tasks.compute_trial_change_for_article",
+    bind=True, max_retries=2, default_retry_delay=120,
+)
+def compute_trial_change_for_article(self, article_id: str) -> dict:
+    """Scrape CT.gov record history for the trial a just-enriched trial-update
+    article is about, so the feed item + article page can show its exact change.
+
+    Enqueued by ``enrich_article`` for every trial-update article (routed to the
+    polite ``ctgov`` queue), this GUARANTEES per-capture coverage — the diff is
+    computed for exactly the items the feed shows, not just those a daily sweep
+    happens to reach. Idempotent (the detector's unique key) and best-effort."""
+    from app.database import SessionLocal
+    from app.models.article import Article
+    from app.trial_change_feed import compute_changes_for_trial, extract_nct
+
+    with SessionLocal() as db:
+        art = db.get(Article, article_id)
+        if art is None or art.content_type != "trial_update":
+            return {"skipped": "not a trial-update article"}
+        nct = extract_nct(art.canonical_url, art.url)
+        if not nct:
+            return {"skipped": "no NCT in URL"}
+        try:
+            n = compute_changes_for_trial(
+                db, nct, indication=art.feed_key, title=art.title
+            )
+        except Exception as exc:  # noqa: BLE001
+            # A transient CT.gov hiccup — retry a couple of times, then give up
+            # (the daily detector sweep is the safety net).
+            raise self.retry(exc=exc)
+        return {"nct": nct, "new_changes": n}

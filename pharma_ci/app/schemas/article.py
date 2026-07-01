@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.models.article import ArticleStatus, DedupLevel, EntityType, FilterStage
 from app.models.enrichment import Priority
-from app.schemas.feed import RelatedArticle
+from app.schemas.feed import RelatedArticle, TrialChangeSidecar
 
 
 class ArticleEntityRead(BaseModel):
@@ -107,6 +107,9 @@ class ArticleDetail(ArticleRead):
     # a primary; ``primary`` when this article is itself a duplicate.
     duplicates: list[RelatedArticle] = []
     primary: RelatedArticle | None = None
+    # For CT.gov trial-update articles: the exact version-to-version change
+    # (status / dates / enrollment / locations …), matched by the trial's NCT.
+    trial_change: TrialChangeSidecar | None = None
 
 
 class ArticleList(BaseModel):

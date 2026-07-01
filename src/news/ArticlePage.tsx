@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronsLeft, ChevronsRight, Sparkles, ThumbsUp, ThumbsDown,
   ExternalLink, EyeOff, FileDown, Wand2, X, BookOpen,
-  Copy, Layers,
+  Copy, Layers, ArrowLeft,
 } from 'lucide-react';
 import {
   newsApi,
@@ -14,7 +14,9 @@ import {
   Loading, ErrorState, PriorityPill, CategoryTag, Chip,
   prettyEvent, fmtDate, fmtDateLong, toStringList,
 } from './components';
+import { useScrollToTop, ScrollToTopButton } from './ScrollToTop';
 import { exportToDocx } from '../services/docxExport';
+import { TrialChangeFieldRow, ChangeProvenance } from './TrialChangeDiff';
 
 export function ArticlePage({
   indication, articleId, onOpenArticle, onOpenFeed, onHome,
@@ -36,6 +38,8 @@ export function ArticlePage({
   const [loadingFull, setLoadingFull] = useState(false);
   // Article ids we've already attempted an on-demand full-text fetch for.
   const fulltextTried = useRef<Set<string>>(new Set());
+  // Back-to-top FAB — the article body scrolls inside <main>, not the window.
+  const { ref: scrollRef, visible: showTop, scrollToTop } = useScrollToTop();
 
   // Feed list for the rail — loaded once per indication.
   useEffect(() => {
@@ -49,6 +53,9 @@ export function ArticlePage({
   // Article detail — reloads whenever the selected article changes.
   useEffect(() => {
     let active = true;
+    // Jump back to the top when switching articles via the rail, so a new
+    // article never opens mid-scroll at the previous one's position.
+    scrollRef.current?.scrollTo({ top: 0 });
     setLoading(true);
     setError(null);
     setMarked(false);
@@ -120,7 +127,7 @@ export function ArticlePage({
       )}
 
       {/* ── Detail ────────────────────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto">
+      <main ref={scrollRef} className="flex-1 overflow-y-auto">
         <div className="max-w-4xl mx-auto px-8 py-7">
           {loading && <Loading label="Loading article…" />}
           {error && <ErrorState message={error} />}
@@ -157,6 +164,7 @@ export function ArticlePage({
           {article && !loading && <ArticleComments articleId={article.id} />}
         </div>
       </main>
+      <ScrollToTopButton visible={showTop} onClick={scrollToTop} />
     </div>
   );
 }
@@ -282,8 +290,18 @@ function ArticleBody({
 
   return (
     <>
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-[13px] mb-4 flex-wrap">
+      {/* Breadcrumb — sticky so News (home) and the feed stay one click away
+          while reading a long article. */}
+      <div className="sticky top-0 z-20 -mx-8 px-8 py-3 mb-4 bg-pharma-bg/90 backdrop-blur-sm border-b border-slate-100 flex items-center gap-1.5 text-[13px] flex-wrap">
+        <button
+          onClick={() => onOpenFeed(indication)}
+          title="Back to feed"
+          className="flex items-center gap-1 text-slate-500 font-medium hover:text-brand transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back
+        </button>
+        <span className="w-px h-3.5 bg-slate-200" />
         <button onClick={onHome} className="text-brand font-medium hover:underline">News</button>
         <span className="text-slate-300">›</span>
         <button onClick={() => onOpenFeed(indication)} className="text-brand font-medium hover:underline">
@@ -384,6 +402,29 @@ function ArticleBody({
         <EntityCard label="Trial IDs" values={toStringList(a?.trial_ids)} />
         <EntityCard label="Others" values={others} />
       </div>
+
+      {/* CT.gov version-to-version change — the EXACT field-level diff for this
+          trial update, shown right here on the item (status flips, date moves,
+          enrollment, locations…). */}
+      {article.trial_change && article.trial_change.changes.length > 0 && (
+        <div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50/40 p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-[13px] font-bold text-brand-dark">What changed on ClinicalTrials.gov</span>
+          </div>
+          <div className="space-y-2.5">
+            {article.trial_change.changes.map((c, i) => (
+              <TrialChangeFieldRow key={i} c={c} showSoWhat />
+            ))}
+          </div>
+          <ChangeProvenance
+            versionFrom={article.trial_change.version_from}
+            versionTo={article.trial_change.version_to}
+            versionFromDate={article.trial_change.version_from_date}
+            versionToDate={article.trial_change.version_to_date}
+            className="text-[11px] text-slate-400 mt-3 pt-2 border-t border-indigo-100"
+          />
+        </div>
+      )}
 
       {/* AI summary */}
       {a?.summary && (

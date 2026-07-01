@@ -1,7 +1,7 @@
 // News — the reader-facing CI Scientists experience.
 // A small view router across Home / Feed / Article. The top nav lives in
 // src/components/TopNav.tsx so it can be shared across every app mode.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HomePage } from './HomePage';
 import { FeedPage } from './FeedPage';
 import { ArticlePage } from './ArticlePage';
@@ -42,9 +42,17 @@ type View =
 
 const SETTINGS_SCREENS = Object.keys(SETTINGS_PERMISSION) as SettingsScreen[];
 
-export function NewsApp() {
+export function NewsApp({ homeNonce = 0 }: { homeNonce?: number }) {
   const [view, setView] = useState<View>({ name: 'home' });
   const { can } = useAuth();
+
+  // Re-clicking the "News" tab (App bumps homeNonce) pops back to the feed grid.
+  // Skip the initial render — the default view is already 'home'.
+  const firstNonce = useRef(true);
+  useEffect(() => {
+    if (firstNonce.current) { firstNonce.current = false; return; }
+    setView({ name: 'home' });
+  }, [homeNonce]);
 
   // Defense-in-depth: if the user lands on a config screen they can't access,
   // render the feed instead (the API also rejects the write with a 403).

@@ -404,6 +404,17 @@ def enrich_article(self, article_id: str) -> dict:
 
             generate_embedding.delay(str(article.id))
 
+            # Guarantee the CT.gov version-to-version change is computed for every
+            # trial-update we capture, so the feed item + article page can show the
+            # exact diff. Async on the polite ``ctgov`` lane; best-effort.
+            if article.content_type == "trial_update":
+                from app.trial_change_feed import extract_nct
+                if extract_nct(article.canonical_url, article.url):
+                    celery_app.send_task(
+                        "workers.intelligence_tasks.compute_trial_change_for_article",
+                        args=[str(article.id)], queue="ctgov",
+                    )
+
             return {
                 "article_id": article_id,
                 "priority_score": score,
