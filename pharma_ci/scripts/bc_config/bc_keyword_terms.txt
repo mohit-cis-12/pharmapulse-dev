@@ -41,3 +41,139 @@ capivasertib
 abemaciclib
 ribociclib
 palbociclib
+
+# -- BC robustness audit 2026-07-03: biomarker/subtype/setting vocabulary --
+her2-ultralow
+her2 ultralow
+her2-ultra-low
+her2 ihc 0 with membrane staining
+ihc 0 with membrane staining
+ihc 0 with faint
+membrane staining in >0%
+her2 ihc score
+ihc 0
+ihc 1+
+ihc 2+
+ihc 3+
+ish-negative
+ish negative
+endocrine resistance
+endocrine-resistant
+endocrine resistant
+endocrine therapy resistance
+resistance to endocrine therapy
+cdk4/6 inhibitor resistance
+post-cdk4/6
+after cdk4/6
+cdk4/6i resistance
+progression on cdk4/6
+cdk4/6 resistant
+esr1 y537s
+y537s
+y537n
+y537c
+esr1 d538g
+d538g
+esr1 e380q
+e380q
+esr1-mutated
+esr1 mutated
+esr1 mutant
+esr1-positive
+esr1 wild-type
+esr1 wild type
+pik3ca-mutant
+pik3ca mutant
+pik3ca-mutated
+pik3ca mutation
+pik3ca-altered
+h1047r
+e545k
+e542k
+pik3ca/akt1/pten pathway
+pi3k/akt/mtor
+pi3k-akt-mtor
+pi3k pathway
+akt pathway
+akt1 e17k
+akt1-mutant
+akt1 mutation
+e17k
+pten loss
+pten-altered
+pten altered
+pten-deficient
+pten deficient
+pten mutation
+pten-null
+luminal a
+luminal-a
+luminal b
+luminal-b
+luminal breast cancer
+ki-67
+ki67
+ki-67 high
+high ki-67
+oncotype dx
+oncotype
+recurrence score
+21-gene
+mammaprint
+70-gene signature
+70 gene signature
+adjuvant hr+ breast cancer
+adjuvant breast cancer
+adjuvant endocrine therapy
+adjuvant setting
+extended adjuvant
+neoadjuvant breast cancer
+neoadjuvant endocrine
+neoadjuvant setting
+preoperative endocrine
+premenopausal
+pre-menopausal
+premenopausal women
+postmenopausal
+post-menopausal
+postmenopausal women
+visceral crisis
+visceral metastases
+visceral disease
+ovarian function suppression
+ovarian suppression
+gnrh agonist
+lhrh agonist
+ovarian ablation
+aromatase inhibitor
+nonsteroidal aromatase inhibitor
+aromatase inhibitor resistance
+ai-resistant
+hormone receptor-positive her2-negative
+hormone receptor-positive, her2-negative
+hr-positive, her2-negative
+hr+, her2-
+er+/her2-
+er-positive/her2-negative
+er+ her2-
+her2-low breast cancer
+her2-low breast
+her2 low breast
+her2-low metastatic
+her2-low disease
+trop2 breast cancer biomarker
+trop-2 expression
+trop2 expression
+trop-2 positive
+endocrine-sensitive disease
+endocrine-sensitive
+endocrine sensitive
+endocrine-refractory
+endocrine refractory
+secondary endocrine resistance
+primary endocrine resistance
+hr+ metastatic breast cancer
+hr+ metastatic breast
+hormone receptor-positive metastatic
+hr-positive metastatic
+endocrine-sensitive metastatic

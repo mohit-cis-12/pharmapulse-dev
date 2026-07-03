@@ -53,6 +53,11 @@ _META_STOP = {
     "preclinical", "filed", "submitted", "pre-registration", "none", "na", "study",
     "cells", "cell", "therapy", "combination", "vaccine", "molecule", "small molecule",
     "adc", "mab", "trop",
+    # 'Absorb'/'Absorb BVS' = Abbott's bioresorbable coronary STENT — leaked into the
+    # Novartis/Everolimus google_string from a misaligned paste; as an asset term it
+    # word-boundary-matches ordinary English "absorb" and cross-routes cardiology
+    # articles into oncology feeds (BC robustness audit 2026-07-03).
+    "absorb", "absorb bvs",
 }
 
 
