@@ -423,7 +423,8 @@ export const newsApi = {
   feed: (
     indication: string,
     p: { search?: string; priority?: Priority; event_type?: string;
-         view?: string; limit?: number; offset?: number } = {},
+         view?: string; date_from?: string; date_to?: string;
+         limit?: number; offset?: number } = {},
   ) => request<FeedNewsList>(`/feed/${encodeURIComponent(indication)}${qs(p)}`),
 
   // ── Feed views (saved lenses) + muted shelf ───────────────────────────

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Search, SlidersHorizontal, Settings, ChevronDown, ArrowLeft,
   KeyRound, Bell, Users, RefreshCw, Trash2, Funnel, ShieldCheck, Database,
-  VolumeX, Activity,
+  VolumeX, Activity, CalendarDays, X,
 } from 'lucide-react';
 import { newsApi, type FeedNewsList, type FeedNewsItem, type FeedView, type Priority } from './api';
 import {
@@ -14,6 +14,16 @@ import { useScrollToTop, ScrollToTopButton } from './ScrollToTop';
 import { useAuth } from '../auth/AuthContext';
 import { SETTINGS_PERMISSION, type SettingsScreen } from './NewsApp';
 import { TrialChangeFieldRow, ChangeProvenance } from './TrialChangeDiff';
+
+// "1 Jan – 3 Feb" / "From 1 Jan" / "Until 3 Feb" — the active date-range chip's
+// label. Dates are 'YYYY-MM-DD'; parse as local midnight so the day never shifts.
+function fmtRangeLabel(from: string, to: string): string {
+  const f = from ? fmtDate(`${from}T00:00:00`) : '';
+  const t = to ? fmtDate(`${to}T00:00:00`) : '';
+  if (f && t) return `${f} – ${t}`;
+  if (f) return `From ${f}`;
+  return `Until ${t}`;
+}
 
 export function FeedPage({
   indication, onOpenArticle, onHome, onSettings,
@@ -28,6 +38,10 @@ export function FeedPage({
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState<Priority | ''>('');
+  // Absolute date-range filter (inclusive). 'YYYY-MM-DD' from the native pickers,
+  // '' when unset. Filters on the same event date the feed sorts and shows.
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   // Saved-view lenses (Deep monitoring / Leadership brief / custom).
   const [views, setViews] = useState<FeedView[]>([]);
@@ -59,12 +73,14 @@ export function FeedPage({
       search: search || undefined,
       priority: priority || undefined,
       view: viewId || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
       limit: 100,
     })
       .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [indication, search, priority, viewId]);
+  }, [indication, search, priority, viewId, dateFrom, dateTo]);
 
   // Debounce search; react immediately to indication / priority changes.
   const first = useRef(true);
@@ -167,32 +183,86 @@ export function FeedPage({
 
       {/* Filters + search */}
       <div className="mt-5 mb-2">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <button
             onClick={() => setShowFilters((v) => !v)}
             className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-white"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             Filters
+            {(priority ? 1 : 0) + (dateFrom || dateTo ? 1 : 0) > 0 && (
+              <span className="ml-0.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-brand text-white text-[11px] font-bold leading-none">
+                {(priority ? 1 : 0) + (dateFrom || dateTo ? 1 : 0)}
+              </span>
+            )}
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
           <span className="text-[13px] text-slate-400">
             {data ? `${data.total} item${data.total === 1 ? '' : 's'}` : ''}
           </span>
+          {/* Active date-range pill — keeps an applied range visible (and clearable)
+              even when the Filters panel is collapsed, so a narrowed feed is never
+              mistaken for missing news. */}
+          {(dateFrom || dateTo) && (
+            <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 text-[12px] font-medium bg-brand-50 border border-brand-100 text-brand-dark rounded-full">
+              <CalendarDays className="w-3 h-3 shrink-0" />
+              {fmtRangeLabel(dateFrom, dateTo)}
+              <button
+                onClick={() => { setDateFrom(''); setDateTo(''); }}
+                title="Clear date range"
+                aria-label="Clear date range"
+                className="ml-0.5 p-0.5 rounded-full hover:bg-brand-100 hover:text-brand"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
         </div>
         {showFilters && (
-          <div className="mt-2 flex items-center gap-2 p-3 bg-white border border-slate-200 rounded-lg">
-            <label className="text-[12px] font-semibold text-slate-500">Priority</label>
-            <select
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Priority | '')}
-              className="text-[13px] border border-slate-200 rounded-md px-2 py-1.5 outline-none focus:border-brand"
-            >
-              <option value="">All</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+          <div className="mt-2 flex items-center gap-x-4 gap-y-2 flex-wrap p-3 bg-white border border-slate-200 rounded-lg">
+            <div className="flex items-center gap-2">
+              <label className="text-[12px] font-semibold text-slate-500">Priority</label>
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as Priority | '')}
+                className="text-[13px] border border-slate-200 rounded-md px-2 py-1.5 outline-none focus:border-brand"
+              >
+                <option value="">All</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+            <span className="w-px h-6 bg-slate-200" />
+            {/* Date range — inclusive of both endpoints. min/max keep 'to' ≥ 'from'. */}
+            <div className="flex items-center gap-2">
+              <label className="text-[12px] font-semibold text-slate-500">Date</label>
+              <input
+                type="date"
+                value={dateFrom}
+                max={dateTo || undefined}
+                onChange={(e) => setDateFrom(e.target.value)}
+                aria-label="From date"
+                className="text-[13px] border border-slate-200 rounded-md px-2 py-1.5 outline-none focus:border-brand"
+              />
+              <span className="text-[12px] text-slate-400">to</span>
+              <input
+                type="date"
+                value={dateTo}
+                min={dateFrom || undefined}
+                onChange={(e) => setDateTo(e.target.value)}
+                aria-label="To date"
+                className="text-[13px] border border-slate-200 rounded-md px-2 py-1.5 outline-none focus:border-brand"
+              />
+              {(dateFrom || dateTo) && (
+                <button
+                  onClick={() => { setDateFrom(''); setDateTo(''); }}
+                  className="text-[12px] font-medium text-slate-400 hover:text-brand"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

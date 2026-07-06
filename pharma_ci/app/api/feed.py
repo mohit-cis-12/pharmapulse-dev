@@ -6,7 +6,7 @@ the Home screen and the per-feed news list.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
@@ -270,6 +270,8 @@ def _feed_rows(
     search: str | None = None,
     priority: Priority | None = None,
     event_type: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     criteria: dict | None = None,
     limit: int = 50,
     offset: int = 0,
@@ -303,6 +305,19 @@ def _feed_rows(
         conditions.append(ArticleAIAnalysis.priority == priority)
     if event_type:
         conditions.append(ArticleAIAnalysis.event_type == event_type)
+    # Absolute date-range window on the true event date — the same key the feed
+    # sorts and displays on, so the range matches the date shown on each row. This
+    # is the reader-facing sibling of a view's relative ``recency_hours``; an
+    # undated item (no event/publish date) has a NULL key and falls outside any
+    # range, exactly as it is excluded from the recency window. ``date_to`` is
+    # inclusive of the whole day (``< next-day midnight``). Both bounds are read as
+    # UTC, matching how every stored timestamp is kept.
+    if date_from is not None:
+        start = datetime(date_from.year, date_from.month, date_from.day, tzinfo=timezone.utc)
+        conditions.append(_EVENT_DATE >= start)
+    if date_to is not None:
+        end = datetime(date_to.year, date_to.month, date_to.day, tzinfo=timezone.utc) + timedelta(days=1)
+        conditions.append(_EVENT_DATE < end)
     # Active view's tick-criteria + the muted shelf.
     conditions.extend(_criteria_conditions(criteria or {}))
     conditions.extend(_mute_conditions(db, indication))
@@ -384,6 +399,12 @@ def feed_detail(
     search: str | None = Query(default=None),
     priority: Priority | None = Query(default=None),
     event_type: str | None = Query(default=None),
+    date_from: date | None = Query(
+        default=None, description="Only items on/after this date (YYYY-MM-DD, inclusive)"
+    ),
+    date_to: date | None = Query(
+        default=None, description="Only items on/before this date (YYYY-MM-DD, inclusive)"
+    ),
     view: str | None = Query(default=None, description="FeedView id; default if omitted"),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
@@ -401,6 +422,7 @@ def feed_detail(
     _view, criteria = resolve_view(db, key, view)
     total, items = _feed_rows(
         db, key, search=search, priority=priority, event_type=event_type,
+        date_from=date_from, date_to=date_to,
         criteria=criteria, limit=limit, offset=offset,
     )
     return FeedNewsList(
