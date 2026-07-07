@@ -87,6 +87,20 @@ export interface TrialChangeSidecar {
   changes: TrialChangeField[];
 }
 
+// CI Scientists Live — inline event-capture data on a shipped feed item (04 §4).
+export interface EventCaptureSidecar {
+  event_id: string;
+  event_type: string;
+  company: string | null;
+  occurred_at: string | null;
+  slide_count: number;
+  hero_slide_url: string | null;
+  qa_count: number;
+  top_qa: { asker?: string; asker_firm?: string | null; question?: string; answerer?: string; answer?: string }[];
+  metrics: { label?: string; value?: string; period?: string | null }[];
+  artifact_version: number;
+}
+
 export interface FeedNewsItem {
   article_id: string;
   title: string;
@@ -115,6 +129,8 @@ export interface FeedNewsItem {
   duplicates: RelatedArticle[];
   // Present on trial-update items: the exact CT.gov version-to-version diff.
   trial_change?: TrialChangeSidecar | null;
+  // Present on shipped CI Scientists Live items: inline hero slide + top Q&A + metrics.
+  event_capture?: EventCaptureSidecar | null;
 }
 
 export interface FeedCriteria {
@@ -306,8 +322,14 @@ export interface AlertCriteriaState {
 
 export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek' | 'voyage';
 
+// The switchable text profiles. CI Scientists Live adds event_structuring +
+// event_exec_summary (DOCS 17 §3.1).
+export type AiProfileName =
+  | 'collation' | 'alert' | 'scrape' | 'embeddings'
+  | 'event_structuring' | 'event_exec_summary';
+
 export interface AiProfile {
-  profile: 'collation' | 'alert' | 'scrape' | 'embeddings';
+  profile: AiProfileName;
   provider: AiProvider;
   model: string;
   endpoint: string;
@@ -319,6 +341,8 @@ export interface AiSettings {
   alert: AiProfile;
   scrape: AiProfile;
   embeddings: AiProfile;
+  event_structuring: AiProfile;
+  event_exec_summary: AiProfile;
   providers: AiProvider[];
   embedding_providers: AiProvider[];
 }
@@ -329,6 +353,40 @@ export interface AiProfileUpdate {
   endpoint?: string;
   // "" leaves the stored key untouched; "__CLEAR__" wipes it.
   api_key?: string;
+}
+
+// ── CI Scientists Live — AUDIO transcription engine settings (DOCS 17 §9) ────
+export type TranscriptionRoleName = 'primary' | 'live';
+export interface TranscriptionRole {
+  role: string;
+  engine: string;
+  model: string;
+  endpoint: string;
+  fallback_engine: string | null;
+  params: Record<string, unknown>;
+  has_api_key: boolean;
+}
+export interface TranscriptionSettings {
+  primary: TranscriptionRole;
+  live: TranscriptionRole;
+  engines: Record<string, string[]>;
+  models: Record<string, string[]>;
+  labels: Record<string, string>;
+  cost_rates: Record<string, number>;
+}
+export interface TranscriptionRoleUpdate {
+  engine: string;
+  model: string;
+  endpoint?: string;
+  fallback_engine?: string | null;
+  params?: Record<string, unknown>;
+  api_key?: string;
+}
+export interface TranscriptionProbe {
+  ok: boolean;
+  detail: string;
+  engine: string;
+  latency_ms: number | null;
 }
 
 // ── Source registry (the monitored URLs) ────────────────────────────────────
@@ -581,9 +639,20 @@ export const newsApi = {
   // ── AI model settings ─────────────────────────────────────────────────
   aiSettings: () => request<AiSettings>('/ai-settings'),
 
-  saveAiProfile: (profile: 'collation' | 'alert' | 'scrape' | 'embeddings', body: AiProfileUpdate) =>
+  saveAiProfile: (profile: AiProfileName, body: AiProfileUpdate) =>
     request<AiProfile>(`/ai-settings/${profile}`, {
       method: 'PUT', body: JSON.stringify(body),
+    }),
+
+  // CI Scientists Live — AUDIO transcription engine settings.
+  transcriptionSettings: () => request<TranscriptionSettings>('/transcription-settings'),
+  saveTranscriptionRole: (role: TranscriptionRoleName, body: TranscriptionRoleUpdate) =>
+    request<TranscriptionRole>(`/transcription-settings/${role}`, {
+      method: 'PUT', body: JSON.stringify(body),
+    }),
+  testTranscriptionRole: (role: TranscriptionRoleName, body: TranscriptionRoleUpdate) =>
+    request<TranscriptionProbe>(`/transcription-settings/${role}/test`, {
+      method: 'POST', body: JSON.stringify(body),
     }),
 
   // ── Therapy-area registry (the live indication/feed list) ─────────────

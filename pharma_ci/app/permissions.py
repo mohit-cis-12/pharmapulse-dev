@@ -24,6 +24,9 @@ PERMISSION_LABELS: dict[str, str] = {
     "content.backgrounds": "Create/edit drug backgrounds & doc overrides",
     "config.workflows": "Create & manage automated workflows (digests)",
     "config.entity_resolution": "Decide entity-resolution queue items (merge / new / skip)",
+    # CI Scientists Live — action permissions (DOCS 18 §4 gate 3).
+    "live.manage": "Schedule & manage live event captures",
+    "live.ship": "Ship a captured live event into the news feed",
 }
 
 # Section-visibility keys — one per top-nav tab. Unlike the config keys above
@@ -43,6 +46,7 @@ SECTION_LABELS: dict[str, str] = {
     "view.intelligence": "Intelligence",
     "view.agent": "Agent",
     "view.workflow": "Workflow",
+    "view.liveevents": "Live Events",
 }
 
 # Stable ordered list of section keys.

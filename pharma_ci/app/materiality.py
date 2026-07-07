@@ -41,6 +41,12 @@ EVENT_WEIGHT: dict[str, int] = {
     "commercial_launch": 78,
     "pricing": 64,
     "guidance": 60,
+    # CI Scientists Live — captured event types (04 §5). Earnings loudest;
+    # medical_congress aligned with data_presentation.
+    "earnings_call": 80,
+    "investor_conference": 55,
+    "medical_congress": 62,
+    "kol_webinar": 45,
     # Corporate housekeeping / soft
     "personnel": 40,
     "conference": 38,
@@ -150,11 +156,18 @@ def content_indications(db, title: str | None, text: str | None = None) -> list[
     scanned, so its content stops being tagged (the disable propagates here too).
     """
     from app import indications as _ind
-    hay = f"{title or ''} {text or ''}".lower()
+    from app.query_builder import _term_hits
+    # WORD-BOUNDED match (not raw substring): a bare acronym like "NASH" must not
+    # fire inside "Nashville", nor "MASH" inside a surname — the exact false-positive
+    # that cross-tagged a breast-cancer KOL interview onto the MASH feed. Reuses the
+    # SAME matcher the keyword-RULE routing path uses (query_builder._term_hits:
+    # case-insensitive word boundary + >=4-char guard) so the two content-routing
+    # paths can no longer disagree. Off-topic -> [].
+    hay = f"{title or ''} {text or ''}"
     return [
         k
         for k in _ind.get_enabled_keys(db)
-        if any(term in hay for term in _ind.keyword_terms_for(db, k))
+        if _term_hits(hay, list(_ind.keyword_terms_for(db, k)))
     ]
 
 
@@ -209,6 +222,31 @@ def _host(url: str | None) -> str:
         return (urlparse(url or "").hostname or "").lower()
     except Exception:  # noqa: BLE001
         return ""
+
+
+def is_trusted_kol_publisher(url: str | None, publisher: str | None = None) -> bool:
+    """True for curated oncology KOL / expert-interview publishers
+    (``settings.trusted_kol_publishers``). Their interview content ("Dr X on the FDA
+    approval of ...") is editorially valuable but the generic relevance prompt is written
+    to reject "podcasts / opinion pieces", so it would otherwise be hard-dropped. For a
+    trusted publisher we skip the single-feed relevance drop and exempt the item from the
+    aggressive news-recency purge (KOL analysis is evergreen). Visibility is still gated by
+    content routing (``article_feeds.is_content``), so this never force-shows off-topic
+    content. Matched on the URL host OR the publisher name (substring, case-insensitive)."""
+    from app.config import settings
+    hosts = [h.lower() for h in (settings.trusted_kol_publishers or []) if h]
+    if not hosts:
+        return False
+    h = _host(url)
+    pub = (publisher or "").lower()
+    for t in hosts:
+        # Match the full host in the URL, and the bare domain label (e.g. "onclive")
+        # in the publisher name — FreshRSS/Google items carry a display publisher like
+        # "OncLive articles" rather than the host.
+        label = t.split(".", 1)[0]
+        if t in h or t in pub or (len(label) >= 4 and label in pub):
+            return True
+    return False
 
 
 def derive_content_type(url: str | None) -> str:

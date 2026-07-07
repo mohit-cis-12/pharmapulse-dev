@@ -9,11 +9,15 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import settings
 
 # pool_pre_ping guards against stale connections behind pgbouncer / long-idle workers.
+# pool_recycle bounds connection age — matters for the live_worker_interim THREADS
+# pool, which (unlike prefork) never runs worker_process_init's dispose(), so its
+# connections live for the whole process lifetime.
 engine = create_engine(
     settings.database_url,
     pool_pre_ping=True,
     pool_size=10,
     max_overflow=20,
+    pool_recycle=1800,
     future=True,
 )
 

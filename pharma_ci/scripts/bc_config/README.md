@@ -8,7 +8,7 @@ by an idempotent script, so a DB rebuild + re-onboard reproduces the feed from t
 |------|------------|-----------|
 | `assets.json` | ~800 drug assets (google/pubmed/ct strings, MoA, phase, company) | `load_keyword_rules_from_assets.py`, `load_query_sources_from_assets.py`, `load_competition_groups_from_assets.py`, `load_entity_aliases_from_assets.py` |
 | `bc_keyword_terms.txt` | disease/biomarker content vocabulary | `set_feed_keyword_terms.py` |
-| `bc_monitoring_sources.csv` | **673 monitored sources** parsed from the `DOCS/Monitoring details` bookmarks (642 company/investor/regulator/news listing pages + 30 PubMed query sources + 1 CT.gov query source). PubMed/CT.gov URLs are auto-routed to the official-API connectors by host. | `import_sources_csv.py` |
+| `bc_monitoring_sources.csv` | **679 monitored sources** parsed from the analyst's evolving bookmark export (648 company/investor/regulator/news listing pages + 30 PubMed query sources + 1 CT.gov query source). PubMed/CT.gov URLs are auto-routed to the official-API connectors by host. Re-diffed against the 2026-07-06 bookmark export (933 links; 644 already covered, 6 genuinely new — see `bc_monitoring_sources_add.report.md` in the working notes for the full breakdown). | `import_sources_csv.py` |
 | `bc_monitoring_google_strings.csv` | the 50 Google-Alert boolean monitors from the same bookmarks, **preserved for reference**. Not auto-loaded: 47/50 are already covered by `assets.json` → the live `keyword_rules`, and all 50 are also delivered as RSS via the FreshRSS OPML below. Loading them as new rules would duplicate coverage and lengthen the BC Google sweep (503-block risk). | — (reference only) |
 
 FreshRSS feed list lives at `../../config/breast_cancer_feeds.opml` (451 RSS feeds — Google

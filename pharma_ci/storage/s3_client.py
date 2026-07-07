@@ -36,6 +36,8 @@ class S3Client:
         self.bucket_pdfs = settings.s3_bucket_pdfs
         self.bucket_screenshots = settings.s3_bucket_screenshots
         self.bucket_alerts = settings.s3_bucket_alerts
+        # CI Scientists Live — slides, thumbs, final audio, artifact snapshots.
+        self.bucket_live = settings.s3_bucket_live
         self._ensure_buckets()
 
     # ------------------------------------------------------------------
@@ -45,7 +47,7 @@ class S3Client:
         """Create any missing buckets — idempotent."""
         for bucket in (
             self.bucket_raw, self.bucket_pdfs,
-            self.bucket_screenshots, self.bucket_alerts,
+            self.bucket_screenshots, self.bucket_alerts, self.bucket_live,
         ):
             try:
                 self._client.head_bucket(Bucket=bucket)
@@ -131,6 +133,33 @@ class S3Client:
             ContentType=self._DOCX_CT,
         )
         return f"s3://{self.bucket_alerts}/{key}"
+
+    # ------------------------------------------------------------------
+    # CI Scientists Live — generic bucket-live object put/get (slides, thumbs,
+    # final audio, artifact snapshots). Keys are plain paths (no s3:// prefix).
+    # ------------------------------------------------------------------
+    def put_live_object(self, key: str, body: bytes, content_type: str) -> str:
+        """Upload bytes to the live bucket under ``key``; return the key."""
+        self._client.put_object(
+            Bucket=self.bucket_live, Key=key, Body=body, ContentType=content_type,
+        )
+        return key
+
+    def get_live_object(self, key: str) -> tuple[bytes, str]:
+        """Return ``(bytes, content_type)`` for a live-bucket object."""
+        resp = self._client.get_object(Bucket=self.bucket_live, Key=key)
+        return resp["Body"].read(), resp.get("ContentType", "application/octet-stream")
+
+    def delete_live_prefix(self, prefix: str) -> int:
+        """Delete every live-bucket object under ``prefix``; return the count."""
+        paginator = self._client.get_paginator("list_objects_v2")
+        n = 0
+        for page in paginator.paginate(Bucket=self.bucket_live, Prefix=prefix):
+            objs = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+            if objs:
+                self._client.delete_objects(Bucket=self.bucket_live, Delete={"Objects": objs})
+                n += len(objs)
+        return n
 
     # ------------------------------------------------------------------
     # Downloads

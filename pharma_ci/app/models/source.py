@@ -107,6 +107,10 @@ class Source(Base):
     # Set when a source-health alert was sent for the current unhealthy episode;
     # cleared on recovery — so the monitor alerts on transitions, not hourly.
     health_notified_at = Column(DateTime(timezone=True), nullable=True)
+    # Last time the weekly auto-repair job searched for a replacement URL for this
+    # source — throttles retries so a still-broken source isn't re-searched (and
+    # doesn't re-burn search-API budget) more often than source_repair_retry_days.
+    last_repair_attempted_at = Column(DateTime(timezone=True), nullable=True)
     notes = Column(Text, nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

@@ -39,16 +39,30 @@ _HIDE_UNDATED_LISTING = text(
     "WHERE a.published_at IS NULL "
     "  AND a.status NOT IN ('filtered_out', 'duplicate') "
     "  AND a.source_id IS NOT NULL "
+    # Trusted KOL publishers (OncLive et al.) carry evergreen, often-undated interview
+    # content — never purge them for lacking a date. Keeps the manual cleanup idempotent
+    # with the going-forward exemption in workers/crawl_tasks.py.
+    "  AND (:trusted_re = '' OR (a.url !~* :trusted_re AND coalesce(a.publisher,'') !~* :trusted_re)) "
     "  AND EXISTS (SELECT 1 FROM sources s WHERE s.id = a.source_id "
     "              AND coalesce(s.scrapegraph_config->>'kind', '') NOT IN ('clinicaltrials', 'pubmed'))"
 )
 
 
 def run() -> int:
+    import re as _re
+
+    from app.config import settings as _settings
+
+    # Regex alternation of trusted KOL publisher hosts (config-driven, not user input);
+    # "" disables the exemption clause. Matched case-insensitively against url + publisher.
+    _hosts = [_re.escape(h) for h in (_settings.trusted_kol_publishers or []) if h]
+    trusted_re = ("(" + "|".join(_hosts) + ")") if _hosts else ""
     with SessionLocal() as db:
         n_src = db.execute(_NEWS_24H).rowcount or 0
         n_evt = db.execute(_BACKFILL_EVENT_DATE).rowcount or 0
-        n_hid = db.execute(_HIDE_UNDATED_LISTING).rowcount or 0
+        n_hid = db.execute(
+            _HIDE_UNDATED_LISTING, {"trusted_re": trusted_re}
+        ).rowcount or 0
         db.commit()
     print(f"fix_feed_recency: news/listing sources set to 24h = {n_src}; "
           f"event_date undated-fallback cleared = {n_evt}; "

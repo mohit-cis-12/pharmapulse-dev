@@ -46,6 +46,22 @@ class TrialChangeSidecar(BaseModel):
     changes: list[TrialChangeField] = []
 
 
+class EventCaptureSidecar(BaseModel):
+    """CI Scientists Live capture data attached inline to a shipped feed item
+    (mirrors TrialChangeSidecar): hero slide + top Q&A + key metrics (04 §4)."""
+
+    event_id: str
+    event_type: str
+    company: str | None = None
+    occurred_at: str | None = None
+    slide_count: int = 0
+    hero_slide_url: str | None = None
+    qa_count: int = 0
+    top_qa: list[dict] = []
+    metrics: list[dict] = []
+    artifact_version: int = 1
+
+
 class FeedNewsItem(BaseModel):
     """One enriched article as shown in a feed list."""
 
@@ -85,6 +101,9 @@ class FeedNewsItem(BaseModel):
     # provenance, so the feed row can render "Recruiting → Terminated",
     # "Primary completion 2026-09 → 2027-03 (slipped 6 mo)", etc. Null for news.
     trial_change: TrialChangeSidecar | None = None
+    # For CI Scientists Live event-capture items: inline hero slide + top Q&A +
+    # key metrics from the captured call (04 §4). Null for everything else.
+    event_capture: EventCaptureSidecar | None = None
 
 
 class FeedNewsList(BaseModel):

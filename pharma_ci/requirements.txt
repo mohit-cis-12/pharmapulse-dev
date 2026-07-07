@@ -46,6 +46,13 @@ flower==2.0.1
 boto3==1.34.100
 minio==7.2.7
 
+# CI Scientists Live — local speech-to-text (CTranslate2 int8 on CPU, keyless).
+# Powers the live-pane transcript + the offline/no-egress FALLBACK final pass
+# (the PRIMARY final transcript is Gemini whole-file — see DOCS 07 §0). Imported
+# LAZILY (app/live/asr.py) so the app loads fine before this wheel is installed.
+# Bundles PyAV so it decodes webm/opus without a system ffmpeg; silero VAD via onnx.
+faster-whisper>=1.0
+
 # LLM — multi-provider. openai also drives the local Ollama path (Ollama
 # exposes an OpenAI-compatible /v1 endpoint, so no separate client is needed).
 openai>=1.50,<2

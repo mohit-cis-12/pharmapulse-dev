@@ -10,7 +10,7 @@ import { api, type NotificationItem } from '../pipeline/api';
 import { isDark, toggleTheme, isCompact, toggleCompact } from '../theme';
 import logoUrl from '../assets/logo.jpg';
 
-export type AppMode = 'news' | 'analysis' | 'pipeline' | 'agent' | 'admin' | 'workflow' | 'competitors' | 'intelligence' | 'brief';
+export type AppMode = 'news' | 'analysis' | 'pipeline' | 'agent' | 'admin' | 'workflow' | 'competitors' | 'intelligence' | 'brief' | 'liveevents';
 
 export function TopNav({
   appMode,
@@ -88,6 +88,13 @@ export function TopNav({
           ) : (
             <NavTab label="Workflow" beta />
           ))}
+        {canViewSection('liveevents') && (
+          <NavTab
+            label="Live Events"
+            active={appMode === 'liveevents'}
+            onClick={() => onSwitchMode('liveevents')}
+          />
+        )}
         <NavDivider />
         <NavTab
           label="Console"

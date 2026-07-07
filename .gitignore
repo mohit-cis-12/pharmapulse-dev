@@ -37,3 +37,17 @@ tests/shots-staging/*
 
 # Claude harness runtime locks (never commit)
 .claude/scheduled_tasks.lock
+
+# --- secrets / credentials (NEVER commit) ---
+Cloudflare.txt
+DOCS/anthropic api key.txt
+DOCS/Deepseek api.txt
+DOCS/*.txt
+
+# --- large third-party repos pasted for reference only ---
+DOCS/meetily-main/
+DOCS/MiroFish-main/
+learning/
+
+# --- local agent/session state ---
+.claude/

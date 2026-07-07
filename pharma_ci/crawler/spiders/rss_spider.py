@@ -10,10 +10,15 @@ from __future__ import annotations
 import html
 import logging
 import re
+import warnings
 from datetime import datetime, timezone
 
 import httpx
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, MarkupResemblesLocatorWarning
+
+# A short headline can look like a bare URL to BeautifulSoup; the resulting
+# MarkupResemblesLocatorWarning is spurious for our title/description cleaning.
+warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
 
 from app.config import settings
 from app.database import SessionLocal
@@ -52,17 +57,24 @@ def strip_html(raw: str) -> str:
 # Un-rendered client-side templates that some publisher feeds leak into the
 # <title> (e.g. Angular's "{{'2026-06-05T…' | dateFormatFilter}} Real Headline").
 _TEMPLATE_EXPR = re.compile(r"\{\{.*?\}\}")
+# CDATA wrappers leak into titles when a publisher's RSS/JSON payload is scraped
+# verbatim (OncLive's headlines arrive as "<![CDATA[Dr Geyer on the FDA Approval…]]>").
+# Handle both the ASCII form and the full-width "＜![CDATA[…]]＞" variant that
+# JS-rendered listing DOMs emit. Unwrap to the inner text.
+_CDATA_EXPR = re.compile(r"[<＜]!\[CDATA\[(.*?)\]\][>＞]", re.DOTALL)
 
 
 def clean_title(raw: str) -> str:
-    """Strip HTML then remove leaked template expressions from a feed title.
+    """Strip HTML, unwrap CDATA and remove leaked template expressions from a title.
 
-    Removes ``{{ … }}`` mustache/Angular expressions (a publisher-feed bug that
-    otherwise shows raw markup like ``{{'…' | dateFormatFilter}}`` as the
-    headline) and collapses the leftover whitespace. Returns ``"(untitled)"`` if
-    nothing usable remains.
+    Unwraps ``<![CDATA[ … ]]>`` (and the full-width ``＜![CDATA[ … ]]＞``) sections so
+    an OncLive-style headline is not stored/displayed with the CDATA markers; removes
+    ``{{ … }}`` mustache/Angular expressions (a publisher-feed bug that otherwise shows
+    raw markup like ``{{'…' | dateFormatFilter}}`` as the headline); collapses the
+    leftover whitespace. Returns ``"(untitled)"`` if nothing usable remains.
     """
-    text = strip_html(raw)
+    text = _CDATA_EXPR.sub(r"\1", raw or "")
+    text = strip_html(text)
     text = _TEMPLATE_EXPR.sub(" ", text)
     text = " ".join(text.split()).strip(" -–—|")
     return text or "(untitled)"

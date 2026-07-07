@@ -53,6 +53,13 @@ _EVENT_TYPE_TO_TEMPLATE_ID = {
     "pipeline_update": "PressRelease",
     "ma_licensing": "General",
     "commercial_launch": "CommercialLaunch",
+    # CI Scientists Live event-capture types → real TEMPLATES frontmatter ids
+    # (earnings-call.md id=Earnings, conference-news.md id=Conference) so "Run CI
+    # Skill" produces a branded .docx from a shipped call (09 §7).
+    "earnings_call": "Earnings",
+    "investor_conference": "Conference",
+    "medical_congress": "Conference",
+    "kol_webinar": "Conference",
     "other": "PressRelease",
 }
 

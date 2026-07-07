@@ -48,6 +48,8 @@ from app.api import (
     intel_analytics,
     investigators,
     landscape,
+    live_events,
+    live_sessions,
     monitors,
     notifications,
     ontology,
@@ -65,6 +67,7 @@ from app.api import (
     sources,
     synthesis,
     therapy_areas,
+    transcription_settings,
     unsubscribe,
     watchlist,
     workflows,
@@ -129,6 +132,7 @@ app.include_router(source_allowlist.router)
 app.include_router(source_health.router)
 app.include_router(article_alerts.router)
 app.include_router(ai_settings.router)
+app.include_router(transcription_settings.router)
 app.include_router(generate.router)
 app.include_router(workflows.router)
 app.include_router(entities.router)
@@ -141,6 +145,8 @@ app.include_router(monitors.router)
 app.include_router(analytics.router)
 app.include_router(chat.router)
 app.include_router(landscape.router)
+app.include_router(live_events.router)
+app.include_router(live_sessions.router)
 app.include_router(investigators.router)
 app.include_router(graph.router)
 app.include_router(forecast.router)

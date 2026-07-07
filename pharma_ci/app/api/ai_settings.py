@@ -21,6 +21,7 @@ from app.llm import resolve_profile
 from app.models.ai_config import AIModelConfig
 from app.schemas.ai_config import (
     EMBEDDING_PROVIDERS,
+    VALID_PROFILES,
     VALID_PROVIDERS,
     AIProfileRead,
     AIProfileUpdate,
@@ -53,6 +54,8 @@ def get_ai_settings() -> AISettingsRead:
         alert=_profile_read("alert"),
         scrape=_profile_read("scrape"),
         embeddings=_profile_read("embeddings"),
+        event_structuring=_profile_read("event_structuring"),
+        event_exec_summary=_profile_read("event_exec_summary"),
         providers=sorted(VALID_PROVIDERS),
         embedding_providers=sorted(EMBEDDING_PROVIDERS),
     )
@@ -68,9 +71,9 @@ def update_ai_profile(
     payload: AIProfileUpdate,
     db: Session = Depends(get_db),
 ) -> AIProfileRead:
-    """Update one AI profile (``collation`` or ``alert``)."""
+    """Update one AI profile (any key in ``VALID_PROFILES``)."""
     profile = profile.strip().lower()
-    if profile not in ("collation", "alert", "scrape", "embeddings"):
+    if profile not in VALID_PROFILES:
         raise HTTPException(status_code=404, detail=f"Unknown profile: {profile}")
 
     provider = payload.provider.strip().lower()

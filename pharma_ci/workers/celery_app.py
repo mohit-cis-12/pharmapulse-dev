@@ -45,11 +45,13 @@ celery_app = Celery(
         "workers.enrich_tasks",
         "workers.workflow_tasks",
         "workers.health_tasks",
+        "workers.source_repair_tasks",
         "workers.intelligence_tasks",
         "workers.monitor_tasks",
         "workers.alert_rule_tasks",
         "workers.regulatory_tasks",
         "workers.registry_tasks",
+        "workers.live_tasks",
     ],
 )
 
@@ -75,7 +77,12 @@ def _reset_db_pool_on_fork(**_kwargs) -> None:
 # Recommended per-queue worker concurrency (applied via the worker CLI).
 # ``crawl_low`` runs at concurrency=2 so medium-priority full-text fetches
 # drip out slowly — that's the rate cap protecting us from publisher blocks.
-QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2, "ctgov": 8}
+# ``live_interim`` = the live-pane transcriber loops; runs on a THREADS pool
+# (one process, one shared model), so its concurrency = max concurrent live
+# sessions tracked. ``live_final`` = post-call heavy jobs on a prefork lane so a
+# long local final never blocks a live pane. ``live`` kept for back-compat drain.
+QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2,
+                     "ctgov": 8, "live": 1, "live_interim": 8, "live_final": 1}
 
 celery_app.conf.update(
     # Serialization
@@ -125,6 +132,11 @@ celery_app.conf.update(
         "workers.crawl_tasks.crawl_source": {"soft_time_limit": 150, "time_limit": 180},
         "workers.enrich_tasks.enrich_article": {"soft_time_limit": 120, "time_limit": 150},
         "workers.enrich_tasks.generate_embedding": {"soft_time_limit": 60, "time_limit": 90},
+        # CI Scientists Live — the transcription loop + post-call pipeline are
+        # legitimately long (a full call can run ~2h). Generous per-task limits
+        # override the app-level ceiling above (04 §5).
+        "workers.live_tasks.session_transcriber": {"soft_time_limit": 7200, "time_limit": 7500},
+        "workers.live_tasks.process_event": {"soft_time_limit": 7200, "time_limit": 7500},
     },
     # Queue topology. ``crawl_low`` is the rate-capped overflow queue used
     # for medium-priority fetch_full_text dispatches — concurrency=2 caps the
@@ -137,6 +149,9 @@ celery_app.conf.update(
         Queue("enrich"),
         Queue("dispatch"),
         Queue("ctgov"),
+        Queue("live"),
+        Queue("live_interim"),
+        Queue("live_final"),
     ),
     # Route each task family to its dedicated queue. ``dispatch`` (P4-A6) is a cheap, low-concurrency
     # lane so the registry-driven dispatcher always ticks even when ``crawl`` is saturated.
@@ -154,6 +169,13 @@ celery_app.conf.update(
         "workers.intelligence_tasks.compute_trial_change_for_article": {"queue": "ctgov"},
         # P5-C5: the onboarding backfill is a single bounded CT.gov sync — same polite lane.
         "workers.onboarding_tasks.*": {"queue": "ctgov"},
+        # CI Scientists Live — SPLIT lanes so interim panes and post-call finals
+        # never block each other (04 §5 scale rework). Interim on the threads-pool
+        # live_worker_interim (one shared model, N concurrent sessions); finals +
+        # the hygiene sweep on the prefork live_worker_final.
+        "workers.live_tasks.session_transcriber": {"queue": "live_interim"},
+        "workers.live_tasks.process_event": {"queue": "live_final"},
+        "workers.live_tasks.live_calendar_sweep": {"queue": "live_final"},
     },
 )
 
@@ -262,6 +284,16 @@ celery_app.conf.beat_schedule = {
         "task": "workers.health_tasks.check_source_health",
         "schedule": crontab(minute=20),
     },
+    # Weekly source auto-repair: Monday 03:45 UTC (off-peak, clear of the hourly
+    # health check and crawl bursts). Weekly because a company's public URL
+    # doesn't change often enough to justify daily Brave Search API spend, and
+    # re-searching a still-broken source more often just burns budget on the
+    # same answer (see app/source_repair.py: source_repair_retry_days throttles
+    # per-source regardless of this cadence).
+    "repair-unhealthy-sources-weekly": {
+        "task": "workers.source_repair_tasks.repair_unhealthy_sources",
+        "schedule": crontab(minute=45, hour=3, day_of_week=1),
+    },
     # Self-heal stranded ingestion: every 15 min (offset), re-dispatch enrich for
     # any article stuck in `processing` past the few-second happy path — a worker
     # restart drops in-flight enrich tasks and nothing else retries them, so they
@@ -351,6 +383,13 @@ celery_app.conf.beat_schedule = {
     "registries-sync-weekly": {
         "task": "workers.registry_tasks.sync_registries",
         "schedule": crontab(minute=50, hour=5, day_of_week=2),
+    },
+    # CI Scientists Live — hourly hygiene at :48 (offset from the crawl/health
+    # bursts): resurrect orphaned live transcriber loops (lock expired) + flag
+    # chunk-starved capture sessions 'stalled'. Cheap; degrades to a no-op.
+    "live-calendar-sweep-hourly": {
+        "task": "workers.live_tasks.live_calendar_sweep",
+        "schedule": crontab(minute=48),
     },
 }
 

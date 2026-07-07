@@ -20,6 +20,7 @@ from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app import trial_change_feed
+from app.live import feed as live_feed
 from app.models.feed_view import FeedMute, FeedView
 from app.models.source import Source
 from app.schemas.feed import (
@@ -263,6 +264,15 @@ def _trial_change_sidecars_for_page(db: Session, articles: list) -> dict:
     }
 
 
+def _event_capture_sidecars_for_page(db: Session, articles: list) -> dict:
+    """``{article_id: EventCaptureSidecar}`` for shipped CI Scientists Live items on
+    the page — hero slide + top Q&A + metrics from the captured call, inline (09 §6)."""
+    ids = [a.id for a in articles if a.content_type == "event_capture"]
+    if not ids:
+        return {}
+    return live_feed.sidecars_for_articles(db, ids)
+
+
 def _feed_rows(
     db: Session,
     indication: str,
@@ -344,10 +354,12 @@ def _feed_rows(
     # Attach the CT.gov version-to-version diff to the trial-update items the feed
     # already captured (matched by NCT) — inline, no separate rows.
     tc_map = _trial_change_sidecars_for_page(db, page_articles)
+    ec_map = _event_capture_sidecars_for_page(db, page_articles)
     items = []
     for a, an, src, al in rows:
         item = _row_to_item(a, an, src, bool(al), dup_map.get(a.id, []))
         item.trial_change = tc_map.get(a.id)
+        item.event_capture = ec_map.get(a.id)
         items.append(item)
     return total, items
 

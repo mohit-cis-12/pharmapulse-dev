@@ -366,6 +366,17 @@ def fetch_full_text(raw_doc_id: str) -> dict:
         if article is not None:
             article.cleaned_text = raw.extracted_text
             article.word_count = words
+            # Refresh the DISPLAY title from the article PAGE (the extractor's clean <title>/h1)
+            # when it improves on the listing-tier title. Listing anchors carry corrupted headlines
+            # — a raw CDATA wrapper, a leading rank badge ("5 …"), or a scraped date label
+            # ("June 30, 2026 …") — that also poison the relevance + dedup gates. clean_title
+            # unwraps CDATA/entities; only overwrite with a real (non-"(untitled)") result.
+            page_title = (result or {}).get("title") if result else None
+            if page_title:
+                from crawler.spiders.rss_spider import clean_title
+                _ct = clean_title(page_title)
+                if _ct and _ct != "(untitled)":
+                    article.title = _ct
             if final_url and final_url != raw.url:
                 article.url = final_url
                 article.canonical_url = final_url
@@ -376,7 +387,9 @@ def fetch_full_text(raw_doc_id: str) -> dict:
             # query-API connectors (CT.gov/PubMed/SEC/openFDA) are exempt — already dated/filtered.
             if article.source_id is not None:
                 from datetime import timezone as _tz
+                from app.config import settings as _settings
                 from app.filtering import is_stale
+                from app.materiality import is_trusted_kol_publisher
                 from app.models.article import ArticleStatus
                 from app.models.source import Source
                 from crawler.clinicaltrials import is_clinicaltrials_url
@@ -394,8 +407,19 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                         if page_date.tzinfo is None:
                             page_date = page_date.replace(tzinfo=_tz.utc)
                         article.published_at = page_date
+                    # Trusted KOL publishers carry evergreen analysis and often-undated listing
+                    # rows — give them a long recency window and never drop merely for being
+                    # undated, so KOL interviews aren't purged by the ~24h news window.
+                    _trusted = is_trusted_kol_publisher(article.url, article.publisher)
                     recency = int((src.scrapegraph_config or {}).get("recency_hours") or 24)
-                    if article.published_at is None or is_stale(article.published_at, recency):
+                    if _trusted:
+                        recency = max(recency, int(_settings.trusted_kol_recency_hours))
+                    _undated_drop = article.published_at is None and not _trusted
+                    _stale_drop = (
+                        article.published_at is not None
+                        and is_stale(article.published_at, recency)
+                    )
+                    if _undated_drop or _stale_drop:
                         article.status = ArticleStatus.filtered_out
                         article_id = None   # stale/undatable -> don't enrich; never reaches a feed
         db.commit()

@@ -178,8 +178,15 @@ def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
     max_retries=3,
     retry_backoff=True,
 )
-def enrich_article(self, article_id: str) -> dict:
+def enrich_article(self, article_id: str, manual_ship: bool = False,
+                   analysis_overrides: dict | None = None) -> dict:
     """Run structured LLM enrichment, gate on relevance, persist analysis.
+
+    ``manual_ship``/``analysis_overrides`` (defaults reproduce today's behavior
+    byte-for-byte) are the CI Scientists Live SHIP path (09 §3): bypass the
+    relevance drop for a human-curated artifact, keep its ``event_capture``
+    content_type + ship-set ``event_date``, and overwrite the analysis with the
+    artifact's headline/summary/so-what/event_type.
 
     The Manage-Keywords query already filtered for topic; this task asks the
     LLM for a safety-net ``relevant`` verdict and, if false, flips the article
@@ -205,9 +212,21 @@ def enrich_article(self, article_id: str) -> dict:
             # matches. Honour the feed's filter config: when the AI relevance
             # filter is switched off, never drop an article on the LLM verdict
             # alone (the keyword + exclude rules are then the only filter).
+            #
+            # Trusted-KOL-publisher carve-out: the relevance verdict is scoped to the
+            # single surfacing feed_topic AND the prompt is written to reject "podcasts /
+            # opinion pieces" — which is exactly what an OncLive-style expert interview is.
+            # For a curated oncology KOL publisher we never hard-drop on that verdict; the
+            # item stays and content routing (article_feeds.is_content) decides which feed(s)
+            # it appears in, so bypassing the drop can't force off-topic content into a feed.
+            from app.materiality import is_trusted_kol_publisher
+            _trusted_pub = is_trusted_kol_publisher(article.url, article.publisher)
             fcfg = load_filter_config(db, feed_key)
-            if fcfg["ai_relevance_enabled"] and not bool(
-                enrichment.get("relevant", True)
+            if (
+                fcfg["ai_relevance_enabled"]
+                and not bool(enrichment.get("relevant", True))
+                and not _trusted_pub
+                and not manual_ship            # SHIP: never drop a human-curated live artifact (09 §3.1)
             ):
                 article.status = ArticleStatus.filtered_out
                 db.commit()
@@ -330,12 +349,18 @@ def enrich_article(self, article_id: str) -> dict:
             # and the leadership brief / agent exclude it deterministically.
             if is_administrative(article.title):
                 analysis.event_type = "administrative"
-            ctype = derive_content_type(article.url)
+            # SHIP passthrough (09 §3.3): a live-capture article keeps its ship-set
+            # content_type='event_capture' — derive_content_type is URL-only and would
+            # otherwise clobber it back to 'news'.
+            ctype = ("event_capture" if article.content_type == "event_capture"
+                     else derive_content_type(article.url))
             article.content_type = ctype
             article.source_tier = derive_source_tier(article.url, article.publisher)
-            # Rank by the TRUE publish date; leave NULL when undated (don't fall back to
-            # scraped_at, which would lift undated items to the top of the feed as if fresh).
-            article.event_date = article.published_at
+            if not manual_ship:
+                # Rank by the TRUE publish date; leave NULL when undated (don't fall back to
+                # scraped_at, which would lift undated items to the top of the feed as if fresh).
+                article.event_date = article.published_at
+            # (manual_ship keeps the ship-set event_date = live_events.starts_at, 09 §2)
             analysis.subject_match = is_subject(
                 db, feed_key, ctype, article.title, indications
             )
@@ -345,12 +370,35 @@ def enrich_article(self, article_id: str) -> dict:
             # guess as a FAIL-SAFE; the PROMOTE+DERIVE below overwrites it from the plane. If
             # that step fails, the array keeps this value (never empty). Off-topic -> [].
             analysis.content_indications = content_inds
+            # SHIP overrides (09 §3.2): our curated artifact fields win over the generic
+            # enrichment; subject_match + manual indication so materiality lands high and the
+            # item is unambiguously ours. Applied BEFORE scoring so materiality reflects them.
+            if manual_ship and analysis_overrides:
+                ov = analysis_overrides
+                if ov.get("headline"):
+                    analysis.headline = ov["headline"]
+                if ov.get("summary"):
+                    analysis.summary = ov["summary"]
+                if ov.get("event_type"):
+                    analysis.event_type = ov["event_type"]
+                if ov.get("competitive_implications"):
+                    analysis.competitive_implications = ov["competitive_implications"]
+                if ov.get("companies"):
+                    analysis.companies = ov["companies"]
+                analysis.subject_match = True
+                analysis.indication_source = "manual"
+                analysis.indication_confidence = 1.0
+                if ov.get("affected_assets"):
+                    _cur = list(analysis.affected_assets or [])
+                    analysis.affected_assets = list(dict.fromkeys(_cur + list(ov["affected_assets"])))
             analysis.materiality = materiality_score(
                 event_type=analysis.event_type,
                 priority=priority.value if priority else None,
                 source_tier=article.source_tier,
                 subject_match=analysis.subject_match,
             )
+            if manual_ship and analysis_overrides and analysis_overrides.get("materiality_override") is not None:
+                analysis.materiality = int(analysis_overrides["materiality_override"])
             db.add(analysis)
             # PROMOTE (P2-2.4) then DERIVE (P2 cutover): write the content-derived membership
             # into the authoritative article_feeds plane, then cache it back into the
@@ -371,13 +419,27 @@ def enrich_article(self, article_id: str) -> dict:
                 content = content_feed_keys_for(db, article.id)
                 analysis.content_indications = content
                 # Keep the scalar Article.feed_key consistent with the content routing — readers
-                # that still use the scalar (alert_criteria auto-alert gate, dedup) must point at a
-                # feed the article is actually ABOUT, not the source's first feed. Pick the
-                # registry-order-primary content feed (content is sorted alphabetically).
+                # that still use the scalar (alert_criteria auto-alert gate, dedup, and the
+                # relevance re-enrich topic) must point at a feed the article is actually ABOUT.
+                # Prefer the SURFACING feed when the article is a genuine content member of it —
+                # it is the most trustworthy primary. Only when the surfacing feed is NOT a content
+                # member (surfaced by X, actually about Y) do we pick another: the feed the article
+                # is the SUBJECT of, falling back to registry order. This replaces the old
+                # min-registry-position pick, which made the lowest-position feed (e.g. MASH at
+                # position 0) the primary for a breast-cancer article that merely name-dropped a
+                # term, then poisoned the relevance re-enrich (feed_topic=MASH -> "not relevant to
+                # MASH" -> filtered_out).
                 if content:
                     from app import indications as _ind
                     order = {k: i for i, k in enumerate(_ind.get_enabled_keys(db))}
-                    primary = min(content, key=lambda k: order.get(k, 1_000))
+                    if feed_key and feed_key in content:
+                        primary = feed_key
+                    else:
+                        subj = [
+                            k for k in content
+                            if is_subject(db, k, ctype, article.title, indications)
+                        ]
+                        primary = min(subj or content, key=lambda k: order.get(k, 1_000))
                     if primary and article.feed_key != primary:
                         article.feed_key = primary
             except Exception as promo_exc:  # noqa: BLE001

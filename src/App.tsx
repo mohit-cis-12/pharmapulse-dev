@@ -28,6 +28,7 @@ import { EntitiesApp } from "./entities/EntitiesApp";
 import { IntelligenceApp, type IntelDeepLink } from "./intelligence/IntelligenceApp";
 import { MorningBriefApp } from "./brief/MorningBriefApp";
 import { CommandPalette } from "./components/CommandPalette";
+import { LiveApp } from "./live/LiveApp";
 
 export default function App() {
   // Top-level mode: the reader 'news' experience (default), the manual
@@ -35,6 +36,9 @@ export default function App() {
   // The TopNav at the top of the page always reflects this state and lets
   // the user jump between News / Summarize regardless of which mode is active.
   const [appMode, setAppMode] = useState<AppMode>('brief');
+  // Bumped when "News" is re-clicked while already in News, signalling NewsApp
+  // to pop back to the feed grid (it owns its own home/feed/article view state).
+  const [newsHomeNonce, setNewsHomeNonce] = useState(0);
   // Slice 4.1 (P002): command-palette deep link into Intelligence (TRIAL <nct>,
   // TRIALS <pql>, KOL <name>, CAT, MON). One-shot: a fresh object per command so
   // IntelligenceApp's prop-change effect fires; dropped on leaving Intelligence
@@ -89,6 +93,7 @@ export default function App() {
     intelligence: 'intelligence',
     agent: 'agent',
     workflow: 'workflow',
+    liveevents: 'liveevents',
   };
   const canAccessMode = useCallback(
     (mode: AppMode): boolean => {
@@ -103,9 +108,14 @@ export default function App() {
   );
   const switchMode = useCallback(
     (mode: AppMode) => {
-      if (canAccessMode(mode)) setAppMode(mode);
+      if (!canAccessMode(mode)) return;
+      // Re-clicking "News" (tab or `g n`) while already in News returns to the
+      // feed grid. Without this, NewsApp keeps its internal view, so the gesture
+      // is a silent no-op once you're deep in a feed or article.
+      if (mode === 'news' && appMode === 'news') setNewsHomeNonce((n) => n + 1);
+      setAppMode(mode);
     },
-    [canAccessMode],
+    [canAccessMode, appMode],
   );
 
   // If the current mode isn't allowed for this user (e.g. a News-only member
@@ -114,7 +124,7 @@ export default function App() {
     if (!user) return;
     if (canAccessMode(appMode)) return;
     const ordered: AppMode[] = [
-      'brief', 'news', 'analysis', 'competitors', 'intelligence', 'agent', 'workflow',
+      'brief', 'news', 'analysis', 'competitors', 'intelligence', 'agent', 'workflow', 'liveevents',
     ];
     setAppMode(ordered.find(canAccessMode) ?? 'news');
   }, [user, appMode, canAccessMode]);
@@ -432,7 +442,7 @@ export default function App() {
       <CommandPalette onSwitchMode={switchMode} onIntelCommand={openIntelLink} />
       <KeyboardShortcuts onSwitchMode={switchMode} />
 
-      {appMode === 'news' && <NewsApp />}
+      {appMode === 'news' && <NewsApp homeNonce={newsHomeNonce} />}
 
       {appMode === 'agent' && (
         <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
@@ -463,6 +473,12 @@ export default function App() {
       {appMode === 'competitors' && (
         <div className="flex flex-1 min-h-0 overflow-hidden">
           <EntitiesApp />
+        </div>
+      )}
+
+      {appMode === 'liveevents' && (
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          <LiveApp />
         </div>
       )}
 

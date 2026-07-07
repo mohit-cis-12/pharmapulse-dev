@@ -64,6 +64,17 @@ from app.models.forecast import ForecastPrior, HistoricalTrial, Prediction
 from app.models.event import CuratedEvent
 from app.models.feed_view import FeedMute, FeedView
 from app.models.trial_change import TrialChange, TrialVersion
+from app.models.live_event import (
+    LiveArtifact,
+    LiveAudioChunk,
+    LiveEvent,
+    LiveMarker,
+    LiveSession,
+    LiveShipLog,
+    LiveSlide,
+    LiveTranscriptSegment,
+)
+from app.models.transcription_config import TranscriptionConfig
 from app.models.source import (
     CrawlRunStatus,
     ScrapingMethod,
@@ -148,6 +159,16 @@ __all__ = [
     # trial change intelligence
     "TrialVersion",
     "TrialChange",
+    # CI Scientists Live — event capture
+    "LiveEvent",
+    "LiveSession",
+    "LiveAudioChunk",
+    "LiveTranscriptSegment",
+    "LiveSlide",
+    "LiveMarker",
+    "LiveArtifact",
+    "LiveShipLog",
+    "TranscriptionConfig",
     # workflows
     "Workflow",
     "WorkflowRun",

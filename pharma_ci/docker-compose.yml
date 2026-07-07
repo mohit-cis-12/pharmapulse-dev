@@ -97,6 +97,8 @@ services:
              python scripts/create_graph_tables.py &&
              python scripts/create_forecast_tables.py &&
              python scripts/create_event_tables.py &&
+             python scripts/create_live_event_tables.py &&
+             python scripts/seed_live_defaults.py &&
              python scripts/add_catalyst_window_columns.py &&
              python scripts/add_catalyst_impact_column.py &&
              python scripts/add_catalyst_superseded_column.py &&
@@ -200,6 +202,9 @@ services:
       - ../skills:/app/skills:ro
       - ../DOCS/files:/app/docs:ro
       - ${WEB_DIST:-../dist}:/app/web:ro
+      # CI Scientists Live — the api writes in-call audio chunks to the shared
+      # volume; the live_worker reads them at finalize (04 §3).
+      - live_media:/app/live_media
     depends_on:
       postgres:
         condition: service_healthy
@@ -233,6 +238,89 @@ services:
       minio:
         condition: service_started
       ollama:
+        condition: service_started
+      init:
+        condition: service_completed_successfully
+    env_file: .env
+
+  # CI Scientists Live — dedicated worker for the `live` queue (capture-session
+  # transcription + the post-call transcribe/structure pipeline). Kept OFF the
+  # main crawl/enrich fleet so a 2-hour call never starves ingestion.
+  # concurrency=1 = one call at a time on the GPU-less box (07 §2). We do NOT pass
+  # --max-tasks-per-child (billiard rejects 0 with an AssertionError); the app-level
+  # default (75) is plenty to keep the warm Whisper model resident across many
+  # sessions, since session_transcriber is one long task per capture.
+  # Shares live_media with the api (chunk bytes) and caches Whisper models in the
+  # whisper_models volume so a cold model download happens once.
+  # CI Scientists Live — INTERIM live-pane lane (scale rework, 04 §5). A THREADS
+  # pool so all concurrent sessions share ONE resident faster-whisper model (no
+  # per-process copy); --concurrency = max live sessions the loop can track at
+  # once. Actual CPU burn is bounded by the in-model decode gate (num_workers ==
+  # live_max_concurrent_decodes), NOT this number — cloud-offloaded panes are
+  # mostly HTTP-waiting threads. mem_limit is the mandatory guard so a RAM spike
+  # here throttles a bounded container instead of OOM-killing Postgres.
+  live_worker_interim:
+    build: .
+    restart: unless-stopped
+    command: >
+      celery -A workers.celery_app worker
+      --loglevel=info
+      --pool=threads
+      --concurrency=12
+      --queues=live_interim
+      -Ofair
+    environment:
+      OMP_NUM_THREADS: "2"
+    mem_limit: 2g
+    shm_size: "1gb"
+    init: true
+    ulimits:
+      core: 0
+    volumes:
+      - ../TEMPLATES:/app/templates:ro
+      - ../skills:/app/skills:ro
+      - live_media:/app/live_media
+      - whisper_models:/app/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      init:
+        condition: service_completed_successfully
+    env_file: .env
+
+  # CI Scientists Live — FINAL/post-call lane. Prefork concurrency=1 so a long
+  # LOCAL (embargoed) distil final never occupies an interim thread; non-embargoed
+  # finals are Gemini whole-file (~0 local CPU) and drain back-to-back in minutes.
+  live_worker_final:
+    build: .
+    restart: unless-stopped
+    command: >
+      celery -A workers.celery_app worker
+      --loglevel=info
+      --concurrency=1
+      --queues=live_final
+    environment:
+      OMP_NUM_THREADS: "6"
+    mem_limit: 2500m
+    shm_size: "1gb"
+    init: true
+    ulimits:
+      core: 0
+    volumes:
+      - ../TEMPLATES:/app/templates:ro
+      - ../skills:/app/skills:ro
+      - live_media:/app/live_media
+      - whisper_models:/app/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
         condition: service_started
       init:
         condition: service_completed_successfully
@@ -317,3 +405,6 @@ volumes:
   freshrss_data:
   freshrss_extensions:
   ollama_data:
+  # CI Scientists Live — shared in-call audio-chunk staging + Whisper model cache.
+  live_media:
+  whisper_models:

@@ -33,6 +33,12 @@ PROFILE_ALERT = "alert"
 # model used when a page must be read by an LLM to find article links. Kept
 # separate so it can run on a cheap/local model independent of enrichment.
 PROFILE_SCRAPE = "scrape"
+# CI Scientists Live — two switchable TEXT roles (DOCS 17 §3). Ordinary chat/JSON
+# completions, so they reuse the ai_model_configs dispatch verbatim (no new code
+# in _chat). Audio transcription is a different modality and lives elsewhere
+# (app/live/transcription.py) — never routed through this module.
+PROFILE_EVENT_STRUCTURING = "event_structuring"
+PROFILE_EVENT_EXEC_SUMMARY = "event_exec_summary"
 
 # A real cloud key is far longer than this; shorter values are placeholders.
 _MIN_KEY_LEN = 20
@@ -134,6 +140,24 @@ def _profile_defaults(profile: str) -> dict:
             "model": emb_model,
             "api_key": "",
             "endpoint": emb_endpoint,
+        }
+    if profile == PROFILE_EVENT_STRUCTURING:
+        # CI Scientists Live — bulk JSON structuring stages on the local-Whisper
+        # path (DeepSeek by default; switch in AI Settings). DOCS 17 §3.1.
+        return {
+            "provider": settings.live_structuring_provider,
+            "model": settings.live_structuring_model,
+            "api_key": "",
+            "endpoint": "",
+        }
+    if profile == PROFILE_EVENT_EXEC_SUMMARY:
+        # CI Scientists Live — exec-summary/so-what (Gemini flash default,
+        # switchable to Anthropic for tone). DOCS 17 §3.1.
+        return {
+            "provider": settings.live_exec_summary_provider,
+            "model": settings.live_exec_summary_model,
+            "api_key": "",
+            "endpoint": "",
         }
     return {
         "provider": settings.collation_provider,

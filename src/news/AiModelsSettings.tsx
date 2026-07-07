@@ -9,7 +9,7 @@
 //   • scrape    — LLM page extraction when a site needs AI reading.
 //   • embeddings — vector embeddings for semantic search & dedup (OpenAI/Voyage).
 import { useCallback, useEffect, useState } from 'react';
-import { Cpu, Server, Globe2, Bell, Save, Bot, Boxes } from 'lucide-react';
+import { Cpu, Server, Globe2, Bell, Save, Bot, Boxes, Mic, FileText } from 'lucide-react';
 import {
   newsApi, type AiProvider, type AiProfile, type AiSettings, type AiProfileUpdate,
 } from './api';
@@ -157,6 +157,33 @@ export function AiModelsSettings() {
             providers={data.embedding_providers}
             modelOptions={EMBED_MODEL_OPTIONS}
             onSaved={(p) => setData((d) => (d ? { ...d, embeddings: p } : d))}
+          />
+
+          <div className="pt-1">
+            <h3 className="text-[13px] font-bold text-slate-700 uppercase tracking-wide">
+              CI Scientists Live
+            </h3>
+            <p className="text-[12px] text-slate-500 mt-0.5">
+              The text models that structure a captured earnings call and write its
+              summary. Audio transcription engines (Gemini / local Whisper / Groq) are
+              configured on the <span className="font-semibold">Live Models</span> tab.
+            </p>
+          </div>
+          <ProfileCard
+            title="Live Event — Structuring"
+            subtitle="Extracts speaker-attributed sections, Q&A pairs and metrics from a captured call (used on the local-Whisper path and for per-field Regenerate). DeepSeek by default — cheap & schema-shaped."
+            icon={<Mic className="w-4 h-4" />}
+            profile={data.event_structuring}
+            providers={data.providers}
+            onSaved={(p) => setData((d) => (d ? { ...d, event_structuring: p } : d))}
+          />
+          <ProfileCard
+            title="Live Event — Exec Summary"
+            subtitle="The analyst-ready summary + so-what that becomes the shipped feed item. Gemini flash by default (cost-conscious) — switch to Claude Haiku/Opus for tone."
+            icon={<FileText className="w-4 h-4" />}
+            profile={data.event_exec_summary}
+            providers={data.providers}
+            onSaved={(p) => setData((d) => (d ? { ...d, event_exec_summary: p } : d))}
           />
         </div>
       )}

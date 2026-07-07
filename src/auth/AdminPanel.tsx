@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 
 import { AiModelsSettings } from '../news/AiModelsSettings';
+import { LiveTranscriptionSettings } from '../news/LiveTranscriptionSettings';
 import FeatureFlagsAdmin from '../onboarding/FeatureFlagsAdmin';
 import ScalingAdmin from '../onboarding/ScalingAdmin';
 import { AlertRules } from './AlertRules';
@@ -31,7 +32,7 @@ import {
 
 export function AdminPanel() {
   const { user: me, refresh: refreshMe } = useAuth();
-  const [tab, setTab] = useState<'team' | 'indications' | 'flags' | 'ai' | 'resolution' | 'alerts'>('team');
+  const [tab, setTab] = useState<'team' | 'indications' | 'flags' | 'ai' | 'live' | 'resolution' | 'alerts'>('team');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,6 +101,14 @@ export function AdminPanel() {
                 AI Models
               </button>
               <button
+                onClick={() => setTab('live')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
+                  tab === 'live' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
+                }`}
+              >
+                Live Models
+              </button>
+              <button
                 onClick={() => setTab('resolution')}
                 className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
                   tab === 'resolution' ? 'bg-brand text-white' : 'text-slate-500 hover:text-brand'
@@ -142,6 +151,8 @@ export function AdminPanel() {
           <FeatureFlagsAdmin />
         ) : tab === 'ai' ? (
           <AiModelsSettings />
+        ) : tab === 'live' ? (
+          <LiveTranscriptionSettings />
         ) : tab === 'resolution' ? (
           <ResolutionQueue />
         ) : tab === 'alerts' ? (

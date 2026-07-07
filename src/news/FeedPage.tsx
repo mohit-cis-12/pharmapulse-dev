@@ -361,7 +361,19 @@ export function NewsRow({
             <span className="font-semibold not-italic">So what:</span> {item.so_what}
           </p>
         )}
-        {item.trial_change && item.trial_change.changes.length > 0 ? (
+        {item.event_capture ? (
+          // CI Scientists Live — inline hero + Q&A/slide counts from the captured call.
+          <div className="mt-2.5 rounded-lg border border-indigo-100 bg-indigo-50/40 px-3 py-2.5" data-testid="event-capture-inline">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 mb-1.5">
+              🎥 Event capture · {item.event_capture.slide_count} slides · {item.event_capture.qa_count} Q&amp;A
+            </div>
+            {item.event_capture.top_qa.slice(0, 1).map((q, i) => (
+              <p key={i} className="text-body text-slate-600 leading-relaxed line-clamp-2">
+                <span className="font-semibold">Q{q.asker ? ` — ${q.asker}` : ''}:</span> {q.question}
+              </p>
+            ))}
+          </div>
+        ) : item.trial_change && item.trial_change.changes.length > 0 ? (
           // CT.gov version-to-version diff — the EXACT field-level change(s).
           <div className="mt-2.5 rounded-lg border border-indigo-100 bg-indigo-50/40 px-3 py-2.5 space-y-2">
             {item.trial_change.changes.map((c, i) => (

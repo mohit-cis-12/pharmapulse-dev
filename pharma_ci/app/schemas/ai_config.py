@@ -12,7 +12,13 @@ VALID_PROVIDERS = {"openai", "ollama", "anthropic", "gemini", "deepseek"}
 # embeddings profile uses its own catalog. "ollama" = local, keyless, offline
 # (bge-m3, 1024-dim). DeepSeek is intentionally absent: it has no /embeddings.
 EMBEDDING_PROVIDERS = {"openai", "voyage", "ollama"}
-VALID_PROFILES = {"collation", "alert", "scrape", "embeddings"}
+# CI Scientists Live adds two switchable TEXT roles (DOCS 17 §3.1). The
+# conditional `live_structuring` profile is added here ONLY if the live pane is
+# built to call it (guardrail 18 §8 — no dead profiles).
+VALID_PROFILES = {
+    "collation", "alert", "scrape", "embeddings",
+    "event_structuring", "event_exec_summary",
+}
 
 
 class AIProfileRead(BaseModel):
@@ -49,5 +55,8 @@ class AISettingsRead(BaseModel):
     alert: AIProfileRead
     scrape: AIProfileRead
     embeddings: AIProfileRead
+    # CI Scientists Live text roles (DOCS 17 §3.1).
+    event_structuring: AIProfileRead
+    event_exec_summary: AIProfileRead
     providers: list[str]
     embedding_providers: list[str]

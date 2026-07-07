@@ -79,6 +79,72 @@ class Settings(BaseSettings):
     collation_model: str = "gemma3:4b"
     alert_provider: str = "openai"
     alert_model: str = "gpt-4o-mini"
+    # CI Scientists Live — text-role model defaults (DOCS 17 §11). These seed the
+    # ai_model_configs `event_structuring` / `event_exec_summary` profiles on first
+    # PUT; the in-app AI Settings page is the source of truth afterwards.
+    # event_structuring: bulk JSON structuring stages (S1/S3/S4/S5/S6) on the local-
+    # Whisper transcription path → DeepSeek (cheap, schema-shaped).
+    live_structuring_provider: str = "deepseek"
+    live_structuring_model: str = "deepseek-chat"
+    # event_exec_summary: analyst-ready exec summary + so-what (always run for tone)
+    # → Gemini flash by default (cost-conscious), switchable to Anthropic in the UI.
+    live_exec_summary_provider: str = "gemini"
+    live_exec_summary_model: str = "gemini-2.5-flash"
+
+    # ── CI Scientists Live — storage, transcription engine + retention ──────────
+    # (DOCS 04 §5, 17 §11). Media bucket + shared volume for in-call audio chunks.
+    s3_bucket_live: str = "pharma-ci-live"
+    live_media_dir: str = "/app/live_media"
+    # PRIMARY transcription engine (17 §12.1). Gemini whole-file does transcription
+    # + structuring in ONE multimodal call; faster_whisper is the TERMINAL local
+    # fallback — NEVER the default (a faster_whisper default would silently skip the
+    # cloud deliverable, the most dangerous silent failure for a hands-off loop; 18 §8).
+    live_asr_engine: str = "gemini"
+    live_asr_model_final: str = "distil-large-v3"   # local fallback final-pass model
+    live_asr_model_live: str = "small.en"           # local live-pane model
+    live_asr_compute_type: str = "int8"
+    live_asr_device: str = "cpu"
+    # Groq (OpenAI-SDK-compatible) — optional fast-cloud whisper. NEW env keys.
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    # Disk budget + retention (12 §5). live_keep_raw_audio keeps audio.webm for reprocessing.
+    live_max_disk_gb: int = 40
+    live_retention_days: int = 120
+    live_keep_raw_audio: bool = True
+
+    # ── CI Scientists Live — CONCURRENCY / SCALE (4-5 simultaneous live calls) ──
+    # The box (i5-1235U, 12 threads, 15.7 GB, co-resident Docker stack) is the
+    # binding constraint. Every knob here is env-overridable so capacity can be
+    # dialed in after a load test WITHOUT a rebuild. The interim live pane runs on
+    # a THREADS-pool worker sharing ONE resident model (not one-per-process); the
+    # decode gate + model num_workers are pinned EQUAL so the decode ceiling is a
+    # single honest number.
+    live_interim_asr_model: str = "base.en"          # revisable pane; the FINAL restores quality
+    live_interim_cpu_threads: int = 2                # CT2 cpu_threads per decode
+    live_interim_beam_size: int = 1                  # greedy — 2.5-4x faster than beam5 for the pane
+    live_max_concurrent_decodes: int = 3             # == interim model num_workers == decode-gate size
+    live_final_cpu_threads: int = 6                  # local (embargoed) final pass gets more threads
+    live_overlap_chunks: int = 1                     # prior-chunk overlap for cross-boundary context
+    live_guard_ms: int = 1500                        # trailing window kept "unstable" (revised next cycle)
+    live_loop_renew_s: int = 540                     # self-renew the transcriber loop every ~9 min
+    live_lock_ttl_s: int = 900                       # SETNX loop-lock TTL, refreshed each cycle as a heartbeat
+    # ── FUTURE-PROOF horizontal scale (10+ concurrent calls) ───────────────────
+    # The laptop's LOCAL CPU tops out at ~4-5 concurrent decodes, so scale beyond
+    # that comes from OFFLOADING the interim pane to fast cloud STT for events
+    # whose audio may egress (i.e. NOT embargoed/medical_congress). Local stays a
+    # small bounded RESERVE for embargoed/congress + the offline/no-key fallback;
+    # cloud-routed sessions consume NO local slot, so concurrency is bound by cheap
+    # cloud rate limits (Groq turbo ≈ $0.04/audio-hr), not this box.
+    live_interim_prefer_cloud: bool = True           # non-embargoed interim → cloud STT when a key exists
+    live_interim_cloud_engine: str = "groq"          # groq(whisper-large-v3-turbo) | openai | gemini
+    live_max_local_sessions: int = 4                 # admission cap on LOCAL (embargoed/no-key) live loops
+    live_max_sessions: int = 16                      # overall soft cap (cloud-routed) — headroom for 10+
+    # Beyond one box: add more live_worker_interim replicas (this queue is Celery/
+    # Redis-distributed) on additional machines — no code change needed.
+    # Incremental (delta-only) transcription kills the O(n^2) whole-call recat, but
+    # depends on WebM continuation-chunk decode behaviour — GATED OFF until the
+    # empirical capture test proves timestamps are correct (then flip via .env).
+    live_incremental_transcription: bool = False
 
     # Proxy pool
     proxy_pool_enabled: bool = False
@@ -144,6 +210,28 @@ class Settings(BaseSettings):
     # in tag_indications — so a scraped article qualifying a feed's string is collated under that
     # feed. Off = strings drive discovery/RSS-matching only (legacy).
     strings_route_content: bool = True
+
+    # Trusted KOL / expert-interview publishers (oncology trade press — the MJH Life Sciences
+    # family + peers). Their KOL-interview / expert-discussion content is editorially valuable
+    # ("Dr X on the FDA approval of ...") but the generic relevance prompt is written to reject
+    # "podcasts, opinion / blog pieces", so these get dropped. For a trusted publisher we DO NOT
+    # hard-drop on the single-feed LLM relevance verdict, and we exempt it from the aggressive
+    # recency purge (KOL analysis is evergreen). Visibility is still gated by content routing
+    # (article_feeds.is_content), so this never force-shows off-topic content in a feed. Matched
+    # against the article URL host and the publisher name (substring, case-insensitive).
+    trusted_kol_publishers: list[str] = [
+        "onclive.com", "cancernetwork.com", "targetedonc.com",
+        "hcplive.com", "oncnursingnews.com", "urologytimes.com",
+    ]
+    # Recency window (hours) applied to trusted-KOL-publisher articles at the stale gate, instead
+    # of the source's short news window — so evergreen KOL interviews aren't purged after ~24h.
+    trusted_kol_recency_hours: int = 2160  # ~90 days
+
+    # Oncology therapy-area keys — the feeds a trusted ONCOLOGY publisher's content may route into.
+    # Kept as config (not a schema column) so it's reversible; extend when onboarding a new oncology
+    # indication. Content routing still decides the exact feed(s) an item lands in by keyword match,
+    # so this is only a guardrail set, never a force-attach-to-all list.
+    oncology_feed_keys: list[str] = ["BC_HRP"]
 
     # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads
     # its raw per-feed rows). ON = consumers that have been wired read their effective config through
@@ -263,6 +351,16 @@ class Settings(BaseSettings):
     health_alert_recipients: str = ""  # comma-separated; falls back to SMTP_FROM
     health_stale_hours: int = 72  # active source with no success in this long = stale
     health_failure_threshold: int = 3  # consecutive failures → degraded → alert
+
+    # ── Automated source-URL repair (weekly self-heal for failed/degraded sources) ──
+    # A company restructuring its site (mostly HTTP 404s) is the dominant failure mode
+    # once a source has been live a while — this searches for a replacement URL, checks
+    # it, and either auto-applies (high confidence) or flags it via the same health-alert
+    # channel above. See app/source_repair.py.
+    source_repair_enabled: bool = True
+    brave_search_api_key: str = ""  # blank = task no-ops (logs + skips, no error)
+    source_repair_min_confidence: float = 0.75  # LLM verify score to auto-apply vs flag
+    source_repair_retry_days: int = 7  # don't re-search the same still-broken source more often
 
 
 @lru_cache
