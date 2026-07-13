@@ -1,0 +1,103 @@
+{
+  "banner": true,
+  "program": "ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf|0070C0]] ER+, HER2- ESR1-mutated mBC; [[Phase 2|https://classic.clinicaltrials.gov/ct2/show/NCT05596409|0070C0]] ER+, HER2- mBC",
+  "category": "Regulatory Approvals & Designations",
+  "headline": {
+    "red": "VEPPANU (Vepdegestrant; PROTAC ER degrader) / Arvinas & Pfizer:",
+    "rest": "FDA approves VEPPANU — the first PROTAC therapy — for ESR1-mutated ER+, HER2- advanced Breast cancer",
+    "click": true
+  },
+  "cis_label": "CIS Summary:",
+  "cis": [
+    {
+      "color": "0070C0",
+      "italic": true,
+      "text": "**Modality validation:** the approval is the **first clinical validation of the PROTAC protein-degrader platform** in oncology, opening a new mechanistic class alongside the oral SERDs in ER+, HER2- disease."
+    },
+    {
+      "color": "0070C0",
+      "italic": true,
+      "text": "**Direct ORSERDU read-through:** VEPPANU lands in the **same ESR1-mutated 2L+ niche as ORSERDU**, tightening competition in the ESR1m segment — its ESR1m-specific label mirrors ORSERDU's biomarker-defined positioning rather than expanding the market."
+    },
+    {
+      "color": "0070C0",
+      "italic": true,
+      "text": "**Efficacy framing:** the ESR1m label rests on a **modest absolute PFS gain vs Fulvestrant (mPFS 5.0 vs 2.1 months; HR 0.57)**, leaving room for ORSERDU on real-world tolerability, sequencing and prescriber familiarity."
+    },
+    {
+      "color": "0070C0",
+      "italic": true,
+      "text": "**Access & launch:** approval ahead of the June 5, 2026 PDUFA accelerates a **partner-led launch (Pfizer)**; near-term uptake will hinge on ESR1m testing rates and 2L sequencing after CDK4/6i — the same access levers that gate ORSERDU."
+    }
+  ],
+  "detailed": [
+    {
+      "marker": false,
+      "color": "C00000",
+      "bold": true,
+      "text": "VEPPANU (Vepdegestrant; oral PROTAC ER degrader) / Arvinas & Pfizer: ER+, HER2-, ESR1-mutated advanced/metastatic Breast cancer (2L+)"
+    },
+    {
+      "marker": false,
+      "label": "May 1, 2026:",
+      "text": "FDA approved VEPPANU for adults with ER+, HER2-, ESR1-mutated advanced or metastatic Breast cancer following prior endocrine therapy."
+    },
+    {
+      "marker": true,
+      "text": "The FDA ==**approved VEPPANU (Vepdegestrant) — the first PROTAC protein degrader approved in oncology**== , ahead of the June 5, 2026 PDUFA date."
+    },
+    {
+      "marker": true,
+      "lvl": 1,
+      "text": "Indication is **ESR1-mutation-specific** (2L+ after endocrine therapy), aligning the label with the population defined by [[VERITAC-2|https://classic.clinicaltrials.gov/ct2/show/NCT05654623]]."
+    },
+    {
+      "marker": true,
+      "lvl": 1,
+      "text": "Registrational efficacy: ==**mPFS 5.0 vs 2.1 months vs Fulvestrant; HR 0.57; P=0.0001**== in the ESR1m population."
+    },
+    {
+      "marker": true,
+      "text": "A **companion diagnostic** to identify ESR1 mutations was cleared alongside the approval, formalizing ESR1 testing at the 2L decision point."
+    },
+    {
+      "marker": false,
+      "bold": true,
+      "text": "Background:"
+    },
+    {
+      "marker": true,
+      "label": "2025:",
+      "text": "Arvinas & Pfizer reported that pivotal Phase 3 [[VERITAC-2|https://ir.arvinas.com/news-releases/news-release-details/arvinas-announces-results-veritac-2-trial-selected-late-breaking]] met its primary PFS endpoint in the ESR1m population but not in the ITT population — steering the strategy to an ESR1m-specific label."
+    },
+    {
+      "marker": true,
+      "label": "2025:",
+      "text": "FDA accepted the NDA for Vepdegestrant with a **PDUFA of June 5, 2026**; Arvinas and Pfizer announced a plan to select a partner for commercialization ([[Menarini Stemline newsletter|https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=584]])."
+    },
+    {
+      "marker": true,
+      "label": "Q1 2026:",
+      "text": "Arvinas discontinued two Phase 3 Vepdegestrant combination studies (with atirmociclib in 1L; with a CDK4/6i in 2L), refocusing on the 2L monotherapy opportunity."
+    },
+    {
+      "marker": false,
+      "color": "0070C0",
+      "italic": true,
+      "text": "“Vepdegestrant's approval validates targeted protein degradation as a new therapeutic modality in breast cancer.”"
+    },
+    {
+      "marker": false,
+      "text": "– Company statement, Arvinas & Pfizer"
+    },
+    {
+      "marker": false,
+      "bold": true,
+      "text": "Source: [[Arvinas — VERITAC-2 / VEPPANU|https://ir.arvinas.com/news-releases/news-release-details/arvinas-announces-results-veritac-2-trial-selected-late-breaking]] · [[ClinicalTrials.gov NCT05654623|https://classic.clinicaltrials.gov/ct2/show/NCT05654623]] (2026)"
+    },
+    {
+      "marker": false,
+      "text": "[[(↑ Back to top)|#top]]"
+    }
+  ]
+}
