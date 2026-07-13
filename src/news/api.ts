@@ -121,6 +121,9 @@ export interface FeedNewsItem {
   scraped_at: string | null;
   event_date: string | null;
   content_type: string | null;
+  // Reader-facing category bucket (Press&PR / Regulatory / Science / Conferences
+  // leaf). Always present ('news' is the fallback).
+  feed_category: string | null;
   source_tier: number | null;
   materiality: number | null;
   so_what: string | null;
@@ -320,13 +323,30 @@ export interface AlertCriteriaState {
 
 // ── AI model settings ───────────────────────────────────────────────────────
 
-export type AiProvider = 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek' | 'voyage';
+// 'claude_subscription' is not an API: it runs `claude -p` on a personal Pro/Max
+// plan (no API credits). Backend-restricted to the 'document' profile.
+export type AiProvider =
+  | 'openai' | 'ollama' | 'anthropic' | 'gemini' | 'deepseek' | 'voyage'
+  | 'claude_subscription';
 
 // The switchable text profiles. CI Scientists Live adds event_structuring +
-// event_exec_summary (DOCS 17 §3.1).
+// event_exec_summary (DOCS 17 §3.1). 'document' = the client-ready branded .docx.
 export type AiProfileName =
   | 'collation' | 'alert' | 'scrape' | 'embeddings'
-  | 'event_structuring' | 'event_exec_summary';
+  | 'event_structuring' | 'event_exec_summary' | 'document';
+
+export interface AiProfileTestResult {
+  ok: boolean;
+  state: 'verified' | 'auth' | 'rate_limit' | 'cli_missing' | 'not_configured'
+       | 'failed' | 'not_applicable';
+  detail: string;
+  provider: string;
+  model: string;
+  cli_version: string;
+  latency_ms: number;
+  api_key_scrubbed: boolean;
+  reported_cost_usd: number;
+}
 
 export interface AiProfile {
   profile: AiProfileName;
@@ -343,8 +363,13 @@ export interface AiSettings {
   embeddings: AiProfile;
   event_structuring: AiProfile;
   event_exec_summary: AiProfile;
+  document: AiProfile;
   providers: AiProvider[];
   embedding_providers: AiProvider[];
+  // Which profiles may run on the Claude subscription, and the models it accepts.
+  // Server-supplied so the UI never hardcodes the guardrail.
+  subscription_profiles: AiProfileName[];
+  subscription_models: string[];
 }
 
 export interface AiProfileUpdate {
@@ -481,7 +506,7 @@ export const newsApi = {
   feed: (
     indication: string,
     p: { search?: string; priority?: Priority; event_type?: string;
-         view?: string; date_from?: string; date_to?: string;
+         categories?: string; view?: string; date_from?: string; date_to?: string;
          limit?: number; offset?: number } = {},
   ) => request<FeedNewsList>(`/feed/${encodeURIComponent(indication)}${qs(p)}`),
 
@@ -612,6 +637,12 @@ export const newsApi = {
   // Claude-style skills: each renders a branded .docx from its own corpus.
   alertSkills: () => request<AlertSkill[]>('/alert-skills'),
 
+  // The skills that may run on ONE article — scoped server-side by the article's
+  // indication, so a breast-cancer item offers the Stemline alerts and never the
+  // category-generic MASH ones.
+  articleAlertSkills: (articleId: string) =>
+    request<AlertSkill[]>(`/articles/${articleId}/alert-skills`),
+
   // Run a skill on arbitrary pasted text (Summarize tab) → alert text +
   // branded .docx (base64). No article needed.
   runSkillOnText: (skillId: string, body: { text: string; title?: string }) =>
@@ -643,6 +674,12 @@ export const newsApi = {
     request<AiProfile>(`/ai-settings/${profile}`, {
       method: 'PUT', body: JSON.stringify(body),
     }),
+
+  // Round-trip the profile's backend. Only meaningful for the Claude
+  // subscription, where a missing CLI / revoked token is otherwise invisible
+  // until a client deliverable needs it.
+  testAiProfile: (profile: AiProfileName) =>
+    request<AiProfileTestResult>(`/ai-settings/${profile}/test`, { method: 'POST' }),
 
   // CI Scientists Live — AUDIO transcription engine settings.
   transcriptionSettings: () => request<TranscriptionSettings>('/transcription-settings'),

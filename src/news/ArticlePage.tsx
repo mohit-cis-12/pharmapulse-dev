@@ -580,7 +580,8 @@ function AlertControls({
 }: { articleId: string }) {
   // Templates are still loaded for the output modal's "Humanize as" options.
   const [templates, setTemplates] = useState<AlertTemplatesList | null>(null);
-  const [skills, setSkills] = useState<AlertSkill[] | null>(null);
+  // The skills this ARTICLE may run — scoped by the server (see below), not here.
+  const [offered, setOffered] = useState<AlertSkill[]>([]);
   const [alert, setAlert] = useState<ArticleAlert | null>(null);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -588,24 +589,35 @@ function AlertControls({
   // The skill chosen for the "Run Skill" (branded .docx pipeline).
   const [chosenSkill, setChosenSkill] = useState<string>('');
 
-  // Load the template catalogue + skills + any saved alert for this article.
+  // Load the template catalogue + this article's skills + any saved alert.
+  //
+  // The skill list is fetched PER ARTICLE and already scoped: an indication with its
+  // own house alert family (breast cancer → the Stemline alerts) is served only by
+  // that family, never by the category-generic MASH ones. Scoping it here in the
+  // browser instead would need the article's indications, which are blank until it is
+  // enriched — and the empty case fell back to showing every MASH skill. The server
+  // resolves the indication from the feed membership too, so it always knows.
   useEffect(() => {
     let active = true;
     newsApi.alertTemplates()
       .then((t) => active && setTemplates(t))
       .catch(() => { /* leave templates null; the output modal's humanize list just stays empty */ });
-    newsApi.alertSkills()
-      .then((s) => {
-        if (!active) return;
-        setSkills(s);
-        if (s.length && !chosenSkill) setChosenSkill(s[0].id);
-      })
-      .catch(() => { /* no skills loaded — skill row stays hidden */ });
+    newsApi.articleAlertSkills(articleId)
+      .then((s) => active && setOffered(s))
+      .catch(() => { /* no skills for this article — the skill row stays hidden */ });
     newsApi.getArticleAlert(articleId)
       .then((a) => active && setAlert(a))
       .catch(() => { /* no alert yet — fine */ });
     return () => { active = false; };
   }, [articleId]);
+
+  // Default to the first skill this article actually offers (and re-home the
+  // selection if the offered set changes out from under it).
+  useEffect(() => {
+    if (offered.length && !offered.some((s) => s.id === chosenSkill)) {
+      setChosenSkill(offered[0].id);
+    }
+  }, [offered, chosenSkill]);
 
   const runSkill = useCallback(async () => {
     if (!chosenSkill) return;
@@ -625,7 +637,7 @@ function AlertControls({
   return (
     <div className="mt-6 p-4 rounded-xl border border-brand-100 bg-white">
       {/* Skill row — runs a Claude-style skill to render the branded .docx. */}
-      {skills && skills.length > 0 && (
+      {offered.length > 0 && (
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-brand" />
@@ -638,7 +650,7 @@ function AlertControls({
               onChange={(e) => setChosenSkill(e.target.value)}
               className="text-[12px] font-semibold border border-slate-200 rounded-md px-2 py-1 bg-white outline-none focus:border-brand"
             >
-              {skills.map((s) => (
+              {offered.map((s) => (
                 <option key={s.id} value={s.id}>{s.label}</option>
               ))}
             </select>

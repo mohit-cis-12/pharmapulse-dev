@@ -3,9 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Search, SlidersHorizontal, Settings, ChevronDown, ArrowLeft,
   KeyRound, Bell, Users, RefreshCw, Trash2, Funnel, ShieldCheck, Database,
-  VolumeX, Activity, CalendarDays, X,
+  VolumeX, Activity, CalendarDays, Tags, X,
 } from 'lucide-react';
 import { newsApi, type FeedNewsList, type FeedNewsItem, type FeedView, type Priority } from './api';
+import { listCatalysts, type Catalyst } from '../intelligence/api';
 import {
   Loading, ErrorState, EmptyState, PriorityPill, CategoryTag,
   prettyEvent, fmtDate, toStringList,
@@ -14,6 +15,8 @@ import { useScrollToTop, ScrollToTopButton } from './ScrollToTop';
 import { useAuth } from '../auth/AuthContext';
 import { SETTINGS_PERMISSION, type SettingsScreen } from './NewsApp';
 import { TrialChangeFieldRow, ChangeProvenance } from './TrialChangeDiff';
+import { CategoryFilter } from './CategoryFilter';
+import { categoriesParam, summarizeCategories } from './categories';
 
 // "1 Jan – 3 Feb" / "From 1 Jan" / "Until 3 Feb" — the active date-range chip's
 // label. Dates are 'YYYY-MM-DD'; parse as local midnight so the day never shifts.
@@ -42,6 +45,9 @@ export function FeedPage({
   // '' when unset. Filters on the same event date the feed sorts and shows.
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  // Content-category buckets to include. Empty = all (feed identical to today);
+  // a non-empty set narrows to those buckets (see ./categories + CategoryFilter).
+  const [categories, setCategories] = useState<Set<string>>(new Set());
   const [showFilters, setShowFilters] = useState(false);
   // Saved-view lenses (Deep monitoring / Leadership brief / custom).
   const [views, setViews] = useState<FeedView[]>([]);
@@ -73,6 +79,7 @@ export function FeedPage({
       search: search || undefined,
       priority: priority || undefined,
       view: viewId || undefined,
+      categories: categoriesParam(categories),
       date_from: dateFrom || undefined,
       date_to: dateTo || undefined,
       limit: 100,
@@ -80,7 +87,7 @@ export function FeedPage({
       .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [indication, search, priority, viewId, dateFrom, dateTo]);
+  }, [indication, search, priority, viewId, categories, dateFrom, dateTo]);
 
   // Debounce search; react immediately to indication / priority changes.
   const first = useRef(true);
@@ -190,9 +197,9 @@ export function FeedPage({
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             Filters
-            {(priority ? 1 : 0) + (dateFrom || dateTo ? 1 : 0) > 0 && (
+            {(priority ? 1 : 0) + (dateFrom || dateTo ? 1 : 0) + (categories.size ? 1 : 0) > 0 && (
               <span className="ml-0.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-brand text-white text-[11px] font-bold leading-none">
-                {(priority ? 1 : 0) + (dateFrom || dateTo ? 1 : 0)}
+                {(priority ? 1 : 0) + (dateFrom || dateTo ? 1 : 0) + (categories.size ? 1 : 0)}
               </span>
             )}
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
@@ -211,6 +218,23 @@ export function FeedPage({
                 onClick={() => { setDateFrom(''); setDateTo(''); }}
                 title="Clear date range"
                 aria-label="Clear date range"
+                className="ml-0.5 p-0.5 rounded-full hover:bg-brand-100 hover:text-brand"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          )}
+          {/* Active-categories pill — keeps a narrowed selection visible (and
+              clearable) even when the Filters panel is collapsed, so a narrowed
+              feed is never mistaken for missing news. */}
+          {categories.size > 0 && (
+            <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 text-[12px] font-medium bg-brand-50 border border-brand-100 text-brand-dark rounded-full">
+              <Tags className="w-3 h-3 shrink-0" />
+              {summarizeCategories(categories)}
+              <button
+                onClick={() => setCategories(new Set())}
+                title="Clear category filter"
+                aria-label="Clear category filter"
                 className="ml-0.5 p-0.5 rounded-full hover:bg-brand-100 hover:text-brand"
               >
                 <X className="w-3 h-3" />
@@ -263,6 +287,9 @@ export function FeedPage({
                 </button>
               )}
             </div>
+            {/* Full-width break + divider so categories get their own row. */}
+            <div className="basis-full h-px bg-slate-100 my-0.5" />
+            <CategoryFilter selected={categories} onChange={setCategories} />
           </div>
         )}
       </div>
@@ -277,6 +304,11 @@ export function FeedPage({
           className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-brand"
         />
       </div>
+
+      {/* Upcoming catalysts — competitor earnings / investor days / regulatory dates for this
+          indication, surfaced inline (distinct from news). Corporate-PR earnings that the news
+          gate drops are captured here (see app.catalyst_extract.capture_corporate_catalyst). */}
+      <UpcomingCatalysts indication={indication} />
 
       {/* List */}
       <div className="bg-white rounded-xl border border-slate-200">
@@ -303,6 +335,70 @@ export function FeedPage({
       </div>
       </div>
       <ScrollToTopButton visible={showTop} onClick={scrollToTop} />
+    </div>
+  );
+}
+
+// Catalyst-type → badge colour (self-contained so the feed card stays independent of the
+// intelligence view's styling). Falls back to slate for unknown types.
+const CAT_TONE: Record<string, string> = {
+  earnings: 'bg-amber-100 text-amber-700',
+  pdufa: 'bg-rose-100 text-rose-700',
+  approval_decision: 'bg-rose-100 text-rose-700',
+  adcomm: 'bg-violet-100 text-violet-700',
+  conference: 'bg-sky-100 text-sky-700',
+  data_presentation: 'bg-sky-100 text-sky-700',
+  trial_readout: 'bg-emerald-100 text-emerald-700',
+};
+
+// Inline "Upcoming catalysts" strip for a feed — the next dated competitive events (earnings,
+// investor/R&D days, PDUFA, readouts) for this indication, rendered as distinct cards above the
+// news list. Renders nothing when there are no upcoming catalysts. Collapsible.
+function UpcomingCatalysts({ indication }: { indication: string }) {
+  const [cats, setCats] = useState<Catalyst[]>([]);
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    listCatalysts(indication, 'all', 120, 8, true)
+      .then((cs) => { if (alive) setCats(cs); })
+      .catch(() => { if (alive) setCats([]); });
+    return () => { alive = false; };
+  }, [indication]);
+  if (!cats.length) return null;
+  return (
+    <div className="mb-4 rounded-xl border border-violet-200 bg-violet-50/50 overflow-hidden">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-violet-50"
+      >
+        <span className="flex items-center gap-2 text-sm font-bold text-violet-800">
+          <CalendarDays className="w-4 h-4" /> Upcoming catalysts
+          <span className="text-violet-500 font-semibold">({cats.length})</span>
+        </span>
+        <ChevronDown className={`w-4 h-4 text-violet-500 transition-transform ${open ? '' : '-rotate-90'}`} />
+      </button>
+      {open && (
+        <div className="divide-y divide-violet-100">
+          {cats.map((c) => (
+            <a
+              key={c.id}
+              href={c.url || undefined}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 px-4 py-2 hover:bg-violet-100/40"
+            >
+              <span className="text-xs font-bold text-violet-700 w-24 shrink-0">
+                {fmtDate(`${c.event_date}T00:00:00`)}
+              </span>
+              <span className={`text-[10px] font-bold uppercase rounded px-1.5 py-0.5 shrink-0 ${CAT_TONE[c.catalyst_type] || 'bg-slate-100 text-slate-600'}`}>
+                {c.catalyst_type.replace(/_/g, ' ')}
+              </span>
+              <span className="text-sm text-slate-700 truncate flex-1">{c.title}</span>
+              {c.company && <span className="text-xs text-slate-400 shrink-0 hidden sm:inline">{c.company}</span>}
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
