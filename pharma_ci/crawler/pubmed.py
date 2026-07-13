@@ -53,6 +53,51 @@ def _api_key(auth_config: dict | None = None) -> str | None:
     return os.environ.get("NCBI_API_KEY") or None
 
 
+def _parse_dt(s: str | None) -> datetime | None:
+    """Parse any of PubMed's date shapes to a UTC datetime, else None.
+
+    Handles ``2026/07/08 12:57`` and ``2026/07/08`` (history / sortpubdate) and
+    ``2026 Jul 8`` / ``2026 Jul`` / ``2026`` (pubdate / epubdate). A partial or
+    unparseable value yields None.
+    """
+    s = (s or "").strip()
+    if not s:
+        return None
+    head = s.split(" ")[0] if "/" in s else s   # drop the "HH:MM" on slash dates
+    for fmt in ("%Y/%m/%d", "%Y/%m", "%Y %b %d", "%Y %b", "%Y"):
+        src = head if fmt.startswith("%Y/") else s
+        try:
+            return datetime.strptime(src, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def _pubmed_entry_date(rec: dict) -> datetime | None:
+    """The date the article APPEARED in PubMed — the ``pubmed`` (fallback ``entrez``
+    / ``medline``) entry in esummary's ``history``.
+
+    This is exactly the ``edat`` the recency window filters on, so it is both the
+    correct "new literature" signal AND consistent with what the search selected —
+    UNLIKE ``sortpubdate`` / ``pubdate``, which is the JOURNAL ISSUE date and is
+    frequently POST-DATED (an article that appeared in June assigned to a December
+    issue reports ``2026/12/31``). Using the issue date floated stale/future items
+    to the very top of the feed (it is the feed's sort + display key); the entry
+    date fixes that.
+    """
+    first: dict[str, str] = {}
+    for h in rec.get("history") or []:
+        st = (h.get("pubstatus") or "").lower()
+        d = (h.get("date") or "").strip()
+        if st and d:
+            first.setdefault(st, d)
+    for st in ("pubmed", "entrez", "medline"):
+        dt = _parse_dt(first.get(st))
+        if dt:
+            return dt
+    return None
+
+
 def fetch_pubmed(
     search_url: str,
     recency_hours: int = 168,
@@ -97,22 +142,22 @@ def fetch_pubmed(
     result = (resp2.json().get("result") or {})
 
     out: list[dict] = []
+    now = datetime.now(timezone.utc)
     for pmid in idlist:
         rec = result.get(pmid) or {}
         title = (rec.get("title") or "").strip().rstrip(".")
         if not title:
             continue
-        # sortpubdate: "2024/06/15 00:00"; pubdate: "2024 Jun 15" | "2024 Jun" | "2024".
-        date_str = (rec.get("sortpubdate") or rec.get("pubdate") or "").strip()
-        published = None
-        if date_str:
-            head = date_str.split(" ")[0] if "/" in date_str else date_str
-            for fmt in ("%Y/%m/%d", "%Y/%m", "%Y %b %d", "%Y %b", "%Y"):
-                try:
-                    published = datetime.strptime(head if fmt.startswith("%Y/") else date_str, fmt).replace(tzinfo=timezone.utc)
-                    break
-                except ValueError:
-                    continue
+        # DISPLAY/SORT date = when the article appeared in PubMed (the edat we
+        # filtered on). Prefer the history entry date, then the electronic pub
+        # date; only fall back to the journal ISSUE date (sortpubdate/pubdate)
+        # when it is NOT post-dated into the future — a future issue date must
+        # never masquerade as fresh at the top of the feed.
+        published = _pubmed_entry_date(rec) or _parse_dt(rec.get("epubdate"))
+        if published is None:
+            issue = _parse_dt(rec.get("sortpubdate") or rec.get("pubdate"))
+            if issue is not None and issue <= now:
+                published = issue
         out.append({
             "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
             "title": title,

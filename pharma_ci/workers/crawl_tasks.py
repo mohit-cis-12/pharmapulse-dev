@@ -329,6 +329,13 @@ def fetch_full_text(raw_doc_id: str) -> dict:
             return {"raw_doc_id": raw_doc_id, "status": "not_found"}
 
         result = fetch_and_extract(raw.url)
+        # A bot-block / error interstitial (Cloudflare "Checking your browser" on
+        # pubmed.ncbi.nlm.nih.gov, "Access denied", "Page not found") is NOT the
+        # article — its <title>/body must never replace the real listing/API
+        # title+snippet. Treat such a fetch as a failed upgrade and keep the snippet.
+        from app.materiality import is_interstitial_title as _is_interstitial
+        if result and _is_interstitial(result.get("title")):
+            result = None
         if result and result["word_count"] >= MIN_FULL_TEXT_WORDS:
             title = (result.get("title") or "").strip()
             body = (result.get("text") or "").strip()
@@ -366,13 +373,34 @@ def fetch_full_text(raw_doc_id: str) -> dict:
         if article is not None:
             article.cleaned_text = raw.extracted_text
             article.word_count = words
+
+            # Is this row from a query-API connector (CT.gov / PubMed / SEC / openFDA)?
+            # Resolved BEFORE the title refresh: an API title is authoritative and must
+            # never be replaced by the fetched page's <title>. Also reused by the
+            # recency check below.
+            from app.models.source import Source
+            from crawler.clinicaltrials import is_clinicaltrials_url
+            from crawler.openfda import is_openfda_url
+            from crawler.pubmed import is_pubmed_url
+            from crawler.sec_edgar import is_sec_url
+            src = db.get(Source, article.source_id) if article.source_id else None
+            is_api = bool(src) and (
+                is_clinicaltrials_url(src.url) or is_openfda_url(src.url)
+                or is_sec_url(src.url) or is_pubmed_url(src.url)
+            )
+
             # Refresh the DISPLAY title from the article PAGE (the extractor's clean <title>/h1)
             # when it improves on the listing-tier title. Listing anchors carry corrupted headlines
             # — a raw CDATA wrapper, a leading rank badge ("5 …"), or a scraped date label
             # ("June 30, 2026 …") — that also poison the relevance + dedup gates. clean_title
             # unwraps CDATA/entities; only overwrite with a real (non-"(untitled)") result.
+            #
+            # NEVER for an API row: CT.gov's page <title> is the site chrome
+            # "Study Details | NCT… | ClinicalTrials.gov" and PubMed's is "<title> - PubMed" —
+            # boilerplate that would clobber the connector's clean title AND give the same
+            # trial two different titles across sources, defeating dedup.
             page_title = (result or {}).get("title") if result else None
-            if page_title:
+            if page_title and not is_api:
                 from crawler.spiders.rss_spider import clean_title
                 _ct = clean_title(page_title)
                 if _ct and _ct != "(untitled)":
@@ -391,16 +419,6 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                 from app.filtering import is_stale
                 from app.materiality import is_trusted_kol_publisher
                 from app.models.article import ArticleStatus
-                from app.models.source import Source
-                from crawler.clinicaltrials import is_clinicaltrials_url
-                from crawler.openfda import is_openfda_url
-                from crawler.pubmed import is_pubmed_url
-                from crawler.sec_edgar import is_sec_url
-                src = db.get(Source, article.source_id)
-                is_api = bool(src) and (
-                    is_clinicaltrials_url(src.url) or is_openfda_url(src.url)
-                    or is_sec_url(src.url) or is_pubmed_url(src.url)
-                )
                 if src is not None and not is_api:
                     page_date = result.get("date") if result else None
                     if article.published_at is None and page_date is not None:

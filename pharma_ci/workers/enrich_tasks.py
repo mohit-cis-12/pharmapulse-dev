@@ -201,9 +201,32 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 return {"article_id": article_id, "status": "not_found"}
 
             feed_key = article.feed_key
+            # Quality pre-gate: scrapy listing scrapers sometimes emit nav / language-switcher
+            # links as "articles" ("português", "SEE ALL NEWS") whose scraped body dumps the whole
+            # page — so content routing would wrongly tag them onto a feed (and the trusted-regulator
+            # carve-out would then surface them). Drop these outright, before the LLM call. Never
+            # applies to a human-curated SHIP artifact.
+            from app.materiality import is_low_quality_title
+            if is_low_quality_title(article.title) and not manual_ship:
+                article.status = ArticleStatus.filtered_out
+                db.commit()
+                return {
+                    "article_id": article_id,
+                    "status": "filtered_out",
+                    "reason": "low_quality_title",
+                }
+            # Translate non-English articles (China / Japan / Korea sources, multilingual
+            # newswires) to English BEFORE the LLM + content routing run — every downstream stage
+            # keyword-matches ENGLISH drug/disease vocabulary, so a Korean/Chinese article about a
+            # tracked drug would otherwise match nothing and be dropped. Persists detected_lang +
+            # cleaned_text_en on the article (committed below); returns the originals unchanged for
+            # English / short / undetectable content. ``title_en`` / ``text_en`` are reused for
+            # content routing further down so relevance and routing agree on the same text.
+            from app.translation import ensure_english
+            title_en, text_en = ensure_english(db, article)
             from app import indications
             enrichment = llm_enrich(
-                article.title, article.cleaned_text or "", feed_topic=feed_key,
+                title_en, text_en, feed_topic=feed_key,
                 tracked_areas=indications.llm_vocab_block(db),  # P1-D1: registry-injected relevance vocab
             )
             elapsed_ms = int((time.perf_counter() - started) * 1000)
@@ -219,15 +242,44 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # For a curated oncology KOL publisher we never hard-drop on that verdict; the
             # item stays and content routing (article_feeds.is_content) decides which feed(s)
             # it appears in, so bypassing the drop can't force off-topic content into a feed.
-            from app.materiality import is_trusted_kol_publisher
+            from app.materiality import (
+                is_trusted_kol_publisher,
+                is_trusted_regulatory_source,
+            )
             _trusted_pub = is_trusted_kol_publisher(article.url, article.publisher)
+            # Authoritative agency docs (FDA / EMA / MHRA / …) are multi-topic by nature — a
+            # PRAC/CHMP agenda or an approval letter lists many drugs — so the single-feed
+            # relevance verdict ("is this about breast cancer?") wrongly hard-drops them. Never
+            # drop a regulator source on that verdict alone; content routing (is_content) still
+            # decides which feed(s) it surfaces in. Same rationale as the trusted-KOL carve-out.
+            _trusted_reg = is_trusted_regulatory_source(article.url, article.publisher)
             fcfg = load_filter_config(db, feed_key)
             if (
                 fcfg["ai_relevance_enabled"]
                 and not bool(enrichment.get("relevant", True))
                 and not _trusted_pub
+                and not _trusted_reg
                 and not manual_ship            # SHIP: never drop a human-curated live artifact (09 §3.1)
             ):
+                # Before discarding a tracked-company PR from the disease NEWS feed, mine it for
+                # forward-looking CORPORATE catalysts (earnings / investor days). These name no
+                # disease so they can never pass the news gate, but the competitor's earnings date
+                # is a real calendar event — capture it to the catalyst calendar (tied to company
+                # + this feed's indication) without letting the PR into the news stream. The
+                # upsert is flushed by the db.commit() below; best-effort, never blocks the drop.
+                try:
+                    from app.catalyst_extract import capture_corporate_catalyst
+                    capture_corporate_catalyst(db, article)
+                except Exception:  # noqa: BLE001
+                    # A failed statement aborts the transaction — roll back and re-load the
+                    # article so the drop write below still succeeds. Never block the drop.
+                    logger.warning(
+                        "corporate-catalyst capture failed for %s", article_id, exc_info=True
+                    )
+                    db.rollback()
+                    article = db.get(Article, article_id)
+                if article is None:
+                    return {"article_id": article_id, "status": "not_found"}
                 article.status = ArticleStatus.filtered_out
                 db.commit()
                 return {
@@ -244,6 +296,7 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # trial surfaced by the MASH feed no longer gets stamped MASH.
             from app.materiality import (
                 derive_content_type,
+                derive_feed_category,
                 derive_source_tier,
                 is_administrative,
                 is_subject,
@@ -255,8 +308,27 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # resolution of both the keyword hits AND the LLM's free-text disease
             # labels (P1-D2), intersected with the enabled keys. Off-topic -> [].
             content_inds = tag_indications(
-                db, article.title, article.cleaned_text,
+                db, title_en, text_en,  # English text so CJK content keyword-matches tracked vocab
                 llm_labels=enrichment.get("indications"),
+            )
+            # Feed-SCOPE gate: a keyword scan tags the feed an article is ABOUT, but
+            # cannot express a feed's clinical SUB-scope. BC_HRP is HR+/HER2- disease
+            # + commercial/clinical intelligence only — so drop a BC_HRP membership
+            # for an other-subtype (TNBC / HER2+), non-therapeutic (surgery / imaging
+            # / radiotherapy / survivorship), bench-science, or cross-tagged other-
+            # cancer item. An explicit HR+/HER2- signal always keeps the item, so a
+            # real development is never dropped. No-op for feeds with no scope gate.
+            from app.feed_scope import apply_scope_gates
+            _kf = enrichment.get("key_facts")
+            _scope_body = " ".join(filter(None, [
+                enrichment.get("summary"),
+                " ".join(_kf) if isinstance(_kf, list) else (_kf or ""),
+            ]))
+            content_inds = apply_scope_gates(
+                content_inds, title_en,
+                products=enrichment.get("products"),
+                molecules=enrichment.get("molecules"),
+                body=_scope_body,
             )
             vocab = _indication_vocabulary(db)
             valid_content_inds = [i for i in content_inds if i in vocab]
@@ -356,6 +428,18 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                      else derive_content_type(article.url))
             article.content_type = ctype
             article.source_tier = derive_source_tier(article.url, article.publisher)
+            # Reader-facing category bucket for the feed's category filter. Uses the
+            # Source's source_type when a Source row exists (Google-News items have
+            # none — the host/publisher heuristics classify those); event_type is the
+            # enrichment's, already admin-overridden above.
+            _src_type = None
+            if article.source_id:
+                from app.models.source import Source
+                _src = db.get(Source, article.source_id)
+                _src_type = _src.source_type.value if _src and _src.source_type else None
+            article.feed_category = derive_feed_category(
+                article.url, article.publisher, ctype, analysis.event_type, _src_type,
+            )
             if not manual_ship:
                 # Rank by the TRUE publish date; leave NULL when undated (don't fall back to
                 # scraped_at, which would lift undated items to the top of the feed as if fresh).

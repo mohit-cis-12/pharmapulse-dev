@@ -89,6 +89,9 @@ class FeedNewsItem(BaseModel):
     # and whether the topic is the article's subject.
     event_date: datetime | None = None
     content_type: str | None = None
+    # Reader-facing category bucket (Press&PR / Regulatory / Science / Conferences
+    # leaf) the feed's category filter groups on. NULL = the 'news' fallback bucket.
+    feed_category: str | None = None
     source_tier: int | None = None
     materiality: int | None = None
     so_what: str | None = None

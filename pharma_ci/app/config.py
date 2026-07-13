@@ -47,6 +47,18 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     deepseek_api_key: str = ""
     voyage_api_key: str = ""
+
+    # Claude SUBSCRIPTION backend (app.claude_subscription) — bills a Pro/Max plan
+    # instead of API credits, by shelling out to the Claude Code CLI. Optional; the
+    # token is normally pasted into AI Settings → Document Generation instead (this
+    # env var is the fallback, so a rebuild isn't needed to set it).
+    #   Mint with: claude setup-token
+    # NOTE: anthropic_api_key above is deliberately STRIPPED from the CLI's child
+    # environment (see claude_subscription._SCRUB) — with it present, the CLI would
+    # always bill API credits and ignore the subscription.
+    claude_code_oauth_token: str = ""
+    claude_cli_bin: str = ""          # override the `claude` lookup on PATH
+    claude_cli_timeout_s: int = 240   # node cold start + an agent turn, not an SDK call
     # OpenAI model used for the relevance gate and article enrichment.
     # Override in .env (OPENAI_MODEL) — never hardcoded in the workers.
     openai_model: str = "gpt-4o-mini"
@@ -232,6 +244,20 @@ class Settings(BaseSettings):
     # indication. Content routing still decides the exact feed(s) an item lands in by keyword match,
     # so this is only a guardrail set, never a force-attach-to-all list.
     oncology_feed_keys: list[str] = ["BC_HRP"]
+
+    # Trusted REGULATORY / agency domains (FDA / EMA / MHRA / PMDA / …). An official agency
+    # document — an approval letter, a PRAC / CHMP agenda, a safety communication — is
+    # authoritative even when, taken as a whole, it is not "genuinely about" one indication (a
+    # PRAC agenda lists dozens of drugs across every therapy area), so the generic single-feed
+    # relevance prompt would hard-drop it. Exactly like ``trusted_kol_publishers`` we skip that
+    # relevance drop for these hosts; visibility is STILL gated by content routing
+    # (``article_feeds.is_content``), so an agency doc only surfaces in a feed whose drug/topic
+    # its own text actually names — this never force-shows off-topic content.
+    trusted_regulatory_domains: list[str] = [
+        "fda.gov", "accessdata.fda.gov", "ema.europa.eu", "mhra.gov.uk",
+        "gov.uk", "pmda.go.jp", "hc-sc.gc.ca", "canada.ca", "tga.gov.au",
+        "swissmedic.ch", "nmpa.gov.cn", "ec.europa.eu", "nice.org.uk",
+    ]
 
     # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads
     # its raw per-feed rows). ON = consumers that have been wired read their effective config through

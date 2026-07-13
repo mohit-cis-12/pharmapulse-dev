@@ -85,6 +85,12 @@ class Article(Base):
     published_at = Column(DateTime(timezone=True), nullable=True, index=True)
     scraped_at = Column(DateTime(timezone=True), nullable=False, default=func.now())
     cleaned_text = Column(Text, nullable=True)
+    # Detected language of the ORIGINAL title/body (ISO code, e.g. 'zh-cn'/'ja'/'ko') and the
+    # English translation of cleaned_text — populated by app.translation.ensure_english for
+    # non-English articles so the relevance gate + content routing (which keyword-match English
+    # drug/disease vocabulary) can read them. NULL for English content. Columns pre-exist in the DB.
+    detected_lang = Column(String(8), nullable=True)
+    cleaned_text_en = Column(Text, nullable=True)
     content_hash = Column(String(64), nullable=True, index=True)
     language = Column(String(10), nullable=False, default="en")
     word_count = Column(Integer, nullable=True)
@@ -125,6 +131,12 @@ class Article(Base):
     # news | trial_update | filing | conference — drives the feed's content-type
     # chips and the Coverage console's content-type filter.
     content_type = Column(String(32), nullable=True, index=True)
+    # Reader-facing feed-category bucket (one of app.materiality.FEED_CATEGORY_VALUES:
+    # news | company_pr | newswire | regulatory | filing | pubmed | clinical_trial |
+    # conference). Denormalised at enrichment via derive_feed_category() so the feed's
+    # category filter is a single indexed IN() — no query-time host matching. NULL is
+    # treated as 'news' at read time (the safe fallback bucket).
+    feed_category = Column(String(32), nullable=True, index=True)
     # Source trust tier: 1 primary (company PR, SEC, FDA, CT.gov, journal),
     # 2 trade press, 3 aggregator/syndication. Null = unknown.
     source_tier = Column(Integer, nullable=True)

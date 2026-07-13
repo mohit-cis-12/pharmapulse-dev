@@ -143,6 +143,15 @@ def is_subject(db, feed_key: str, content_type: str, title: str | None, indicati
     return any(term in t for term in _ind.keyword_terms_for(db, (feed_key or "").upper()))
 
 
+# A non-subject indication (its name NOT in the title) whose ONLY evidence is this
+# many distinct generic terms or fewer is treated as an INCIDENTAL mention, not
+# about-ness — dropped when the article clearly has a different subject. Two lets
+# a lone nav-menu category ("Breast Cancer") plus one co-occurring generic setting
+# term ("post-menopausal") still be pruned, while a genuinely co-covered indication
+# (many distinct terms, or named in the title) survives.
+_INCIDENTAL_MAX_DISTINCT_TERMS = 2
+
+
 def content_indications(db, title: str | None, text: str | None = None) -> list[str]:
     """Content-derived indications — which ENABLED indications the article is actually
     ABOUT, by scanning its title+body against each one's registry keyword vocabulary
@@ -154,21 +163,56 @@ def content_indications(db, title: str | None, text: str | None = None) -> list[
     the MASH feed matches no tracked term and returns ``[]`` — so it no longer
     inflates the landscape, entity or analytics counts. A disabled indication is not
     scanned, so its content stops being tagged (the disable propagates here too).
+
+    SUBJECT-GATE (boilerplate cross-feed leak fix): scraped pages carry the site's
+    global nav — a health-news menu that lists "Breast Cancer" alongside every other
+    therapy area — inside ``cleaned_text``. A pure keyword scan then reads that lone
+    nav mention as about-ness and cross-tags, e.g., a MASH article onto the BC feed
+    (a MASH-subject page whose footer nav says "Breast Cancer"). So once the article
+    HAS a subject indication — one whose phrase appears in the TITLE, the same
+    trustworthy signal :func:`is_subject` uses — any OTHER indication that is merely
+    incidental (not in the title AND matched by only ``_INCIDENTAL_MAX_DISTINCT_TERMS``
+    distinct generic terms) is dropped. This never touches single-topic articles or
+    articles with no title-level subject (nothing to be dominated by → unchanged), and
+    a genuine dual-SUBJECT (both named in the title, or richly co-covered) is kept.
     """
     from app import indications as _ind
-    from app.query_builder import _term_hits
+    from app.query_builder import _term_pattern
     # WORD-BOUNDED match (not raw substring): a bare acronym like "NASH" must not
     # fire inside "Nashville", nor "MASH" inside a surname — the exact false-positive
     # that cross-tagged a breast-cancer KOL interview onto the MASH feed. Reuses the
-    # SAME matcher the keyword-RULE routing path uses (query_builder._term_hits:
+    # SAME matcher the keyword-RULE routing path uses (query_builder._term_pattern:
     # case-insensitive word boundary + >=4-char guard) so the two content-routing
     # paths can no longer disagree. Off-topic -> [].
     hay = f"{title or ''} {text or ''}"
-    return [
+    ttl = title or ""
+    # Per hit indication: (is_subject, distinct_term_count). Only >=4-char terms match
+    # (the same guard _term_hits applies), so short/ambiguous tokens never contribute.
+    hits: dict[str, tuple[bool, int]] = {}
+    for k in _ind.get_enabled_keys(db):
+        terms = [t for t in _ind.keyword_terms_for(db, k) if t and len(t) >= 4]
+        matched = [t for t in terms if _term_pattern(t).search(hay)]
+        if not matched:
+            continue
+        subject = any(_term_pattern(t).search(ttl) for t in matched)
+        hits[k] = (subject, len({m.lower() for m in matched}))
+    has_subject = any(sub for sub, _ in hits.values())
+    keys = [
         k
-        for k in _ind.get_enabled_keys(db)
-        if _term_hits(hay, list(_ind.keyword_terms_for(db, k)))
+        for k, (subject, distinct) in hits.items()
+        # Drop only a NON-subject, weakly-present indication when SOME OTHER indication
+        # is the title subject; everything else (incl. the whole single-topic case) stays.
+        if subject
+        or not has_subject
+        or distinct > _INCIDENTAL_MAX_DISTINCT_TERMS
     ]
+    # Per-feed content SCOPE (BC_HRP = HR+/HER2- only): applied at the base derivation
+    # so EVERY path that recomputes membership — enrich, the §B re-tag PROPOSE, any
+    # bulk reclassify — is scoped identically and cannot re-introduce an out-of-scope
+    # item. No-op for feeds with no scope gate. Uses title + body (no LLM
+    # products/molecules here; the in-scope rescue reads the body).
+    from app.feed_scope import apply_scope_gates
+    return apply_scope_gates(keys, title, body=text)
 
 
 def tag_indications(db, title: str | None, body: str | None = None,
@@ -214,7 +258,11 @@ def tag_indications(db, title: str | None, body: str | None = None,
                     keys.append(k)
     except Exception:  # noqa: BLE001 - string routing optional; never break tagging
         db.rollback()
-    return list(dict.fromkeys(keys))
+    # Re-apply the per-feed content SCOPE after the ontology + keyword-rule unions:
+    # those can re-add a feed key (e.g. a BC keyword rule) that the scope gate already
+    # rejected, so the LAST word must be the scope gate. No-op for ungated feeds.
+    from app.feed_scope import apply_scope_gates
+    return apply_scope_gates(list(dict.fromkeys(keys)), title, body=body)
 
 
 def _host(url: str | None) -> str:
@@ -249,6 +297,95 @@ def is_trusted_kol_publisher(url: str | None, publisher: str | None = None) -> b
     return False
 
 
+def is_trusted_regulatory_source(url: str | None, publisher: str | None = None) -> bool:
+    """True for official regulator / agency domains (``settings.trusted_regulatory_domains`` —
+    FDA / EMA / MHRA / PMDA / …). An agency document (approval letter, PRAC / CHMP agenda,
+    safety communication) is authoritative even when, taken as a whole, it is not "genuinely
+    about" one indication — a PRAC agenda lists dozens of drugs across every therapy area — so
+    the generic single-feed relevance prompt would hard-drop it. Like ``is_trusted_kol_publisher``
+    we skip that single-feed relevance drop; visibility stays gated by content routing
+    (``article_feeds.is_content``), so an agency doc only surfaces in a feed whose drug / topic
+    its own text actually names. Matched on the URL host OR the publisher name (substring,
+    case-insensitive)."""
+    from app.config import settings
+    domains = [d.lower() for d in (settings.trusted_regulatory_domains or []) if d]
+    if not domains:
+        return False
+    h = _host(url)
+    pub = (publisher or "").lower()
+    return any(d in h or d in pub for d in domains)
+
+
+# Nav / boilerplate "titles" that scrapy listing scrapers emit as pseudo-articles — language
+# switchers (EMA / EC multilingual nav) and menu labels. Their scraped body often dumps the whole
+# page, so content routing would wrongly tag them; drop them before that can happen. Exact-match
+# (lowercased, whitespace-collapsed) so it can never clip a real headline.
+_BOILERPLATE_TITLES = frozenset({
+    "english", "português", "polski", "dansk", "deutsch", "nederlands", "malti", "español",
+    "français", "čeština", "български", "italiano", "magyar", "română", "slovenčina",
+    "slovenščina", "suomi", "svenska", "eesti", "latviešu", "lietuvių", "ελληνικά", "hrvatski",
+    "gaeilge",
+    "see all news", "read more", "load more", "show more", "view all", "see all", "see more",
+    "back to top", "next", "previous", "home", "news", "events", "search", "menu",
+    "skip to main content", "cookies", "accept all cookies", "subscribe", "sign in", "log in",
+    # section / index labels a listing scraper grabs as a pseudo-headline
+    "pdf", "press releases", "press release", "source info", "what's new", "whats new",
+    "media", "media center", "media centre", "overview", "all news", "latest news",
+    "新闻速递", "新闻中心", "公司新闻", "恒瑞医药",
+})
+
+
+def is_low_quality_title(title: str | None) -> bool:
+    """True for a scrapy nav / boilerplate / extraction-artifact pseudo-title.
+
+    Combines an exact-match blocklist (language switchers, menu/section labels) with a
+    tight heuristic for extraction fragments — a pure number ("2"), a ≤3-char token
+    ("PDF", "b"), or an all-punctuation string — none of which is ever a real headline.
+    An empty title is NOT treated as junk (title extraction can transiently fail on a
+    real article)."""
+    t = " ".join((title or "").split()).strip()
+    if not t:
+        return False
+    tl = t.lower()
+    if tl in _BOILERPLATE_TITLES:
+        return True
+    # Extraction fragments: pure digits, or a single short token with no headline shape.
+    if t.isdigit():
+        return True
+    if " " not in t and len(t) <= 3:
+        return True
+    if not any(c.isalnum() for c in t):
+        return True
+    return False
+
+
+# Bot-block / error-page interstitial titles a full-text fetch lands on when a
+# publisher (notably Cloudflare-fronted pubmed.ncbi.nlm.nih.gov) blocks the
+# scraper. These must NEVER overwrite the good listing/API title: they are the
+# page's own <title>, not the article's. Distinctive MULTI-WORD phrases only, so
+# a real headline ("Medication Error in ...") is never clipped.
+_INTERSTITIAL_TITLE_MARKERS = (
+    "checking your browser", "just a moment", "attention required",
+    "access denied", "are you a robot", "verifying you are human",
+    "verify you are human", "human verification", "security check",
+    "enable javascript", "please wait", "one moment", "captcha", "cloudflare",
+    "site maintenance", "temporarily unavailable", "service unavailable",
+    "403 forbidden", "404 not found", "page not found", "not acceptable",
+    "request blocked", "bot detection", "request could not be satisfied",
+)
+
+
+def is_interstitial_title(title: str | None) -> bool:
+    """True for a bot-block / error interstitial page title (Cloudflare "Checking
+    your browser", "Just a moment", "Access denied", "Page not found", …).
+
+    A full-text fetch that hits such a page must not replace the article's real
+    title (or body) with the interstitial. Substring match on distinctive
+    multi-word phrases (case-insensitive) so a genuine headline is never dropped."""
+    t = " ".join((title or "").split()).lower()
+    return bool(t) and any(m in t for m in _INTERSTITIAL_TITLE_MARKERS)
+
+
 def derive_content_type(url: str | None) -> str:
     """Classify a row by its source URL: news | trial_update | filing."""
     h = _host(url)
@@ -271,6 +408,132 @@ def derive_source_tier(url: str | None, publisher: str | None = None) -> int:
     if any(w in pub for w in ("newsroom", "investor", "press release")):
         return 1
     return 2
+
+
+# --- Feed content-category classification (reader-facing filter buckets) -----
+# Every article lands in exactly ONE leaf bucket. The feed's category filter
+# groups these leaves into the reader-facing two-tier taxonomy:
+#   Press & PR   -> news | company_pr | newswire
+#   Regulatory   -> regulatory | filing
+#   Science      -> pubmed | clinical_trial
+#   Conferences  -> conference
+# Classification reuses signals we already derive (content_type, event_type, URL
+# host, publisher, optional source_type) with a FIXED precedence — most-specific
+# signal first — so the bucket is deterministic. Anything we cannot place
+# confidently falls back to 'news' (the safe default): a category filter then
+# only ever hides buckets the reader explicitly deselected, and never silently
+# drops an unclassifiable item. The filter is additive intelligence, not a new
+# way to lose news.
+FEED_CATEGORY_VALUES: tuple[str, ...] = (
+    "news", "company_pr", "newswire",
+    "regulatory", "filing",
+    "pubmed", "clinical_trial",
+    "conference",
+)
+
+# Registries / trial hosts -> Clinical Trials.
+_CATEGORY_CT_HOSTS = (
+    "clinicaltrials.gov", "clinicaltrialsregister.eu", "euclinicaltrials.eu",
+)
+# PubMed + peer-reviewed literature / preprint hosts -> Science:PubMed.
+_CATEGORY_PUBMED_HOSTS = (
+    "pubmed.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov", "nature.com", "nejm.org",
+    "thelancet.com", "jamanetwork.com", "sciencedirect.com", "journals.plos.org",
+    "ahajournals.org", "biorxiv.org", "medrxiv.org", "annalsofoncology.org",
+)
+# Official regulator / agency hosts -> Regulatory:FDA/EMA (mirrors the trusted
+# regulator set in app.filtering.DEFAULT_ALLOWED_PUBLISHERS).
+_CATEGORY_REGULATOR_HOSTS = (
+    "fda.gov", "accessdata.fda.gov", "ema.europa.eu", "mhra.gov.uk", "pmda.go.jp",
+    "hc-sc.gc.ca", "canada.ca", "tga.gov.au", "swissmedic.ch", "nmpa.gov.cn",
+    "cdsco.gov.in", "who.int", "ec.europa.eu",
+)
+# PR distributors — companies issue here first -> Press & PR:Newswire.
+_CATEGORY_NEWSWIRE_HOSTS = (
+    "prnewswire.com", "prnewswire.co.uk", "globenewswire.com", "businesswire.com",
+    "accesswire.com", "newsfilecorp.com", "prweb.com", "einnews.com",
+    "einpresswire.com", "newswire.com",
+)
+# Live/scheduled event event_types -> Conferences.
+_CATEGORY_CONFERENCE_EVENTS = (
+    "medical_congress", "investor_conference", "kol_webinar", "conference",
+)
+# Company IR / newsroom signals (for sources with no source_type row) -> Company PR.
+# NB: deliberately NOT "news" — that prefix is ambiguous (news.google.com,
+# news.bloomberg.com are trade press, not company IR). Company newsrooms whose
+# host gives no IR signal are caught by source_type ('company'/'investor').
+_CATEGORY_IR_SUBDOMAINS = ("ir", "investor", "investors", "newsroom")
+_CATEGORY_IR_PUB_MARKERS = (
+    "newsroom", "press release", "media centre", "media center", "media-centre",
+)
+
+
+def _host_in(host: str, domains) -> bool:
+    """True if ``host`` equals, or is a sub-domain of, any domain in ``domains``.
+
+    Label-boundary (right-anchored) match — NOT a bare substring: 'newswire.com'
+    matches 'www.newswire.com' but NOT 'bionewswire.com'; 'nature.com' matches
+    'www.nature.com' but NOT 'signature.com'; and 'clinicaltrials.gov' does not
+    match a spoofed 'clinicaltrials.gov.evil.com'. This is what keeps a genuine
+    trade-press item off a distributor/registry bucket it could be hidden under.
+    """
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
+def derive_feed_category(
+    url: str | None,
+    publisher: str | None = None,
+    content_type: str | None = None,
+    event_type: str | None = None,
+    source_type: str | None = None,
+) -> str:
+    """Classify an article into one reader-facing feed-category leaf bucket.
+
+    Returns one of :data:`FEED_CATEGORY_VALUES`. Fixed precedence (first match
+    wins); unclassifiable -> 'news' so a category filter never silently hides an
+    item it could not place. ``content_type``/``event_type`` come from the
+    enrichment, ``source_type`` from the Source row when one exists (None for
+    Google-News-sourced articles — the host/publisher heuristics carry those)."""
+    h = _host(url)
+    ct = (content_type or "").lower()
+    et = (event_type or "").lower()
+    st = (source_type or "").lower()
+    pub = (publisher or "").lower()
+
+    # Manual CI-Scientists-Live captures (earnings/congress/KOL) — explicit signal.
+    if ct == "event_capture":
+        return "conference"
+    # CT.gov trial updates (content_type set by derive_content_type, or host).
+    if ct == "trial_update" or _host_in(h, _CATEGORY_CT_HOSTS):
+        return "clinical_trial"
+    # SEC filings.
+    if ct == "filing" or _host_in(h, ("sec.gov",)):
+        return "filing"
+    # Peer-reviewed literature / PubMed.
+    if _host_in(h, _CATEGORY_PUBMED_HOSTS):
+        return "pubmed"
+    # Official regulators.
+    if st == "regulator" or _host_in(h, _CATEGORY_REGULATOR_HOSTS):
+        return "regulatory"
+    # A 'clinical' source that is not CT.gov and not a known literature host is
+    # still registry/literature-class — treat as the Science:PubMed bucket.
+    if st == "clinical":
+        return "pubmed"
+    # Congress / investor-day / KOL-webinar event types (non-captured).
+    if et in _CATEGORY_CONFERENCE_EVENTS:
+        return "conference"
+    # PR-distributor newswires.
+    if _host_in(h, _CATEGORY_NEWSWIRE_HOSTS):
+        return "newswire"
+    # Company's own PR / investor-relations page.
+    if st in ("company", "investor"):
+        return "company_pr"
+    # IR / newsroom sub-domain anywhere in the host (www.ir.pfizer.com — check
+    # every label, not just the first), or a company-PR marker in the publisher.
+    if set(h.split(".")) & set(_CATEGORY_IR_SUBDOMAINS) or any(m in pub for m in _CATEGORY_IR_PUB_MARKERS):
+        return "company_pr"
+    # Trade press and everything else -> the safe default bucket.
+    return "news"
 
 
 def score(

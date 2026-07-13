@@ -1,0 +1,267 @@
+"""Per-feed content-SCOPE gates — narrow a feed to its true clinical scope.
+
+Content routing (``materiality.tag_indications``) decides which feed an article is
+ABOUT by a keyword scan, but a keyword scan cannot express a feed's *sub*-scope.
+The Breast-Cancer feed is scoped to **HR+/HER2-** disease and to commercial /
+clinical intelligence — yet a scan for "breast cancer" also tags triple-negative
+and HER2-positive trials, plus a long tail of non-therapeutic noise (surgery-
+technique, imaging/diagnostic, radiotherapy, survivorship, and bench science) and
+cross-tagged *other*-cancer items. Those are exactly what an analyst calls noise.
+
+This module supplies a high-precision, deterministic OUT-OF-SCOPE predicate that
+enrichment applies to drop a feed's membership for an off-scope article, plus a
+generic :func:`apply_scope_gates` dispatcher so other feeds can define a scope
+later. It is deliberately conservative: an explicit IN-SCOPE signal (HR+/HER2-
+receptor status or a tracked HR+/HER2- asset) ALWAYS keeps an item, so a real
+development is never dropped for merely co-mentioning a modality word.
+
+Calibrated against the live feed: of 718 members it dropped 173 (32 wrong-subtype,
+113 non-therapeutic/bench, 19 regulator index-pages, 9 other-cancer) with zero
+false-drops among items carrying a commercial signal (approval/deal/phase/readout).
+"""
+from __future__ import annotations
+
+import re
+
+# --- IN-SCOPE: HR+/HER2- receptor status, drug classes, tracked assets --------
+# ANY of these keeps the item regardless of other signals — the anti-false-drop
+# guard. Distinctive multi-char phrases (substring, case-insensitive; matches
+# plural/compound forms). Brand + INN + code names for the tracked HR+/HER2-
+# pipeline mirror the analyst's Google-Alert / CT.gov asset strings.
+_IN_SCOPE = re.compile("|".join([
+    r"er-positive", r"er positive", r"estrogen receptor[- ]positive",
+    r"oestrogen receptor[- ]positive", r"hr-positive", r"hr positive",
+    r"hormone[- ]receptor[- ]positive", r"her2-negative", r"her2 negative",
+    r"her2-low", r"her2 low", r"her2-ultralow", r"luminal", r"endocrine therap",
+    r"endocrine[- ]resistan", r"cdk4/6", r"cdk4", r"cdk 4/6", r"aromatase inhibitor",
+    r"estrogen receptor degrader", r"selective estrogen receptor", r"pik3ca", r"pi3k",
+    r"akt inhibitor",
+    r"elacestrant", r"orserdu", r"ribociclib", r"kisqali", r"palbociclib", r"ibrance",
+    r"abemaciclib", r"verzenio", r"fulvestrant", r"faslodex", r"letrozole", r"anastrozole",
+    r"exemestane", r"tamoxifen", r"endoxifen", r"capivasertib", r"truqap", r"alpelisib",
+    r"piqray", r"inavolisib", r"camizestrant", r"vepdegestrant", r"arv-471", r"arv471",
+    r"imlunestrant", r"giredestrant", r"lasofoxifene", r"everolimus", r"afinitor",
+    r"gedatolisib", r"taselisib", r"lerociclib", r"tucidinostat", r"datopotamab",
+    r"dato-dxd", r"trastuzumab deruxtecan", r"enhertu",
+]), re.I)
+# short/ambiguous in-scope tokens need a word boundary
+_IN_SCOPE_WB = re.compile(
+    r"(?<![a-z0-9])(er\+|hr\+|t-dxd|serds?)(?![a-z0-9])", re.I)
+# RECEPTOR-only in-scope (subtype status, NOT drug names) — the qualifier that
+# rescues an item whose title names a wrong subtype (e.g. "HER2-Positive and
+# HER2-Low" or "HR+/HER2+"), distinct from a bare tracked-drug name which must NOT.
+_RECEPTOR_IN_SCOPE = re.compile("|".join([
+    r"er-positive", r"er positive", r"estrogen receptor[- ]positive",
+    r"oestrogen receptor[- ]positive", r"hr-positive", r"hr positive",
+    r"hormone[- ]receptor[- ]positive", r"her2-negative", r"her2 negative",
+    r"her2-low", r"her2 low", r"her2-ultralow", r"luminal",
+]), re.I)
+
+# parenthetical / sign receptor notation, SIGN-AWARE: hormone-receptor POSITIVE
+# (ER+, HR+, PR+, incl. "ER(+)") or HER2-NEGATIVE (HER2-, "HER2(-)") are in scope.
+# Must NOT treat "HER2+" (HER2-positive = out of scope) as an in-scope signal.
+# The HER2-negative sign must be a STANDALONE minus (HER2-, HER2(-), ER+/HER2-),
+# never the hyphen inside "HER2-positive" — so require a non-letter after it.
+_PAREN_RECEPTOR = re.compile(
+    r"\b(?:er|hr|pr)\s*\(?\s*\+|\bher2\s*\(?\s*[\-–−](?![a-z(])", re.I)
+
+# --- OUT-OF-SCOPE: other subtype (not HR+/HER2-) ------------------------------
+_SUBTYPE_OUT = re.compile("|".join([
+    r"triple-negative", r"triple negative", r"her2-positive", r"her2 positive",
+    r"her2-enriched", r"her2 enriched", r"her2-amplified", r"inflammatory breast",
+    # HER2-directed therapy implies a HER2-POSITIVE population. An in-scope signal
+    # (HER2-low, or a tracked HR+/HER2- asset such as trastuzumab DERUXTECAN) is
+    # tested first and rescues the legitimate HER2-low ADC case.
+    r"anti-her2", r"anti her2", r"her2-targeted", r"her2 targeted", r"anti-her2-targeted",
+]), re.I)
+_SUBTYPE_OUT_WB = re.compile(r"(?<![a-z0-9])(tnbc|her2\+)(?![a-z0-9])", re.I)
+# SOFT wrong-subtype signals: drop an item that names a HER2-directed modality but
+# carries NO in-scope signal — yet must NOT override the tracked-asset rescue (a
+# tumor-agnostic Enhertu/T-DXd approval names "HER2-directed" but is franchise read-
+# through for a tracked HR+/HER2- asset). So these run ONLY after the in-scope test,
+# never in the hard title path.
+_SUBTYPE_OUT_SOFT = re.compile(r"her2-directed|her2 directed", re.I)
+
+# --- OUT-OF-SCOPE: non-therapeutic / non-commercial modality ------------------
+# surgery · radiation · imaging/diagnostics · screening · survivorship/QoL ·
+# bench science · epidemiology/health-services. Distinctive stems (substring).
+_MODALITY_OUT = re.compile("|".join([
+    r"axilla", r"lymph node dissection", r"sentinel lymph node", r"sentinel node",
+    r"mastectomy", r"lumpectomy", r"breast reconstruction", r"oncoplastic", r"tissue expander",
+    r"breast-conserving", r"breast conserving", r"conserving surgery", r"breast augmentation",
+    r"intraoperative", r"nerve block", r"tumor margin", r"tumour margin",
+    r"radiotherap", r"radiation therap", r"radiation technique", r"radiation-induced",
+    r"irradiation", r"brachytherap", r"stereotactic",
+    r"partial breast irradiation", r"mammograph", r"ultrasound", r"tomosynthesis", r"radiomics",
+    r"breast density", r"cryoablation", r"screening", r"elastography", r"gadolinium",
+    r"survivor", r"quality of life", r"psychosocial", r"physical activity", r"lymphedema",
+    r"patient navigation", r"neuropath", r"financial toxicity", r"palliativ", r"menopausal symptom",
+    r"ferroptosis", r"in vitro", r"in silico", r"nanoparticle", r"nanodrug", r"nanomedicine",
+    r"nanocomposite", r"nanoplatform", r"nanodroplet", r"transcriptomic", r"single-cell",
+    r"microrna", r"circular rna", r"circrna", r"lncrna", r"exosom", r"extracellular vesicle",
+    r"organoid", r"zebrafish",
+    r"mouse model", r"cell line", r"photothermal", r"photocatalytic", r"microfluidic", r"crispr",
+    r"methylation", r"autophagy", r"apoptosis", r"signaling pathway", r"immunohistochem",
+    r"deubiquitinase", r"green-synthesized", r"prodrug micelle", r"tca cycle", r"glutamine",
+    r"epithelial-to-mesenchymal", r"peptide inhibitor", r"chemical probe",
+    r"disparities", r"mortality", r"epidemiolog", r"nomogram", r"socioeconomic", r"prevalence",
+    r"bibliometric", r"knowledge domains",
+]), re.I)
+_MODALITY_OUT_WB = re.compile(
+    r"(?<![a-z0-9])(mri|pet/ct|pet-ct|pet/mr|68ga|18f|177lu|seer|cipn|diet|fasting|yoga|"
+    r"exercise|biopsy|ablation|incidence|fatigue|cognitive|survey|dosimetry)(?![a-z0-9])", re.I)
+
+# --- OUT-OF-SCOPE: pre-clinical / bench-science / discovery literature --------
+# The broad "(Breast OR Mammary) AND Cancer" PubMed monitor surfaces a long tail
+# of mechanism / cell-biology / discovery papers with no commercial-CI value.
+# These fire ONLY on items with NO in-scope signal (the in-scope test runs first),
+# so a genuine HR+/HER2- drug readout that happens to describe a mechanism is safe.
+_BENCH_OUT = re.compile("|".join([
+    r"breast cancer cells", r"cancer cell line", r"tumor microenvironment",
+    r"tumour microenvironment", r"immune microenvironment", r"tumor-infiltrating",
+    r"xenograft", r"\bin mice\b", r"\bmurine\b", r"cell proliferation", r"cell migration",
+    r"cell invasion", r"cell viability", r"promotes breast cancer", r"inhibits breast cancer",
+    r"suppresses breast cancer", r"drives breast cancer", r"breast cancer progression",
+    r"prognostic biomarker", r"prognostic marker", r"prognostic signature",
+    r"prognostic gene", r"prognostic model", r"prognostic value", r"prognostic nomogram",
+    r"molecular mechanism", r"signalling", r"signaling pathway", r"gene expression",
+    r"overexpression", r"knockdown", r"knockout", r"bone metastasis", r"lung metastasis",
+    r"epithelial-mesenchymal", r"stemness", r"proliferation and migration", r"tumorigenesis",
+    r"tumour growth", r"tumor growth", r"drug resistance mechanism", r"chemoresistance",
+    r"microbiota", r"microbiome", r"osteocyte", r"m5c", r"m6a", r"non-coding rna",
+    r"long non-coding", r"enterocolitis",
+]), re.I)
+
+# --- OUT-OF-SCOPE: regulator index / listing pseudo-articles ------------------
+_BOILERPLATE = re.compile("|".join([
+    r"accelerated approvals", r"drug submissions", r"medicinal products under additional",
+    r"authorised route", r"previous month", r"^pdf$", r"untitled letters", r"prac meeting",
+    r"^list of ", r"under review$", r"submissions completed",
+]), re.I)
+
+# --- OUT-OF-SCOPE: cross-tagged OTHER cancers (only when title is not breast) --
+_BREAST = re.compile(r"breast|mammary|ductal carcinoma|lobular carcinoma", re.I)
+_OTHER_CANCER = re.compile("|".join([
+    r"cholangiocarcinoma", r"desmoid", r"gastrointestinal cancer", r"head and neck",
+    r"\blung cancer\b", r"non-small cell", r"small cell lung", r"\bnsclc\b", r"\bsclc\b",
+    r"melanoma", r"prostate", r"\bcrpc\b", r"\bmcrpc\b", r"ovarian", r"pancreatic",
+    r"myeloma", r"leukemia", r"leukaemia", r"lymphoma", r"glioma", r"glioblastoma",
+    r"colorectal", r"\bcrc\b", r"bladder cancer", r"urothelial", r"gastric", r"\bhcc\b",
+    r"hepatocellular", r"renal cell", r"\brcc\b", r"esophageal", r"oesophageal",
+    r"cervical", r"endometrial", r"sarcoma", r"nrg1", r"\baml\b", r"\bcll\b", r"\bmds\b",
+    r"neuroblastoma", r"mesothelioma", r"thyroid cancer", r"merkel cell", r"skin cancer",
+]), re.I)
+
+
+def bc_hrp_scope_verdict(
+    title: str | None, products=None, molecules=None, body: str | None = None
+) -> tuple[bool, str]:
+    """(is_out_of_scope, reason) for the HR+/HER2- Breast-Cancer feed.
+
+    ``title`` is the trustworthy signal (trial / PubMed titles are comprehensive);
+    LLM-extracted ``products`` / ``molecules`` add an IN-SCOPE drug signal even when
+    the title omits the receptor status. ``body`` (the CLEAN LLM summary / key-facts,
+    NOT raw scraped text — which carries nav boilerplate) is scanned only for the
+    UNAMBIGUOUS wrong-subtype signal (a bench paper that names its subtype in the
+    abstract, not the title). An explicit in-scope signal (HR+/HER2- receptor status
+    or a tracked HR+/HER2- asset) always wins — so the gate only ever drops items
+    with a clear off-scope signal and NO in-scope signal."""
+    t = title or ""
+    prod = " ".join(products or []) if not isinstance(products, str) else products
+    mol = " ".join(molecules or []) if not isinstance(molecules, str) else molecules
+    bod = body or ""
+    hay = f"{t} {prod} {mol}"
+    # The IN-SCOPE rescue also honours the body (summary / abstract): a tracked
+    # HR+/HER2- asset or receptor status named in the text — not just the title —
+    # keeps the item. This is the SAFE direction (keep-when-in-scope), and it lets
+    # the bulk callers (content_indications / tag_indications) that lack the
+    # LLM products/molecules fields still rescue on a body drug/receptor mention.
+    in_hay = f"{hay} {bod}"
+
+    # HARD OUT (checked BEFORE the in-scope drug signal): the TITLE is explicitly
+    # about ANOTHER cancer and never mentions breast. A tracked HR+/HER2- asset
+    # (e.g. capivasertib) is also studied in prostate / endometrial / lung disease
+    # — a Google-Alert on the drug then cross-tags that other-cancer item onto BC.
+    # The title's own cancer type wins over the drug name here.
+    if not _BREAST.search(t):
+        m = _OTHER_CANCER.search(t)
+        if m:
+            return True, f"other-cancer:{m.group(0)}"
+
+    # HARD OUT (before the drug in-scope rescue): the TITLE explicitly names a WRONG
+    # subtype (HER2-positive / TNBC) and carries NO HR+/HER2- receptor qualifier. A
+    # tracked cross-subtype ADC in the drug fields (T-DXd, Dato-DXd) must not rescue a
+    # purely HER2+/TNBC-headlined item — but a receptor qualifier in the title
+    # ("HER2-Positive AND HER2-Low", "HR+/HER2+") keeps it, and general drug news with
+    # no subtype in the title is unaffected (still rescued by the in-scope test below).
+    title_subtype = _SUBTYPE_OUT.search(t) or _SUBTYPE_OUT_WB.search(t)
+    if title_subtype and not (
+        _RECEPTOR_IN_SCOPE.search(t) or _PAREN_RECEPTOR.search(t)
+    ):
+        return True, f"subtype-title:{title_subtype.group(0)}"
+
+    # HARD OUT (before the in-scope rescue): a regulator INDEX / listing pseudo-article
+    # (a PRAC agenda, "Cancer Accelerated Approvals") is never a real story — and its
+    # body lists many drugs, so an in-scope drug mention must NOT rescue it. Title-only.
+    m = _BOILERPLATE.search(t)
+    if m:
+        return True, f"boilerplate:{m.group(0)}"
+
+    # IN-SCOPE keeps (HR+/HER2- receptor status or a tracked HR+/HER2- asset).
+    if _IN_SCOPE.search(in_hay) or _IN_SCOPE_WB.search(in_hay) or _PAREN_RECEPTOR.search(in_hay):
+        return False, "in-scope"
+    # Wrong subtype in the title/drug fields OR named in the clean abstract summary.
+    # ``_SUBTYPE_OUT_SOFT`` (HER2-directed) only reaches here — a tracked-asset item
+    # was already rescued by the in-scope test above, so this drops only the no-signal
+    # HER2-directed items (e.g. an early HER2-directed antibody in solid tumors).
+    m = (_SUBTYPE_OUT.search(hay) or _SUBTYPE_OUT_WB.search(hay)
+         or _SUBTYPE_OUT_SOFT.search(hay))
+    if m:
+        return True, f"subtype:{m.group(0)}"
+    m = _SUBTYPE_OUT.search(bod) or _SUBTYPE_OUT_WB.search(bod)
+    if m:
+        return True, f"subtype-body:{m.group(0)}"
+    m = _MODALITY_OUT.search(hay) or _MODALITY_OUT_WB.search(hay)
+    if m:
+        return True, f"modality:{m.group(0)}"
+    # Pre-clinical / bench-science literature (title or clean abstract summary).
+    m = _BENCH_OUT.search(f"{t} {bod}")
+    if m:
+        return True, f"bench:{m.group(0)}"
+    # Cross-tagged other-cancer item whose TITLE is not about breast — scan the body
+    # too: a regulator/FDA notice often titles only the drug ("FDA approves
+    # pembrolizumab … berahyaluronidase alfa") with the cancer type ("muscle invasive
+    # bladder cancer") only in the abstract. The in-scope test above already ran on the
+    # body, so an item naming a breast drug/receptor was kept first; only a purely
+    # other-cancer item reaches here.
+    if not _BREAST.search(t):
+        m = _OTHER_CANCER.search(f"{hay} {bod}")
+        if m:
+            return True, f"other-cancer:{m.group(0)}"
+    return False, "in-breast-scope"
+
+
+# feed_key -> scope predicate returning (is_out_of_scope, reason)
+_SCOPE_GATES = {
+    "BC_HRP": bc_hrp_scope_verdict,
+}
+
+
+def apply_scope_gates(indications, title, products=None, molecules=None,
+                      body: str | None = None) -> list[str]:
+    """Drop any feed key from ``indications`` whose scope gate says the article is
+    out of that feed's scope. Feeds with no gate pass through unchanged.
+
+    ``body`` should be the CLEAN LLM summary/key-facts (not raw scraped text).
+    Returns the filtered list (order preserved). Pure/deterministic — no DB, no
+    network — so it is safe to call inside the enrichment transaction."""
+    out = []
+    for key in indications or []:
+        gate = _SCOPE_GATES.get(key)
+        if gate is None:
+            out.append(key)
+            continue
+        is_out, _reason = gate(title, products, molecules, body)
+        if not is_out:
+            out.append(key)
+    return out

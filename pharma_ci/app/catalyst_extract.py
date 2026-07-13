@@ -155,6 +155,7 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
     today = date.today()
     scanned = 0
     added = 0
+    _tracked_cache: dict[str, set[str]] = {}
     for art, an in rows:
         scanned += 1
         text = f"{art.title or ''}\n{(an.summary if an else '') or ''}".strip()
@@ -181,11 +182,40 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
             title = str(ev.get("title") or "").strip()[:500]
             if not title:
                 continue
-            company = str(ev.get("company") or "").strip() or None
-            if company:
-                company = normalize(company, AliasEntityType.company, alias_map)
+            company_raw = str(ev.get("company") or "").strip() or None
+            company = (
+                normalize(company_raw, AliasEntityType.company, alias_map)
+                if company_raw else None
+            )
             asset = str(ev.get("asset") or "").strip() or None
             window_start, window_end = derive_window(event_date, precision)
+            # Precision guard (D): an EARNINGS event with no asset is pure corporate news — it is
+            # only relevant to a feed whose tracked-competitor set actually names its company.
+            # This is what tagged "Qualcomm / JPMorgan Q3 earnings" onto BC_HRP. Asset-driven
+            # events (trial_readout / pdufa / conference / data_presentation / a licensing "other")
+            # legitimately inherit the surfacing article's indication — a "CHMP opinion for
+            # Datroway in TNBC" is BC news even though its company isn't in the competitor list —
+            # so they are NEVER stripped.
+            indication = _indication_of(an)
+            if indication and company and ctype == "earnings" and not asset:
+                tracked = _tracked_cache.get(indication)
+                if tracked is None:
+                    tracked = tracked_companies_for_feed(db, indication)
+                    _tracked_cache[indication] = tracked
+                if not company_matches_tracked([company, company_raw], tracked):
+                    indication = None
+            # Feed-SCOPE guard: an asset-driven catalyst inherits the surfacing
+            # article's indication, but the EVENT itself may be about another
+            # subtype / cancer (a BioNTech PR tagged BC_HRP whose catalyst is
+            # "trastuzumab pamirtecan in HER2+ endometrial cancer", or a
+            # capivasertib alert whose catalyst is a prostate-cancer readout). Drop
+            # the BC_HRP tag when the catalyst's own title+asset is out of scope, so
+            # the BC calendar shows only HR+/HER2- events.
+            if indication == "BC_HRP":
+                from app.feed_scope import bc_hrp_scope_verdict
+                is_out, _r = bc_hrp_scope_verdict(title, [asset] if asset else None)
+                if is_out:
+                    indication = None
             cat = {
                 "event_date": event_date,
                 "date_precision": precision,
@@ -195,7 +225,7 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
                 "title": title,
                 "company": (company or "")[:512] or None,
                 "asset": (asset or "")[:512] or None,
-                "indication": _indication_of(an),
+                "indication": indication,
                 "nct_id": None,
                 "url": art.url,
                 "source": "corpus_llm",
@@ -220,3 +250,152 @@ def _upsert(db: Session, row: dict) -> None:
         for k, v in row.items():
             if k != "dedup_key":
                 setattr(existing, k, v)
+
+
+# ── Corporate / investor catalysts from tracked-company PRs (D: the Merck-earnings gap) ────────
+#
+# A competitor's earnings-call, investor-day or R&D-day announcement is a pure corporate PR: it
+# names no disease and no drug, so the news relevance gate (correctly) filters it out of the
+# disease feed — and ``extract_corpus_catalysts`` above never sees it, because that pass
+# INNER-JOINs ``article_ai_analysis`` and a ``filtered_out`` article has no analysis row. The
+# competitor's earnings date is still a real calendar event, so this path mines the PR *before*
+# it is discarded and records the event on the catalyst calendar, tied to the company + the
+# indication(s) it is tracked in — WITHOUT letting the PR into the news stream.
+_CORP_EVENT_RX = re.compile(
+    r"\b("
+    r"earnings|sales and earnings|quarterly results|quarter results|"
+    r"(?:first|second|third|fourth|q[1-4])[\s-]*quarter|full[\s-]*year results|"
+    r"conference call|earnings call|results call|webcast|"
+    r"investor day|investor event|analyst day|r\s*&\s*d day|research and development day|"
+    r"capital markets day|business update|annual general meeting|"
+    r"to (?:present|participate|host)|will (?:present|host)|to report (?:its )?(?:first|second|third|fourth|q[1-4])"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def tracked_companies_for_feed(db: Session, feed_key: str) -> set[str]:
+    """Lowercased set of companies tracked in ``feed_key`` — the union of every keyword rule's
+    ``terms['company']``. The precision guard for corporate-catalyst capture: a competitor's
+    earnings/investor event is only recorded for a feed whose competitor set actually names it,
+    so a Qualcomm/JPMorgan earnings date can never be mis-tagged onto an oncology feed."""
+    from app.models.feed_config import KeywordRule
+
+    out: set[str] = set()
+    rows = db.execute(
+        select(KeywordRule.terms).where(KeywordRule.feed_key == feed_key)
+    ).scalars().all()
+    for terms in rows:
+        for c in (terms or {}).get("company", []) or []:
+            name = str(c).strip().lower()
+            if name:
+                out.add(name)
+    return out
+
+
+def company_matches_tracked(names, tracked: set[str]) -> bool:
+    """True if any company form in ``names`` matches a tracked competitor. Word-bounded so the
+    alias-normalized ``"Merck & Co"`` still matches the tracked keyword term ``"merck"`` (and
+    ``"AstraZeneca & Daiichi Sankyo"`` matches ``"astrazeneca"``), while ``"Qualcomm"`` /
+    ``"JPMorgan Chase"`` match nothing. Both the raw LLM name and the canonical form are passed."""
+    for n in names:
+        nl = (n or "").strip().lower()
+        if not nl:
+            continue
+        if nl in tracked:
+            return True
+        for t in tracked:
+            if t and re.search(r"\b" + re.escape(t) + r"\b", nl):
+                return True
+    return False
+
+
+def capture_corporate_catalyst(db: Session, article, *, alias_map: dict | None = None) -> int:
+    """Mine a tracked-company corporate PR for forward-looking dated catalysts and upsert them.
+
+    Called from ``enrich_article`` at the point the disease-relevance gate is about to drop the
+    article (and from the backfill script). Cheap regex pre-gate → the alert LLM extracts future
+    dated events → each is kept only when its company is a tracked competitor in the article's
+    feed (kills the mis-attributed-earnings class). Adds rows to the session but does NOT commit —
+    the caller's commit flushes the catalyst rows alongside the article-status write. Returns the
+    number of catalysts upserted. Never raises for LLM/parse issues — returns 0."""
+    feed_key = (article.feed_key or "").strip()
+    if not feed_key:
+        return 0
+    title = article.title or ""
+    text = article.cleaned_text or ""
+    if not _CORP_EVENT_RX.search(f"{title}\n{text[:2000]}"):
+        return 0
+    tracked = tracked_companies_for_feed(db, feed_key)
+    if not tracked:
+        return 0
+    if alias_map is None:
+        alias_map = load_alias_map(db)
+    today = date.today()
+    try:
+        events = _extract_one(f"{title}\n{text}"[:4000], today)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("corporate catalyst extract failed for %s: %s", article.id, exc)
+        return 0
+
+    added = 0
+    seen: set[str] = set()
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        # EARNINGS ONLY. A competitor's earnings/results date is a landscape-wide catalyst for
+        # every feed it competes in (this is the Merck-earnings gap this path exists to close).
+        # Everything else a tracked multi-indication competitor (Roche, AstraZeneca, Gilead) puts
+        # out is disease- or asset-SPECIFIC — an Alzheimer's AAIC conference, an HIV PDUFA, a
+        # named readout — and must NOT be stamped onto this feed from a corporate PR; those are
+        # captured, when they concern a tracked asset, by the asset-aware corpus pass instead.
+        ctype = str(ev.get("type") or "other").strip().lower()
+        if ctype != "earnings" or str(ev.get("asset") or "").strip():
+            continue
+        company_raw = str(ev.get("company") or "").strip()
+        if not company_raw:
+            continue
+        company = normalize(company_raw, AliasEntityType.company, alias_map)
+        # Precision guard: only capture when the event's company is a tracked competitor in THIS
+        # feed — word-bounded on both the canonical and the raw name so an alias variant still
+        # resolves ("Merck & Co" -> tracked "merck") while a non-competitor is dropped.
+        if not company_matches_tracked([company, company_raw], tracked):
+            continue
+        parsed = _parse_event_date(str(ev.get("date") or ""))
+        if not parsed:
+            continue
+        event_date, precision = parsed
+        if event_date < today:
+            continue
+        # Semantic dedup: collapse the near-duplicate copies of the same PR (and re-runs) into one
+        # calendar row per (feed, company, type, date). ``seen`` also guards against two events in
+        # ONE batch sharing a key (the _upsert SELECT can't see a not-yet-flushed sibling).
+        dedup_key = f"corp:{feed_key}:{company.lower()}:{ctype}:{event_date.isoformat()}"
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+        title_ev = str(ev.get("title") or "").strip()[:500] or f"{company} {ctype}"
+        window_start, window_end = derive_window(event_date, precision)
+        _upsert(db, {
+            "event_date": event_date,
+            "date_precision": precision,
+            "window_start": window_start,
+            "window_end": window_end,
+            "catalyst_type": ctype,
+            "title": title_ev,
+            "company": (company or company_raw)[:512],
+            "asset": None,
+            "indication": feed_key,
+            "nct_id": None,
+            "url": article.url,
+            "source": "corporate_pr",
+            "confidence": 0.55,
+            "article_id": article.id,
+            "dedup_key": dedup_key,
+        })
+        added += 1
+    # Flush so a subsequent call's _upsert SELECT sees these rows (the backfill accumulates many
+    # captures in one transaction before committing) — prevents a duplicate-key INSERT at commit.
+    if added:
+        db.flush()
+    return added

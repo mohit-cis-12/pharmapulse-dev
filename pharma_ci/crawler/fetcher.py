@@ -201,6 +201,58 @@ def _extract_pdf_text(body: bytes) -> tuple[str, int]:
     finally:
         doc.close()
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(parts)).strip()[:40000]
+    wc = len(text.split())
+    # OCR fallback: a SCANNED / image-only PDF (some FDA signed approval letters, foreign-agency
+    # documents) has no text layer, so pymupdf returns ~nothing. When the text layer is
+    # essentially empty, re-run the pages through Tesseract (PyMuPDF's built-in OCR). Graceful
+    # no-op if Tesseract isn't installed in the image — we keep the (empty) text-layer result.
+    if wc < _PDF_MIN_WORDS:
+        ocr_text, ocr_wc = _ocr_pdf_text(body)
+        if ocr_wc > wc:
+            logger.info("PDF OCR recovered %d words from a scanned document", ocr_wc)
+            return ocr_text, ocr_wc
+    return text, wc
+
+
+# Below this the PDF text layer is treated as absent (scanned) and the OCR fallback runs.
+_PDF_MIN_WORDS = 25
+# OCR is far more expensive than a text-layer read — bound it harder.
+_OCR_MAX_PAGES = 15
+_ocr_unavailable = False  # log the "tesseract missing" warning once, then stay quiet
+
+
+def _ocr_pdf_text(body: bytes) -> tuple[str, int]:
+    """OCR a scanned / image-only PDF via PyMuPDF's Tesseract integration. Returns ``("", 0)``
+    (logging once) when Tesseract isn't available, so the pipeline degrades to the empty
+    text-layer result instead of failing. Bounded to the first pages to cap cost."""
+    global _ocr_unavailable
+    if _ocr_unavailable:
+        return "", 0
+    try:
+        import fitz  # PyMuPDF
+    except ImportError:
+        return "", 0
+    try:
+        doc = fitz.open(stream=body, filetype="pdf")
+    except Exception:  # noqa: BLE001
+        return "", 0
+    parts: list[str] = []
+    try:
+        for i, page in enumerate(doc):
+            if i >= _OCR_MAX_PAGES:
+                break
+            try:
+                tp = page.get_textpage_ocr(flags=0, dpi=200, full=True)
+                parts.append(page.get_text(textpage=tp) or "")
+            except Exception as exc:  # noqa: BLE001 — tesseract missing / OCR error
+                _ocr_unavailable = True
+                logger.warning(
+                    "PDF OCR unavailable (%s) — install tesseract-ocr to read scanned PDFs", exc
+                )
+                return "", 0
+    finally:
+        doc.close()
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(parts)).strip()[:40000]
     return text, len(text.split())
 
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -147,12 +147,22 @@ class GenericParser:
 
     @staticmethod
     def _parse_date(value: str | None) -> datetime | None:
-        """Parse a trafilatura date string (best effort)."""
+        """Parse a trafilatura date string (best effort).
+
+        Rejects an implausible year or a FUTURE date: a real publish date is in the
+        past and the modern era, so a page-body date that scans to the future (a
+        PDUFA/target date) or an id parsed as ``M/D/Y`` is a parse artifact, not a
+        publish date — and must not float the item to the top of the date-sorted feed."""
         if not value:
             return None
         for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
             try:
-                return datetime.strptime(value, fmt)
+                dt = datetime.strptime(value, fmt)
             except ValueError:
                 continue
+            now = datetime.now(timezone.utc)
+            cmp = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
+            if cmp.year < 2000 or cmp > now + timedelta(days=2):
+                return None
+            return dt
         return None

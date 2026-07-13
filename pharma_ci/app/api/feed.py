@@ -19,6 +19,7 @@ from app.indications import all_areas, is_valid_feed
 from app.models.alert import Alert
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
+from app.materiality import FEED_CATEGORY_VALUES
 from app import trial_change_feed
 from app.live import feed as live_feed
 from app.models.feed_view import FeedMute, FeedView
@@ -198,6 +199,7 @@ def _row_to_item(
         scraped_at=article.scraped_at,
         event_date=article.event_date or article.published_at or article.scraped_at,
         content_type=article.content_type,
+        feed_category=article.feed_category or "news",
         source_tier=article.source_tier,
         materiality=analysis.materiality,
         so_what=so_what,
@@ -280,6 +282,7 @@ def _feed_rows(
     search: str | None = None,
     priority: Priority | None = None,
     event_type: str | None = None,
+    categories: list[str] | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
     criteria: dict | None = None,
@@ -315,6 +318,16 @@ def _feed_rows(
         conditions.append(ArticleAIAnalysis.priority == priority)
     if event_type:
         conditions.append(ArticleAIAnalysis.event_type == event_type)
+    # Reader-facing category buckets (Press&PR / Regulatory / Science / Conferences
+    # leaves). Multi-select: the feed shows an item in ANY selected bucket (OR),
+    # AND-combined with priority/date/search/lens. An unclassified item has a NULL
+    # feed_category which counts as the 'news' bucket, so selecting 'News' never
+    # hides it — the filter only ever drops buckets the reader explicitly dropped.
+    if categories:
+        cat_cond = Article.feed_category.in_(categories)
+        if "news" in categories:
+            cat_cond = or_(cat_cond, Article.feed_category.is_(None))
+        conditions.append(cat_cond)
     # Absolute date-range window on the true event date — the same key the feed
     # sorts and displays on, so the range matches the date shown on each row. This
     # is the reader-facing sibling of a view's relative ``recency_hours``; an
@@ -411,6 +424,12 @@ def feed_detail(
     search: str | None = Query(default=None),
     priority: Priority | None = Query(default=None),
     event_type: str | None = Query(default=None),
+    categories: str | None = Query(
+        default=None,
+        description="Comma-separated feed-category buckets to include (news, "
+        "company_pr, newswire, regulatory, filing, pubmed, clinical_trial, "
+        "conference). Omit for all. Unknown values are ignored.",
+    ),
     date_from: date | None = Query(
         default=None, description="Only items on/after this date (YYYY-MM-DD, inclusive)"
     ),
@@ -432,9 +451,16 @@ def feed_detail(
     ta = next((a for a in all_areas(db, enabled_only=True) if a.key == key), None)
     label, description = _feed_label_desc(ta) if ta else (f"{key} Intelligence", key)
     _view, criteria = resolve_view(db, key, view)
+    # Parse + validate the category multi-select: split on comma, keep only known
+    # buckets. An empty/all-unknown selection means "no category filter" (all).
+    cat_list: list[str] | None = None
+    if categories:
+        valid = set(FEED_CATEGORY_VALUES)
+        cat_list = [c for c in (s.strip() for s in categories.split(",")) if c in valid]
+        cat_list = cat_list or None
     total, items = _feed_rows(
         db, key, search=search, priority=priority, event_type=event_type,
-        date_from=date_from, date_to=date_to,
+        categories=cat_list, date_from=date_from, date_to=date_to,
         criteria=criteria, limit=limit, offset=offset,
     )
     return FeedNewsList(

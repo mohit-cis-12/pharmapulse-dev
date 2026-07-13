@@ -89,10 +89,12 @@ services:
              python scripts/seed_filter_config.py &&
              python scripts/seed_include_keywords.py &&
              python scripts/add_feed_phase0_columns.py &&
+             python scripts/add_feed_category_column.py &&
              python scripts/add_content_indication_column.py &&
              python scripts/create_feed_view_tables.py &&
              python scripts/seed_feed_views.py &&
              python scripts/backfill_feed_phase0.py &&
+             python scripts/backfill_feed_category.py &&
              python scripts/create_trial_change_tables.py &&
              python scripts/create_graph_tables.py &&
              python scripts/create_forecast_tables.py &&

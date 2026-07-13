@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -136,6 +136,24 @@ def _feed_keys_for_source(db, source, cfg: dict | None = None) -> list[str]:
     return [legacy] if legacy else []
 
 
+def _plausible_pub_date(dt: datetime | None) -> datetime | None:
+    """Reject an implausible publish date — a parser artifact, not a real date.
+
+    A news/listing article is published in the PAST, in the modern era. Two things
+    masquerade as dates and float junk to the TOP of the feed (it sorts on this
+    key): an identifier that scans as ``M/D/Y`` (EMA orphan-designation numbers
+    ``EU/3/26/3239`` parse to year 3239), and a FUTURE date lifted from the page
+    body (a PDUFA/target date), which a real publish date can never be. Both are
+    dropped to None so the item sinks (NULLS LAST) instead of ranking as freshest.
+    A small forward skew is allowed for timezone slop."""
+    if dt is None:
+        return None
+    now = datetime.now(timezone.utc)
+    if dt.year < 2000 or dt > now + timedelta(days=2):
+        return None
+    return dt
+
+
 def _parse_date(text: str | None) -> datetime | None:
     """Best-effort tz-aware date from a listing string (ISO, then common formats)."""
     if not text:
@@ -144,14 +162,16 @@ def _parse_date(text: str | None) -> datetime | None:
     iso = _ISO_DATE_RE.search(text)
     if iso:
         try:
-            return datetime.fromisoformat(iso.group(1)).replace(tzinfo=timezone.utc)
+            return _plausible_pub_date(
+                datetime.fromisoformat(iso.group(1)).replace(tzinfo=timezone.utc))
         except ValueError:
             pass
     m = _TEXT_DATE_RE.search(text)
     candidate = m.group(1) if m else text[:32]
     for fmt in _DATE_FORMATS:
         try:
-            return datetime.strptime(candidate, fmt).replace(tzinfo=timezone.utc)
+            return _plausible_pub_date(
+                datetime.strptime(candidate, fmt).replace(tzinfo=timezone.utc))
         except ValueError:
             continue
     return None
@@ -503,7 +523,15 @@ def run_listing_crawl(source) -> dict:
             if len(counts["new_raw_doc_ids"]) >= MAX_CANDIDATES:
                 break
             link = cand["url"]
-            title = (cand.get("title") or "").strip() or "(untitled)"
+            # Clean the LISTING title at the source: JS-rendered listing DOMs emit
+            # raw "＜![CDATA[ … ]]＞" wrappers and mustache expressions as the anchor
+            # text. Previously only the full-text page-title refresh ran clean_title,
+            # so a row whose page fetch failed kept the CDATA markers as its headline
+            # (and they poison the relevance + dedup gates).
+            from crawler.spiders.rss_spider import clean_title as _clean_title
+            title = _clean_title(cand.get("title") or "")
+            if title == "(untitled)":
+                title = (cand.get("title") or "").strip() or "(untitled)"
             # Skip self-links back to the listing index itself.
             if urlparse(link).path.rstrip("/") == urlparse(source.url).path.rstrip("/"):
                 continue

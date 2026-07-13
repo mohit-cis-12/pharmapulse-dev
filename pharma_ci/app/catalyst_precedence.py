@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 # Higher rank wins. An authoritative agency date overrides the CT.gov registry
 # estimate, which overrides an LLM guess from news — never the other way round.
-SOURCE_RANK = {"fda": 3, "ct_gov": 2, "corpus_llm": 1}
+SOURCE_RANK = {"fda": 3, "ct_gov": 2, "corpus_llm": 1, "corporate_pr": 1}
 
 # How far an authoritative date reaches when superseding lower-rank rows: a
 # corpus guess of "Q3 2026" for the same decision can sit a quarter away from

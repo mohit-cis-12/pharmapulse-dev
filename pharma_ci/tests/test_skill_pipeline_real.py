@@ -67,7 +67,11 @@ def _valid_docx(data: bytes | None) -> bool:
 
 
 def main() -> int:
-    skills = SR.load_skills(force=True)
+    all_skills = SR.load_skills(force=True)
+    # SKILLS_DIR now also holds other skill families (the Stemline breast-cancer alerts — a different
+    # engine: blocks spec, build_newsflash.py, no template; covered by test_stemline_newsflash). This
+    # test is about the six MASH category skills, so it asserts over THOSE, not over everything loaded.
+    skills = {sid: sk for sid, sk in all_skills.items() if sid.startswith("mash-")}
     check("all six shipped category skills load", len(skills) == 6, f"{sorted(skills)}")
 
     # The disease acronym renders ALL-CAPS in the derived display label (the user-facing skill name):
@@ -86,8 +90,10 @@ def main() -> int:
         check(f"routes to {expected}", hit is not None and hit.id == expected,
               hit.id if hit else "None")
 
-    # ── P5-A genericization: the skills are indication-agnostic (indications=()) and auto-fire for ANY
-    # indication, not just MASH — so a newly-onboarded indication (e.g. PBC) gets the right category. ──
+    # ── P5-A genericization: these skills are indication-agnostic (indications=()) and auto-fire for ANY
+    # indication, not just MASH — so a newly-onboarded indication (e.g. PBC) gets the right category.
+    # (An indication that HAS its own house alerts scopes them to itself — `indications: [BC_HRP]` on the
+    # Stemline skills — which is what makes them win that indication's dropdown over these generic six.) ──
     check("skills are category-generic (no single-indication lock)",
           all(s.indications == () for s in skills.values()), str({k: s.indications for k, s in skills.items()}))
     for expected, headline in _CASES:
@@ -96,6 +102,8 @@ def main() -> int:
               hit is not None and hit.id == expected, hit.id if hit else "None")
 
     # ── render: each skill's REAL build_alert.py + REAL branded template → a valid .docx ──
+    # _SPEC is the sections-engine spec, so this drives the sections skills only (each engine's
+    # renderer is proven against its OWN spec shape — the blocks engine in test_stemline_newsflash).
     for sid, sk in sorted(skills.items()):
         data = SR._render_docx(sk, _SPEC)
         check(f"{sid}: real build_alert.py renders a valid branded .docx",

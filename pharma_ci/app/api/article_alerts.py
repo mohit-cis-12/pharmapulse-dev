@@ -23,16 +23,38 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import alert_templates, background_intel, entity_intel, llm, skills_runtime
+from app import (
+    alert_templates,
+    background_intel,
+    claude_subscription,
+    entity_intel,
+    llm,
+    skills_runtime,
+)
 from app.database import get_db
 from app.entitlements import get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article
+from app.models.article_feed import ArticleFeed
 from app.models.enrichment import ArticleAIAnalysis
 from app.scope_gateway import scope_clause
 from app.skill_alerts import run_and_store
 
 router = APIRouter(tags=["article-alerts"])
+
+
+def _skill_failure_status(error: str | None) -> int:
+    """503 for a subscription-backend failure, 502 for a genuine skill failure.
+
+    An exhausted 5-hour window, a revoked token or a missing CLI is operational —
+    something the operator can act on (wait / re-run `claude setup-token` / rebuild)
+    — whereas a 502 reads as "the skill is broken". Keyed off the stable
+    ``claude_subscription[<kind>]`` prefix that ``SubscriptionError`` stamps into
+    its ``str()``, because by here the exception has been flattened into
+    ``SkillResult.error``. Sniffing for English phrases ("usage limit") missed the
+    two most likely failures, cli_missing and auth, whose text contains none of them.
+    """
+    return 503 if claude_subscription.SubscriptionError.PREFIX in (error or "") else 502
 
 
 # ── Schemas ─────────────────────────────────────────────────────────────────
@@ -157,6 +179,35 @@ def _load_article_with_body(db: Session, article_id: uuid.UUID) -> Article:
     return article
 
 
+def _article_indications(db: Session, article: Article) -> list[str]:
+    """Every indication this article belongs to — the basis for which skills may run on it.
+
+    Three sources, unioned, because any one of them alone leaves a hole that a MASH
+    skill leaks through on a breast-cancer article:
+      * the AI analysis's assigned ``indications`` — empty until the article is enriched;
+      * ``article_feeds`` — the AUTHORITATIVE membership plane (an article can sit in the
+        BC feed via a keyword rule with no analysis row at all);
+      * the article's own ``feed_key`` — the feed it was crawled for.
+    """
+    out: set[str] = set()
+    rows = db.execute(
+        select(ArticleAIAnalysis.indications).where(
+            ArticleAIAnalysis.article_id == article.id
+        )
+    ).scalar_one_or_none()
+    for i in rows or []:
+        if i:
+            out.add(str(i).upper())
+    for (feed_key,) in db.execute(
+        select(ArticleFeed.feed_key).where(ArticleFeed.article_id == article.id)
+    ).all():
+        if feed_key:
+            out.add(str(feed_key).upper())
+    if getattr(article, "feed_key", None):
+        out.add(str(article.feed_key).upper())
+    return sorted(out)
+
+
 def _detect_event_type(db: Session, article_id: uuid.UUID) -> str | None:
     """Look up the AI-classified event_type used to auto-pick a template.
 
@@ -206,18 +257,42 @@ def list_alert_templates() -> AlertTemplatesList:
     )
 
 
+def _skill_read(s) -> AlertSkillRead:
+    return AlertSkillRead(
+        id=s.id,
+        label=s.label,
+        description=s.description,
+        indications=list(s.indications),
+    )
+
+
 @router.get("/alert-skills", response_model=list[AlertSkillRead])
 def list_alert_skills() -> list[AlertSkillRead]:
-    """Return every Claude-style skill the UI can run on an article."""
-    return [
-        AlertSkillRead(
-            id=s.id,
-            label=s.label,
-            description=s.description,
-            indications=list(s.indications),
-        )
-        for s in skills_runtime.list_skills()
-    ]
+    """Every loaded skill (the Summarize tab's catalogue — it has no article to scope by).
+
+    The article page must NOT use this: see the article-scoped route below.
+    """
+    return [_skill_read(s) for s in skills_runtime.list_skills()]
+
+
+@router.get("/articles/{article_id}/alert-skills", response_model=list[AlertSkillRead])
+def list_article_alert_skills(
+    article_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> list[AlertSkillRead]:
+    """The skills that may run on THIS article — the article page's dropdown.
+
+    Scoped server-side rather than in the browser: an indication with its own house
+    alert family (breast cancer → the Stemline alerts) is served ONLY by that family,
+    never by the category-generic MASH alerts.
+    """
+    _require_article_visible(db, article_id, visible)
+    article = db.get(Article, article_id)
+    if article is None:
+        raise HTTPException(status_code=404, detail="Article not found")
+    inds = _article_indications(db, article)
+    return [_skill_read(s) for s in skills_runtime.skills_for(inds)]
 
 
 @router.post("/skills/{skill_id}/run", response_model=SkillRunResult)
@@ -245,13 +320,17 @@ def run_skill_on_text(
     # Feed accumulated intel from past client alerts back into generation so
     # each new Summarize alert is smarter about the entities it mentions.
     extra_bg = entity_intel.intel_context_from_text(db, f"{body.title or ''}\n{text}")
-    result = skills_runtime.run_skill(
-        skill, title=(body.title or "").strip(), body=text, companies=[],
-        extra_background=extra_bg, db=db,  # P5-A1: enables the live-graph context path when flagged
-    )
+    # A person clicked Generate → the document profile may use the Claude
+    # subscription backend if that's how it's configured. Celery never opens this
+    # lane, so background auto-alerts stay on the API provider.
+    with claude_subscription.allow():
+        result = skills_runtime.run_skill(
+            skill, title=(body.title or "").strip(), body=text, companies=[],
+            extra_background=extra_bg, db=db,  # P5-A1: enables the live-graph context path when flagged
+        )
     if not result.ok:
         raise HTTPException(
-            status_code=502,
+            status_code=_skill_failure_status(result.error),
             detail=f"Skill '{skill.id}' could not generate an alert: {result.error}",
         )
 
@@ -307,10 +386,25 @@ def trigger_article_alert_skill(
             status_code=422, detail=f"Unknown skill: {body.skill_id}"
         )
 
-    row, result = run_and_store(db, article, skill)
+    # The dropdown already scopes the choice, but that is a UI guard only: a stale tab,
+    # a replayed request or a script could still ask for a MASH alert on a breast-cancer
+    # article. Enforce the same rule here, where it cannot be bypassed.
+    inds = _article_indications(db, article)
+    if not skills_runtime.serves(skill, inds):
+        offered = ", ".join(s.id for s in skills_runtime.skills_for(inds)) or "none"
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Skill '{skill.id}' does not serve this article's indication(s) "
+                f"({', '.join(inds) or 'none'}). Available here: {offered}."
+            ),
+        )
+
+    with claude_subscription.allow():  # human-triggered — see run_skill_on_text
+        row, result = run_and_store(db, article, skill)
     if row is None:
         raise HTTPException(
-            status_code=502,
+            status_code=_skill_failure_status(result.error),
             detail=f"Skill '{skill.id}' could not generate an alert: {result.error}",
         )
     db.commit()

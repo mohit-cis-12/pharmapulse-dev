@@ -149,6 +149,27 @@ def main() -> int:
         check("is_subject false for an off-topic trial title in the feed",
               not _isubj(db, "MASH", "trial_update", "A myeloma study with no liver terms"))
 
+        # C5 subject-gate — the scraped-nav cross-feed leak fix. A MASH-subject page
+        # whose body carries the publisher's global nav menu (which lists "Breast
+        # Cancer" alongside every therapy area) must NOT join the BC feed off that
+        # lone incidental mention.
+        print("C5 subject-gate — incidental nav mention does not cross-tag:")
+        _nav = ("News Home Blood Cancer Breast Cancer Lung Cancer Diabetes "
+                "Liver Disease Metabolic Dysfunction-Associated Steatohepatitis Subscribe")
+        gated = _ci(db, "3 late-stage MASH drugs to watch in NASH steatohepatitis", _nav)
+        check("a MASH-subject article with only a nav 'Breast Cancer' mention tags MASH, not BC",
+              "MASH" in gated and "BC_HRP" not in gated, str(gated))
+        # A genuine dual-SUBJECT (both named in the title) keeps both — the gate only
+        # prunes a non-subject, weakly-present indication.
+        dual = _ci(db, "Breast cancer and NASH steatohepatitis dual pipeline readout", _nav)
+        check("a dual-subject title (breast cancer + NASH) keeps BOTH indications",
+              "MASH" in dual and "BC_HRP" in dual, str(dual))
+        # No competing subject -> nothing is dominant -> a lone in-body mention is kept
+        # (single-topic articles are never over-pruned).
+        solo = _ci(db, "Company provides a clinical update", "a note on breast cancer screening")
+        check("a lone in-body 'breast cancer' mention (no rival subject) still tags BC",
+              solo == ["BC_HRP"], str(solo))
+
         # ── D4: tag_indications resolves keyword hits + ontology(free-text labels) -> enabled keys ──
         print("D4 — tag_indications (content + LLM free-text -> enabled keys):")
         from app.materiality import tag_indications as _tag

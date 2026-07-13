@@ -22,6 +22,7 @@ import json
 import logging
 import re
 
+from app import claude_subscription
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,14 @@ logger = logging.getLogger(__name__)
 # Profile names — the keys of the ai_model_configs table.
 PROFILE_COLLATION = "collation"
 PROFILE_ALERT = "alert"
+# The client-ready branded .docx (skills_runtime._llm_spec) and NOTHING else.
+# Split out of `alert` deliberately: `alert` is the DEFAULT profile of
+# classify_json(), so it also drives catalyst_extract / entity_intel on EVERY
+# ingested article, plus RAG / foresight / battlecards. Pointing the document
+# toggle at `alert` would therefore change all of those too — and, on the Claude
+# subscription backend, fork a CLI process per article. `document` inherits the
+# alert profile until it is explicitly changed, so today's behaviour is unchanged.
+PROFILE_DOCUMENT = "document"
 # Drives the listing monitor's LLM extraction (Scrapegraph-ai fallback) — the
 # model used when a page must be read by an LLM to find article links. Kept
 # separate so it can run on a cheap/local model independent of enrichment.
@@ -107,6 +116,19 @@ about the STOCK or investor sentiment — set relevant=false.
 # --------------------------------------------------------------------------
 def _profile_defaults(profile: str) -> dict:
     """Environment-driven defaults used when the DB has no row for a profile."""
+    if profile == PROFILE_DOCUMENT:
+        # No row yet → inherit whatever `alert` currently RESOLVES to (its DB row
+        # included, not just the env defaults). That makes the .docx byte-identical
+        # to today until someone actually changes the Document Generation card —
+        # falling back to the env defaults here would silently downgrade an existing
+        # deployment whose alert row says anthropic/claude-opus back to gpt-4o-mini.
+        alert = resolve_profile(PROFILE_ALERT)
+        return {
+            "provider": alert["provider"],
+            "model": alert["model"],
+            "api_key": alert["api_key"],
+            "endpoint": alert["endpoint"],
+        }
     if profile == PROFILE_ALERT:
         return {
             "provider": settings.alert_provider,
@@ -195,10 +217,42 @@ def resolve_profile(profile: str) -> dict:
         return defaults
 
 
+def resolve_document_profile() -> dict:
+    """The profile that builds the client-ready .docx — with the lane split applied.
+
+    The subscription is a HUMAN lane. Celery's auto-fire alert path
+    (enrich_tasks → skill_alerts.run_and_store) runs the same `document` profile,
+    so if we simply handed it the subscription config it would raise
+    ``SubscriptionError("background")`` and every automatic alert would silently
+    lose its branded .docx and fall back to a plain one.
+
+    So: when `document` is on the subscription but the caller is NOT a human-
+    triggered request, fall back to the `alert` profile (an ordinary API provider).
+    That is a deliberate lane split, not a silent fallback-on-failure — a human
+    click that fails still errors loudly and never quietly bills API credits.
+    It is also what the AI Settings copy promises: "background auto-alerts stay on
+    the API provider".
+    """
+    cfg = resolve_profile(PROFILE_DOCUMENT)
+    if cfg["provider"] == claude_subscription.PROVIDER and not claude_subscription.is_allowed():
+        alert = resolve_profile(PROFILE_ALERT)
+        if alert["provider"] != claude_subscription.PROVIDER:  # can't happen (PUT-guarded)
+            logger.info(
+                "document profile is on the Claude subscription; this is a background "
+                "call, so it runs on the alert profile (%s) instead",
+                alert["provider"],
+            )
+            return alert
+    return cfg
+
+
 def _effective_key(provider: str, configured_key: str) -> str:
     """Return the key to use — the configured one, or the env fallback."""
     if configured_key:
         return configured_key
+    if provider == claude_subscription.PROVIDER:
+        # Not an API key: the OAuth token from `claude setup-token`.
+        return settings.claude_code_oauth_token or ""
     if provider == "openai":
         return settings.openai_api_key or ""
     if provider == "anthropic":
@@ -215,6 +269,16 @@ def _profile_enabled(cfg: dict) -> bool:
     provider = cfg["provider"]
     if provider == "ollama":
         return True  # no key needed; a dead endpoint just triggers fallback
+    if provider == claude_subscription.PROVIDER:
+        # Usable only when the CLI is installed AND a token exists. Note this
+        # returns True in a Celery worker too: the "human-triggered only" rule is
+        # enforced in claude_subscription.chat(), which RAISES there. That is
+        # deliberate — reporting "not enabled" in the background would send the
+        # caller down the heuristic-fallback path and quietly ship stub prose as a
+        # client deliverable. It must fail loudly instead.
+        return bool(
+            claude_subscription.token(cfg["api_key"]) and claude_subscription.cli_path()
+        )
     key = _effective_key(provider, cfg["api_key"])
     return len(key.strip()) >= _MIN_KEY_LEN
 
@@ -347,6 +411,11 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
             tokens = getattr(meta, "total_token_count", 0) or 0
         return content, tokens
 
+    if provider == claude_subscription.PROVIDER:
+        # Not an SDK call — a `claude -p` subprocess on the user's Pro/Max plan.
+        # Raises SubscriptionError rather than ever falling back to the API key.
+        return claude_subscription.chat(cfg, system, user, want_json=want_json)
+
     raise ValueError(f"Unknown AI provider: {provider!r}")
 
 
@@ -374,6 +443,36 @@ def classify_json(
     except Exception as exc:  # noqa: BLE001
         logger.warning("classify_json failed: %s", exc)
         return {}
+
+
+def translate(text: str, *, source_lang: str | None = None, max_tokens: int = 3000) -> str:
+    """Translate ``text`` into English via the collation profile (DeepSeek is strong on CJK).
+
+    Preserves drug / company / target names and numbers verbatim — those are the tokens content
+    routing matches on. Returns ``""`` when the profile is unusable or the call fails, so the
+    caller degrades to the original text (no worse than today's no-translation behaviour).
+    """
+    text = (text or "").strip()
+    if not text:
+        return ""
+    cfg = resolve_profile(PROFILE_COLLATION)
+    if not _profile_enabled(cfg):
+        return ""
+    system = (
+        "You are a professional pharmaceutical / biotech translator. Translate the user's text "
+        "into clear, natural English. Preserve drug names, company names, gene / target symbols, "
+        "trial identifiers (NCT / acronyms) and all numbers EXACTLY as written. Do not summarise, "
+        "omit, or add commentary. Output ONLY the English translation — no preamble, no quotes."
+    )
+    user = text[:_MAX_BODY_CHARS]
+    if source_lang:
+        user = f"[source language: {source_lang}]\n{user}"
+    try:
+        out, _ = _chat(cfg, system, user, want_json=False, max_tokens=max_tokens)
+        return (out or "").strip()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("translate failed: %s", exc)
+        return ""
 
 
 # --------------------------------------------------------------------------
@@ -588,7 +687,20 @@ def _failed_template_output(cfg: dict, exc: Exception, article_body: str) -> str
     misleading "no AI model configured".
     """
     reason = str(exc)
-    if "insufficient_quota" in reason or "exceeded your current quota" in reason:
+    if isinstance(exc, claude_subscription.SubscriptionError):
+        reason = {
+            "auth": "your Claude subscription token was rejected or revoked. Run "
+                    "`claude setup-token` again and re-save it in AI Settings",
+            "rate_limit": f"your Claude subscription usage limit was reached — {exc.detail[:160]}",
+            "busy": "another document is already generating on the Claude subscription "
+                    "(one at a time) — try again in a moment",
+            "cli_missing": "the Claude CLI is not installed in this container "
+                           "(rebuild the backend image)",
+            "not_configured": "no Claude subscription token is saved",
+            "background": exc.detail,
+            "timeout": "the Claude CLI timed out",
+        }.get(exc.kind, exc.detail[:300])
+    elif "insufficient_quota" in reason or "exceeded your current quota" in reason:
         reason = (
             f"the {cfg['provider']} account has no remaining credits/quota. "
             "Add billing credits, or switch the provider in AI Settings"

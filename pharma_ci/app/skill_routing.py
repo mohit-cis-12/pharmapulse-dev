@@ -89,4 +89,45 @@ ROUTING: dict[str, dict] = {
             "subscription model", "access program", "qaly", "budget impact",
         ],
     },
+    # ── Stemline (breast cancer) ──────────────────────────────────────────────
+    # These own the BC_HRP lane outright: ``skills_runtime.skills_for`` gives an
+    # indication with its own house alert family exclusive candidacy, so on a breast-
+    # cancer article the six generic MASH skills above are not even scored. The
+    # keywords below therefore only ever compete against each other.
+    #
+    # News Flash is the family's CATCH-ALL: its own SKILL.md defers to the category
+    # siblings. Broad keywords would let it outscore them, so it stays MANUAL-ONLY —
+    # an empty entry scores 0, which keeps it out of auto-routing while still
+    # overriding the description-mined trigger fallback (its description names every
+    # category, so mining it would hijack whatever it touched). It remains fully
+    # available from the article's "Run CI Skill" dropdown.
+    "stemline-news-flash": {
+        "event_types": set(),
+        "keywords": [],
+    },
+    "stemline-regulatory-approvals": {
+        "event_types": {"regulatory_approval", "regulatory_action", "safety_signal"},
+        "keywords": [
+            "approval", "approved", "approves", "fda", " ema", "chmp", "mhra",
+            "european commission", "marketing authori", "complete response letter",
+            " crl", "breakthrough therapy", "fast track", "fast-track", "prime designation",
+            "orphan drug", "priority review", "accelerated approval", "pdufa",
+            "label update", "label expansion", "designation", "advisory committee",
+            "odac", "authorised", "authorized", "companion diagnostic", " cdx",
+            "biologics license", "supplemental nda", " nda", " bla", " maa",
+            "filing acceptance", "positive opinion", "nmpa", "pmda",
+        ],
+    },
+    "stemline-earnings-call-summary": {
+        "event_types": set(),  # no dedicated event_type — keyword-driven
+        "keywords": [
+            "earnings", "financial results", "net sales", "net revenue",
+            "total revenue", "product revenue", "quarterly results",
+            "full-year results", "full year results", "fourth quarter",
+            "third quarter", "second quarter", "first quarter",
+            "earnings call", "investor call", "fiscal", " eps",
+            "revenue guidance", "sales guidance", "financial highlights",
+            "cash position", "operating results", "q1 ", "q2 ", "q3 ", "q4 ",
+        ],
+    },
 }

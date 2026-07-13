@@ -110,9 +110,47 @@ RUN pip install --default-timeout=600 --retries 5 \
 
 # Export engine (P092-S001) — XLSX (openpyxl) + PPTX (python-pptx) renderers.
 # New layer added last-before-COPY so every heavy layer above stays cached.
+# python-docx drives the Stemline News Flash builder (skills/*/scripts/build_newsflash.py):
+# unlike the MASH build_alert.py (pure stdlib, patches a .docx template in place), it composes
+# the branded banner + bordered boxes from scratch. Without it every blocks-engine skill fails
+# its render with ModuleNotFoundError: docx.
 RUN pip install --default-timeout=180 --retries 5 \
     openpyxl==3.1.5 \
-    python-pptx==1.0.2
+    python-pptx==1.0.2 \
+    python-docx==1.1.2
+
+# OCR engine for SCANNED regulatory PDFs — some FDA signed approval letters and foreign-agency
+# documents have no text layer, so PyMuPDF's text read returns nothing. crawler.fetcher._ocr_pdf_text
+# falls back to Tesseract (via PyMuPDF's get_textpage_ocr) only when a PDF's text layer is empty.
+# Late apt layer so every heavy pip / browser layer above stays cached; the app degrades
+# gracefully (logs once) if this is ever absent. TESSDATA_PREFIX matches Debian bookworm's
+# tesseract 5 layout (python:3.11-slim).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
+ENV TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
+
+# Claude Code CLI — the SUBSCRIPTION backend for the `document` profile
+# (app/claude_subscription.py). The Anthropic SDK can only bill API credits; a
+# Pro/Max plan's usage limits are reachable ONLY through this CLI, so the
+# "run on my subscription" toggle needs the binary present IN the container.
+#
+# Node comes from the official image rather than apt: bookworm ships Node 18 and
+# @anthropic-ai/claude-code wants 22+, and npm's engine check is a warning by
+# default — so an apt-based build would go GREEN and then fail at runtime inside
+# the alert path. engine-strict turns that warning into a build failure.
+#
+# Pinned, like every pip layer above: an unpinned global install would silently
+# change the harness that writes client deliverables on each rebuild.
+# Placed after every heavy layer so they stay cached, and before COPY so app-code
+# edits don't re-run the npm install.
+COPY --from=node:22-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22-slim /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && npm config set engine-strict true \
+    && npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.207 \
+    && npm cache clean --force \
+    && node --version && claude --version
 
 COPY . .
 
