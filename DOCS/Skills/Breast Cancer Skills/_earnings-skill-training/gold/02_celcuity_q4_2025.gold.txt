@@ -1,0 +1,123 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC; Phase 2 ER+/HER2- mBC
+Celcuity Q4 2025 Earnings call (Click for details)
+CIS Commentary: 
+Financial position & operating spend
+Celcuity is in a pre-commercial spend ramp phase, with increased R&D and launch-related expenses supporting near-term commercialization of Gedatolisib (Q4 OpEx: $49.2M; FY OpEx: $172.2M; Q4 R&D: $37.6M; FY R&D: $145.0M)
+Strong cash position provides financial flexibility to execute upcoming milestones without near-term financing risk (Cash: $441.5M; runway through 2027)
+Regulatory & development strategy
+Celcuity is approaching a major inflection point with Priority Review for Gedatolisib in PIK3CA WT (PDUFA: July 2026),
+Topline PFS data expected in Q2 2026 for PIK3CA mutant cohort
+Positive mutant data could enable rapid label expansion (sNDA) and strengthen positioning as a SoC option across biomarker segments
+Planned EU submission post mutant readout and sNDA completion
+Actively engaging with regulators in Japan to identify the regulatory path for submission
+Commercial & market strategy
+Celcuity positioning Gedatolisib as a biomarker-agnostic therapy to simplify use across mBC subtypes
+The company plans a broad, non-segmented commercial approach, with sales force outreach across physicians, reflecting confidence in Gedatolisib’s value proposition
+Clinical data & differentiation
+Gedatolisib continues to demonstrate best-in-class efficacy, with the Phase 3 WT cohort showing unprecedented PFS, ORR, and DOR improvement over SoC in 2L HR+/HER2- mBC
+Positioned as the first PAM pathway inhibitor demonstrating statistically significant and clinically meaningful PFS improvement in PIK3CA WT patients with very high unmet need
+Celcuity emphasizes PAM inhibition vs selective PI3Kα targeting, supporting Gedatolisib’s broad efficacy potential in a biomarker-agnostic population
+Adoption dynamics & safety profile
+Celcuity views efficacy as the primary driver of treatment choice, with IV administration seen as a barrier by <10% of physicians, suggesting limited impact on uptake
+Gedatolisib’s favorable safety profile, particularly reduced GI toxicities and fewer patients reported AEs, may enable broader patient adoption vs PI3Kα inhibitors, which are often limited by GI toxicities 
+Lifecycle expansion & pipeline strategy
+Celcuity is advancing Gedatolisib into earlier lines of therapy (VIKTORIA-2, 1L HR+ mBC) and additional indications (Prostate cancer), supporting long-term lifecycle value maximization
+Data disclosure & near-term catalysts
+Key upcoming catalysts include Q2 2026 mutant readout and potential FDA approval in Q3 2026, both of which could significantly shift the competitive landscape
+With a Q2 2026 mutant readout and potential approval in PIK3CA WT, Celcuity is positioning Gedatolisib as a biomarker-agnostic therapy poised for broad uptake in HR+/HER2 mBC
+Detailed New
+HR+, HER2- Metastatic Breast Cancer
+Celcuity Q4 2025 Earnings call (Mar 25, 2026, 4:30 PM EDT) 
+Q4 2025 Financial Results
+Total operating expenses were $49.2M in Q4 2025, compared to $36.4M in Q4 2024
+R&D expenses were $37.6M in Q4 2025, compared to $33.5M in Q4 2024
+Of the $4.1M increase in R&D expenses, $8.6M was related to increased employee and consulting expenses, including $5.3M for commercial headcount additions and launch activities
+Partially offset by a $4.5M decrease primarily related to activities supporting the Phase 3 VIKTORIA-1 trial 
+G&A expenses were $11.6M in Q4 2025, compared to $3.0M in Q4 2024
+Net loss: $51.0M, or $0.97 loss per share in Q4 2025, compared to a net loss of $36.7M, or $0.85 loss per share in Q4 2024
+Non-GAAP adjusted net loss: $38.4M, or $0.73 loss per share in Q4 2025, compared to $32.3M, or $0.75 loss per share in Q4 2024 
+Net cash used in operating activities: $36.4M in Q4 2025, compared to $27.8M in Q4 2024
+FY 2025 Financial Results
+Total operating expenses were $172.2M in FY 2025, compared to $113.3M in FY 2024
+R&D expenses were $145.0M in FY 2025, compared to $104.2M in FY 2024
+Of the $40.8M increase in R&D expenses, $26.7M was related to increased employee and consulting expenses, including $13.1M related to commercial headcount additions and launch activities
+The remaining $14.1M was primarily related to clinical trials, a Pfizer milestone payment, and other launch-related activities
+G&A expenses were $27.2M in FY 2025, compared to $9.1M in FY 2024
+Net loss: $177.0M, or $3.79 loss per share in FY 2025, compared to a net loss of $111.8M, or $2.83 loss per share in FY 2024
+Non-GAAP adjusted net loss: $150.8M, or $3.22 loss per share in FY 2025, compared to $101.9M, or $2.58 loss per share in FY 2024
+Net cash used in operating activities: $153.3M in FY 2025, compared to $83.5M in FY 2024
+As of Dec 31, 2025, cash, cash equivalents, and short-term investments were $441.5M
+Expected to finance operations through 2027
+2L development: 
+Upcoming milestones for Phase 3 VIKTORIA-1 trial
+Plans to submit the MAA in the EU after submitting the mutant data to the FDA; approval is anticipated in late 2027 
+Aligned with Japanese regulators on additional data requirements, supporting ongoing efforts for global expansion of the drug
+Topline Phase 3 VIKTORIA-1 PIK3CA mutant data expected in Q2 2026, with an investor call to follow
+Additional data updates will be presented at major medical conferences later this year
+Achieved milestones
+Mar 2026: Published Phase 3 VIKTORIA-1 PIK3CA WT cohort results in Journal of Clinical Oncology
+Jan 2026: FDA has accepted the NDA and granted Priority Review for Gedatolisib in HR+, HER2-, PIK3CA WT aBC; PDUFA: July 17, 2026
+The submission is supported by clinical data from the PIK3CA WT cohort of the Phase 3 VIKTORIA-1 trial
+Dec 2025: Presented the updated results on Phase 3 VIKTORIA-1 PIK3CA WT cohort at SABCS 2025
+Trial details: Phase 3; VIKTORIA-1; N=701; Active, not recruiting; Gedatolisib + Palbociclib + Fulvestrant (PIK3CA WT/MT); Gedatolisib + Fulvestrant (PIK3CA WT/MT); Fulvestrant (PIK3CA WT comparator); Alpelisib + Fulvestrant (PIK3CA MT comparator); HR+, HER2- aBC, PIK3CA WT & mutant (2L); Primary outcome: PFS; PCD: Jun 2026; Locations: Global
+Efficacy results for PIK3CA mutant cohort in Phase 3 VIKTORIA-1 trial: 
+Gedatolisib triplet demonstrated a 7.3-month mPFS improvement vs Fulvestrant, the highest reported in Phase 3 trials in 2L HR+/HER2- mBC 
+Gedatolisib triplet demonstrated 76% reduction in risk of disease progression or death – unprecedented for any Ph 3 trial in patients with HR+/HER2- mBC
+mPFS (Triplet): 9.3 months vs 2 months; HR: 0.24 
+mPFS (Doublet): 7.4 months vs 2 months HR: 0.33
+PFS by Time to Progression (TTP):
+ PFS by Region (U.S., Canada, Western Europe, and the Asia Pacific region):
+PFS by bone metastases across both regimens, the Gedatolisib triplet and doublet arms
+Safety results: 
+Gedatolisib triplet: Well-tolerated with mostly low-grade TRAEs
+Grade ≥3 TRAEs: Neutropenia: 62.3% vs 0.8%; stomatitis: 19.2% vs 0%; rash: 4.6% vs 0%; hyperglycemia: 2.3% vs 0% (no Grade 4 hyperglycemia)
+TRAEs led to the discontinuation: 2.3% vs 0%
+Gedatolisib is the first PI3K/AKT/mTOR pathway inhibitor to demonstrate positive Phase 3 results in HR+/HER2- PIK3CA WT mBC after CDK4/6i progression
+The triplet achieved a mDOR of 17.5 months and a 31% relative ORR improvement vs control, the highest reported for an endocrine therapy–based regimen in this 2L setting
+1L development:
+The ongoing Phase 3 VIKTORIA-2 trial is currently enrolling 1L patients with HR+/HER2- mBC
+Safety run-in with Gedatolisib + Ribociclib + Fulvestrant is nearing completion, with a Phase 3 study design update expected in Q2 2026
+First patient has been dosed in July 2025; PCD: Dec 2027
+Trial details: Phase 3; VIKTORIA-2; n=674; Recruiting; Gedatolisib + Palbociclib or Ribociclib + Fulvestrant vs Palbociclib or Ribociclib + Fulvestrant; HR+, HER2- mBC (1L); Primary outcome: PFS; Location: Global
+Gedatolisib is protected until 2042, with the latest patent issued in July 2025
+“We expect this year to be a transformative one for Celcuity. We plan to release topline results from the PIK3CA mutant cohort of our Phase 3 VIKTORIA-1 study in the second quarter of 2026, which, if positive, could potentially advance the standard-of-care second-line therapy for a significant number of patients with HR+, HER2- aBC.”
+“Additionally, our efforts remain on track to launch Gedatolisib commercially in anticipation of its potential FDA approval in the third quarter of 2026.” - said Brian Sullivan, CEO and co-founder of Celcuity
+Q&A Session:
+Clinical data & differentiation
+Q1. Will the top-line release of the median data include details such as headline PFS numbers and risk reduction, or will it simply be a statement regarding the achievement of statistical significance?A. It will be the latter. We are mindful of the embargo requirements we must adhere to give a podium presentation at one of these medical conferences.
+Q2. Can you refresh your thoughts on potential future competition from mutant-selective PI3Kα inhibitors, particularly considering the recent acquisition and next-generation assets entering the space?A. Since Alpelisib received its approval approximately 7 years ago, several companies have sought to provide alternatives that would be safer than Alpelisib. That is a worthwhile objective. However, the underlying biological assumption driving those projects may not be current. We believe that Gedatolisib, with its approach of inhibiting all Class I PI3K isoforms, mTOR1 and mTOR2 is required to optimise antitumor control and achieve maximum efficacy.
+We believe there is a biological limit to the benefit that a single-target inhibitor, such as a PI3Kα inhibitor, can achieve. As seen with SERDs, increased selectivity does not necessarily yield different results. After multiple Phase 3 reports, outcomes have been broadly similar. In this setting, given how these drugs target the mutant and WT forms of PI3Kα, it is reasonable to expect improvements in safety profiles relative to Alpelisib.
+Ultimately, there may be a limited biological potential to achieve optimal efficacy outcomes with such approaches. The results to date with Gedatolisib demonstrate the value and importance of comprehensive pathway inhibition over selective inhibition. In terms of impact, we believe this targeting approach may become obsolete if the data we expect to report aligns with our expectations.
+Commercial & market strategy
+Q3. Could you provide feedback on what you are hearing from physicians about which segments may be treated immediately upon WT approval and which may be more gradual, to give an idea of how you plan to set the cadence post-approval?A. As we launch, we are not going to target or narrowcast our approach to doctors or patient segments. We believe Gedatolisib regimens offer an opportunity to provide the best option relative to what is available today. We would expect our sales force, upon approval, assuming that occurs, to reach out generally to doctors and help them understand how Gedatolisib and the data can offer what we believe is an improvement over the alternatives that are currently available.
+Q4. Based on your discussions with physicians, do you have any indication of whether they would be willing to use it off label in mutants ahead of a potential mutant approval if the data are positive? A. That is not something that we have any conversations with doctors about.
+Q5. Can you help us understand the commercial advantages of having a label across mBC subtypes?A. As anybody who has followed this space knows, one word used to describe the landscape is that it is very complex, with a lot of activity. What we hope to provide, and how we expect to position the drug, is to simplify the decision-making process for these physicians by offering an option we believe has the best potential risk-benefit profile relative to the alternatives for any patient subgroup they may be treating. That does not mean there are no available options that some doctors may select or prefer in certain patient segments.
+We believe we will be in a very strong position by offering a biomarker-agnostic alternative that eliminates the need for complex decision-making about biomarker subgroups. Ultimately, this simplifies the process without diminishing the importance of the decision for doctors. Particularly in the community setting, the challenge of keeping up with available alternatives can make it difficult to make the right decisions. To the extent that we can leverage the data we have now and hope to have in the mutant setting, we believe that it will be a significant advantage.
+Q6. What duration of therapy estimate are you using, based on historical pricing and treatment duration assumptions, to inform the peak revenue numbers in the second-line setting?A. If we use a round number of 10 months, that is not a projection but an assumption to support an estimate, it would be consistent with how we are modeling the market.
+Q7. With most of the commercial build for the 2L complete, what is the key gating factor for getting the frontline endocrine-sensitive trial up and running? A. The key gating factor is completing the safety run-in. Looking back a bit, we are evaluating data in combination with Ribociclib as a potential CDK4/6i option for doctors to use in the treatment arm. Because we had not previously evaluated Ribociclib, we needed to assess it in a sufficient number of patients to determine dosing and how to move forward. That is wrapping up, and based on those results, we will update the study design accordingly. We expect to provide an update on the study design in the Q2 and proceed at a pace to begin enrolling the Phase 3 study.
+Adoption dynamics & physician behavior
+Q8. Can you discuss potential challenges in getting patients to come in for infusions, how you plan to avoid them, or whether they are actually challenges?A. We have heard this question from investors. We have conducted a number of rounds of market research where we engage with doctors on a qualitative basis, allowing for back-and-forth conversations, as well as in a quantitative setting where it is noninteractive, and doctors proceed stepwise through information prompts that we provide. Both approaches allow us to gauge how they interpret the data, how they think about it relative to other regimens currently available, what factors they like or dislike, how strong those factors are, and whether they are neutral on different factors.
+One thing that is very clear when we review the results of that research is that efficacy is the most important factor in their evaluation of the regimen. Second, IV administration is considered a negative factor in fewer than 10% of responses. We also conduct research with patients, primarily qualitative. Except in cases where we believe there is a geographic limitation for a patient, such as the clinic being too far, or other considerations such as mobility, we do not expect significant patient pushback on IV administration.
+We have some interesting anecdotes from these conversations that suggest women take their obligation to their families very seriously, to do everything they can to maximise the time they have with them, and to use what they believe are the best drugs available. Overall, this reinforces our view that in a terminal disease like mBC, the most important criteria guiding therapy selection by both the physician and the patient are related to the efficacy of the regimen that can be delivered and how well tolerated it is.
+The feedback we have received is very positive on that front as well. Finally, regarding the administration route, we believe this will be a significant issue for only a small number of patients, as mentioned, and will not restrict physicians' prescribing preferences.
+Q9. For the mutant data, can you comment on whether the database lock is already in place?A. No, I can't comment on that.
+Q10. Could you recap how the disclosure will take place and what exactly you will share in the readout?A. As indicated, we will provide top-line data in a press release and then provide details at an upcoming medical conference.
+Q11. When thinking about when we could see more details at a medical conference, can you say whether that will be relatively soon or more likely a second-half update? A. You will have to wait and see. I cannot provide any more details.
+Q12. For the mutant update, do you need to meet endpoints in both the doublet and triplet arms to file later in the year, or can you file based on a successful triplet arm alone?A. Without getting into further detail, limiting this to the study design, the primary endpoint is a comparison of the triplet to Alpelisib. That primary endpoint would form the basis for any potential regulatory submission. The analysis comparing the doublet to Alpelisib is exploratory or secondary.
+Safety profile & competitive positioning
+Q13. Are there any learnings from the launch, label, or KOL feedback for Inavolisib in the PIK3CA mutant endocrine therapy-resistant setting that you think support the positioning of Gedatolisib in the VIKTORIA-2 trial?A. They have reported very good data; however, the patient population appropriate for treatment with that drug is fairly limited. The study only enrolled metabolically healthy patients, with an HbA1c level below 6, effectively ruling out patients who were pre-diabetic or had Type 2 Diabetes. There have since been several Doctor letters regarding significant adverse events reported. The label requires fairly extensive glucose monitoring by both the physician and the patient at home.
+Overall, based on our assessment of the claims data, these restrictions appear to be affecting clinic usage to date. From a learning standpoint, this highlights the uniqueness of Gedatolisib. We are addressing this pathway, but importantly, we are not inducing levels of glycolic system disruption that can lead to hypoglycemia requiring significant management, or any management at all. We do not believe that patients who are pre-diabetic or have Type 2 Diabetes will be restricted in their ability to receive treatment with Gedatolisib.
+It comes back to the drug and the overall safety profile. When a drug lacks a safety profile like Gedatolisib's and targets this pathway, it can pose challenges in treating a broad group of patients or in treating patients without creating potentially significant adverse-event risk.
+Lifecycle expansion & pipeline strategy
+Q14. In Prostate cancer, how high do you think you can push the dose beyond the 180 mg used in the VIKTORIA trial, and which efficacy metrics, such as radiographic PFS, PSA response, or RECIST response, will you prioritize alongside safety and tolerability when determining the recommended Phase 2 dose?A. To recap, relative to what we announced previously, we were pleasantly surprised by the safety profile of the 180 mg dose reported. There were no dose-limiting toxicities and very limited Grade 3 adverse events. Hyperglycemia was consistent with our Breast cancer data, and stomatitis was significantly less frequent at that dose in these men. That led us to decide to evaluate higher doses. We are using a standard methodology to stepwise increase the dose and depending on the levels of dose-limiting toxicities, we will continue escalation.
+We are in the middle of that process, so I cannot comment on where we will end up. It is always a balance; we cannot sacrifice tolerability to the point that it becomes self-defeating. To the extent that we believe there is a dose-response relationship that could lead to improved responses at higher doses, we want to explore where that might take us. We expect to have an initial look at that data by the end of this year or early next year.
+Q15. Given the persevERA results we saw recently, your prior Phase 1b data in 1L patients, and the number of oral PI3K inhibitors being studied in the frontline setting, what is your level of interest in a frontline endocrine-sensitive study?A. It would be very logical given the very favorable data we have reported in that setting in our Phase Ib study. As a reminder, in that study with a sample size of 41, we reported a mPFS of over 48 months and an ORR of 79% with Gedatolisib combined with Palbociclib and Letrozole. Those results compare very favorably to what has been published to date for currently approved therapies. There is a very strong case for conducting a study in that space. We will keep people posted on our thinking.
+Global strategy & partnering
+Q16. Do you have any updated thoughts on the European commercial strategy for Gedatolisib, including the timing of a potential update, the approach to partnering, and how you expect the EU to sequence vs the US?A. Our current plan, if it comes to fruition, is that if we have, as we hope and expect, a positive readout with our mutant cohort, we will then follow up with a supplemental NDA, assuming we receive initial approval for Gedatolisib. Once that sNDA package is completed, we will utilise the documents, with most of the documentation translating directly, and use information from both the WT and mutant datasets, along with the NDA modules, to create an NDA submission in the Q4 of this year. That is roughly a 13-month process for a standard review, with the potential for acceleration.
+In the meantime, after submission, that will be the window of time we use to explore finding partners to collaborate on the launch, not only in Europe but potentially globally. Simultaneously, we have been engaging with regulators in Japan to identify the regulatory path forward for submission in Japan. We believe we have gained alignment so far on that front. Even though we have not identified a partner at this time, we are proceeding at pace with regulatory activities in the most significant markets, including the five major European countries and Japan.
+During this window, we will have ample time to find the right partner without delaying the launch of Gedatolisib in those markets.
+Q17. In your early pre-launch discussions with payers, what have you and your market access team heard regarding the profile of Gedatolisib in WT, and how has that influenced or altered your thoughts on potential pricing?A. The overall reception to the information we have shared with payers and strategic accounts, which we can do on a safe harbor basis since they are not healthcare providers, has been very positive. It is interesting to receive their feedback. They are in the business of helping ensure that the individuals they insure have access to therapies and are ultimately responsible for ensuring access to the right treatments.
+We have been very pleased with how they have reacted to the data and their collaboration, as I would describe it, in working with us to lay the groundwork to ensure that patients have access to this drug and the regimen as early as practically possible.
+Source(s): Celcuity Press Release, Presentation, Webcast
+(↑Back to top)

@@ -1,0 +1,79 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC); Phase 2 ER+/HER2- mBC
+AstraZeneca Q1 2024 Earnings Call (Click for details)
+Commentary: 
+AstraZeneca’s total revenue increased by 19% with Oncology accounting for 26% of the growth in revenue
+Strong adoption of Truqap for HR+, HER2- mBC (2L) patients led to $50 M sales in the US
+Rapid displacement of Piqray (PI3K inhibitor; approved for PIK3CAm patients) is observed with some benefit coming from later line as well
+Anticipated approval of Truqap in other geographies: EU in H1 2024 and CN in 2025
+AZ’s next generation SERD, Camizestrant is being evaluated in multiple Phase 3 trials and the data readout is expected in >2025 (CAMBRIA 1, 2, SERENA 4, 6)
+Regarding the AKT, ADC, and CDK2 inhibitor portfolio, AZ expresses confidence in all assets being integrated into the treatment paradigm, with numerous opportunities for combinations
+Detailed News
+HR+/HER2- Metastatic Breast Cancer
+AstraZeneca Q1 2024 Earnings call (Apr 25, 2024, 06:45 AM ET) 
+Key financial highlights
+Total Revenue: $12,679M, up 19%, driven by an 18% increase in product sales and continued growth in alliance revenue from partnered medicines
+Double-digit Total Revenue growth: Oncology 26%, CVRM 23%, R&I 17%, and Rare Disease 16%
+Core Product Sales Gross Margin: 82%
+Oncology revenue
+Total Revenue: $5,108M in Q1 2024 increased by 23% (26% at CER), representing 40% of overall Total Revenue (Q1 2023: 38%)
+Product sales increased by 21% (24% at CER) in Q1 2024 to $4,760 M, reflecting new launches and expanded reimbursement across key brands
+Combined sales of Enhertu, recorded by Daiichi Sankyo and AstraZeneca, amounted to $879M in Q1 2024 (Q1 2023: $531M)
+Marketed product Q4 sales ($M)
+Truqap (Capivasertib) (AKT inhibitor) - HR+/HER2- mBC
+Product
+Region
+Q1 2024
+Q1 2023
+% Change
+Truqap 
+(Capivasertib)
+US
+50
+-
+-
+EU
+-
+-
+-
+RoW
+-
+-
+-
+Emerging markets
+-
+-
+-
+Total
+50
+-
+-
+Note: Sales of Faslodex is not disclosed
+Pipeline Updates
+Capivasertib (AKT inhibitor) - HR+, HER2- mBC
+Anticipated Regulatory approval for HR+/HER2- breast cancer (CAPItello-291) EU in H1 2024 & CN in 2025
+Trial details: Phase 3; CAPItello-291; n=818; Active, not recruiting; Capivasertib 400 mg BID + Fulvestrant 500 mg IM vs Fulvestrant: 500 mg IM; HR+, HER2- (2L+); Primary outcomes: PFS; PCD: Aug 2022; Location: Global
+Data readout of Phase 3 CAPItello-292 anticipated in >2025
+Trial details: Phase 3; CAPItello-292; n=850; Recruiting; Capivasertib + Fulvestrant + Palbociclib / Ribociclib / Abemaciclib vs Fulvestrant + investigator's choice of CDK4/6i (palbociclib or ribociclib); HR+, HER2- (1L); Primary outcomes: DLT, TRAE, PFS, PCD: Aug 2026, Locations: Global
+Camizestrant (SERD)
+Data readout of Phase 3 SERENA-6  HR+, HER2-, ESR1 mBC anticipated in 2025 
+Trial details: Phase 3; SERENA-6; n=300; Recruiting; Camizestrant + Palbociclib or Abemaciclib or Ribociclib; HR+/HER2-, ESR1 (1L); Primary outcome: PFS; PCD: Jan 2025; Locations: Global
+Data readout anticipated in >2025 for the following studies:
+Trial details: Phase 3; SERENA-4; n=1342; Recruiting; Camizestrant + Palbociclib; HR+/HER2- (1L); Primary outcome: PFS, PCD: Aug 2026; Locations: Global
+Trial details: Phase 3; CAMBRIA-1; n=4300; Recruiting; Camizestrant vs Standard endocrine therapy; ER+/HER2- (Adjuvant); Primary outcome: IBCFS; PCD: Apr 2027; Locations: Global
+Trial details: Phase 3; CAMBRIA-2; n=5500; Recruiting; Camizestrant vs standard endocrine therapy; ER+/HER2- (Adjuvant); Primary outcome: IBCFS, PCD: Mar 2030; Locations: Global
+Data readout of Phase 1 SERENA-1 anticipated in H2 2024
+Trial details: Phase 1; SERENA-1; n=386; Recruiting; Camizestrant + ET ; ER+, HER2- (2L+); Primary outcome: DLTs, AEs, TRAEs ; PCD: Aug 2024 ; Locations : EU, US
+AZD8421 (CDK2i)- ER+, HER2- mBC
+Data readout of Phase 1/2a CYCAD-1 anticipated in 2025
+Trial details: Phase 1/2a; CYCAD-1; n=204; Recruiting; AZD8421, AZD8421 + Camizestrant + Abemaciclib, AZD8421 + Camizestrant + Palbociclib, AZD8421 + Camizestrant + Ribociclib; ER+, HER2- (2L); Primary outcome: DLTs, AEs/SAEs; PCD: Jun 2025; Locations: US, Australia, Korea
+Q&A Session:
+Q1: Could you discuss the comparative potential of Truqap in relation to Roche's PI3K inhibitor, especially in breast cancer, and whether you would consider pursuing a valuation larger than $2 billion for your product?
+A. So on Truqap we are pleased with the launch and following what was a positive reception to the presentation of the data we've seen that the uptake is moving quite nicely. I think that uptake in the biomarker population speaks to the need to extend endocrine-based therapies. We see testing rates are well-established by NGS in the U.S., so we've got over 60 percent on that. While there was a previous standard of care with PI3K, we're seeing that rapidly get displaced, though still plenty of opportunity to continue to grow within that segment. So, demand is off to a very good start, though I think that there's certainly much more opportunity for us to continue to grow. There's some late-line bolus that we're probably seeing within the numbers as well, but again I think that the underlying demand and the indication that we've got is very, very strong.  
+Also, in comparison to the INOVA120 data., I think that you first have to take a look at the inclusion criteria. The inclusion criteria are certainly different between that study and 291. In that study, the inclusion criteria only include patients who have progressed during or within 12 months of adjuvant ET completion. It's also limited to the PIK3CA patient population. So, if you look at 291 within that context, we have the de novo and the non-early relapses in the second line post-CDK46 plus AI setting in addition to the fast progressors. I see more like three-quarters of the patients falling into this de novo non-early relapse population. So, I'm enthusiastic about the opportunity in breast cancer, also in prostate cancer and I think you put these two together and we've got the potential for Truqap to be a multi-blockbuster.
+Q2: Given the outcomes of Truqap, what is your perspective on the integration of the AKT class within evolving paradigms? How do you envision its alignment with CDK2 agents, CDK4 selective drugs, oral SERDS degraders, and the expanding use of ADCs across various domains?
+A. AKT is part of the PI3K, AKT pathway, which is the most commonly or aberrant pathway in cancer. We are looking at combinations of our oral SERD, a drug that's already in multiple phase-three trials as well. So, there's potential for it to be further expanded beyond the current set of trials that we've already got in development. I do think there is data that it can be a potential combination agent with a number of the other things that you raised. 
+We do have a highly selective CDK2 inhibitor, which we profiled at the AACR meeting that was in San Diego earlier this month.  We think that's a very exciting molecule that will address the resistance mechanisms to the CDK4/6 inhibitors. And so, I do think that this class of agents can be combined with the emerging new endocrine backbone agents and the newer versions of things that address the CDK4 mechanism and the resistance to CDK4, which typically is represented by sensitivity to CDK2 inhibition. 
+The existing treatments are ET plus or minus CDK4/6 and then chemotherapy. I think what's important about the AKT class is it allows patients to continue to stay on ET-based therapies, which has a lot of benefits associated with it. We also know, though, that at some point ET therapies are no longer effective and that it's time to start to switch towards chemotherapy. And within that, that's where the ADCs now create a third new pillar that sits in between classical chemotherapy and ET-based approaches. We hope that DESTINY-Breast06 will provide even a further therapy option that sits within this. 
+Source(s): AZ Result Announcement, Presentation, Clinical trial appendix, Webcast
+(↑Back to top)

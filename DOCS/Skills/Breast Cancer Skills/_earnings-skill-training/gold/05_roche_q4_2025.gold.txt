@@ -1,0 +1,112 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC; Phase 2 ER+/HER2- mBC
+Roche Q4 2025 Earnings Call (Click for details)
+CIS Commentary: 
+Roche’s Q4 2025 performance was driven by pharma-led sales growth of 7% to $74.1B, with core operating profit increasing 13% to $26.27B
+Roche is executing a sequenced, risk-mitigated lifecycle strategy for Giredestrant across post-CDK4/6i, first line, and adjuvant settings, with 2026 milestones expected to define Giredestrant’s clinical positioning and commercial potential
+ER+, HER2- metastatic Breast Cancer
+evERA (post-CDK4/6i ER+, HER2– mBC): The completed US filing marks a significant regulatory milestone for Roche, supporting entry into the US oral SERD market in the post-CDK4/6i setting, with approval anticipated in late 2026
+ER+, HER2– early Breast Cancer
+lidERA (Adjuvant; ER+, HER2- eBC): Establishes first-in-class proof that an oral SERD can deliver a statistically significant and clinically meaningful improvement in iDFS versus standard ET in the adjuvant ER+ setting (HR 0.70), marking a significant milestone for the SERD class
+The combination of a favorable safety profile, lower discontinuation rates, and an emerging OS trend (HR 0.79) supports Giredestrant’s suitability for long-duration adjuvant use and reinforces its potential as a next-generation endocrine backbone
+Success in eBC would position Giredestrant to transition from a later-line option to a long-term ER backbone, materially extending treatment duration and revenue potential
+Anticipated US filing (lidERA) in Q1 2026; approval in early 2027*
+“I won't comment on our filing strategy only to say that we plan to bring lidERA to patients as quickly as possible” – said Teresa Graham, CEO, Roche
+lidERA substudy: Ongoing evaluation with Abemaciclib and initiation with Ribociclib, reinforces Roche’s strategy to position Giredestrant as a CDK4/6-agnostic endocrine backbone in the adjuvant setting
+ER+, HER2– advanced / metastatic Breast Cancer
+persevERA (1L; ER+, HER2- mBC): Roche has taken a cautious stance ahead of the data readout, emphasizing that even a ~20% PFS risk reduction would be considered a clinically meaningful outcome
+Anticipated data readout for persevERA (1L; ER+, HER2- mBC) in Mid H1 2026
+Collectively, evERA, lidERA, and the ongoing persevERA trial reflect a cohesive, portfolio-level strategy, rather than isolated development efforts
+If upcoming milestones are delivered as planned, Giredestrant could anchor Roche’s endocrine franchise across disease stages, supported by a favorable safety and tolerability profile that enables broad use
+ITOVEBI (Inavolisib; PI3Kα inhibitor): HR+, HER2–, PIK3CA-mut Breast Cancer
+ITOVEBI represents Roche’s near-term execution play in PIK3CA-mut disease, complementing its SERD strategy
+The ITOVEBI (Inavolisib + Palbociclib + Fulvestrant) launch in 1L PIK3CA-mut HR+, HER2– BC is progressing as expected, supported by EU approval
+The INAVO121 readout (post-CDK4/6i) represents the next near-term catalyst
+A favorable outcome would strengthen ITOVEBI’s best-in-class narrative in PIK3CA-mut disease and support 2026 regulatory submissions
+Detailed News
+HR+/HER2- Metastatic Breast Cancer
+Roche Q4 2025 Earnings Call (Jan 29, 2025, 7:30 AM EST)
+Q4 2025 financial highlights
+In Q4 2025, Group sales increased by 7% (2% in CHF) to $74.1B (CHF 61.5B) due to strong demand for pharmaceutical products and diagnostic solutions
+Pharmaceuticals division sales increased by 9% (3% in CHF) to $57.47B (CHF 47.7B), with medicines for severe diseases continuing their strong growth
+Core operating profit increased by 13% (5% in CHF) to $26.27B (CHF 21.8B), driven by higher sales and efficiency gains
+*Note: Conversion rate: 1 USD = 0.83 CHF
+Achieved 2025 upgraded guidance
+Group sales growth: Mid-single digit sales growth  +7%
+Core EPS growth: High single digit to low double digit Core EPS growth (from high single digit growth)  +11% 
+Dividend outlook: Further increase dividend in Swiss francs  CHF 9.80 
+2026 guidance:
+Group sales growth: Mid-single digit sales growth 
+Core EPS growth: High single-digit core EPS growth 
+Dividend outlook: Further increase dividend in Swiss francs
+Forecasted sales:
+Giredestrant: >$3.6B (CHF >3B) peak sales
+Giredestrant (SERD) – ER+, HER2- metastatic Breast Cancer
+Key milestones achieved in Q4 2025: 
+Achieved US filing in post CDK4/6i ER+, HER2- mBC evERA in Dec 2025; Approval pending
+Presented data for Phase 3 evERA (2L+; post CDK4/6i ER+, HER2- mBC) at SABCS 2025
+Upcoming milestones:
+Anticipated US approval in late 2026 and EU filing in evERA (2L+ post CDKi ER+, HER2- mBC) in 2026 
+Trial details: evERA; N=373; Active, not recruiting; Giredestrant 30 mg QD + Everolimus 10 mg QD vs ET + Everolimus; ER+, HER2-, ESR1m mBC (2L+); Primary outcome: PFS; PCD: Jul 2025; Location: Global
+“We have already filed the evERA results with the FDA. That happened at the end of last year, and EU filing is expected for 2026. Therefore, we expect a U.S. approval later this year.” said Teresa Graham, CEO Roche Pharmaceuticals
+Giredestrant (SERD) – ER+, HER2- early Breast Cancer
+Key milestones achived in Q4 2025: 
+Presented positive data for Phase 3 lidERA (Adjuvant; ER+, HER2- eBC) at SABCS 2025
+Upcoming milestones:
+Anticipated US filing in adjuvant lidERA ER+, HER2- eBC in Q1 2026
+lidERA (Giredestrant + CDK4/6) combination sub studies ongoing
+Single-arm Substudy evaluating Giredestrant + Abemaciclib; Additional Substudy initiated: Giredestrant + Ribociclib
+Trial details: lidERA; N=4200, Active, not recruiting, Arm A: Giredestrant 30mg QD vs Arm B: ET of Physician's Choice, Substudy: Giredestrant 30mg QD + Abemaciclib 150mg PO BID, then Giredestrant, ER+, HER2- eBC (Adjuvant), Primary outcome: iDFS, PCD: Mar 2026, Locations: Global
+“Giredestrant + CDK4/6 combination in lidERA relates to a single-arm Substudy that’s still being evaluated. That’s in combination with Abemaciclib. We have also started a Substudy in combination with Ribociclib as well. And as you would expect, we are working at speed to complete filings and collaborate with regulators to ensure that this transformational medicine gets to patients as fast as possible.” – said Teresa Graham, CEO Roche Pharmaceuticals
+Anticipated data readout for Phase 3 persevERA (1L; ER+, HER2- mBC) in Mid H1 2026
+Trial details: persevERA; N=992; Active, not recruiting; Giredestrant 30mg PO QD+ Palbociclib 125mg vs Letrozole 2.5mg + Palbociclib 125mg (QD); ER+, HER2- mBC (1L); Primary outcome: PFS; PCD: Feb 2026; Locations: Global
+Regulatory submission is expected by 2026
+“… We’re now waiting for the persevERA data, but we clearly see that we have a very active and very good molecule in hand. Not only is it going to replace the standard of care, and it’s going to become the new backbone in this field, but it’s so safe and tolerable that we do believe that this will become the standard of care.” – said Thomas Schinecker, CEO, Roche
+Other recruiting trials:
+Trial details: pionERA; Phase 3, N=1050, Recruiting, Giredestrant 30mg PO QD + Abemaciclib 150mg BID / Palbociclib 125mg QD /Ribociclib 600mg QD vs Fulvestrant 500mg + Abemaciclib 150mg BID / Palbociclib 125mg QD /Ribociclib 600mg QD, ER+, HER2-, ESR1m mBC (1L, resistance to prior Adjuvant ET), Primary outcome: PFS, PCD: Feb 2027, Locations: Global
+Regulatory submission is expected by 2027
+ITOVEBI (Inavolisib; PI3Ki) – HR+, HER2-, PIK3CA mBC
+Key milestones achived: 
+Received EU approval for ITOVEBI in 1L PIK3CA-mut HR+ BC
+Launch for ITOVEBI in 1L PIK3CA-mut HR+ BC is ongoing 
+Presented trial in progress for Phase 3 INAVO123 (1L, HR+, HER2-, PIK3CA mBC) at SABCS 2025
+Trial details: INAVO123, Phase 3, N=450, Recruiting, Inavolisib 9 mg PO QD + Letrozole PO QD + CDK4/6i vs Placebo + Letrozole + CDK4/6i, HR+, HER2- PIK3Cm aBC (1L), Primary outcome: PFS, PCD: May 2032; Location: Global
+Anticipated regulatory submission for ITOVEBI + CDK4/6i + Letrozole in 2028 and beyond 
+Upcoming milestone: 
+Anticipated data readout for Phase 3 INAVO121 in post CDKi PIK3CA-mut HR+, HER2- mBC in 2026
+Trial details: INAVO121; N=420; Active, not recruiting; Inavolisib 9mg PO QD + Fulvestrant 500mg IM vs Alpelisib + Fulvestrant; HR+, HER2- PIK3Cm mBC (2L/2L+); Primary outcome: PFS; PCD: Jun 2026; Location: Global
+Regulatory submission is expected by 2026
+Anticipated regulatory submission for ITOVEBI + CDK4/6i + Letrozole Phase 3 INAVO123 in HR+, HER2- PIK3CA-mut. BC in 2028 and beyond
+Trial details: INAVO123; N=450; Recruiting; Inavolisib 9mg PO QD + Letrozole PO QD + CDK4/6i vs Placebo + Letrozole + CDK4/6i; HR+, HER2- PIK3Cm ABC (1L); Primary outcome: PFS; PCD: May 2032; Location: Global
+Q&A Session: 
+Q1: On persevERA. as we approach the data readout, would any positive result be considered clinically meaningful, or are you looking for a specific HR or absolute PFS benefit to frame the outcome in the press release? This follows speculation after your SABCS 2025 call about passing an interim analysis?
+A. In terms of persevERA, clearly the fact that we’ve now seen positive data from Giredestrant in a number of important settings both neoadjuvant, adjuvant, and in a complex late-stage population, underscores our belief in this molecule and clinically, it is potent, active, combinable, and tolerable. It has given us great confidence that we have the opportunity to be truly impactful for many different patients and to become a new standard of care in HR+ Breast cancer.
+Reading through to different settings is complex, and about thinking how we would read through to persevERA, we don’t have too long to wait to get the answer to that question.
+In terms of what would be clinically meaningful, the study has been designed to yield a clinically meaningful result, and 20% reduction would be considered clinically meaningful.
+Q2: There’s been considerable debate on whether the persevERA data could impact the commercial potential in the adjuvant setting. Do you view the adjuvant opportunity as independent of the 1L metastatic results? Additionally, when should we expect Roche to articulate its view on the peak sales potential of Giredestrant?
+A. When it comes to Giredestrant, so this this market is somewhere between a $20- and $30 billion-dollar opportunity. Adjuvant is about two third of that, between initiation and maintenance therapy, we do think that adjuvant and first line are separate, and Giredestrant has the opportunity, to really establish itself as a new standard of care. 
+When are you going to get a better read-through from that, Q1 is a very data-rich year, so the first half is a very data-rich time for us. We’re in the process of updating our own assumptions, and as soon as we have a clear read-through, we will share that with you.
+Q3: Could you clarify the slight delay in the persevERA readout for Giredestrant, which now appears more likely in Q2? Is this due to slower-than-expected event rates, or are you aiming to accrue additional events? Could this ultimately benefit the study’s statistical power, which has been a concern for some patients?
+A. The data for persevERA, just to be really clear, the timing on that has not changed. We have consistently been messaging the first half, mid-first half of this year, and that has not changed, so that is remaining consistent.
+Q4: How confident are you that the trial has enrolled enough patients to achieve statistical significance? How should we think about the implications of this study and the potential read across to persevERA?
+A. In terms of read-through for persevERA, it’s clear that when Breast cancer is dependent on the endocrine receptor for viability, Giredestrant can perform very well, and we’ve seen that in a number of settings. So, all of these patients are dependent on ER signaling, and it’s worked really well here
+So clearly, on the front line, the likelihood that it’s successful hasn’t gone down, and we should always be really cautious with cross-trial comparisons.
+As I mentioned, the benefit is we don't really have long to wait. We’ll know really soon, and persevERA is designed to show improvement on Palbociclib + Letrozole.
+Q5: In lidERA study, the approximately 100-patient Substudy evaluating Giredestrant on top of a CDK4/6i, how do you plan to communicate those data, you expect to file in Q1, would those results be added to the submission later, with the goal of inclusion on the initial label, and what is about that process?
+A. We do plan to file the lidERA data first. We get the Abemaciclib data, I believe the sub-study Abemaciclib data comes, also in Q1, then for the Ribociclib study, which is a 200-patient sub-study, is just kicking off, will come later, so those are data pieces that clearly, as soon as they are available, we will be making public, but the adjuvant filing is going into Q1 as planned, and it looks like end of 2026 for the sub-studies.
+Q6: On Giredestrant and the lidERA data, what feedback have you received from KOLs, and how might the more limited follow-up vs CDK4/6i affect the adoption trajectory? Assuming approval, do you expect a step wise ramp as more data emerge, or the potential for a faster uptake?
+A. We’re hearing from the KOL community regarding where they would use lidERA is pretty bullish, what we hear is that the lidERA population is 55% of the adjuvant Breast cancer population, that is 10% more than what we saw in the NATALEE trials, so some physicians believe that this could have very broad applicability in their practice, and that’s leads us to be fairly bullish about the opportunity.
+There’s a 74% overlap of the population in NATALEE and monarchE, we’re very confident that we have something on our hands here that is quite a game changer based on the data.
+When you look at that ratio of 0.7 you can see that that's highly competitive to also some of the CDK4/6 trials that you see, but what you have on top of that is the tolerability. If you look at CDK4/6i, you have quite a high number of patients who actually stay using it simply because they cannot take the tolerability. 
+So, these are all the right arguments for SERDs to be used. So, I believe that the pickup will be strong. Unfortunately, it wasn't at the SABCS 2025, but I heard there was even standing ovation from the clinicians there.
+Q7: Do you expect a priority review, or to use a priority review voucher, when should we expect data from the ~200-patient Ribociclib combination substudy, could that read out later this year, or is it more likely next year?
+A. So, we expect the Abemaciclib step study by the end of the year, we would expect Ribociclib in 2027, that is really only starting now. So, we’ve got a little time, 100 patients in the Abemaciclib arm, and in Ribociclib, it’s 200 patients. 
+I won’t comment on our filing strategy, only to say that we plan to bring lidERA to patients as quickly as possible.
+Q8: As the persevERA data readout approaches, how do you view market segmentation in terms of risk-de-risking, what portion of the market do you believe has already been de-risked, and how much still depends on the upcoming data?
+A. In terms of Giredestrant and the market segmentation, how much do we feel has been de-risked, well two third of the market is adjuvant, and we have a positive adjuvant trial. So, it is a significant portion of the market has been de-risked.
+Q9: What feedback have you received from U.S. oncologists, and how do they anticipate initially using Giredestrant in the adjuvant setting?
+A. The feedback from oncologists on where they intend to use it in the adjuvant setting, just to continue to reiterate, 55% of the adjuvant population was covered by the lidERA trial.
+So, you see a high degree of confidence among oncologists to use it in a very significant portion of their patients, and we saw here was a very, very efficacious, seemingly combinable, and well-tolerated therapy. So, it has the opportunity to really become a new standard of care in this setting. 
+So, what we’re hearing from oncologists in general is that they’re excited to have this in their hands, and we’re excited to get it to them.
+Source(s): Press Release, Presentation, Appendix, Webcast
+(↑Back to top)

@@ -1,0 +1,120 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC; Phase 2 ER+/HER2- mBC
+Eli Lilly Q4 2025 Earnings Call (Click for details)
+CIS Commentary:
+Lilly highlighted strong financial results and clinical pipeline progress, with key discussion centered on Orforglipron (Obesity) and other non-oncology portfolio assets
+Lilly delivered strong Q4 2025 performance (global revenue: $19.3B; +43% YoY), driven primarily by continued momentum from MOUNJARO and ZEPBOUND, partially offset by lower realized prices
+VERZENIO (Abemaciclib; CDK4/6i)
+Global VERZENIO sales increased modestly ($1,604M; +3% YoY in Q4 2025), with strong international volume growth (+18%) partially offset by lower realized prices in the U.S. (-4%)
+Subgroup analyses from the Phase 3 monarchE trial (SABCS 2025) showed a clinically meaningful reduction in recurrence with adjuvant Abemaciclib + ET across nodal subgroups, supporting sustained benefit in high-risk HR+, HER2- eBC
+These findings reinforce the sustained value of 2 years of adjuvant therapy and support VERZENIO’s role as a foundational CDK4/6i in node-positive high-risk eBC
+INLURIYO (Imlunestrant; SERD)
+INLURIYO generated early post-launch sales ($14M in Q4 2025), supported by FDA approval and subsequent EU marketing authorization (Jan 2026) for ER+, HER2-, ESR1m mBC
+Based on EMBER-3 combination data (Imlunestrant + Abemaciclib: mPFS 10.9 months, HR 0.59), Lilly has filed the combination in the U.S. for ESR1-mut ER+/HER2– mBC, with approval expected in Q3 2026
+If approved, INLURIYO will likely be positioned as an endocrine backbone, anchored by its marketed monotherapy
+Pipeline & strategic outlook
+Lilly’s fully enrolled 8,000-patient EMBER-4 trial positions the company to potentially lead the adjuvant oral SERD landscape in HR+, HER2- eBC, emphasizing a strategic focus on expanding INLURIYO’s impact beyond metastatic disease
+The Phase 3 program for Tersolisib (PIKALO-2), a mutant-selective PI3Kα inhibitor, underscores Lilly’s next-generation targeted oncology strategy aimed at improving efficacy and tolerability while addressing resistance in HR+ BC
+Detailed News
+HR+/HER2- Metastatic Breast Cancer
+Eli Lilly Q4 2025 Earnings call (Feb 04, 2025, 10:00 AM EST)
+Q4 2025 financial highlights:
+Q4 2025 global revenue: $19.3B, an increase of 43% compared with Q4 2024
+Driven by a 46% increase in volume
+Partially offset by a 5% decrease due to lower realized prices
+Key Products revenue: Increased by $13.8B in Q4 2025, led by MOUNJARO and ZEPBOUND
+U.S. revenue: Increased 43% to $12.9B, driven by a 50% increase in volume, partially offset by a 7% decrease due to lower realized prices
+The increase in U.S. volume and decline in realized prices were driven by ZEPBOUND and MOUNJARO
+Revenue outside the U.S.: Increased 43% to $6.4B, driven by a 38% increase in volume and to a lesser extent a 4% favorable impact on foreign exchange rates
+Driven primarily by MOUNJARO, partially offset by JARDIANCE
+R&D expenses: Increased 26% to $3.8B, or 20% of revenue, driven by continued investments in the company's early and late-stage portfolio
+Marketing, S&A expenses: Increased 29% to $3.1B, primarily driven by promotional efforts supporting ongoing and planned launches.
+Net income and EPS: $6.6B and $7.39, respectively, compared with net income of $4.4B and EPS of $4.88 in Q4 2024
+2026 financial guidance:
+Revenue: $80 to $83B
+Performance margin: 46.0% to 47.5%
+Tax rate: 18% to 19%
+Earnings per share: $33.50 to $35.00
+Marketed product Q4 2025 sales ($M)
+VERZENIO / Abemaciclib (CDK4/6i, Oral) – HR+/HER2- mBC
+VERZENIO Q4 2025 sales of $1.6B; sales increased 3% vs. Q4 2024 
+International volume grew 16% vs. Q4 2024
+INLURIYO / Imlunestrant (SERD, Oral) - ER+, HER2-, ESR1m a/mBC 
+Q4 2025 sales: $14M following U.S. launch
+Product
+Region
+Q4 2025
+Q4 2024
+% change
+FY 2025
+FY 2024
+% change
+VERZENIO
+ (CDK4/6i)
+Global
+1,604
+1,555
+3%
+5,723
+5,306.6
+8%
+US
+997
+1,042
+-4%
+3464
+3,420.6
+1%
+International
+608
+513.0
+18%
+2,259
+1,886.0
+20%
+INLURIYO
+(SERD)
+US
+14
+-
+NM
+14
+-
+NM
+International
+-
+-
+-
+-
+-
+-
+Total
+14
+-
+NM
+14
+-
+NM
+"2025 was an important year for Lilly. We reached millions more patients-launching INLURIYO, expanding MOUNJARO and KISUNLA globally, and submitting Orforglipron for approval. We expanded our manufacturing capacity, and through our U.S. government agreement, opened new access to obesity medicines. Entering our 150th year with a deep pipeline and platforms like Lilly Direct, we're positioned to reach more patients than ever and expand our global health impact." - said David A. Ricks, Lilly's chair and CEO
+Pipeline updates
+VERZENIO (Abemaciclib; CDK4/6i) – HR+, HER2- mBC
+Presented subgroup analysis of the Phase 3 monarchE trial at SABCS 2025
+Trial details: Phase 3; monarchE; n=5637; Active, not recruiting; Abemaciclib150 mg PO BID 24 months + ET; ET (physician´s choice); HR+, HER2- eBC (Adjuvant); Primary outcomes: iDFS; PCD: Mar 2020; Locations: Global
+INLURIYO (Imlunestrant; SERD) – HR+, HER2- mBC & eBC
+In Jan 2026, INLURIYO received a marketing authorisation valid throughout the EU for adults with ER+, HER2-, ESR1m mBC
+Presented updated data from Phase 3 EMBER-3 at SABCS 2025; Combo regimen filed in US for ESR1m segment only
+In Sep 2025, INLURIYO received FDA approval for ER+, HER2-, ESR1m a/mBC after progression on at least one line of endocrine therapy
+Regulatory submission for Imlunestrant in ER+, HER2– mBC in Japan in Q4 2025
+Trial details: Phase 3 EMBER-3; n=874; Active, not recruiting; Imlunestrant 400mg PO QD; Imlunestrant 400mg PO QD + Abemaciclib 150 mg PO BID vs ET; ER+, HER2- mBC (2L+); Primary outcome: PFS; PCD: Jun 2024; Location: Global
+Phase 3 EMBER-4 on track to be fully enrolled by early 2026
+Trial details: Phase 3 EMBER-4; n=8000; Active, not recruiting; Imlunestrant PO vs ET; ER+, HER2- eBC (Adjuvant); Primary outcome: iDFS; PCD: Oct 2027; Location: Global
+“We also presented updated combination data of Imlunestrant with Abemaciclib in mBC, which showed additional benefit compared with Imlunestrant alone. We submitted these data to regulators and are seeking to expand the label. While we are encouraged by these new data for patients with mBC, we are even more excited about the opportunity in early-stage and adjuvant breast cancer. Our ongoing 8,000-patient adjuvant early Breast cancer trial, EMBER-4, is fully enrolled, and it will be the next Phase 3 readout of an oral SERD for patients with early Breast cancer.” - said David A. Ricks, Lilly's chair and CEO
+Tersolisib (LY4064809, STX-478; PI3Kα inhibitor) – HR+, HER2- or low, PI3Kα Breast cancer
+Initiated new Phase 3 PIKALO-2 study in HR+, HER2-, PIK3CA aBC in Q3 2025
+Trial details: Phase 3 PIKALO-2, n=920; Recruiting, Part 1 & 2: LY4064809 + CDK4/6i + ET vs Placebo + CDK4/6i + ET, HR+, HER2-, PIK3CA aBC (1L-3L); Primary outcomes: ORR, PFS, PCD: May 2029, Location: Global
+Presented updated data from the Phase 1/2 PIKALO-1 study at SABCS 2025
+Trial details: Phase 1/2 PIKALO-1, Recruiting, n=720, Cohort A1: STX-478, Cohort B STX-478 + Fulvestrant, Cohort C/D/E STX-478 + ET + CDK4/6i, HR+, HER2-, PI3Ka (2L+), Primary outcomes: ORR, DLTs, TEAEs/SAEs, PK/PD, PCD: Jul 2030, Location: Global
+“We also expect to initiate new Phase 3 programs for two other oncology assets. The first is Tersolisib, our mutant-selective PI3Kα inhibitor. We believe this program could represent the next generation of PI3Kα-targeting agents by selectively targeting the pathway in cancerous, but not healthy, cells, thus overcoming a key limitation of currently available medicines. This approach could potentially offer better disease control through deeper pathway5inhibition, as well as improved tolerability.”- said David A. Ricks, Lilly's chair and CEO
+Q&A sessions: No Q&As relevant to the scope of the project were discussed
+Source(s): Lilly Press Release, Presentation, Webcast
+(↑Back to top)

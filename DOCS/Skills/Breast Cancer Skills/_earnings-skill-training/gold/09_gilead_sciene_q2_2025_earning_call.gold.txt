@@ -1,0 +1,78 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC; Phase 2 ER+/HER2- mBC
+Gilead Sciences Q2 2025 Earnings call (Click for details)
+CIS Commentary: 
+During the call, Gilead primarily discussed the company’s financial and clinical progress, with a focus on key updates for HIV and TRODELVY in mTNBC
+Gilead’s Q2 total sales increased 2% YoY to $7.1 B, primarily due to higher HIV products, LIVDELZI, and TRODELVY sales
+Oncology Q2 sales increased 1% YoY to $849M
+TRODELVY sales increased 14% YoY to $364 M globally, primarily driven by higher demand and inventory dynamics, reflecting continued strength in mBC and strong demand outside of the US
+US sales remained flat in Q2 2025 and declined YoY in H1 2025 (-5.6%), reflecting the impact of the bladder cancer indication withdrawal
+Gilead claims TRODELVY has the potential to change practice in the 1L mTNBC segment
+Positive Phase 3 ASCENT-04 (1L PD-L1+ mTNBC) and ASCENT-03 (1L PD-L1- mTNBC) results demonstrated statistically significant and clinically meaningful PFS benefits, with an FDA filing expected in H2 2025
+The expansion would move TRODELVY into earlier treatment lines, opening up a higher volume, less heavily pretreated patient population
+Detailed News
+HR+/HER2- Metastatic Breast Cancer
+Gilead Sciences Q2 2025 Earnings call (Aug 07, 2025, 4:30 PM ET) 
+Key financial highlights
+Total Q2 2025 sales increased 2% to $7.1 B compared to Q2 2024 ($7.0 B)
+Excluding VEKLURY, sales increased 4% to $6.9 B compared to Q2 2024, primarily due to higher HIV, LIVDELZI and TRODELVY sales, partially offset by lower HCV sales
+Oncology sales totalled $849 M in Q2 2025, increased 1% compared to Q2 2024 ($841 M)
+TRODELVY sales increased 14% to $364 M in Q2 2025 compared to $320 M in Q2 2024
+Primarily driven by higher demand and inventory dynamics
+R&D expenses were $1.5 B in Q2 2025, compared to $1.4 B in Q2 2024, mainly due to increased clinical manufacturing and study expenses
+ Marketed product Q2 sales
+TRODELVY (Sacituzumab Govitecan) (Anti-TROP-2 ADC): HR+/HER2- mBC
+Product ($M)
+Region
+H1 2025
+H1 2024
+% change
+Q2 2025
+Q2 2024
+% change
+TRODELVY (Sacituzumab Govitecan)
+US
+405
+429
+-5.6%#
+224
+224
+0%#
+EU
+171
+137
++24%#
+96
+69
++39%#
+RoW
+81
+62
++30%#
+44
+26
++69.2%#
+Global
+657
+628
++5.0%
+364
+320
++14.0%
+#Calculated values based on numbers provided in earnings call
+“TRODELVY sales of $364 million were up 14% year-over-year and 24% sequentially, reflecting TRODELVY's continued strength in metastatic breast cancer and more than offsetting on a year-over-year basis, the expected decline associated with the withdrawal of the bladder cancer indication in the US. Internationally, we have seen strong demand growth both year-over-year and sequentially where launch momentum and share gains continue across major markets,” said Johanna Mercier, Chief Commercial Officer, Gilead Sciences
+“In addition to ASCENT-03 and ASCENT-04, our other Phase 3 breast cancer programs include ASCENT-07 in chemo-naïve, hormone receptor positive HER2-negative metastatic breast cancer evaluating TRODELVY following endocrine and CDK4/6 inhibitor therapies. This is an event-driven trial, and we will update you in due course,” said Dietmar P. Berger, Chief Medical Officer, Gilead Sciences 
+Pipeline update
+TRODELVY (Anti-TROP-2 ADC) - HR+, HER2- mBC
+Feb 2023 (US), July 2023 (EU): TRODELVY approved for Pre-treated HR+, HER2- mBC
+Trial details: Phase 3; TROPiCS-02; n=543; Completed; TRODELVY 10 mg/kg IV QW 21-day cycle vs TPC- Eribulin IV or Capecitabine PO BID OR Gemcitabine IV QW OR Vinorelbine IV QW; HR+, HER2- mBC (3L-5L); Primary outcomes: PFS; PCD: Oct 2023; Locations: US, EU
+Other ongoing trial in HR+, HER2- chemo-naive mBC
+Trial details: Phase 3; ASCENT-07; n=654; Active, not recruiting; TRODELVY vs TPC; HR+, HER2- mBC (2L+); Primary outcomes: PFS; PCD: Sep 2025; Location: Global 
+Upcoming milestone (mTNBC)
+Presented Top line Phase 3 ASCENT-03 and ASCENT-04 data in 1L mTNBC with potential FDA filing expected in H2 2025
+Jun 2025: Gilead and Kymera entered an exclusive option and license deal to advance a novel CDK2-targeting molecular glue degrader for oncology, including breast and other solid tumors
+Asset undisclosed (CDK2-directed Molecular Glue Degrader Program): IND-Enabling
+Potential Indications: Breast cancer, Solid tumors
+Q&A sessions: No Q&As relevant to the scope of the project were discussed
+Source(s): Gilead Press Release, Presentation, Webcast, Prepared remarks
+(↑Back to top)

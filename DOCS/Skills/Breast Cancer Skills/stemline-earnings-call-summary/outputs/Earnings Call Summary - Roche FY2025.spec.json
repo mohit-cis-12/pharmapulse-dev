@@ -1,0 +1,75 @@
+{ "blocks": [
+ {"type":"header"},
+ {"type":"bar","text":"Index","bookmark":"top"},
+ {"type":"program","text":"Stemline’s Program: ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf|0070C0]] ER+/HER2- ESR1-mutated mBC (2L+, post-CDK4/6i); [[Phase 2|https://classic.clinicaltrials.gov/ct2/show/NCT05596409|0070C0]] ER+/HER2- mBC"},
+ {"type":"headline","rest":"Roche Full-Year 2025 Results — Earnings Call","click":true},
+
+ {"type":"label","text":"CIS Commentary:"},
+ {"type":"cbullet","text":"**Financial durability:** Roche closed FY 2025 with **Group sales of CHF 61.5bn (+7% CER)** and **Core operating profit up 13% to CHF 21.8bn** (margin +1.9pp), a pharma-led result that comfortably funds an aggressive oncology late-stage push and a **39th consecutive dividend increase** — the balance-sheet strength behind a multi-setting SERD challenge to ORSERDU"},
+ {"type":"cbullet","text":"**Regulatory inflection:** Roche is assembling a **multi-setting giredestrant franchise** spanning adjuvant, first-line and post-CDK4/6i metastatic disease; with the **evERA US filing completed** and **lidERA positive in the adjuvant setting**, giredestrant is tracking toward its **first US approvals in 2026** — the most credible oral-SERD threat to elacestrant"},
+ {"type":"cbullet","lvl":1,"text":"**Direct overlap:** evERA (giredestrant + everolimus) targets **post-CDK4/6i ER+/HER2- mBC with a striking ESR1-mutated benefit (PFS HR 0.38)** — the exact 2L ESR1m niche ORSERDU is approved in — meaning Roche is now contesting ORSERDU’s stronghold with a combination rather than a monotherapy"},
+ {"type":"cbullet","text":"**Franchise expansion beyond ORSERDU:** lidERA makes giredestrant the **first and only oral SERD with superior invasive disease-free survival in early breast cancer (iDFS HR 0.70)**, opening a **curative-intent, longer-duration adjuvant opportunity ORSERDU does not address** and anchoring the endocrine backbone years earlier in the treatment journey"},
+ {"type":"cbullet","text":"**Commercial read-through:** **Itovebi (inavolisib) is scaling in 1L PIK3CA-mut HR+ mBC** and the HER2+ backbone (Phesgo +48%) keeps generating cash, so Roche can bankroll a giredestrant launch from a deep, growing breast-cancer franchise — pressure on Stemline’s share-of-voice and access positioning"},
+ {"type":"cbullet","text":"**Catalyst watch:** the near-term swing factor is **persevERA (1L ET-sensitive mBC), reading out H1 2026**; management framed a **~20% risk reduction as the clinically meaningful bar** — a win would extend giredestrant into front-line endocrine-sensitive disease well beyond ORSERDU’s ESR1m-restricted label"},
+ {"type":"cbullet","text":"**Bottom line for ORSERDU:** giredestrant is the **broadest and most advanced oral-SERD threat**, but 2025’s wins concentrate in adjuvant and post-CDK4/6i combination settings; the **direct 2L ESR1m collision runs through the evERA approval and, if positive, persevERA in 2026** — Stemline should watch giredestrant’s label breadth and any move to reposition it as first-line ESR1m therapy"},
+
+ {"type":"bar","text":"Detailed News","bookmark":"detailed"},
+ {"type":"plain","text":"**HR+, HER2- Breast Cancer (early & metastatic)**"},
+ {"type":"plain","text":"**Roche Full-Year 2025 Results — Investor Call & Webcast (29 Jan 2026)**"},
+
+ {"type":"dbullet","text":"**Key Financial Results** (IFRS; growth at constant exchange rates unless noted)"},
+ {"type":"dbullet","lvl":1,"text":"Group sales ==**CHF 61,516m (+7% CER; +2% CHF)**==, vs CHF 60,495m in FY 2024"},
+ {"type":"dbullet","lvl":2,"text":"Pharmaceuticals CHF 47,669m (+9% CER); Diagnostics CHF 13,847m (+2% CER, held back by China healthcare pricing reforms)"},
+ {"type":"dbullet","lvl":2,"text":"Pharma by region: US CHF 25,355m (+8%); International CHF 10,268m (+14%); Europe CHF 9,164m (+5%); Japan CHF 2,882m (+5%)"},
+ {"type":"dbullet","lvl":1,"text":"Core operating profit ==**CHF 21,833m (+13% CER; +5% CHF)**==, vs CHF 20,823m; Core OP margin 36.4% at CER (2024: 34.5%), +1.9pp"},
+ {"type":"dbullet","lvl":2,"text":"Bridge (abs. CERm): sales +4,339; R&D CHF 12,243m (+332); SG&A CHF 13,838m (-649); cost of sales CHF 15,864m (-1,136) — higher profit driven by sales growth and cost management"},
+ {"type":"dbullet","lvl":1,"text":"Core EPS ==**CHF 19.46 (+11% CER; +4% CHF)**==, vs CHF 18.80; Core net income CHF 16,575m (+11% CER)"},
+ {"type":"dbullet","lvl":1,"text":"IFRS net income ==**CHF 13,799m (+58% CER; +50% CHF)**==, vs CHF 9,187m; operating free cash flow CHF 16,163m (2024: CHF 20,121m); FY 2025 LOE impact CHF -0.7bn"},
+ {"type":"dbullet","lvl":1,"text":"Dividend ==**CHF 9.80/share — proposed 39th consecutive increase**=="},
+ {"type":"dbullet","lvl":1,"text":"2026 guidance: ==**Group sales mid-single-digit % growth; Core EPS high-single-digit % growth (CER)**==; further dividend increase in CHF; LOE impact of ~CHF 1bn expected"},
+
+ {"type":"table","title":"Breast-cancer marketed products — FY 2025 sales (CHFm; growth at CER; prior-year absolute not separately disclosed per product)",
+  "header":["Product","Setting","FY 2025 (CHFm)","YoY (CER)"],
+  "rows":[
+   ["Perjeta","HER2+ BC","2,968","-13%"],
+   ["Phesgo","HER2+ BC (SC)","2,441","+48%"],
+   ["Kadcyla","HER2+ BC","2,025","+7%"],
+   ["Herceptin","HER2+ BC (LOE)","1,028","-22%"],
+   ["Itovebi","1L PIK3CA-mut HR+ mBC","113",">+500%"],
+   ["Tecentriq","TNBC / immuno-oncology","3,566","+3%"]
+  ],
+  "green_cols":[3]},
+ {"type":"dbullet","lvl":1,"text":"Franchise dynamics: **Phesgo global conversion rate ~54%**, driving the HER2+ backbone to a 2026 peak while Perjeta converts down; Kadcyla growth from adjuvant BC; ==**Itovebi >500% growth in its first full year of 1L PIK3CA-mut HR+ launch**=="},
+
+ {"type":"dbullet","text":"**Pipeline Updates:** Giredestrant (oral SERD, RG6171) — ER+/HER2- BC, adjuvant through metastatic"},
+ {"type":"dbullet","lvl":1,"text":"Positioned as a **next-generation endocrine backbone** with two positive Phase 3 readouts in 2025 (lidERA and evERA); management aims to make it the ET backbone of choice across lines"},
+ {"type":"dbullet","lvl":1,"text":"lidERA (adjuvant): ==**first and only oral SERD to show superior iDFS in early breast cancer**=="},
+ {"type":"dbullet","lvl":2,"text":"Trial details: Phase 3; [lidERA](https://clinicaltrials.gov/study/NCT04961996); n≈4,170 randomised 1:1; giredestrant vs SOC endocrine monotherapy (AI or tamoxifen); adjuvant ER+/HER2- eBC; Primary outcome: iDFS — ==**HR 0.70 (95% CI 0.57–0.87), p=0.0014**==; OS immature but favourable (HR 0.79); lower discontinuation vs SOC ET; presented SABCS 2025"},
+ {"type":"dbullet","lvl":1,"text":"evERA (post-CDK4/6i mBC): giredestrant + everolimus — ==**US filing completed (post-CDK4/6i ER+/HER2- mBC)**=="},
+ {"type":"dbullet","lvl":2,"text":"Trial details: Phase 3; [evERA](https://clinicaltrials.gov/study/NCT05306340); giredestrant + everolimus vs SOC ET + everolimus; post-CDK4/6i ER+/HER2- LA/mBC; Primary outcome: PFS — ITT 8.77 vs 5.49 mo (HR 0.56, p<0.0001); ==**ESR1m 9.99 vs 5.45 mo (HR 0.38, p<0.0001)**==; OS immature (ITT HR 0.69); no photopsia; presented ESMO 2025"},
+ {"type":"dbullet","lvl":1,"text":"persevERA (1L ET-sensitive mBC): giredestrant + palbociclib — ==**pivotal readout expected H1 2026**=="},
+ {"type":"dbullet","lvl":2,"text":"Trial details: Phase 3; [persevERA](https://clinicaltrials.gov/study/NCT04546009); giredestrant + palbociclib vs letrozole + palbociclib; 1L ER+/HER2- mBC; Primary outcome: PFS"},
+ {"type":"dbullet","lvl":1,"text":"pionERA (1L ET-resistant / ESR1m mBC): giredestrant + CDK4/6i vs fulvestrant + CDK4/6i"},
+ {"type":"dbullet","lvl":2,"text":"Trial details: Phase 3; [pionERA](https://clinicaltrials.gov/study/NCT06065748); 1L ER+/HER2- LA/mBC resistant to prior adjuvant ET; co-primary PFS in the ESR1-mutated subgroup and full analysis set; ongoing (readout ~2027)"},
+ {"type":"dbullet","lvl":1,"text":"**Achieved milestones (Q4 2025 / YTD):** 18 Nov 2025 — lidERA positive topline; 10 Dec 2025 — lidERA iDFS data at SABCS 2025; Oct 2025 — evERA primary PFS at ESMO 2025; Q4 2025 — evERA US filing completed"},
+ {"type":"dbullet","lvl":1,"text":"2026 filing/approval agenda: giredestrant in adjuvant ER+/HER2- eBC — **US/EU filing**; giredestrant in post-CDK4/6i ER+/HER2- mBC — **US approval / EU filing** expected"},
+ {"type":"dbullet","lvl":1,"text":"Next-generation combinability: giredestrant paired with in-house **CDK4 inhibitor RG6794 / GDC-4198** (adds CDK2 activity to address CDK4/6i resistance) and **ZN-1041** (brain-penetrant HER2 TKI) — reinforcing the intent to build combinations around giredestrant as the ET backbone"},
+
+ {"type":"dbullet","text":"**Pipeline Updates:** Itovebi (inavolisib, RG6114) — PI3Kα inhibitor, PIK3CA-mutated BC"},
+ {"type":"dbullet","lvl":1,"text":"Approved and launching in **1L PIK3CA-mut HR+/HER2- mBC** (INAVO120); management cited ==**good launch momentum (FY25 sales CHF 113m, >500% growth)**=="},
+ {"type":"dbullet","lvl":1,"text":"Two Phase 3 readouts expected in ==**2026 — INAVO121 and INAVO122**=="},
+ {"type":"dbullet","lvl":2,"text":"Trial details: Phase 3; [INAVO121](https://clinicaltrials.gov/study/NCT05646862); inavolisib + fulvestrant; post-CDK4/6i PIK3CA-mut HR+/HER2- mBC; readout 2026"},
+ {"type":"dbullet","lvl":2,"text":"Trial details: Phase 3; [INAVO122](https://clinicaltrials.gov/study/NCT05894239); inavolisib + Phesgo vs placebo + Phesgo (maintenance after Phesgo + taxane induction); 1L PIK3CA-mut HER2+ LA/mBC; readout 2026"},
+
+ {"type":"plain","text":"**Prepared remarks**"},
+ {"type":"quote","text":"Giredestrant, our SERD, has had two positive readouts — evERA and lidERA — and we do believe that this will become the standard of care. It has the potential to replace standard-of-care endocrine therapy in ER-positive breast cancer and become the new backbone of choice in this setting."},
+ {"type":"plain","text":"— Teresa Graham, CEO, Roche Pharmaceuticals Division (lightly edited; FY 2025 results call, 29 Jan 2026)"},
+
+ {"type":"plain","text":"**Q&A (breast-cancer-relevant)**"},
+ {"type":"plain","text":"**Q1 — Sachin Jain (Bank of America):** On persevERA, if the study hits, is any hit clinically meaningful for you, or would you need to see a certain hazard ratio or absolute PFS benefit to use that wording in the press release?"},
+ {"type":"plain","text":"**A — Teresa Graham (CEO, Roche Pharmaceuticals):** We designed the study to yield a clinically meaningful result. Generally speaking, ==**a ~20% reduction (hazard ratio ~0.80) would be considered clinically meaningful.**=="},
+ {"type":"plain","text":"*Note: the remaining analyst Q&A on the FY 2025 call addressed non-breast-cancer assets (e.g., fenebrutinib/BTK, CVRM, Diagnostics) and fall outside project scope.*"},
+
+ {"type":"source","text":"Roche FY 2025 results — [media release](https://www.roche.com/media/releases/med-cor-2026-01-29) (29 Jan 2026); [FY2025 presentation](https://assets.roche.com/f/176343/x/dea78e334b/irp260129.pdf) & [appendix data tables](https://assets.roche.com/f/176343/x/2aefa879f4/irp260129-a.pdf); investor [webcast registration](https://us06web.zoom.us/webinar/register/WN_XvzYwtUlR-KaUFMCawCvUQ); evERA [ESMO 2025 release](https://www.roche.com/media/releases/med-cor-2025-10-18); lidERA [SABCS 2025 release](https://www.roche.com/media/releases/med-cor-2025-12-10). Trials: [lidERA](https://clinicaltrials.gov/study/NCT04961996) · [evERA](https://clinicaltrials.gov/study/NCT05306340) · [persevERA](https://clinicaltrials.gov/study/NCT04546009) · [pionERA](https://clinicaltrials.gov/study/NCT06065748) · [INAVO121](https://clinicaltrials.gov/study/NCT05646862) · [INAVO122](https://clinicaltrials.gov/study/NCT05894239)"},
+ {"type":"backtop"}
+]}

@@ -1,0 +1,104 @@
+{
+ "date_range": "Aug 2, 2025 – Aug 08, 2025",
+ "sections": [
+  {
+   "area": "Metastatic Breast Cancer (ER+/HER2-)",
+   "rows": [
+    {
+     "sno": 1,
+     "molecule": "Vepdegestrant / [[Phase 3|https://clinicaltrials.gov/study/NCT05654623]]\n(ER-targeting PROTAC protein degrader)",
+     "company": "Arvinas / Pfizer",
+     "news": [
+      "**7 Aug:** Phase 1/2 [[TACTIVE-U|https://clinicaltrials.gov/study/NCT05573555]] (Sub-Study B) ER+, HER2- mBC (2L)",
+      "- ==**Status change: Recruiting → Active, not recruiting**==",
+      "- ==**Enrolment change: 47 → 20**==",
+      "Arvinas and Pfizer are winding down [[Vepdegestrant's Phase-3 combination program|https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=563]] and have halted recruitment after enrolling 20 patients"
+     ],
+     "sources": [
+      {
+       "text": "Clinical trial",
+       "url": "https://clinicaltrials.gov/study/NCT05573555"
+      }
+     ]
+    },
+    {
+     "sno": 2,
+     "molecule": "Tibremciclib / [[Approved|https://flcube.com/?p=36702]] (China only)\n(CDK4/6 inhibitor)",
+     "company": "Betta Pharmaceuticals",
+     "news": [
+      "**1 Aug:** [[Phase 3|https://clinicaltrials.gov/study/NCT05433480]] data published at JAMA Oncology, 2025: Tibremciclib + Fulvestrant in HR+ HER2− aBC (2L)",
+      "Results: DCO Mar 31, 2024; mFU 12.9 months; n=274",
+      "- ==**PFS: 16.5 vs 5.6 months; HR 0.37 (p<0.001)**==",
+      "- ORR: 45.6% vs 12.9% (p<0.001); DCR: 89.1% vs 76.7%; mDOR: 14.0 vs 11 months",
+      "- Most common Gr ≥3 TRAEs: Neutropenia 15.2% vs 5.6%; Anemia 12.0% vs 4.4%; Hypokalemia 12.0% vs 0%; Number of deaths 0 vs 1",
+      "**Conclusion:** Tibremciclib + Fulvestrant significantly improved PFS with a manageable safety profile in HR+/HER2− aBC after prior ET progression",
+      "Approved in China for HR+/HER2- aBC progressed on ET; the company holds [[global rights|https://www.bettapharma.com/en.php/Newdrug/projects]], but ex-China development plans remain unclear"
+     ],
+     "sources": [
+      {
+       "text": "JAMA Oncology",
+       "url": "https://jamanetwork.com/journals/jamaoncology/fullarticle/2837083?guestAccessKey=6fd8dae6-beed-4586-8cd1-1884ffee0057&utm_source=twitter&utm_medium=social_jamaonc&utm_term=17755058589&utm_campaign=article_alert&linkId=847541859#google_vignette"
+      }
+     ]
+    },
+    {
+     "sno": 3,
+     "molecule": "RLY-2608 / [[Phase 3|https://clinicaltrials.gov/study/NCT06982521]]\n(Pan-mutant and isoform-selective PI3Kα inhibitor)",
+     "company": "Relay Therapeutics",
+     "news": [
+      "**7 Aug:** Q2 2025 earnings-call update:",
+      "- Initiated pivotal Phase 3 [[ReDiscover-2|https://clinicaltrials.gov/study/NCT06982521]] trial",
+      "o Trial details: n=540, Recruiting; RLY-2608 + Fulvestrant vs Capivasertib + Fulvestrant; HR+/HER2- aBC (CDK4/6-experienced); PCD Apr 2028; PE PFS; Location US",
+      "Leveraging superior PFS from Phase 1 [[ReDiscover|https://clinicaltrials.gov/study/NCT05216432]] (10.3 vs capivasertib's 5.5 months), the company is reinforcing RLY-2608's edge, targeting the 13K+ PI3Kα-mutant CDK4/6-experienced HR+/HER2- US market",
+      "- Continued advancement of triplet cohorts: RLY-2608 + Fulvestrant + Atirmociclib or Ribociclib (CDK4/6-naïve)",
+      "Phase 1 [[ReDiscover|https://clinicaltrials.gov/study/NCT05216432]]: RLY-2608 + Fulvestrant presented at [[ASCO 2025|https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=543]]"
+     ],
+     "sources": [
+      {
+       "text": "Earnings press release",
+       "url": "https://ir.relaytx.com/news-releases/news-release-details/relay-therapeutics-reports-second-quarter-2025-financial-results"
+      },
+      {
+       "text": "Presentation",
+       "url": "https://ir.relaytx.com/static-files/f35094d9-2476-4606-a711-46a46becb87d"
+      }
+     ]
+    },
+    {
+     "sno": 4,
+     "molecule": "GDC-4198 / [[Phase 1/2|https://clinicaltrials.gov/study/NCT07100106]]\n(CDK2/4/6 inhibitor)",
+     "company": "Genentech",
+     "news": [
+      "**3 Aug:** New [[Phase 1/2|https://clinicaltrials.gov/study/NCT07100106]] trial initiated",
+      "o Sponsor: Genentech; Status: Not yet recruiting; Enrolment: 285",
+      "o Regimen: GDC-4198 + Giredestrant vs Giredestrant + Abemaciclib (2L+); Patient segment: ER+/HER2- aBC",
+      "o PCD: July 2030; PEs: PFS, DLT, AEs; Location: TBD"
+     ],
+     "sources": [
+      {
+       "text": "Clinical trial",
+       "url": "https://clinicaltrials.gov/study/NCT07100106"
+      }
+     ]
+    },
+    {
+     "sno": 5,
+     "molecule": "ETX-19477 / [[Phase 1|https://clinicaltrials.gov/study/NCT06395519]]\n(PARG Inhibitor)",
+     "company": "858 Therapeutics",
+     "news": [
+      "**5 Aug:** Phase 1/2 [[ERADIC8|https://clinicaltrials.gov/study/NCT06395519]] ER+ aBC (2L+)",
+      "- Phase change: Phase 1 → Phase 1/2",
+      "- ==**PCD change: Dec 2025 → Dec 2026**==",
+      "- Enrolment change: 48 → 120"
+     ],
+     "sources": [
+      {
+       "text": "Clinical trial",
+       "url": "https://clinicaltrials.gov/study/NCT06395519"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

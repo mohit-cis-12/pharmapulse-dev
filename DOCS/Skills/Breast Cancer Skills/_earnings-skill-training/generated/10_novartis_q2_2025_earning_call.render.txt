@@ -1,0 +1,39 @@
+[BANNER: News Flash]
+
+### Index ###
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – [Approved](https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf) ER+/HER2- ESR1-mutated mBC; [Phase 2](https://classic.clinicaltrials.gov/ct2/show/NCT05596409) ER+/HER2- mBC
+Novartis Q2 2025 Earnings Call (Click for details)
+
+CIS Commentary:
+▪ ***Financial position:*** Novartis delivered Q2 2025 net sales of **$14.05B (+11% cc)** and **raised** its FY 2025 **core operating income** guidance to **low-teens growth**, with core margin expanding to **42.2%** — a big-pharma base that comfortably funds sustained KISQALI commercial investment across the HR+/HER2- franchise
+▪ ***Commercial strategy:*** **KISQALI (ribociclib)** posted **$1.18B in Q2 (+64% cc)**, led by **+100% US growth**, and is now the **CDK4/6 market leader across all stages** of HR+/HER2- disease — holding NBRx and TRx leadership in metastatic BC and entrenching **CDK4/6i + endocrine therapy** as the dominant 1L backbone
+▪ ***Adoption dynamics:*** The **NATALEE-driven adjuvant launch** is scaling quickly, reaching **61% early-BC NBRx share** (71% in Germany) with the early indication now approved in **Europe, China and 18 other countries** — pushing CDK4/6 inhibition earlier and enlarging the CDK4/6i-experienced patient pool
+▪ ***Clinical differentiation:*** A **Category 1 preferred NCCN** position and the **only CDK4/6i with the highest ESMO-MCBS score** reinforce durability, while a NATALEE subgroup analysis showed consistent iDFS benefit regardless of age and menopausal status — deepening prescriber confidence across the continuum
+▪ ***ORSERDU read-through (indirect):*** KISQALI is a CDK4/6 inhibitor, not a SERD, and does **not directly alter the oral-SERD landscape**; however, its expanding 1L and adjuvant dominance grows the population of endocrine-pretreated, CDK4/6i-experienced patients who acquire **ESR1 mutations** and become candidates for **ORSERDU (elacestrant)** in 2L+
+  • Net-net a *potential tailwind* for ORSERDU’s post-CDK4/6i, ESR1m-selective positioning — even as KISQALI’s adjuvant success raises the efficacy bar that future oral-SERD-based 1L combinations must clear
+
+### Detailed News ###
+**HR+, HER2- Breast Cancer**
+**Novartis Q2 2025 Earnings Call (July 17, 2025)**
+▪ **Key Financial Results**
+  • Q2 2025 net sales: ==**$14,054M (+12% USD, +11% cc)**==; H1 2025 net sales: $27,287M (+12% USD, +13% cc)
+    o Novartis reports as a single business (Innovative Medicines), so total company net sales equal Innovative Medicines; an Oncology therapeutic-area subtotal is disclosed only in the interim financial report, while the release breaks out per-brand sales
+  • Core operating income: $5,925M in Q2 (margin ==**42.2%, +340 bps cc**==); H1 $11,500M (margin 42.1%, +370 bps cc)
+  • Core EPS: ==**$2.42**== in Q2 (H1 $4.69); operating income $4,864M (H1 $9,527M); net income $4,024M (H1 $7,633M)
+  • Free cash flow: ==**$6,333M**== in Q2 (H1 $9,724M)
+  • FY 2025 guidance: net sales expected to grow high single-digit (cc); ==**core operating income raised to grow low-teens (cc)**==
+▪ **Marketed oncology products (Q2 2025)**
+  • KISQALI (ribociclib): ==**$1,177M Global (+64% cc)**==; H1 2025 $2,133M (+60% cc)
+    o ==**+100% growth in the US**==; +25% ex-US — market leader across all stages of HR+/HER2- disease
+  • Other oncology brands: Pluvicto $454M (+30% cc); Scemblix $298M (==**+79% cc**==); Tafinlar + Mekinist $573M (+10% cc); Jakavi $524M (+8% cc)
+▪ **Pipeline Updates:** KISQALI (ribociclib, CDK4/6 inhibitor) – HR+/HER2- early & metastatic Breast Cancer
+  • Metastatic BC: leadership in both ==**NBRx and TRx**== in the US and ex-US; only CDK4/6i with a Category 1 preferred NCCN recommendation and the highest ESMO-MCBS score
+  • Early (adjuvant) BC: ==**NBRx share reached 61%**== (Germany 71%); the early indication is now ==**approved in Europe, China and 18 other countries**==
+    o NATALEE subgroup analysis showed ==**consistent reduction in risk of recurrence (iDFS) regardless of age and menopausal status**==
+  • Trial details: Phase 3; [NATALEE](https://classic.clinicaltrials.gov/ct2/show/NCT03701334) (NCT03701334); n=5,101; Active, not recruiting; Ribociclib + endocrine therapy vs endocrine therapy alone; HR+/HER2- early BC (adjuvant); Primary outcome: invasive disease-free survival (iDFS); PCD: May 2030; Location: Global (~20 countries)
+  • Trial details: Phase 3; [MONALEESA-2](https://clinicaltrials.gov/study/NCT01958021) (NCT01958021); n=668; Completed; Ribociclib + letrozole vs placebo + letrozole; 1L postmenopausal HR+/HER2- advanced BC; Primary outcome: progression-free survival (PFS); PCD: Jan 2016; Location: Global
+  "Kisqali grew 64% in the quarter. In the U.S., we were up 100% in quarter 2. We achieved TRx leadership in metastatic breast cancer and are now the market leader across all of the stages of the disease, and we’ve built strong momentum in the early stages of our early breast cancer launch."
+— Vas Narasimhan, CEO, Novartis (prepared remarks)
+▪ **Q&A sessions: No Q&As relevant to the scope of the project were discussed**
+Source: Novartis Q2 2025 results (July 17, 2025): [Press release](https://www.novartis.com/news/media-releases/novartis-reports-strong-q2-double-digit-sales-growth-and-core-margin-expansion-raises-fy-2025-core-operating-income-guidance) · [Interim financial report](https://www.novartis.com/sites/novartis_com/files/2025-07-interim-financial-report-en.pdf) · [Investor presentation](https://www.novartis.com/sites/novartis_com/files/q2-2025-investor-presentation.pdf) · [Webcast](https://edge.media-server.com/mmc/p/sn3sxmy2/)
+(↑ Back to top)

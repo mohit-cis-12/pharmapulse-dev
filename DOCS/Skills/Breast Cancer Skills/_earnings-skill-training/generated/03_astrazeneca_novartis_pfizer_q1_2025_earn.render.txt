@@ -1,0 +1,104 @@
+[BANNER: News Flash]
+
+### Index ###
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – [Approved](https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf) ER+/HER2- ESR1-mutated mBC; [Phase 2](https://classic.clinicaltrials.gov/ct2/show/NCT05596409) ER+/HER2- mBC
+AstraZeneca Q1 2025 Earnings Call (Click for details)
+
+CIS Commentary:
+▪ **Financial momentum:** AstraZeneca delivered Q1 2025 total revenue of **$13.59B (+10% CER)**, with **Oncology up 13% to $5.6B** – the largest, fastest-growing therapy area – funding an increasingly aggressive push into the HR+/HER2- space where ORSERDU competes
+▪ **Oral-SERD inflection:** The positive **SERENA-6** topline (camizestrant + CDK4/6i on a **ctDNA-guided early switch** at emergent **ESR1m**) positions camizestrant as a potential **1L endocrine backbone**, selected for the **ASCO 2025 plenary**
+  • By intercepting ESR1 mutations *before* radiographic progression, camizestrant could compress the post-CDK4/6i 2L window in which Elacestrant is used, pulling oral-SERD value forward into 1L
+▪ **Targeted-therapy pull-through:** **TRUQAP (capivasertib)** reached **~$132M** in Q1 with **near-100% share** of the AKT/PTEN biomarker-altered 2L population plus PIK3CA headroom, intensifying competition for the same post-endocrine, biomarker-selected patients ORSERDU targets
+▪ **ORSERDU read-through:** AZ’s strategy to move SERD therapy **earlier** (SERENA-6/-4) and press targeted therapy **deeper** (TRUQAP) is a **direct** competitive threat, pressuring ORSERDU to defend its ESR1m 2L niche and accelerate 1L/combination evidence
+Novartis Q1 2025 Earnings Call (Click for details)
+
+CIS Commentary:
+▪ **Franchise strength:** Novartis grew Q1 net sales **+15% cc to $13.2B**; **KISQALI (ribociclib) surged +56% cc to $956M (+87% US)**, cementing CDK4/6 leadership across metastatic and early HR+/HER2- disease
+  • Growth is powered by the **early breast cancer (NATALEE) launch** – ~48% mBC NBRx share and ~60% eBC NBRx share signal durable prescriber pull toward a reiterated **$8B+ peak-sales** ambition
+▪ **Backbone economics:** As KISQALI entrenches as the CDK4/6i backbone patients remain on into progression, it increasingly **shapes the endocrine partner** chosen at 2L – an indirect but real influence on where ORSERDU is sequenced
+▪ **SERD gap:** Novartis markets **no oral SERD**; its HR+/HER2- depth rests on KISQALI plus legacy PI3K/mTOR (Piqray/Afinitor), leaving the ESR1m-targeted 2L opening that ORSERDU defends
+▪ **ORSERDU read-through:** KISQALI’s early-disease expansion is a **tailwind, not a direct SERD threat** – it enlarges the downstream CDK4/6i-pretreated pool ORSERDU addresses at ESR1m relapse
+Pfizer Q1 2025 Earnings Call (Click for details)
+
+CIS Commentary:
+▪ **Legacy erosion:** Pfizer Q1 revenue fell **8% to $13.7B**; **IBRANCE (palbociclib) declined 6% to $977M** on generic entry and the **IRA Part D redesign**, underscoring the maturing CDK4/6 base Pfizer is racing to replace
+▪ **Pipeline pivot:** Next-gen **atirmociclib** (selective CDK4i; FourLight-3, 1L) and PROTAC **vepdegestrant** (VERITAC-2) anchor a resistance-targeted rebuild; VERITAC-2 met PFS in **ESR1m** but **not ITT**, sharpening a biomarker-defined 2L battleground
+  • A vepdegestrant approval would place a **PROTAC degrader head-to-head with ORSERDU** in ESR1m ER+/HER2- 2L – the **most direct** competitive overlap in this alert
+▪ **ORSERDU read-through:** Pfizer’s ESR1m-selective vepdegestrant signal **validates the ESR1m target ORSERDU pioneered** while raising the bar for head-to-head differentiation on efficacy, tolerability and combinability
+
+### Detailed News ###
+**HR+/HER2- (ER+/HER2-) Metastatic Breast Cancer**
+**AstraZeneca Q1 2025 Earnings Call (Apr 29, 2025)**
+▪ **Key Financial Results**
+  • Total Revenue ==**$13,588M, +7% actual / +10% CER**== vs Q1 2024; Product Revenue $13,514M (+7% / +10% CER)
+  • Core EPS **$2.49, +21%** (actual and CER)
+  • **Oncology** therapy area ==**$5.6B, +13%**==, the largest and fastest-growing segment
+    o Led by Enhertu, Tagrisso (US volumes +20%), Calquence, Imfinzi and Truqap; individual product Q1 splits not itemised in the release [[NEEDS SOURCE]]
+  • FY2025 guidance: total revenue to grow **high single-digit percentage**; Core EPS to grow **low double-digit percentage** (CER)
+▪ **Marketed BC product sales (Q1 2025 vs Q1 2024)**
+    o TRUQAP (capivasertib): ==**$132M Q1 2025**==; FY2024 base $430M; **~100% share** of AKT/PTEN-altered 2L one year post-launch; exact Q1 2024 comparator & % change [[NEEDS SOURCE]] (SEC/results table only)
+    o Faslodex (fulvestrant): marketed in HR+/HER2- mBC; Q1 2025 figure not broken out in the release [[NEEDS SOURCE]]
+    o Camizestrant: pre-launch (filed / under review) – no product sales
+▪ **Pipeline Updates:** Camizestrant (AZD9833; oral SERD) – ER+/HER2- mBC
+  • ==**SERENA-6 met its primary endpoint**== – a statistically significant, clinically meaningful PFS improvement for camizestrant + CDK4/6i vs AI + CDK4/6i in 1L HR+/HER2- mBC with an emergent ESR1 mutation (ctDNA-guided early switch); selected for the ASCO 2025 plenary, with full efficacy/safety to be presented at ASCO (Jun 2025)
+  • Framed to establish camizestrant as the “endocrine backbone of choice,” combinable with all three CDK4/6 inhibitors (palbociclib, ribociclib, abemaciclib)
+    o Trial details: Phase 3; [SERENA-6](https://clinicaltrials.gov/study/NCT04964934); n=315; active, not recruiting; camizestrant + CDK4/6i vs AI (letrozole/anastrozole) + CDK4/6i; 1L HR+/HER2- mBC with emergent ESR1m; Primary outcome: PFS (INV, RECIST 1.1); PCD: Jun 2025; Location: Global (US, EU, Japan, +others)
+  • **Continue enrolment for the following study:**
+    o Trial details: Phase 3; [SERENA-4](https://clinicaltrials.gov/study/NCT04711252); n=1,370; active, not recruiting; camizestrant + palbociclib vs anastrozole + palbociclib; 1L ER+/HER2- advanced BC (no prior systemic therapy for advanced disease); Primary outcome: PFS; PCD: Aug 2026; Location: Global
+▪ **Pipeline Updates:** TRUQAP (capivasertib; AKT inhibitor) – HR+/HER2- mBC
+  • One year post-launch, ~100% share in the AKT/PTEN biomarker-altered 2L population, with additional growth headroom in the PIK3CA-mutant segment
+    o Trial details: Phase 3; [CAPItello-291](https://clinicaltrials.gov/study/NCT04305496); n=818; active, not recruiting; capivasertib + fulvestrant vs placebo + fulvestrant; 2L HR+/HER2- a/mBC post-AI; Primary outcome: PFS (overall & PIK3CA/AKT1/PTEN-altered); PCD: May 2023 (final OS pending as of the call); Location: Global + China cohort
+▪ **Achieved milestones (this quarter)**
+  • Apr 2025: SERENA-6 positive topline announced; camizestrant + CDK4/6i selected for the ASCO 2025 plenary session
+  • Q1 2025: five positive Phase III oncology readouts reported, including SERENA-6 (and DESTINY-Breast09 in 1L HER2+, outside HR+/HER2- scope)
+  "SERENA-6 showed a highly statistically significant and clinically meaningful improvement in progression-free survival … the combinability of camizestrant with three CDK4/6 inhibitors [supports] establishing camizestrant as the endocrine backbone of choice."
+– Susan Galbraith, EVP Oncology R&D, AstraZeneca (Q1 2025 earnings call, prepared remarks)
+**Q&A (breast-cancer-relevant)**
+▪ **Q (Sachin Jain, Bank of America):** For SERENA-6, how should we reappraise the commercial opportunity relative to the ~$5B frame for camizestrant overall, assuming the majority sits with SERENA-4?
+▪ **A (Dave Fredrickson, EVP Oncology Business Unit):** SERENA-6 addresses ==**~85,000 G7 frontline HR+/HER2- mBC patients**==, roughly two-thirds treated with CDK4/6i + ET, of whom ~30% develop ESR1 mutations detectable via NGS; moving earlier than other next-generation SERDs creates first-mover experience in the 1L setting.
+*Other analyst Q&A (AVANZAR/QCS TROP2 biomarker; DESTINY-Breast09 1L HER2+ filing) fell outside the HR+/HER2- scope and are omitted.*
+Source: Source(s): [AstraZeneca Q1 2025 results](https://www.astrazeneca.com/media-centre/press-releases/2025/q1-2025-results.html) · [SERENA-6 press release](https://www.astrazeneca.com/media-centre/press-releases/2025/camizestrant-improved-pfs-in-1l-hr-breast-cancer.html) · [Earnings-call transcript](https://www.insidermonkey.com/blog/astrazeneca-plc-nasdaqazn-q1-2025-earnings-call-transcript-1520901/) · [SERENA-6](https://clinicaltrials.gov/study/NCT04964934) · [SERENA-4](https://clinicaltrials.gov/study/NCT04711252) · [CAPItello-291](https://clinicaltrials.gov/study/NCT04305496)
+(↑ Back to top)
+**HR+/HER2- (ER+/HER2-) Breast Cancer**
+**Novartis Q1 2025 Earnings Call (Apr 29, 2025)**
+▪ **Key Financial Results**
+  • Net sales ==**$13,233M, +12% USD / +15% cc**== vs Q1 2024
+  • Core operating income $5,575M (+23% USD / +27% cc); ==**core margin 42.1% (+400 bps cc)**==
+  • Core EPS **$2.28 (+27% USD / +31% cc)**
+  • FY2025 guidance **raised**: net sales to grow **high single-digit**; core operating income to grow **low double-digit**
+▪ **Marketed BC product sales (Q1 2025 vs Q1 2024)**
+    o KISQALI (ribociclib): ==**$956M, +52% USD / +56% cc; US +87%**==; ~48% mBC NBRx share; ~60% eBC NBRx share; implied Q1 2024 base ~$629M – exact prior-period $ [[NEEDS SOURCE]]
+    o Piqray (alpelisib, PI3K) & Afinitor (everolimus, mTOR): remain marketed in HR+/HER2-; Q1 2025 figures not separately disclosed on the call [[NEEDS SOURCE]]
+▪ **Pipeline Updates:** KISQALI (ribociclib; CDK4/6 inhibitor) – HR+/HER2- eBC & mBC
+  • Growth driven by the recently launched **early breast cancer (adjuvant, NATALEE)** indication plus continued metastatic share gains; management reiterated a ==**$8B+ peak-sales**== ambition
+    o Trial details: Phase 3; [NATALEE](https://clinicaltrials.gov/study/NCT03701334); n=5,101; active, not recruiting; ribociclib + endocrine therapy vs endocrine therapy alone (adjuvant); HR+/HER2- early breast cancer (high-risk); Primary outcome: invasive disease-free survival (iDFS); PCD: May 2030; Location: Global (20 countries)
+▪ **Achieved milestones (this quarter)**
+  • Q1 2025: KISQALI eBC (NATALEE) launch driving ~65% NBRx growth in early disease and expanding ex-US approvals; no oral SERD in the Novartis HR+/HER2- portfolio (gap vs AZ/Roche/Lilly)
+  "Kisqali delivered +56% constant-currency growth, including +87% in the US, with ~48% NBRx share in the metastatic setting and ~60% share in early breast cancer, keeping Novartis on track toward its $8 billion-plus peak-sales ambition."
+– Novartis prepared remarks (Vas Narasimhan, CEO; figures per slide 6), Q1 2025 earnings call
+**Q&A sessions: No Q&As relevant to the scope of the project were discussed** (analyst questions covered tariffs, tax, Pluvicto, Scemblix, Kesimpta, Entresto exclusivity and IRA)
+Source: Source(s): [Novartis Q1 2025 media release](https://www.novartis.com/sites/novartis_com/files/q1-2025-media-release-en.pdf) · [Investor presentation](https://www.novartis.com/sites/novartis_com/files/q1-2025-investor-presentation.pdf) · [Webcast/transcript](https://www.insidermonkey.com/blog/novartis-ag-nysenvs-q1-2025-earnings-call-transcript-1520955/) · [NATALEE](https://clinicaltrials.gov/study/NCT03701334)
+(↑ Back to top)
+**HR+/HER2- (ER+/HER2-) Metastatic Breast Cancer**
+**Pfizer Q1 2025 Earnings Call (Apr 29, 2025, 10:00 AM EDT)**
+▪ **Key Financial Results**
+  • Total revenue ==**$13,715M, -8% reported (-6% operational; FX -2% / -$256M)**== vs $14,879M Q1 2024
+  • Reported diluted EPS **$0.52** (vs $0.55); Adjusted diluted EPS **$0.92** (vs $0.82, ~+12%)
+  • Oncology ~**$3.76B, +7%**; FY2025 guidance reaffirmed: revenue **$61.0B to $64.0B**; adjusted diluted EPS **$2.80 to $3.00**
+▪ **Marketed BC product sales (Q1 2025 vs Q1 2024)**
+    o IBRANCE (palbociclib): ==**$977M worldwide, -6% (operational -6%)**==; driven by generic entry, international shipment timing and lower US net price (IRA Part D redesign); US-vs-international split [[NEEDS SOURCE]] (SEC 8-K Ex-99.1 only)
+    o TALZENNA (talazoparib) & AROMASIN (exemestane): tracked HR+/HER2- assets; Q1 2025 figures not broken out in the BC portion [[NEEDS SOURCE]]
+▪ **Pipeline Updates:** Vepdegestrant (ARV-471; PROTAC ER degrader) – ER+/HER2- mBC (co-developed with Arvinas)
+  • VERITAC-2 met its primary PFS endpoint in the ==**ESR1-mutant population**== (statistically significant, clinically meaningful); **not** significant in ITT/overall; OS immature; late-breaking oral at ASCO 2025; regulatory discussions to follow
+    o Trial details: Phase 3; [VERITAC-2](https://clinicaltrials.gov/study/NCT05654623); n=624; active, not recruiting; vepdegestrant vs fulvestrant (monotherapy); 2L+ ER+/HER2- advanced BC (ESR1m co-primary); Primary outcome: PFS by BICR (all-randomised & ESR1m); PCD: Jan 2025; Location: Global (31 countries)
+▪ **Pipeline Updates:** Atirmociclib (PF-07220060; selective CDK4 inhibitor) – HR+/HER2- mBC
+  • Phase 3 first-line program ongoing (prepared remarks); positioned as the next-generation, continuous-dosing replacement for IBRANCE with an improved tolerability profile
+    o Trial details: Phase 3; [FourLight-3](https://clinicaltrials.gov/study/NCT06760637); n=1,035; active, not recruiting; atirmociclib + letrozole vs CDK4/6i (palbo/ribo/abema) + letrozole; 1L HR+/HER2- a/mBC; Primary outcome: PFS by BICR; PCD: Jan 2029; Location: Global (30 countries)
+▪ **Achieved milestones (this quarter)**
+  • Q1 2025: VERITAC-2 (vepdegestrant) topline reported – ESR1m PFS met, ITT not met; selected for an ASCO 2025 late-breaking oral
+**Q&A (breast-cancer-relevant)**
+▪ **Q (Terence Flynn, Morgan Stanley):** How did the VERITAC-2 Phase 3 data change Pfizer’s frontline strategy for vepdegestrant?
+▪ **A (Chris Boshoff, Chief Oncology Officer):** The primary endpoint was met in the ==**ESR1-mutant population (statistically significant, clinically meaningful PFS)**==; it was not significant in ITT and OS is immature; the data will be a late-breaking oral at ASCO and shared with regulators for potential filings, while combinations continue with atirmociclib (CDK4) and a CDK6 inhibitor.
+*Remaining analyst Q&A (tariffs, obesity, dividend, manufacturing) were non-BC and are omitted.*
+Source: Source(s): [Pfizer Q1 2025 earnings release (BusinessWire)](https://www.businesswire.com/news/home/20250429774693/en/Pfizer-Reports-Solid-First-Quarter-2025-Results-And-Reaffirms-2025-Guidance) · [BioSpace mirror](https://www.biospace.com/press-releases/pfizer-reports-solid-first-quarter-2025-results-and-reaffirms-2025-guidance) · [Earnings-call transcript](https://www.insidermonkey.com/blog/pfizer-inc-nysepfe-q1-2025-earnings-call-transcript-1520935/) · [VERITAC-2](https://clinicaltrials.gov/study/NCT05654623) · [FourLight-3](https://clinicaltrials.gov/study/NCT06760637)
+(↑ Back to top)

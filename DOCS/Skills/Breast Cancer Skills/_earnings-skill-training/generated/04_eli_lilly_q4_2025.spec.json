@@ -1,0 +1,52 @@
+{ "blocks": [
+ {"type":"header"},
+ {"type":"bar","text":"Index","bookmark":"top"},
+ {"type":"program","text":"Stemline's Program: ORSERDU (Elacestrant) (SERD) - [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf|0070C0]] ER+/HER2- ESR1-mutated mBC; [[Phase 2|https://classic.clinicaltrials.gov/ct2/show/NCT05596409|0070C0]] ER+/HER2- mBC"},
+ {"type":"headline","rest":"Eli Lilly Q4 2025 Earnings Call","click":true},
+
+ {"type":"label","text":"CIS Commentary:"},
+ {"type":"cbullet","text":"***Obesity eclipses oncology on the call:*** Lilly delivered **$19.3B in Q4 revenue (+43% YoY)** and **$65.2B for full-year 2025 (+45%)**, but the narrative was almost entirely **Mounjaro and Zepbound**; **breast cancer drew no analyst questions**, signalling oncology now sits behind the cardiometabolic franchise in management's priorities"},
+ {"type":"cbullet","text":"***VERZENIO is maturing into a defend-and-harvest asset:*** Global **VERZENIO** sales rose just **3% to $1,604M**, as a **-4% US decline** (early-breast-cancer penetration has **plateaued**) was offset by **+18% ex-US volume growth** - framing the CDK4/6i franchise as a cash engine while Lilly pivots its endocrine strategy to **imlunestrant**"},
+ {"type":"cbullet","text":"***Imlunestrant becomes a direct oral-SERD rival:*** With **INLURIYO (imlunestrant) monotherapy now approved in the US (Sep 2025), EU (Jan 2026) and UK (Feb 2026)** for **ER+/HER2-, ESR1-mutated** a/mBC, Lilly now fields a **second ESR1m-labelled oral SERD** directly alongside ORSERDU in the **2L post-CDK4/6i** setting"},
+ {"type":"cbullet","lvl":1,"text":"Lilly submitted the **imlunestrant + abemaciclib combination for the ESR1m segment only** (anticipated US action ~Q3 2026) and **chose not to pursue a broad all-comers combo approval**, redirecting its oral-SERD investment toward the adjuvant setting"},
+ {"type":"cbullet","text":"***The larger threat is adjuvant, not metastatic:*** The **8,000-patient EMBER-4 adjuvant trial is fully enrolled** and will be the **next Phase 3 oral-SERD readout in early breast cancer**; a positive **IDFS** result would push an oral SERD into the endocrine backbone far upstream of the ESR1m 2L niche"},
+ {"type":"cbullet","text":"***Implication for ORSERDU:*** Imlunestrant's monotherapy approvals intensify **head-to-head competition in the mutation-specific 2L ESR1m niche ORSERDU leverages** today - a **direct** near-term threat in 2L ESR1m - while EMBER-4 is a **longer-dated, indirect** risk that could reset where endocrine therapy is used and compress the post-CDK4/6i window ORSERDU depends on"},
+
+ {"type":"bar","text":"Detailed News","bookmark":"detailed"},
+ {"type":"plain","text":"**HR+, HER2- metastatic Breast Cancer**"},
+ {"type":"plain","text":"**Eli Lilly Q4 2025 Earnings Call (Feb 04, 2026)**"},
+
+ {"type":"dbullet","text":"**Key Financial Results**"},
+ {"type":"dbullet","lvl":1,"text":"Q4 2025 worldwide revenue was ==**$19.29 billion, up 43% YoY**== (vs $13.53 billion in Q4 2024), driven by Mounjaro and Zepbound volume growth"},
+ {"type":"dbullet","lvl":2,"text":"US revenue was ~$12.9 billion and international revenue ~$6.4 billion; oncology was a minor contributor as growth concentrated in the cardiometabolic franchise"},
+ {"type":"dbullet","lvl":1,"text":"Full-year 2025 revenue reached ==**$65.18 billion (+45% YoY)**== (vs $45.04 billion in 2024)"},
+ {"type":"dbullet","lvl":1,"text":"Non-GAAP EPS was $7.54 in Q4 2025 and $24.21 for full-year 2025 (+86% YoY); reported (GAAP) EPS was $7.39 (Q4) and $22.95 (FY) - Lilly remains highly profitable, so revenue growth (not net income) carries the read"},
+ {"type":"dbullet","lvl":1,"text":"2026 guidance: revenue of ==**$80.0 billion to $83.0 billion**== and non-GAAP EPS of $33.50 to $35.00 (GAAP EPS guidance not separately captured) [[NEEDS SOURCE]] for GAAP EPS range"},
+ {"type":"dbullet","lvl":1,"text":"**VERZENIO (Abemaciclib) sales:**"},
+ {"type":"dbullet","lvl":2,"text":"Global: Q4 2025 $1,604.0M vs Q4 2024 $1,555.0M - ==**+3% YoY**==; full-year 2025 $5,723.0M vs FY2024 $5,307.0M (+8%)"},
+ {"type":"dbullet","lvl":2,"text":"U.S.: Q4 2025 $997M - ==**-4% YoY**== as early-BC market penetration plateaus (full-year US split not separately disclosed)"},
+ {"type":"dbullet","lvl":2,"text":"International: Q4 2025 $608M - ==**+18% YoY**==, driven by volume (full-year ex-US split not separately disclosed)"},
+
+ {"type":"dbullet","text":"**Pipeline Updates:** Imlunestrant ([[INLURIYO|https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-imlunestrant-er-positive-her2-negative-esr1-mutated-advanced-or-metastatic-breast]]; oral SERD) - ER+, HER2-, ESR1-mutated advanced/metastatic Breast Cancer"},
+ {"type":"dbullet","lvl":1,"text":"==**INLURIYO (imlunestrant) monotherapy is approved in ER+, HER2-, ESR1m a/mBC**== - US (Sep 2025), [[EU (Jan 2026)|https://www.ema.europa.eu/en/medicines/human/EPAR/inluriyo]] and [[UK (Feb 2026)|https://www.gov.uk/government/news/mhra-approves-imlunestrant-tosylate-inluryo-a-new-treatment-for-breast-cancer]]"},
+ {"type":"dbullet","lvl":1,"text":"Updated [[EMBER-3|https://clinicaltrials.gov/study/NCT04975308]] data showed the imlunestrant + abemaciclib combination added benefit vs imlunestrant monotherapy in mBC; ==**Lilly submitted the combination to regulators to expand the label (ESR1m segment)**==, with anticipated US action ~Q3 2026"},
+ {"type":"dbullet","lvl":2,"text":"Lilly ==**chose not to pursue a broad all-comers combination approval**==, instead [[concentrating its oral-SERD bet on the adjuvant EMBER-4 trial|https://www.fiercepharma.com/pharma/lilly-shifts-oral-serd-hopes-largest-oncology-trial-company-history]]"},
+ {"type":"dbullet","lvl":1,"text":"Trial details: Phase 3; [[EMBER-3|https://clinicaltrials.gov/study/NCT04975308]]; n=874; active, not recruiting; imlunestrant vs investigator's-choice endocrine therapy (exemestane/fulvestrant) and imlunestrant + abemaciclib vs imlunestrant; ER+/HER2- advanced/mBC (2L, post-AI +/- CDK4/6i); Primary outcome: investigator-assessed PFS (ITT and ESR1m-detected populations); PCD: Jun 2024; Location: Global (US + 21 countries)"},
+ {"type":"dbullet","lvl":1,"text":"==**The 8,000-patient EMBER-4 adjuvant trial is fully enrolled**== and will be Lilly's next Phase 3 oral-SERD readout in early breast cancer"},
+ {"type":"dbullet","lvl":1,"text":"Trial details: Phase 3; [[EMBER-4|https://clinicaltrials.gov/study/NCT05514054]]; n=8,000; active, not recruiting; imlunestrant vs standard adjuvant endocrine therapy (tamoxifen/anastrozole/letrozole/exemestane); ER+/HER2- early breast cancer (extended adjuvant); Primary outcome: invasive disease-free survival (IDFS); PCD: Oct 2027; Location: Global (US + 30 countries)"},
+
+ {"type":"dbullet","text":"**Pipeline Updates:** Verzenio (Abemaciclib; CDK4/6 inhibitor) - HR+, HER2- early & metastatic Breast Cancer"},
+ {"type":"dbullet","lvl":1,"text":"Remains the ==**market leader in early (adjuvant) breast cancer**==, but management flagged that US market penetration has plateaued; global growth is now driven by ex-US volume"},
+ {"type":"dbullet","lvl":1,"text":"Trial details: Phase 3; [[monarchE|https://clinicaltrials.gov/study/NCT03155997]]; n=5,637; active, not recruiting; adjuvant abemaciclib + endocrine therapy vs endocrine therapy alone; high-risk HR+/HER2- node-positive early breast cancer; Primary outcome: invasive disease-free survival (IDFS); PCD: Mar 2020; Location: Global"},
+
+ {"type":"quote","text":"Verzenio global sales increased 3%, driven by volume growth outside the US. Verzenio remains the market leader in its early breast cancer indication; however, overall market penetration has reached a plateau, as reflected in US trends."},
+ {"type":"plain","text":"- Eli Lilly management, Q4 2025 earnings call (prepared remarks)"},
+ {"type":"quote","text":"Our ongoing 8,000-patient adjuvant breast cancer trial, EMBER-4, is fully enrolled and will be the next Phase 3 readout of an oral SERD for patients with early breast cancer."},
+ {"type":"plain","text":"- Eli Lilly management, Q4 2025 earnings call (prepared remarks)"},
+
+ {"type":"dbullet","text":"**Q&A**"},
+ {"type":"dbullet","lvl":1,"text":"The Q4 2025 call Q&A (12+ exchanges) was devoted entirely to Lilly's cardiometabolic franchise - orforglipron, Mounjaro, Zepbound, retatrutide, oloralintide, and Medicare/Medicaid access and pricing. ==**No analyst question addressed Verzenio, imlunestrant/INLURIYO or the oral-SERD strategy**==; per house format, the off-topic cardiometabolic Q&A is omitted"},
+
+ {"type":"source","text":"Eli Lilly Q4 2025 earnings release, presentation & webcast (Feb 04, 2026) - [[press release|https://www.prnewswire.com/news-releases/lilly-reports-fourth-quarter-2025-financial-results-and-provides-2026-guidance-302678376.html]] | [[financial exhibit|https://investor.lilly.com/static-files/45a92498-43d0-4e2d-a4e6-a9131841cfd6]] | [[presentation|https://investor.lilly.com/static-files/f087574c-4046-4711-8a56-402266f2d424]] | [[webcast|https://edge.media-server.com/mmc/p/8azdiqoy]] | [[call transcript|https://www.fool.com/earnings/call-transcripts/2026/02/04/eli-lilly-lly-q4-2025-earnings-call-transcript/]]"},
+ {"type":"backtop"}
+]}

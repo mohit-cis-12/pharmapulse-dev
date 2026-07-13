@@ -1,0 +1,20 @@
+{ "blocks": [
+ {"type":"header"},
+ {"type":"bar","text":"Index","bookmark":"top"},
+ {"type":"program","text":"Stemline’s Program: ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf|0070C0]] ER+/HER2- ESR1-mutated mBC; [[Phase 2|https://classic.clinicaltrials.gov/ct2/show/NCT05596409|0070C0]] ER+/HER2- mBC"},
+ {"type":"headline","red":"KISQALI (Ribociclib) / Novartis; VERZENIO (Abemaciclib) / Lilly; IBRANCE (Palbociclib) / Pfizer:","rest":"CDK4/6 inhibition in HR+ Breast Cancer: Trial design, Real-world outcomes, Uptake barriers, and metastatic sequencing","click":true},
+ {"type":"label","text":"CIS Commentary:"},
+ {"type":"cbullet","text":"In an Opinion video with OncLive, experts discuss the evolving role of CDK4/6 inhibition in HR+, HER2- breast cancer, highlighting key clinical implications:"},
+ {"type":"cbullet","lvl":1,"text":"**Risk-stratified intensification:** monarchE and NATALEE differed in patient selection and duration — monarchE targeted high-risk patients for 2 years with Abemaciclib; NATALEE enrolled a broader, lower-risk population for 3 years with Ribociclib"},
+ {"type":"cbullet","lvl":1,"text":"**Risk-aligned treatment selection:** real-world DFS data by nodal status validate trial eligibility criteria, reinforcing NCCN-aligned, selective use of adjuvant CDK4/6 inhibitors"},
+ {"type":"cbullet","lvl":2,"text":"Absolute benefits may appear modest at the population level (especially node-negative), but the data supports patient-specific decisions"},
+ {"type":"cbullet","lvl":1,"text":"**Execution barriers limit uptake:** underuse stems from educational gaps and practical challenges (time-intensive risk discussions, monitoring such as EKG/QTc, side-effect management)"},
+ {"type":"cbullet","lvl":1,"text":"**CDK4/6i sequencing and novel combinations:** continuing a CDK4/6i with a different agent after prior exposure showed only modest benefit (MAINTAIN, PostMONARCH), supporting alternative 2L strategies over routine continuation"},
+ {"type":"bar","text":"Detailed News","bookmark":"detailed"},
+ {"type":"drugline","text":"KISQALI (Ribociclib; CDK4/6i) / Novartis; VERZENIO (Abemaciclib; CDK4/6i) / Lilly; IBRANCE (Palbociclib; CDK4/6i) / Pfizer: HR+, HER2- eBC or mBC"},
+ {"type":"datehead","date":"Jan 08, 2026","rest":"CDK4/6 inhibition in HR+ Breast Cancer: Trial design, Real-world outcomes, Uptake barriers, and metastatic sequencing"},
+ {"type":"dbullet","text":"In an Opinion video with [[OncLive|https://www.onclive.com/]], experts Ruta Rao, MD, Rebecca A. Shatsky, MD, Nerea Lopetegui-Lia, MD, and Megan Kruse, MD discussed CDK4/6i and early-intervention strategies in HR+ breast cancer"},
+ {"type":"dbullet","text":"The clinicians explored barriers to adjuvant CDK4/6i therapy, emphasizing education and streamlined workflows"},
+ {"type":"source","text":"[[OncLive Opinion video|https://www.onclive.com/]] (Jan 08, 2026)"},
+ {"type":"backtop"}
+]}

@@ -1,0 +1,182 @@
+[
+ {
+  "asset": "Camonsertib",
+  "company": "Repare Therapeutics",
+  "priority": "Medium",
+  "google_string": "(\"Camonsertib\" OR \"RP-3500\" OR \"RP3500\" OR \"RP 3500\" OR \"RG6526\" OR \"RG-6526\" OR \"RG 6526\" OR \"RG-6526i\" OR \"TP-3500\") AND (\"Repare Therapeutics\" OR \"Repare Therapeutics Inc.\" OR \"Repare\" OR \"Roche\" OR \"Roche Holding AG\" OR \"F. Hoffmann-La Roche Ltd\" OR \"Genentech\")",
+  "ct_keyword_string": "Camonsertib / RP-3500 / RP3500 / RP 3500 / RG6526 / RG-6526 / RG 6526 / RG-6526i / TP-3500",
+  "trial_acronyms": [
+   "TRESR",
+   "ATTACC"
+  ],
+  "moa": "",
+  "status": "Phase 1/2 active (monotherapy + in combination with talazoparib/niraparib/olaparib in BRCA1/2-, ATM- and other DDR-mutant solid tumors incl. breast); breast is one of the most common tumor types in the camonsertib+talazoparib cohort. Originally Roche-partnered (RG6526); Roche returned rights to Repare May 2024.",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Lunresertib",
+  "company": "Repare Therapeutics",
+  "priority": "Medium",
+  "google_string": "(\"Lunresertib\" OR \"RP-6306\" OR \"RP6306\" OR \"RP 6306\" OR \"Debio 2513\" OR \"Debio-2513\" OR \"Debio2513\") AND (\"Repare Therapeutics\" OR \"Repare Therapeutics Inc.\" OR \"Repare\" OR \"Debiopharm\" OR \"Debiopharm International SA\" OR \"Debiopharm International\")",
+  "ct_keyword_string": "Lunresertib / RP-6306 / RP6306 / RP 6306 / Debio 2513 / Debio-2513 / Debio2513",
+  "trial_acronyms": [
+   "MYTHIC"
+  ],
+  "moa": "",
+  "status": "Phase 1 active (MYTHIC), first-in-class oral PKMYT1 inhibitor; developed alone and with camonsertib and with gemcitabine. Debiopharm licensed ex-Repare rights (Debio 2513).",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Venadaparib",
+  "company": "Idience",
+  "priority": "Low",
+  "google_string": "(\"Venadaparib\" OR \"IDX-1197\" OR \"IDX1197\" OR \"IDX 1197\" OR \"NOV140101\" OR \"NOV-140101\") AND (\"Idience\" OR \"Idience Co., Ltd.\" OR \"Ildong Pharmaceutical\" OR \"Ildong\")",
+  "ct_keyword_string": "Venadaparib / IDX-1197 / IDX1197 / IDX 1197 / NOV140101 / NOV-140101",
+  "trial_acronyms": [],
+  "moa": "",
+  "status": "Phase 1/2 (South Korea/global); potent selective oral PARP inhibitor with first-in-human dose-finding in advanced solid tumors, being explored in HRD/BRCA-mutant settings.",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "MEN1611 (izorlisib)",
+  "company": "Menarini",
+  "priority": "Medium",
+  "google_string": "(\"MEN1611\" OR \"MEN-1611\" OR \"MEN 1611\" OR \"izorlisib\" OR \"CH5132799\" OR \"CH-5132799\" OR \"CH 5132799\" OR \"PA799\" OR \"PA-799\" OR \"PA 799\") AND (\"Menarini\" OR \"Menarini Group\" OR \"Menarini Group S.p.A.\" OR \"A. Menarini\" OR \"Menarini Ricerche\" OR \"Menarini Ricerche S.p.A.\" OR \"Stemline Therapeutics\" OR \"Menarini-Stemline\")",
+  "ct_keyword_string": "MEN1611 / MEN-1611 / MEN 1611 / izorlisib / CH5132799 / CH-5132799 / CH 5132799 / PA799 / PA-799 / PA 799",
+  "trial_acronyms": [
+   "B-PRECISE-01"
+  ],
+  "moa": "",
+  "status": "Phase 2 active in HR+/HER2- BC. NCT05810870 (MedSIR) is an ACTIVE_NOT_RECRUITING Ph2 of MEN1611 mono or + eribulin in PIK3CA/PTEN-altered advanced breast cancer incl. HR+/HER2-/HER2-low and TNBC. Earlier HER2+ Ph1b B-PRECISE-01 (NCT03767335) completed 2024. Genuinely absent from both production and WIP rosters.",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Durvalumab",
+  "company": "AstraZeneca",
+  "priority": "Medium",
+  "google_string": "(\"Durvalumab\" OR \"Imfinzi\" OR \"MEDI4736\" OR \"MEDI-4736\" OR \"MEDI 4736\") AND (\"AstraZeneca\" OR \"AstraZeneca plc\" OR \"AstraZeneca PLC\" OR \"MedImmune\")",
+  "ct_keyword_string": "Durvalumab / Imfinzi / MEDI4736 / MEDI-4736 / MEDI 4736",
+  "trial_acronyms": [
+   "DOLAF",
+   "BEGONIA"
+  ],
+  "moa": "",
+  "status": "Approved (other indications); Phase 1/2 in ER+/HER2- BC combinations",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Triptorelin",
+  "company": "Debiopharm / Ipsen / Verity Pharmaceuticals",
+  "priority": "High",
+  "google_string": "(\"Triptorelin\" OR \"Triptorelin pamoate\" OR \"Triptorelin acetate\" OR \"Trelstar\" OR \"Decapeptyl\" OR \"Diphereline\" OR \"Variopeptyl\" OR \"AY-25650\" OR \"AY25650\" OR \"AY 25650\" OR \"D-Trp-6-LHRH\") AND (\"Debiopharm\" OR \"Debiopharm International SA\" OR \"Ipsen\" OR \"Ipsen Biopharmaceuticals\" OR \"Ipsen S.A.\" OR \"Verity Pharmaceuticals\" OR \"Allergan\" OR \"AbbVie\" OR \"Ferring\")",
+  "ct_keyword_string": "Triptorelin / Triptorelin pamoate / Triptorelin acetate / Trelstar / Decapeptyl / Diphereline / Variopeptyl / AY-25650 / AY25650 / AY 25650 / D-Trp-6-LHRH",
+  "trial_acronyms": [
+   "SOFT",
+   "TEXT",
+   "HOBOE",
+   "PROMISE-GIM6",
+   "OFSET"
+  ],
+  "moa": "",
+  "status": "Approved (GnRH agonist for ovarian function suppression); backbone comparator/partner in active premenopausal HR+/HER2- BC trials",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Toremifene",
+  "company": "Orion Corporation / GTx",
+  "priority": "High",
+  "google_string": "(\"Toremifene\" OR \"Toremifene citrate\" OR \"Fareston\" OR \"Acapodene\" OR \"FC-1157a\" OR \"FC1157a\" OR \"FC 1157a\" OR \"NK-622\" OR \"NK622\" OR \"NK 622\") AND (\"Orion Corporation\" OR \"Orion Pharma\" OR \"Orion Oyj\" OR \"GTx\" OR \"GTx, Inc.\" OR \"Kyowa Hakko Kirin\")",
+  "ct_keyword_string": "Toremifene / Toremifene citrate / Fareston / Acapodene / FC-1157a / FC1157a / FC 1157a / NK-622 / NK622 / NK 622",
+  "trial_acronyms": [
+   "Hi-FAIR"
+  ],
+  "moa": "",
+  "status": "Approved (FDA 1997, first-line ER+ metastatic BC); active Phase 2 in HR+/HER2- combos",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Borestrant",
+  "company": "EnhancedBio / Zenopharm",
+  "priority": "Medium",
+  "google_string": "(\"Borestrant\" OR \"ZB716\" OR \"ZB-716\" OR \"ZB 716\" OR \"Fulvestrant-3-boronic acid\" OR \"fulvestrant boronic acid\") AND (\"EnhancedBio\" OR \"EnhancedBio Inc.\" OR \"Zenopharm\" OR \"Zeno Pharmaceuticals\" OR \"Zeno Pharmaceuticals, Inc.\")",
+  "ct_keyword_string": "Borestrant / ZB716 / ZB-716 / ZB 716 / Fulvestrant-3-boronic acid / fulvestrant boronic acid",
+  "trial_acronyms": [
+   "ENZENO"
+  ],
+  "moa": "",
+  "status": "Phase 1/2 (ENZENO); oral SERD, ER+/HER2- advanced/metastatic BC monotherapy and + palbociclib",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Bazedoxifene (+ conjugated estrogens)",
+  "company": "Pfizer (Wyeth)",
+  "priority": "Low",
+  "google_string": "(\"Bazedoxifene\" OR \"Bazedoxifene acetate\" OR \"Duavee\" OR \"Duavive\" OR \"Conbriza\" OR \"bazedoxifene/conjugated estrogens\" OR \"TSE-424\" OR \"TSE424\" OR \"TSE 424\" OR \"WAY-140424\" OR \"WAY140424\" OR \"WAY 140424\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer, Inc.\" OR \"Wyeth\" OR \"Ligand Pharmaceuticals\")",
+  "ct_keyword_string": "Bazedoxifene / Bazedoxifene acetate / Duavee / Duavive / Conbriza / bazedoxifene/conjugated estrogens / TSE-424 / TSE424 / TSE 424 / WAY-140424 / WAY140424 / WAY 140424",
+  "trial_acronyms": [],
+  "moa": "",
+  "status": "Approved (as Duavee, menopausal); investigated for BC risk reduction / window-of-opportunity (ASCO 2025)",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Mocaciclib",
+  "company": "Qurient",
+  "priority": "High",
+  "google_string": "(\"Mocaciclib\" OR \"Q901\" OR \"Q-901\" OR \"Q 901\") AND (\"Qurient\" OR \"Qurient Co., Ltd.\" OR \"Qurient Therapeutics\")",
+  "ct_keyword_string": "Mocaciclib / Q901 / Q-901 / Q 901",
+  "trial_acronyms": [
+   "QRNT-009",
+   "QRNT009",
+   "QRNT 009"
+  ],
+  "moa": "",
+  "status": "Phase 2 in HR+/HER2- advanced breast cancer, in combination with fulvestrant, post-CDK4/6-inhibitor progression (first patient dosed 2024/2025); Ph1 QRNT-009 (NCT05394103) in advanced solid tumors ongoing",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "DB-1310",
+  "company": "DualityBio (Duality Biologics)",
+  "priority": "High",
+  "google_string": "(\"DB-1310\" OR \"DB1310\" OR \"DB 1310\") AND (\"DualityBio\" OR \"Duality Biologics\" OR \"Duality Biologics (Suzhou) Co., Ltd.\")",
+  "ct_keyword_string": "DB-1310 / DB1310 / DB 1310",
+  "trial_acronyms": [],
+  "moa": "",
+  "status": "Phase 1/2a (NCT05785741); first HER3-ADC with FDA Fast Track Designation specifically for HR+/HER2- breast cancer",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Puxitatug samrotecan (AZD8205)",
+  "company": "AstraZeneca",
+  "priority": "High",
+  "google_string": "(\"Puxitatug Samrotecan\" OR \"Puxitatug\" OR \"P-Sam\" OR \"PSam\" OR \"P Sam\" OR \"AZD8205\" OR \"AZD-8205\" OR \"AZD 8205\") AND (\"AstraZeneca\" OR \"AstraZeneca plc\" OR \"AstraZeneca PLC\")",
+  "ct_keyword_string": "Puxitatug Samrotecan / Puxitatug / P-Sam / PSam / P Sam / AZD8205 / AZD-8205 / AZD 8205",
+  "trial_acronyms": [
+   "BLUESTAR"
+  ],
+  "moa": "",
+  "status": "Phase 1/2a first-in-human (BLUESTAR, NCT05123482); dedicated HR+/HER2- breast cancer expansion; FDA Fast Track for HER2-low/negative breast cancer; AZ expects Ph1/2 readout by 2026",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "Emiltatug ledadotin (XMT-1660)",
+  "company": "Mersana Therapeutics",
+  "priority": "Medium",
+  "google_string": "(\"Emiltatug Ledadotin\" OR \"Emiltatug\" OR \"XMT-1660\" OR \"XMT1660\" OR \"XMT 1660\") AND (\"Mersana Therapeutics\" OR \"Mersana Therapeutics, Inc.\" OR \"Mersana\")",
+  "ct_keyword_string": "Emiltatug Ledadotin / Emiltatug / XMT-1660 / XMT1660 / XMT 1660",
+  "trial_acronyms": [],
+  "moa": "",
+  "status": "Phase 1/1b (NCT05377996); expansion cohorts include ER+/HER2- (HR+) breast cancer; FDA Fast Track for HER2-low/negative breast cancer (incl. TNBC)",
+  "source": "bc-robustness-audit-2026-07"
+ },
+ {
+  "asset": "MRG002",
+  "company": "Shanghai Miracogen",
+  "priority": "Medium",
+  "google_string": "(\"MRG002\" OR \"MRG-002\" OR \"MRG 002\") AND (\"Shanghai Miracogen\" OR \"Miracogen\" OR \"Miracogen Inc.\" OR \"Shanghai Miracogen Inc.\")",
+  "ct_keyword_string": "MRG002 / MRG-002 / MRG 002",
+  "trial_acronyms": [],
+  "moa": "",
+  "status": "Phase 2 completed / Phase 3 in HER2+ BC (NCT04742153); dedicated Phase 2 monotherapy trial in HER2-low locally advanced/metastatic breast cancer (HR+ eligible)",
+  "source": "bc-robustness-audit-2026-07"
+ }
+]

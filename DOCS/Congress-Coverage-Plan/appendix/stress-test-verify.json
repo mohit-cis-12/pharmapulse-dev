@@ -1,0 +1,265 @@
+[
+  {
+    "cluster": "Alembic Migration Verification",
+    "checks": [
+      {
+        "claim": "Alembic head is 0002_add_matched_company; only 0001 and 0002 exist in pharma_ci/alembic/versions.",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/alembic/versions/0002_add_matched_company.py:13-14 sets revision='0002_matched_company' and down_revision='0001_initial', making it the head. Glob pattern search confirms only two migration files exist: 0001_initial_schema.py and 0002_add_matched_company.py.",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "0001 builds the schema via Base.metadata.create_all(); 0002 uses an idempotent CREATE...IF NOT EXISTS style.",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/alembic/versions/0001_initial_schema.py:74 calls 'Base.metadata.create_all(bind=bind)'. pharma_ci/alembic/versions/0002_add_matched_company.py:24-27 uses 'ALTER TABLE article_alert_outputs ADD COLUMN IF NOT EXISTS matched_company VARCHAR(256)'.",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "The Postgres enum type backing SourceType is named 'source_type_enum'.",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/models/source.py:65 defines the Source.source_type column with 'SQLEnum(SourceType, name=\"source_type_enum\")'.",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "Adding an enum value requires op.execute(\"COMMIT\") then ALTER TYPE ... ADD VALUE IF NOT EXISTS (cannot run inside a txn).",
+        "verdict": "UNVERIFIABLE",
+        "evidence": "The codebase contains no instances of op.execute(\"COMMIT\") or ALTER TYPE ... ADD VALUE operations in the migration files. While this is a valid PostgreSQL constraint (ALTER TYPE ADD VALUE cannot run inside a transaction), the code does not demonstrate this pattern in practice. No migration files currently add enum values.",
+        "correction": "",
+        "severity": "medium"
+      },
+      {
+        "claim": "The exact revision id strings inside 0001 and 0002 (for down_revision chaining).",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/alembic/versions/0001_initial_schema.py:40 sets revision='0001_initial' with down_revision=None. pharma_ci/alembic/versions/0002_add_matched_company.py:13-14 sets revision='0002_matched_company' with down_revision='0001_initial'.",
+        "correction": "",
+        "severity": "high"
+      }
+    ]
+  },
+  {
+    "cluster": "code_verification_review",
+    "checks": [
+      {
+        "claim": "enrich_tasks.py around line 333-334 reads: ctype = derive_content_type(article.url) then article.content_type = ctype",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\workers\\enrich_tasks.py:333-334",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "derive_content_type takes ONLY a url argument (no event_type/content params)",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\materiality.py:214",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "article.content_type is written ONLY in that one place (sole writer)",
+        "verdict": "REFUTED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\workers\\enrich_tasks.py:334 and c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\scripts\\backfill_feed_phase0.py:58",
+        "correction": "article.content_type is written in TWO places, not one: (1) in enrich_tasks.py at line 334, and (2) in backfill_feed_phase0.py at line 58.",
+        "severity": "high"
+      },
+      {
+        "claim": "article_feeds.routing_basis stores values like keyword_rule/content_scan/source_crawl/dedup_union/backfill - NOT a tab-derived prefix",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\models\\article_feed.py:36 and grep results from multiple files show routing_basis values: keyword_rule, content_scan, source_crawl, dedup_union",
+        "correction": "",
+        "severity": "medium"
+      },
+      {
+        "claim": "article_feeds has a matched_rule_id column linking to a keyword_rules row that has a tab field",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\models\\article_feed.py:39 (matched_rule_id column), c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\models\\feed_config.py:58 (KeywordRule.tab column)",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "Tab is recoverable via matched_rule_id from keyword_rules row",
+        "verdict": "UNVERIFIABLE",
+        "evidence": "While matched_rule_id exists and keyword_rules.tab exists (line 58 of feed_config.py), no query in the codebase explicitly joins article_feeds.matched_rule_id with keyword_rules.id to recover the tab field. The relationship is structurally possible but unverified as implemented.",
+        "correction": "",
+        "severity": "medium"
+      },
+      {
+        "claim": "The relevance LLM auto-injects tracked-area vocab from an indications field called llm_vocab_block",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\indications.py:247 (llm_vocab_block function defined), c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\llm.py:55 and line 373 (llm_vocab_block is injected into RELEVANCE_CRITERIA via format call), c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\workers\\enrich_tasks.py:200 (tracked_areas=indications.llm_vocab_block(db) is passed to llm_enrich)",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "llm_vocab_block field exists in TherapyArea or indications model",
+        "verdict": "PARTIAL",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\indications.py:247 defines llm_vocab_block as a FUNCTION that queries TherapyArea table, not as a field. The function builds a vocabulary string from therapy_area.key and therapy_area.label columns.",
+        "correction": "llm_vocab_block is a function in app/indications.py, not a field on the TherapyArea model. It dynamically constructs the vocabulary block by querying enabled TherapyArea rows.",
+        "severity": "medium"
+      }
+    ]
+  },
+  {
+    "cluster": "code_verification",
+    "checks": [
+      {
+        "claim": "_trial_change_sidecars_for_page is defined near line 243 in app/api/feed.py",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\api\\feed.py:243",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "_trial_change_sidecars_for_page attaches a sidecar to each feed row inside _feed_rows near line 331",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\api\\feed.py:331 (tc_map = _trial_change_sidecars_for_page(db, page_articles)) and line 335 (item.trial_change = tc_map.get(a.id))",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "app/schemas/feed.py defines TrialChangeSidecar and TrialChangeField",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\schemas\\feed.py:24 (TrialChangeField) and line 37 (TrialChangeSidecar)",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "FeedNewsItem has a trial_change field in app/schemas/feed.py",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\schemas\\feed.py:87",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "app/trial_change_feed.py defines extract_nct, sidecars_for_ncts, and _sidecar_from_rows",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\trial_change_feed.py:39 (extract_nct), line 76 (sidecars_for_ncts), line 50 (_sidecar_from_rows)",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "DEFAULT_MIN_MATERIALITY constant equals 50 in app/trial_change_feed.py",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\trial_change_feed.py:34",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "app/api/trial_changes.py is a router registered via include_router",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\main.py:40 (import) and line 124 (app.include_router(trial_changes.router))",
+        "correction": "",
+        "severity": "high"
+      }
+    ]
+  },
+  {
+    "cluster": "verification-results",
+    "checks": [
+      {
+        "claim": "pharma_ci/crawler/pubmed.py exists and fetches from PubMed and/or Crossref (describe exactly what API it calls and what it returns).",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\crawler\\pubmed.py:1-123",
+        "correction": "",
+        "severity": "low"
+      },
+      {
+        "claim": "pubmed.py fetches via E-utilities API (esearch + esummary) and returns items with {url, title, published} shape",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\crawler\\pubmed.py:30-31 (esearch/esummary endpoints), 63-68 (docstring), 116-120 (return items with url, title, published keys)",
+        "correction": "",
+        "severity": "low"
+      },
+      {
+        "claim": "The crawler candidate/item dict shape is {url, title, published} (and maybe body) - confirm from crawler/clinicaltrials.py and pubmed.py.",
+        "verdict": "CONFIRMED",
+        "evidence": "clinicaltrials.py:48-52 (return docstring specifying url/title/published), lines 100-106 (appends items with these 3 keys); pubmed.py:63-68 (return docstring), lines 116-120 (appends items with these 3 keys). No 'body' key found.",
+        "correction": "",
+        "severity": "low"
+      },
+      {
+        "claim": "crawler/clinicaltrials.py uses a URL-predicate (is_*_url) to route a Source to the connector",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\crawler\\spiders\\listing_spider.py:412-423 (routing logic: if is_clinicaltrials_url -> fetch_recent_trials, elif is_openfda_url -> fetch_openfda, elif is_sec_url -> fetch_sec_edgar, elif is_pubmed_url -> fetch_pubmed)",
+        "correction": "",
+        "severity": "low"
+      },
+      {
+        "claim": "routing applies a recency cutoff using datetime.now(timezone.utc) - timedelta(hours=recency_hours)",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\crawler\\clinicaltrials.py:70-73 (cutoff = datetime.now(timezone.utc) - timedelta(hours=recency_hours))",
+        "correction": "",
+        "severity": "low"
+      },
+      {
+        "claim": "The crawl scheduler marks a source failed after consecutive_failures >= 5",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\workers\\crawl_tasks.py:299 (if source.consecutive_failures >= 5: source.status = SourceStatus.failed). Also health_tasks.py:435 confirms the same threshold.",
+        "correction": "",
+        "severity": "low"
+      },
+      {
+        "claim": "Source has JSONB config columns auth_config and/or scrapegraph_config",
+        "verdict": "CONFIRMED",
+        "evidence": "c:\\Dikshant\\Platform\\pharmapulse-ci v5\\pharma_ci\\app\\models\\source.py:90 (auth_config Column(JSONB, nullable=True)), line 95 (scrapegraph_config Column(JSONB, nullable=True))",
+        "correction": "",
+        "severity": "low"
+      }
+    ]
+  },
+  {
+    "cluster": "Claim Verification Report",
+    "checks": [
+      {
+        "claim": "TrialVersion and TrialChange are PLAIN tables (not hypertables) with named UniqueConstraints",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/models/trial_change.py:29-56 — TrialVersion (line 29-35) and TrialChange (line 48-56) are Base classes without hypertable decoration; both have __table_args__ with named UniqueConstraints (uq_trial_version, uq_trial_change)",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "article_id is a logical link with NO ForeignKey",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/models/trial_change.py:78-80 — article_id is Column(PGUUID(as_uuid=True), nullable=True, index=True) with no ForeignKey constraint; comment explains: 'Logical link to the feed article rendered from this change (no FK — articles is a TimescaleDB hypertable and can't be an FK target)'",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "snapshot is JSONB; there is a content_hash String(64)",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/models/trial_change.py:43-44 — snapshot = Column(JSONB, nullable=False, default=dict); content_hash = Column(String(64), nullable=True)",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "content_type = Column(String(32)) (a free string, not a DB enum)",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/models/article.py:127 — content_type = Column(String(32), nullable=True, index=True) is a plain String column, not SQLEnum",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "Dedup uses Ollama bge-m3 embeddings (1024-dim)",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/embeddings.py:6-8,31 — Provider is 'ollama' with 'bge-m3' (BAAI, natively 1024-dim, multilingual EN+ZH); EMBED_DIM = 1024",
+        "correction": "",
+        "severity": "high"
+      },
+      {
+        "claim": "RelatedArticle 'also reported by' cluster exists",
+        "verdict": "PARTIAL",
+        "evidence": "pharma_ci/app/schemas/feed.py:12-22 — RelatedArticle is a Pydantic schema (not a DB table) representing a related article in duplicate cluster; pharma_ci/app/dedup.py:126 mentions 'a future also reported by UI'. The RelatedArticle schema models this, populated from Article.duplicate_of via query.",
+        "correction": "RelatedArticle is a response schema (Pydantic BaseModel), not a database table. It is constructed at API response time from Article rows via duplicate_of links. The database stores only the duplicate_of FK link; the UI cluster is materialized in API responses.",
+        "severity": "medium"
+      },
+      {
+        "claim": "Cosine similarity threshold of 0.88 is in dedup.py",
+        "verdict": "CONFIRMED",
+        "evidence": "pharma_ci/app/dedup.py:30 — SEMANTIC_DEDUP_THRESHOLD = 0.88; lines 25-29 explain tuning rationale",
+        "correction": "",
+        "severity": "high"
+      }
+    ]
+  }
+]

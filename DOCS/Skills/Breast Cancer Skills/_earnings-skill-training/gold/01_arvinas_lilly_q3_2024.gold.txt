@@ -1,0 +1,131 @@
+
+
+**Index**
+**Stemline’s Program: ORSERDU (Elacestrant) (SERD) – **{00B050}[Approved](https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf)** ER+/HER2- ESR1-mutated mBC); **{00B050}[Phase 2](https://classic.clinicaltrials.gov/ct2/show/NCT05596409)** ER+/HER2- mBC**{00B050}
+**Arvinas Q3 2024 Earnings Update **[(Click for details)](?)
+**CIS Commentary:**
+- Arvinas reported a 66% revenue increase year-over-year, growing from $34.6M in Q3 2023 to $102.4M in Q3 2024, largely due to the Novartis license agreement{0070C0}
+- Vepdegestrant's diversified portfolio in ER+, HER2- mBC is on track, with pivotal Phase 3 {0070C0}[VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623) study (2L+) enrolment completion by Q4 2024 and {0070C0}data anticipated by Q4 2024 or Q1 2025{0070C0}
+  - The data will support the first filing of this asset in the 2L+ segment with potential market entry by Q3 2025{0070C0}
+  - Arvinas {0070C0}emphasizes {0070C0}that f{0070C0}ocus remains on ESR1-mutant populations, though non-ESR1 patients are also of interest{0070C0}
+- In the 1L setting, Palbociclib is favored, while Atirmociclib presents a promising alternative for endocrine-sensitive patients, maximizing Vepdegestrant’s CDK4/6i combinability{0070C0}
+  - T{0070C0}op-line data from {0070C0}[VERITAC-3](https://classic.clinicaltrials.gov/ct2/show/NCT05909397) (1L; Vep + Palbo) and TACTIVE-U (Sub-Study A) (2L; Vep + Atirmo) is expected by Q4 2024{0070C0}
+- Future combination selection will be guided by a comprehensive data set, balancing efficacy, safety, and tolerability to position Vepdegestrant as a flexible and effective therapy{0070C0}
+**Eli Lilly Q3 2024 Earnings Call **[(Click for details)](?)
+**CIS Commentary: **
+- Lilly reported a 20% revenue increase, driven largely by strong performance from key products, including VERZENIO, MOUNJARO, ZEPBOUND, TALTZ, and Jardiance{0070C0}
+- In Q3 2024, VERZENIO's sales surged 32% year-over-year to $1.37 billion, supported by a 16% rise in U.S. prescriptions, reflecting strong adoption in early breast cancer treatment{0070C0}
+  - despite competition from Kisqali’s recent approval{0070C0}, {0070C0}Lilly {0070C0}remains{0070C0} confident in V{0070C0}ERZENIO{0070C0}’s leadership in high-risk, early-stage breast cancer, with robust clinical data and treatment guideline support solidifying its role{0070C0}
+- Additionally, Lilly is anticipating the Phase 3 {0070C0}[EMBER-3](https://classic.clinicaltrials.gov/ct2/show/study/NCT04975308) data readout for Imlunestrant in ER+/HER2- {0070C0}mBC{0070C0}, with regulatory submissions planned for the U.S., EU, and Japan in 2024{0070C0}
+ 
+**Detailed News**
+**ER+/HER2- Metastatic Breast Cancer**{C00000}
+**Arvinas Q3 2024 Earnings Update (Oct 30, 2024, **{C00000}**8:00 **{C00000}**AM**{C00000}** ET**{C00000}**) **{C00000}
+- **Third Quarter Financial Results**
+  - **Revenues**
+    - Revenue was ==$102.4M for the Q3 2024 as compared with $34.6M in Q3 2023== 
+- A $67.8M increase in revenue was primarily due to revenue from the Novartis license agreement of $76.7M, partially offset by a $7.6M decrease from the Vepdegestrant collaboration with Pfizer
+  - **R & D Expenses**
+- R&D expenses was $86.9M in Q3 2024, as compared with $85.9M in Q3 2023 
+- The decrease in R&D of $1.0M, mainly due to a $2.8M increase in personnel costs, partially offset by a $2.2M decrease in external expenses
+  - **General and Administrative Expenses**
+- G&A expense was $75.8M for Q3 2024, as compared with $22.6M for Q3 2023
+- **Pipeline Updates:**** ****Vepdegestrant **(PROTAC ER Degrader) – ER+, HER2- mBC
+- **Phase 3; **[VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623)** **(2L+)
+  - ==Enrolment completion on track in Q4 2024 ==
+  - ==Anticipated topline data in Q4 2024 or Q1 2025 ==
+- Trial details: Phase 3; [VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623); n= 560; Recruiting; Vepdegestrant vs Fulvestrant; Primary outcome: PFS; PCD: Nov 2024; Location: Global
+- **Phase 3; **[VERITAC-3](https://classic.clinicaltrials.gov/ct2/show/NCT05909397)** **(1L)
+  - ==Anticipated ====data from th====is==== study==== in H2 2024==
+- Trial details: Phase 3; [VERITAC-3](https://classic.clinicaltrials.gov/ct2/show/NCT05909397); n=1180; Active, not recruiting; Vepdegestrant + Palbociclib vs Letrozole (AI) + Palbociclib; PCD: Aug 2028; Location: Global
+- **Phase 1/2 **[TACTIVE-U (Sub-Study A)](https://classic.clinicaltrials.gov/ct2/show/NCT05548127)** **(2L)
+  - ==Anticipated Initial safety and pharmacokinetic data ====at the SABCS in Dec 2024==
+- Trial details: Phase 1/2; [TACTIVE-U (Sub-Study A)](https://classic.clinicaltrials.gov/ct2/show/NCT05548127); n=40; Recruiting; Vepdegestrant + Abemaciclib; PCD: Dec 2025; Location: US, EU
+- **Continue enrolment for the following studies:**
+- Phase 1b/2**; **[TACTIVE-U (Sub-Study A)](https://classic.clinicaltrials.gov/ct2/show/NCT05548127); {0070C0}n=40; Recruiting; Vepdegestrant + Abemaciclib; ER+, HER2- (2L); PCD: Dec 2025; Location: US, EU
+- Phase 1b/2;** **[TACTIVE-U (Sub-Study B)](https://classic.clinicaltrials.gov/ct2/show/NCT05573555); n=47; Recruiting; Vepdegestrant + Ribociclib; ER+, HER2- (2L); PCD: Jan 2027; Location: US, EU
+- Phase 1b/2;** **[TACTIVE-U (Sub-Study C)](https://classic.clinicaltrials.gov/ct2/show/NCT06125522)**;** n=67; Recruiting; Vepdegestrant + Samuraciclib (CDK7i); ER+, HER2- (2L); PCD: July 2026; Location: US, EU
+- Phase 1b/2;** **[TACTIVE-K](https://classic.clinicaltrials.gov/ct2/show/NCT06206837) n=65; Recruiting; Vepdegestrant + Atirmociclib; ER+, HER2- (2L+); PCD: Aug 2025; Location: US, EU, JP
+- **New Phase 3 trial initiation in 2025 **(pending emerging data and regulatory feedback):
+- Vepdegestrant + Atirmociclib (CDK4i) or Palbociclib in 1L
+- Vepdegestrant + Palbociclib and/or another CDK4/6i in 2L
+
+“{0070C0}We maintained strong momentum across our portfolio in the third quarter and remain {0070C0}==on track to report topline data from =={0070C0}[VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623)==, our Phase 3 clinical trial in metastatic breast cancer, in the fourth quarter of 2024 or the first quarter of 2025=={0070C0}.{0070C0} In partnership with our colleagues at Pfizer, we are excited by the possibility of changing the treatment paradigm for ER+/HER2- breast cancer and look forward to sharing results from {0070C0}[VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623) in the coming months{0070C0}.” {0070C0}- {0070C0}said John Houston, Ph.D., President, and CEO Arvinas.
+**Q&A session:**{0070C0}
+**Q1:**{0070C0} C{0070C0}ould you help frame that expectation relative to the {0070C0}Palbo{0070C0} combo data you presented last year, where you had the 11-month PFS, {0070C0}and {0070C0}strong response rates activity in both ESR{0070C0}1{0070C0} mutant and wild type, is that the bar as we think about additional CDK combos that you will be unveiling over the next several quarters in these retreated phase 1b{0070C0} population?{0070C0}
+**A:**{0070C0}** **{0070C0}The thing to remember is that {0070C0}the {0070C0}data set that was not 100% patients that were CDK{0070C0}4/6{0070C0}, experience 86% of patients and CDK{0070C0}4/6{0070C0}, and then 14% {0070C0}did not{0070C0} in this trial with {0070C0}Abemaciclib{0070C0}. When you see this data is 100% post CDK{0070C0}4/6. W{0070C0}e had the benefit when we reported the results of the {0070C0}Palbo + Vep {0070C0}combination last year to have long follow{0070C0}-{0070C0}up of patients, and so {0070C0}that is{0070C0} why, {0070C0}you{0070C0} referenced the {0070C0}mPFS{0070C0} we observed there. {0070C0}I{0070C0}n addition, we were able to look at response rate and safety in that population. {0070C0}==So we view this smaller data set that we're going to be presenting from Abemaciclib, with shorter follow up as a data set that can inform about the efficacy of the drug, but looking at things like the response rate, which can mature further=={0070C0} and similar for CVR, and then on top of it, The safety profile, which will include even more recently treated patients, and will be a larger data set, and then you can make that type of comparison.{0070C0}
+**Q2:**{0070C0} {0070C0}Could you outline your expectations? Specifically, is there anything we might infer from the upcoming L{0070C0}illy {0070C0}data sets about the performance of the control arm and how it might compare to {0070C0}[VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623)? {0070C0}
+**A:**{0070C0} {0070C0}So overall, {0070C0}it is{0070C0} difficult to predict exactly what {0070C0}we are{0070C0} going to see from the {0070C0}Fulvestrant{0070C0} arm.{0070C0} {0070C0}We expect that given the prior treatment that patients have experienced, it'll be somewhere in between what was observed in the {0070C0}[EMERALD](https://classic.clinicaltrials.gov/ct2/show/NCT03778931) Study and what was observed in the {0070C0}postMONARCH{0070C0} study. {0070C0}==So,=={0070C0}== we would expect it to be somewhere in the =={0070C0}==3–4-=={0070C0}==month rang=={0070C0}==e. B=={0070C0}==y comparison, we would hope to see a few months better for the Vepdeg=={0070C0}==estrant=={0070C0}== arm=={0070C0}.{0070C0}
+A{0070C0}bout {0070C0}[EMBER-3](https://classic.clinicaltrials.gov/ct2/show/study/NCT04975308), we don't know exactly what to expect from that.{0070C0} {0070C0}What {0070C0}we will{0070C0} be looking at is what is the safety and tolerability of that combination{0070C0},{0070C0} {0070C0}a{0070C0}lso, in what patient population? There is some, when you look at the inclusion criteria for {0070C0}[EMBER-3](https://classic.clinicaltrials.gov/ct2/show/study/NCT04975308), it looks like patients who were not CDK4{0070C0}/{0070C0}6 exposed could be enrolled in the study.{0070C0} {0070C0}==W=={0070C0}==e have to understand the results in the context of prior CDK4=={0070C0}==/=={0070C0}==6 exposure to draw any comparison to our study=={0070C0}==.=={0070C0}
+**Q3:**{0070C0} If the control for Fulvestrant is three to four months for mPFS, and you expect a few months better or a {0070C0}near doubling,{0070C0} in the ITT population, how do you anticipate mPFS will improve for both arms in the ESR1 population analysis?{0070C0}
+**A:**{0070C0} O{0070C0}ur expectation is three or four months in the {0070C0}Fulvestrant{0070C0} arm, {0070C0}and {0070C0}a few months better in the treatment arms.{0070C0} {0070C0}We {0070C0}have not{0070C0} differentiated what {0070C0}we are{0070C0} going to see for the ESR1 mutant or for the {0070C0}ITT {0070C0}population. {0070C0}==We would expect that ESR1 mutant patients will do a little better because they have this dependency on the ligand-independent receptor-driven binding, receptor-driven for blood=={0070C0}.{0070C0} {0070C0}We {0070C0}have not{0070C0} gotten into those specifics or gone through the operating characteristics of the statistical plan, {0070C0}but{0070C0} a few months better, as I outlined{0070C0}.{0070C0}
+**Q4:**{0070C0} H{0070C0}ow do you assess the potential for success in the non-ESR1 population{0070C0} regarding {0070C0}[VERITAC-2](https://classic.clinicaltrials.gov/ct2/show/NCT05654623)? Could you discuss the reasons you believe it could be successful? Additionally, what do you consider the minimum threshold for PFS needed to achieve a broader label that includes both ESR1 and non-ESR1 patients?{0070C0}
+**A:**{0070C0} W{0070C0}e have co-primary endpoints in the study. {0070C0}We are{0070C0} looking at the ESR1 mutant and I{0070C0}T{0070C0}T population. So{0070C0},{0070C0} {0070C0}we{0070C0} expect that {0070C0}we are{0070C0} going to be successful with those primary endpoints. {0070C0}==Our base case for what will be approved is the ESR1 mutant subpopulation more than anything else because =={0070C0}==that is=={0070C0}== the precedent =={0070C0}==that has=={0070C0}== been set at regulatory bodies=={0070C0}.{0070C0}
+What {0070C0}we would{0070C0} have to see, though, in the non-mutated patients would be some type of post-hoc analysis. {0070C0}W{0070C0}e would{0070C0} want to see some benefit, though {0070C0}I would{0070C0} remind you that the study is not powered for that population. We believe that it would be successful because the underlying biology of the wild-type population is that many of those patients are still endocrine-sensitive and {0070C0}==do not=={0070C0}== have alternative driver mutations that might limit their responsiveness to the =={0070C0}==Vepdegestrant=={0070C0}.{0070C0} {0070C0}==S=={0070C0}==o=={0070C0}==,=={0070C0}== we remain pretty confident that we can see a positive result for the ESR1 mutant and the ITT population.=={0070C0}
+**Q5:**{0070C0} {0070C0}Can you compare the Phase 3 portion of {0070C0}[VERITAC-3](https://classic.clinicaltrials.gov/ct2/show/NCT05909397) with the new Phase 3 trials? {0070C0}The focus{0070C0} is on Palbo and CDK4, without mentioning Ribo or Abema combos.{0070C0} {0070C0}How will the TA{0070C0}C{0070C0}TIV{0070C0}E{0070C0} trial data impact your selection of the ultimate combo partner? Also, will we see key details on the CDK4 {0070C0}+ {0070C0}V{0070C0}ep{0070C0} combo when you finalize Phase 3, given that the CDK4 data will be available this year?{0070C0}
+**A:**{0070C0} {0070C0}So{0070C0},{0070C0} {0070C0}let us{0070C0} look at the first line, and then we can look at the second line. The original intent some years ago was to go with Palbo in the first line, and that was an obvious choice. Palbo was the most prescribed drug in that CDK4{0070C0}/{0070C0}6 setting. Pfizer is our partner, and they could supply it; {0070C0}==unfortunately, we =={0070C0}==were not=={0070C0}== able to roll straight into that because we were challenged to find a lower dose of Palbo that would satisfy =={0070C0}==the =={0070C0}==benefit-risk from the perspective of health authorities. So, we started =={0070C0}[VERITAC-3](https://classic.clinicaltrials.gov/ct2/show/NCT05909397)==. In the meantime, we will have the fullness of that data set, but we have also now done the work for Atirmo. =={0070C0}==We are=={0070C0}== very excited about the Atirmo combination in the first line because it would be a very differentiating combination, possibly the best-in-class CDK4 or CDK4/6 drug combined with what we believe would be a best-in-class PROTAC in this setting=={0070C0}, which would be superior to the alternatives. It would fit perfectly in this partnership as well. {0070C0}Atirmociclib{0070C0} {FF0000}gives us that differentiation, and Palbo offers ease of use.{0070C0}
+In the second-line setting, we have guided either using a Palbo combination because we have great results in this setting that {0070C0}we have{0070C0} already shared, or maybe offering some choice to prescribers or investigators by allowing another CDK4{0070C0}/{0070C0}6, which could presumably be something like Abem{0070C0}a{0070C0}. {0070C0}We are{0070C0} not guiding specifically on this, but the idea is that we may end up doing it, and you should look forward to the {0070C0}SABC{0070C0} data to evaluate this Abem{0070C0}a{0070C0}-Vep combination and its viability in the second-line setting. {0070C0}==What we like about all of these opportunities is that =={0070C0}==Vepdeg=={0070C0}==estrant=={0070C0}== is a very combinable drug.=={0070C0}== While we did see that there was more neutropenia with full-dose Palbo and =={0070C0}==Vep=={0070C0}== in the original dataset we performed, we will now be sharing more data about the broad combinability of this drug.=={0070C0}
+**Q6:**{0070C0} {0070C0}W{0070C0}hat {0070C0}would be{0070C0} the final deciding {0070C0}factor,{0070C0} or factors will be in choosing which combination to take forward{0070C0}?{0070C0} Will it be strictly based on efficacy, or are there also strategic IP considerations?{0070C0}
+**A:**{0070C0} {0070C0}Obviously, {0070C0}it is{0070C0} going to be based on all the data that {0070C0}we are{0070C0} generating and have generated.{0070C0} {0070C0}==We have ongoing combination trials with Abemaciclib, Atirmociclib, Ribociclib, and Palbociclib. All of that data will be in our hands until the end of this year and the first half of next year.=={0070C0} That will drive the data-driven aspect of the decision-making. We {0070C0}will not{0070C0} just be looking at efficacy; {0070C0}we will{0070C0} also consider safety and tolerability to get a true view of our overall data set.{0070C0} {0070C0}W{0070C0}e will{0070C0} be in an incredibly good position to make a smart decision about the combination. {0070C0}W{0070C0}e have some biases, but those biases will be influenced completely by the data set.{0070C0} {0070C0}When it comes to efficacy, {0070C0}we are{0070C0} sharing data about what we see in the second line setting and the efficacy there is characterized by metrics like ORR and CDR. In the first line, the efficacy that would be at our disposal is {0070C0}both{0070C0} those types of data points; we're not going to wait for a median PFS, especially in the first line, where median PFSs can exceed two years. We {0070C0}would not{0070C0} wait for that. We would use other signals when looking at efficacy and consider safety to {0070C0}decide{0070C0}.{0070C0}
+Source: [Arvinas Press Release](https://ir.arvinas.com/news-releases/news-release-details/arvinas-reports-third-quarter-2024-financial-results-and), [Webcast](https://edge.media-server.com/mmc/p/vr8ejez3)
+[(↑Back to top)](?)
+**HR+/HER2- Metastatic Breast Cancer**{C00000}
+**Eli **{C00000}**Lilly Q3 2024 Earnings call (Oct 30, 2024, 10:00 AM EST) **{C00000}
+- **Q3 2024 financial highlights**
+  - ==Q3 2024, worldwide revenue: $11.44B, an increase of 20% compared with Q3 2023==
+- Driven by a 15% increase in volume and a 6% increase due to higher realized prices, partially offset by a 1% decrease from the unfavorable impact of foreign exchange rates
+  - ==U.S. revenue: $7.81B, an increase of 46%==, driven by a 35% increase in volume and an 11% increase in realized prices
+  - ==Revenue outside the U.S.: $3.63B, a decrease of 12%==, driven by a 10% decrease in volume and a 1% decrease due to the unfavorable impact of foreign exchange rates, as realized prices remained relatively flat
+  - ==R&D expenses: $2.73B, an increase of 13%, or 23.9% of revenue==
+- Driven by continued investments in the company's early and late-stage portfolio
+- **Marketed product Q3 2024 sales ($M)**
+  - **VERZENIO / Abemaciclib (CDK4/6i, Oral): HR+/HER2- mBC**
+- U.S. TRx ==grew nearly 16% vs. Q3 2023== 
+- Growth was driven by the early breast cancer indication
+**VERZENIO**
+**Q3 2024**
+**Q3 2023**
+**% Change**
+**9M 2024**
+**9M 2023**
+**% Change**
+**Global**
+1,369.3
+1,040.2
++{00B050}32%{00B050}
+3, 751.5
+2,717.9
++{00B050}38%{00B050}
+**US**
+878.8
+684.6
++{00B050}28%{00B050}
+2,378.4
+1,734.2
++{00B050}37%{00B050}
+**International**
+490.4
+355.7
++{00B050}38%{00B050}
+1,373.1
+983.7
++{00B050}40%{00B050}
+
+- **Pipeline updates**
+- **VERZENIO (CDK4/6i) – ****HR+,**** HER2-** **metastatic BC**
+- Presented data readout for Phase 3 [postMONARCH](https://classic.clinicaltrials.gov/ct2/show/NCT05169567) at [ESMO 2024](https://cslide.ctimeetingtech.com/esmo2024/attendee/confcal_2/presentation/list?q=351P)
+- **Trial details**: Phase 3 [postMONARCH](https://classic.clinicaltrials.gov/ct2/show/NCT05169567); n= 368; Active, not recruiting; VERZENIO PO + Fulvestrant IM vs Fulvestrant IM + Placebo PO; HR+, HER2- mBC (2L+, progressed on CDK4/6i and ET); Primary outcome: PFS; PCD: Feb 2024; Locations: Global 
+- **Imlunestrant (SERD) ****– ****HR+, HER2- metastatic & Early BC**
+- ==Regulatory Submissions for mBC [US/EU/J] anticipated in 2024==
+- **Trial details**: Phase 3 [EMBER-3](https://classic.clinicaltrials.gov/ct2/show/study/NCT04975308); n=866; Active, not recruiting; Imlunestrant PO; Imlunestrant PO + Abemaciclib PO vs ET; ER+, HER2- mBC (2L+); Primary outcome: PFS; PCD: Jun 2024; Location: Global
+- Additional ongoing Phase 3 trial:
+- **Trial details**: Phase 3 [EMBER-4](https://classic.clinicaltrials.gov/ct2/show/study/NCT05514054); n=6000; Recruiting; Imlunestrant PO vs ET; ER+, HER2- Early Breast cancer (Adjuvant); Primary outcome: iDFS; PCD: Oct 2027; Location: Global
+**Q&A session:**{0070C0}
+**Q1:**{0070C0}** **{0070C0}Regarding VERZENIO, can you discuss your expectations for market share in the high-risk early breast cancer space, especially after Novartis's KSQALI received broad approval? How do you plan to protect VERZENIO's position in this setting? Additionally, what impact do you anticipate from the IRA, particularly regarding its potential inclusion on the negotiation list for 2027?{0070C0}
+**A:**{0070C0}** **{0070C0}==Our position and expectation here around market share =={0070C0}==f=={0070C0}==o=={0070C0}==r=={0070C0}== =={0070C0}==the adjuvant setting, VERZENIO vs. KISQALI, =={0070C0}==has not=={0070C0}== changed, sort of pre-approval versus now=={0070C0}. {0070C0}W{0070C0}e{0070C0} have a very robust clinical data package with a lot of follow-{0070C0}ups{0070C0} on our data set, which is critically important for prescribers, and a two-year regimen where patients can finish their adjuvant therapy and move on with their {0070C0}li{0070C0}v{0070C0}e{0070C0}s{0070C0}, hopefully remaining recurrence-free. {0070C0}That is{0070C0} a compelling proposition. It has been{0070C0} {0070C0}recognized as such in a variety of treatment guidelines that for the high-risk population, the {0070C0}[monarchE](https://classic.clinicaltrials.gov/ct2/show/NCT03155997) patient population, {0070C0}prefer{0070C0}s{0070C0} VERZENIO over KISQALI as the standard of care. Those expert guidelines have weighed in over the past couple of months. I {0070C0}do not{0070C0} expect that to change materially{0070C0}.{0070C0} {0070C0}==W=={0070C0}==ith a new market entrance, the percentage of patients in this setting who get any CDK4/6 inhibitor as adjuvant therapy could go up, and that would benefit us. I expect that there will be some patients for whom =={0070C0}==KISQALI is a more appropriate choice, but I =={0070C0}==do not=={0070C0}== expect it to be a significant shift in our overall market dynamics.=={0070C0} {0070C0}T{0070C0}he no{0070C0}de{0070C0}-{0070C0}negative population is not where {0070C0}we are{0070C0} indicated and not where {0070C0}we are{0070C0} used{0070C0}, and {0070C0}that is{0070C0} a story for them to tell. {0070C0}
+On Part D reform, it will have an impact. {0070C0}T{0070C0}here is{0070C0} a push and pull here on the amount we have to contribute for catastrophic coverage being a downside. The copay cap and out-of-pocket cap on patients, particularly in Medicare, could be a tailwind for the brand. {0070C0}It is{0070C0} hard to know exactly where that will net out. It {0070C0}nets{0070C0} out {0070C0}in{0070C0} the neutral range. I {0070C0}do not{0070C0} think {0070C0}it will{0070C0} end up being a headwind or tailwind, {0070C0}in{0070C0} totality, but we have to see how that shakes out. {0070C0}
+On the negotiation list, I {0070C0}do not{0070C0} want to speculate on that. I {0070C0}do not{0070C0} think we have enough information yet, given the evolving nature of all the different medicines that could be up for negotiation one way or another. We {0070C0}do not{0070C0} know which ones will be there just yet.{0070C0}
+Source(s): [Lilly Press Release](https://investor.lilly.com/news-releases/news-release-details/lilly-reports-q3-2024-financial-results-highlighted-strong), [Presentation](https://investor.lilly.com/static-files/cdedba2e-c4a7-4047-9e61-4ac3b1e2cd73), [Webcast](https://edge.media-server.com/mmc/p/n5hu7qim/)
+[(↑Back to top)](?)
+
+

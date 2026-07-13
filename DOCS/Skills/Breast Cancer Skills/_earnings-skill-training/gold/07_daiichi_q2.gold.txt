@@ -1,0 +1,131 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC; Phase 2 ER+/HER2- mBC
+Daiichi Sankyo Q2 (Jul-Sep) FY2025-2026 Earnings Call (Click for details)
+Daiichi Sankyo follows fiscal year (01 April – 31 March)
+CIS Commentary:
+Daiichi Sankyo’s Q2 FY2025 revenue grew 10.5% YoY to $6.68B#, driven primarily by strong ADC portfolio performance, particularly ENHERTU, despite substantial foreign exchange impact
+ENHERTU delivered another quarter of strong momentum with global sales of $1.11B (+29.5% YoY), marking its first billion-dollar quarter
+ENHERTU reinforced its leadership in HR+ HER2-low or ultralow BC, sustaining the No.1 new patient share in the US, driving EU growth led by Germany, and expanding its footprint with the August launch in Japan
+Filling accepted in China (HR+, HER2 low or ultralow Chemo naïve mBC)
+DATROWAY continued its rapid launch trajectory, generating $71.21M# in Q2 sales and prompting an upward revision of the full-year forecast to $258.8M#
+Strong adoption in the US and Japan reflects broad clinical confidence and underscores rising demand in HR+/HER2- mBc
+DATROWAY’s stronger-than-expected momentum in Breast cancer underscores its competitive edge over TRODELVY, with favorable tolerability, convenient dosing frequency, and robust efficacy driving physician adoption and positioning it for continued market share gains within the TROP2 ADC class
+Broader use irrespective of TROP2 expression is further expanding its eligible patient base and accelerating late-line adoption
+The company’s ADC portfolio continues to expand geographically and clinically, with ENHERTU’s approval in Japan (HR+ HER2-low/ ultralow BC) and DATROWAY’s approval in China marking important milestones in market penetration
+Overall, Daiichi Sankyo is consolidating its global oncology leadership through sequential ADC launches, expanding indications, and deeper market integration, positioning ENHERTU as its commercial backbone and DATROWAY as the next major growth driver
+Detailed News
+HR+/HER2-, Low / Ultralow metastatic Breast Cancer
+Daiichi Sankyo Q2 fiscal year (FY) 2025 (Apr 2025 – Mar 2026) Financial Results (Oct 31, 2025)
+Key financial highlights
+Q2 2025 revenue increased by $634M (¥92.6B), or 10.5% year on year, to $6678.9M (¥975.4B)
+Revenue increased despite the adverse foreign exchange impact from JPY appreciation, driven by growth in global mainstay products like ENHERTU and the sales contribution of DATROWAY
+The negative impact on revenue from foreign exchange was $117M (¥17.1B)
+Core operating profit decreased by $54.7M (¥8.0B), or 4.8% year on year, to $1086.0M (¥158.6B)
+Marketed product Q2 sales ($M)
+Product
+Region
+Q2 FY2025#
+Q2 FY2024#
+6M YTD FY2025#
+6M YTD FY2024#
+YoY# (% change)
+ENHERTU
+(T-DXd)
+US
+612.16
+467.17
+1194.88
+917.97
++31.04%
+EU
+288.27
+231.29
+558.75
+461.93
++24.64%
+JP
+65.73
+51.10
+122.57
+101.56
++28.63%
+ASCA^
+151.32
+113.35
+304.03
+229.98
++33.50%
+Global
+1117.50
+862.92
+2180.22
+1712.10
++29.50%
+DATROWAY
+(Dato-DXd)
+US
+45.19
+_
+66.42
+_
+_
+EU
+2.74
+_
+2.74
+_
+_
+JP
+23.97
+_
+38.35
+_
+_
+ASCA^
+0.00
+_
+0.00
+_
+_
+Total
+71.21
+_
+107.50
+_
+_
+^ASCA: Asia, South and Central America; *Conversion rates: Q2 FY2025: $1 = yen 146.04, Q2 FY2024: $1 = Yen 152.62 
+# Calculates values
+Global sales of ENHERTU increased by 29.5%# YoY
+Sale forecast of ENHERTU for FY 2025
+Global: $4753.4M (¥694.2B); US: $2636.2 M (¥385B)
+Sale forecast of DATROWAY for FY 2025 
+Global: $258.8M (¥37.8B); US: $ 182.1M (¥26.6B)
+Pipeline updates
+ENHERTU (T-DXd; Anti-HER2 ADC) – HR+ HER2 Low or ultralow mBC
+In Aug 2025, Japan’s Ministry of Health, Labour and Welfare (MHLW) approved ENHERTU for adult patients with unresectable or recurrent HR+, HER2 low or ultralow BC following at least one ET
+Filling accepted in China (HR+, HER2 low or ultralow mBC Chemo naïve)
+Trial details: Phase 3 DESTINY-Breast06; n=866; Active, not recruiting; T-DXd 5.4 mg/kg vs Chemo; HR+, HER2 low mBC Chemo naïve (2L+ (post 1-2L ET)); Primary outcomes: PFS; PCD: Mar 2024; Locations: Global
+DATROWAY (Dato-DXd; TROP-2 ADC) – HR+ HER2- mBC
+In Aug 2025, China’s National Medical Products Administration (NMPA) approved DATROWAY for adult patients with unresectable or metastatic HR+, HER2- BC who have received prior ET and at least 1L of chemo
+Trial details: Phase 3; TROPION-Breast01; n= 732; Active, not recruiting; Dato-DXd 100mg IV vs Chemo; HR+, HER2 low/negative mBC (2L/3L); Primary outcomes: PFS, OS; PCD: Jul 2024; Locations: Global
+Patritumab Deruxtecan (Anti-HER3 ADC) – HR+, HER2- mBC
+Ongoing Phase 3 study in HR+, HER2- mBC post CDK4/6i 
+Trial details: Phase 3; HERTHENA-Breast04; n= 1000; Recruiting; HER3-DXd vs T-DXd + Chemo; HR+, HER2- mBC (2L); Primary outcomes: PFS, OS; PCD: Jul 2033; Locations: Global 
+Q&A Session:
+Q1: DATROWAY’s performance in Breast cancer appears to be exceeding expectations, could you elaborate on the key factors driving this stronger-than-expected growth? Additionally, when discussing ENHERTU, you often reference market share; could you share DATROWAY’s current market share in Breast cancer? Lastly, how does DATROWAY’s TROP2 ADC compare with competing TROP2-directed ADCs, and do you see further potential to gain market share from them?
+A. To answer your question, yes, there is still significant room to gain additional market share from the existing competitor, TRODELVY. DATROWAY is still in the early stages of its launch in the Breast cancer space.
+The reasons why people are eager to try this drug are, number one, the efficacy data from clinical trials look very good. Number two, in real-world settings, DATROWAY also offers a clear scheduling advantage, as it is administered once every three weeks. The competitor is dosed on Day 1, Day 8, and Day 21, so you can imagine the inconvenience of going to hospitals or clinics far more often.
+Number three, the toxicity profiles of DATROWAY and TRODELVY are distinct. Many physicians and patients find TRODELVY challenging due to toxicities such as neutropenia and severe diarrhea, which can sometimes lead to febrile neutropenia and increase the risk of hospitalization. DATROWAY, on the other hand, is seen as a more convenient and potentially better-tolerated treatment option.
+As a result, more physicians are trying DATROWAY than we initially expected, and I’m pleased to say that their experience so far aligns well with their early optimism. I think with the data that we shared at ESMO in the triple-negative breast cancer space, this product is going to add to the overall excitement.
+Q2: Could you provide insights into the competitive landscape for DATROWAY, particularly in lung and Breast cancer in the United States?
+A. When we look at DATROWAY, and focusing specifically on the U.S., we’re seeing strong adoption in both the HR+, HER2- Breast cancer segment and the non-small cell lung cancer space.
+There are two different dynamics at play. In lung cancer, this represents a large patient population with currently limited satisfactory treatment options. Many patients have undergone multiple prior therapies and were waiting for something new, DATROWAY is effectively filling that gap today. We’re seeing encouraging uptake and reports of excellent clinical experience.
+In Breast cancer, DATROWAY is also performing well. Physicians are finding that the toxicities are manageable, and the dosing schedule is advantageous compared with competitors. These two factors are driving trial and adoption, and as physicians gain more experience, we expect this momentum to further accelerate.
+Q3: Could you elaborate further on where DATROWAY is being used, specifically, whether it’s being prescribed regardless of TROP2 expression status?
+A. Yes. the indication is not TROP2 specific. The indication for Breast cancer is HR+, HER2-, regardless of TROP2 expression. Doctors aren't testing for TROP2 expression today. So, it's agnostic to that. 
+We're getting usage in the third and fourth line. It's growing every week we look at the scripts and so we'll see that adoption continue to grow. The same is true in the non-small cell lung cancer space. We're getting late line use today and there's no testing for TROP2 in that space as well.
+Q4: Could you please give us a sense of the revenue mix between lung cancer and breast cancer for DATROWAY?
+A. When we look at the U.S. marketplace, where we have both indications, the actual revenue is currently close to 50-50. We believe the number of patients is also about the same, because the length of therapy between those two indications in terms of progression free survival is about six months for both. So, that serves as a good proxy.
+Since revenue is about equal there, we view it's about a 50–50 split right now. However, I would note that the early adoption in lung cancer gives us confidence that the lung cancer market will likely grow even faster than the HR+, HER2- Breast cancer segment over the next few months.
+Source(s): Financial statement, Presentation¸ Reference Data, On-demand recorded video
+(↑Back to top)

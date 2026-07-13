@@ -1,0 +1,109 @@
+# Daiichi Sankyo / AstraZeneca — Breast-cancer CI background (closed corpus)
+
+_Built from the Stemline monitoring universe (Asset list) + the firm's alert archive. Every dated item links its published source. Use for Background / to deepen CIS Summary & Details. Do not web-source; flag gaps [[NEEDS SOURCE]]._
+
+
+## DATROWAY/Datopotamab deruxtecan
+- **Profile:** TROP-2 (ADC); highest phase (ER+/HER2-): Approved; biomarker: HR+, HER2-; ESR1m: No; geography: ; priority: High
+- **Status/notes:** Jan, 2025, the FDA approved Datroway (datopotamab deruxtecan) for adults with unresectable or metastatic HR-positive, HER2-negative breast cancer who have received prior endocrine-based therapy and chemotherapy
+### Alerts on record (7)
+- **[News Flash]** News Flash DATROWAY_(Dato-DXd) approved in the US for the treatment of HR+, HER2- BC
+  - CIS: • DATROWAY’s U.S. approval, following its earlier approval in Japan, marks a pivotal milestone in Daiichi Sankyo and AstraZeneca’s global expansion strategy o Regulatory applications are currently under review in other key markets, including the EU and China, with approvals anticipated in FY2025, underscoring the drug’s growing global footprint • The approval positions DATROWAY as a strong competitor to Gilead’s TRODELVY (approved TROP-2 ADC) o The efficacy data from TROPION-Breast01 study of DA
+  - Sources: https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/761115s035lbl.pdf · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=404 · https://classic.clinicaltrials.gov/ct2/show/NCT05104866 · https://daiichisankyo.us/prescribing-information-portlet/getPIContent?productName=Datroway&inline=true · https://daiichisankyo.us/prescribing-information-portlet/getPIContent?productName=Datroway_Med&inline=true
+- **[News Flash]** News Flash_DATROWAY (Dato-DXd) HCP and Patient websites launched
+  - CIS: • Following the U.S. approval of DATROWAY, Daiichi Sankyo and AstraZeneca launched a dedicated patient and HCP website, leveraging powerful visual imagery of mountains and hot air balloons to communicate the brand’s essence • Visual Storytelling: The combination of mountains and hot air balloons symbolizes resilience, innovation, and hope. It reflects Daiichi Sankyo and AstraZeneca’s commitment to supporting HCPs and patients as they navigate the complexities of HR+, HER2- mBC • Key message: “Ri
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=462 · https://datrowayhcp.com/ · https://datrowayhcp.com/tropion-breast01/study-design · https://datrowayhcp.com/safety · https://datrowayhcp.com/dosing-administration
+- **[News Flash]** News Flash_DATROWAY (Dato-DXd) approved in the EU for the treatment of HR+, HER2- BC
+  - CIS: • The approval of DATROWAY in the EU is another step in the global expansion strategy of AstraZeneca and Daiichi Sankyo following its earlier approval in the US and JP • The approval introduces the second ADC based on Daiichi Sankyo’s DXd technology to the EU market, strengthening the company’s oncology portfolio • DATROWAY is positioned as a strong competitor to Gilead’s TROP-2 ADC, TRODELVY, in the 2L+ mBC space, backed by superior efficacy (mPFS: 6.9 m vs. 5.5 m with TRODELVY) from the TROPIO
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=404 · https://classic.clinicaltrials.gov/ct2/show/NCT05104866 · https://www.daiichisankyo.com/files/news/pressrelease/pdf/202504/20250408_E2.pdf
+- **[News Flash]** News Flash_DATROWAY Launched in Japan for HR+, HER2- BC patients
+  - CIS: • With DATROWAY now launched in Japan, Daiichi Sankyo has secured a first-mover advantage as the country’s first TROP-2- directed ADC for HR+, HER2- breast cancer o This positions the DATROWAY ahead of Gilead’s TRODELVY, which is yet to gain approval in Japan for HER2- mBC o However, the ILD warning on DATROWAY’s label introduces a key challenge—physician confidence and patient selection will determine adoption rates, particularly for those with pre-existing lung conditions H
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=454 · https://classic.clinicaltrials.gov/ct2/show/NCT05104866 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=462 · https://ir.arvinas.com/news-releases/news-release-details/arvinas-and-pfizer-announce-positive-topline-results-phase-3
+- **[News Flash]** News Flash_Updated Patient website of DATROWAY (Dato-DXd)
+  - CIS: • Daiichi Sankyo and AstraZeneca updated the patient website of DATROWAY with new messages and visuals on the website • Key messaging: “EMBRANCE YOUR SPARK” with a face of an older woman– symbolizes resilience, empowerment, and vitality o It encourages patients, particularly those battling serious conditions like breast cancer, to find inner strength, maintain a positive outlook, and continue embracing life with confidence • Color Theme: The combination of blue, turquoise, and orange color align
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=462 · https://datroway.com/ · https://datroway.com/clinical-trial-results · https://datroway.com/side-effects · https://datroway.com/treatment-guidance/addressing-side-effects
+- **[Earnings Call Summary]** Earnings Call Summary_Daiichi Q3 2024 Q&A added; DATROWAY received NCCN Category 2A recommendation
+  - CIS: • Daiichi’s Q3 revenue increased by 16.6% - driven by growth in ENHERTU (T-DXd) and LIXIANA • ENHERTU’S global sales increased by 46.5% - maintained the number 1 new patient share in the US and JP across all approved indications o ENHERTU’s approval in HER2Low and Ultralow broadens the patient segment for ENHERTU – contributing to future sales • Regulatory momentum positions DATROWAY (Dato-DXd) as a 2L therapy: With approvals in Japan (Dec 2024) and the U.S. (Jan 2025) and a positive CHMP opinio
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=454 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=462 · https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-positive-opinion-datroway_en.pdf · https://classic.clinicaltrials.gov/ct2/show/NCT05104866 · https://www.nccn.org/professionals/physician_gls/pdf/breast.pdf#page=87
+- **[Medium Priority Updates]** Medium impact updates - 17 Oct to 24 Oct 2025
+  - Sources: https://classic.clinicaltrials.gov/ct2/show/study/NCT04964934 · https://classic.clinicaltrials.gov/ct2/show/NCT05774951 · https://classic.clinicaltrials.gov/ct2/show/study/NCT05306340 · https://classic.clinicaltrials.gov/ct2/show/NCT06065748 · https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/761394s000lbl.pdf
+
+## ENHERTU/Trastuzumab deruxtecan
+- **Profile:** Anti-HER2 (ADC); highest phase (ER+/HER2-): Approved; biomarker: HR+, HER2 Low; ESR1m: No; geography: ; priority: High
+- **Status/notes:** Approved for patients with HR+, HER2-low or HER2-ultralow
+### Alerts on record (14)
+- **[News Flash]** News Flash_ ENHERTU Website Updated with HER2 UltraLow Approval
+  - CIS: • Daiichi Sankyo & AstraZeneca updated ENHERTU’s HCP & patient websites post HER2-low/ultralow approval with minor visual changes and HER2 ultralow efficacy data addition from Phase 3 DESTINY-Breast-06 study o HER2-Ultralow integration: Added across websites with no messaging changes, but patient website visuals shifted from orange to purple o Visual enhancements: Introduced a HER2 status meter showcasing ENHERTU’s eligibility from HER2-low to HER2-positive o Patient expansion strategy: Encourag
+  - Sources: https://www.enhertu.com/ · https://www.enhertu.com/en/her2-low-breast · https://www.enhertu.com/en/her2-low-breast/understanding-her2-low-mbc · https://www.enhertu.com/en/her2-low-breast/about-enhertu-and-dosing · https://www.enhertu.com/en/her2-low-breast/enhertu-results
+- **[News Flash]** News Flash_CHMP Adopted Positive Opinion on ENHERTU
+  - CIS: • The CHMP’s positive opinion on ENHERTU for HR+, HER2-low/ultralow mBC marks a key milestone in Daiichi Sankyo and AstraZeneca’s global expansion - EU approval anticipated by April 2024. • The positive opinion is followed by the FDA approval in the US in Jan 2025, further solidifying ENHERTU’s leadership in the HER2-low/ultralow segment o If approved, ENHERTU would become the first HER2-targeted therapy in EU for HR+, HER2-low/ultralow patients post- endocrine therapy, providing a critical alte
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=470 · https://clinicaltrials.gov/study/NCT04494425 · https://meetings.asco.org/abstracts-presentations/238015 · https://www.nejm.org/doi/full/10.1056/NEJMoa2407086 · https://www.daiichisankyo.com/files/news/pressrelease/pdf/202502/20250228_E.pdf
+- **[News Flash]** News Flash_ENHERTU Approved in the EU for HR+, HER2 Low, Ultralow mBC
+  - CIS: • The European Commission’s approval of ENHERTU for HR+, HER2-low/ultralow mBC marks another major milestone in the drug’s global expansion strategy, following its earlier approval in the US in January 2025 o This approval solidifies ENHERTU’s position as the first HER2-targeted therapy available in the EU for this patient population after progression on endocrine therapy o By offering a targeted alternative to chemotherapy, ENHERTU not only shifts treatment paradigms but also strengthens its co
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=470 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=492 · https://clinicaltrials.gov/study/NCT04494425 · https://www.nejm.org/doi/full/10.1056/NEJMoa2407086 · https://meetings.asco.org/abstracts-presentations/238015
+- **[News Flash]** News Flash_ENHERTU approval in HR+, HER2 low mBC
+  - CIS: • The recent approval of ENHERTU (T-DXd) in HR-positive, HER2-low, and HER2-ultralow mBC represents a significant shift in the treatment paradigm for this population o Traditionally, these patients were treated with endocrine therapy, followed by chemotherapy in later lines, which offered limited efficacy and poor outcomes o ENHERTU’s compelling results from the Phase 3 DESTINY-Breast06 trial, demonstrating a mPFS of 13.2 months compared to 8.1 months with chemotherapy, provide an effective opti
+  - Sources: https://clinicaltrials.gov/study/NCT04494425 · https://meetings.asco.org/abstracts-presentations/238015 · https://www.nejm.org/doi/full/10.1056/NEJMoa2407086 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=412 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=383
+- **[Social Media Alert]** Social Media Alert - Sequencing in HR+ BC - Integrating CDK4, 6 inhibitors, Oral SERDs, and ADCs
+  - CIS: ▪ In continuation of the OncLive expert discussion, Dr Megan Kruse and Rebecca Shatsky highlighted how oral SERDs are reshaping sequencing decisions in HR+, HER2- mBC, with tolerability, ctDNA integration, and QoL considerations increasingly influencing treatment choice • Tolerability as differentiator: As more oral SERDs enter practice, real-world safety, monitoring burden, and impact on daily functioning are becoming key differentiators beyond trial-based efficacy • Elacestrant reference point
+  - Sources: https://x.com/MeganKruseMD · https://www.linkedin.com/in/rebecca-shatsky-1524605b/ · https://www.onclive.com/peer-exchange/advancing-care-in-hr-positive-breast-cancer-integrating-cdk4-6-inhibition-serds-and-early · https://www.linkedin.com/in/ruta-rao-5aa2362/ · https://www.linkedin.com/in/nerea-lopetegui-lia-m-d-2a4406201/
+- **[Social Media Alert]** Social Media Alert - Sequencing in HR+ BC - Integrating CDK4, 6 inhibitors, Oral SERDs, and ADCs__3
+  - CIS: ▪ In continuation of the OncLive expert discussion, Dr Megan Kruse and Rebecca Shatsky highlighted how oral SERDs are reshaping sequencing decisions in HR+, HER2- mBC, with tolerability, ctDNA integration, and QoL considerations increasingly influencing treatment choice • Tolerability as differentiator: As more oral SERDs enter practice, real-world safety, monitoring burden, and impact on daily functioning are becoming key differentiators beyond trial-based efficacy • Elacestrant reference point
+  - Sources: https://x.com/MeganKruseMD · https://www.linkedin.com/in/rebecca-shatsky-1524605b/ · https://www.onclive.com/peer-exchange/advancing-care-in-hr-positive-breast-cancer-integrating-cdk4-6-inhibition-serds-and-early · https://www.linkedin.com/in/ruta-rao-5aa2362/ · https://www.linkedin.com/in/nerea-lopetegui-lia-m-d-2a4406201/
+- **[Social Media Alert]** Social Media Alert_ New ENHERTU TV Spot, 'Digging Deeper' for HR+, HER2 Low or Ultralow mBC
+  - CIS: ▪ Daiichi Sankyo and AstraZeneca’s new ENHERTU DTC “Digging Deeper” campaign highlights patients taking a proactive role in their care, encouraging discussions with HCPs, targeted testing, and personalized treatment choices ▪ The strategic focus has shifted from HER2+/ Low to a strong emphasis on HER2-low diagnosis and repeat biomarker testing, aligned with broad approvals (US, EU, Japan) for HER2-low and ultra-low mBC ▪ The narrative appears to evolve from an emotional/hope-driven context, as s
+  - Sources: https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=470 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=507 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=575 · https://www.ispot.tv/ad/fGbn/enhertu-not-today · https://www.ispot.tv/ad/BKwy/enhertu-digging-deeper
+- **[Social Media Alert]** Social Media Alert_ENHERTU’s Role in HER2-Low & Ultralow mBC Treatment
+  - CIS: • The discussion around the utility of ENHERTU (T-DXd) in HER2-low and HER2-ultralow mBC reflects a mix of optimism and the need for further refinement in patient selection and treatment sequencing o Pathologist reassessment is often required to confirm low HER2 expression, highlighting a critical diagnostic gap in practice • T-DXd positioning: T-DXd is preferred in earlier line (2L) for patients with aggressive or visceral disease, while capecitabine remains a more convenient option for those w
+  - Sources: https://www.onclive.com/view/emerging-data-and-treatment-considerations-in-her2-ultralow-breast-cancer · https://clinicaltrials.gov/study/NCT04494425 · https://www.linkedin.com/in/sara-hurvitz-751605b0/ · https://www.kumc.edu/aodea.html · https://www.linkedin.com/in/melinda-telli-180620b/
+- **[Social Media Alert]** Social media alert_ ENHERTU reaction
+  - CIS: • The approval of ENHERTU (T-DXd) for HR+, HER2-low/ultralow metastatic breast cancer (mBC) has sparked significant discussion within the oncology community, emphasizing the need for clarity on its optimal use in clinical practice • Strong Support for Early Use of ENHERTU: The poll results with 55.3% of oncologists favored using ENHERTU in HER2 IHC 0 HR+ mBC patients (ECOG 0, no lung comorbidities) before alternatives like Trodelvy or DATROWAY highlights growing confidence in ENHERTU’s efficacy,
+  - Sources: https://x.com/OncBrothers · https://clinicaltrials.gov/study/NCT04494425 · https://x.com/OncBrothers/status/1884054533749567697 · https://x.com/teamoncology · https://x.com/teamoncology/status/1884027673808363531
+- **[Medium Priority Updates]** Medium Priority Updates_31 Jan 2025 to 07 Feb 2025
+  - Sources: https://clinicaltrials.gov/study/NCT06343948 · https://clinicaltrials.gov/study/NCT05983432 · https://news.bms.com/news/details/2023/SystImmune-and-Bristol-Myers-Squibb-Announce-a-Global-Strategic-Collaboration-Agreement-for-the-Development-and-Commercialization-of-BL-B01D1/default.aspx · https://www.bms.com/assets/bms/us/en-us/pdf/investor-info/doc_presentations/2024/BMY-2024-Q4-Results-Investor-Presentation.pdf#page=7 · https://www.bms.com/assets/bms/us/en-us/pdf/investor-info/doc_presentations/2024/BMY-2024-Q4-Results-Investor-Presentation-with-Appendix.pdf
+- **[Medium Priority Updates]** Medium impact updates - 02 Jan 2026 to 09 Jan 2026
+  - Sources: https://clinicaltrials.gov/study/NCT05607004 · https://investors.atossatherapeutics.com/2026-01-06-Atossa-Therapeutics-Receives-FDA-Study-May-Proceed-Letter-for-Z-Endoxifen-Investigational-New-Drug-Application-for-Metastatic-Breast-Cancer · https://clinicaltrials.gov/study/NCT05306340 · https://clinicaltrials.gov/study/NCT04546009 · https://clinicaltrials.gov/study/NCT07085767
+- **[Medium Priority Updates]** Medium impact updates - 29 Aug 2025 to 05 Sep 2025
+  - Sources: https://clinicaltrials.gov/study/NCT06760637 · https://classic.clinicaltrials.gov/ct2/show/study/NCT06105632 · https://classic.clinicaltrials.gov/ct2/show/NCT06224673 · https://diagnostics.roche.com/global/en/news-listing/2025/roche-receives-ce-ivdr-approval-for-her2--4b5--companion-diagnos.html · https://clinicaltrials.gov/study/NCT07145255
+- **[Medium Priority Updates]** Medium impact updates -19 Dec 2025 to 2 Jan 2026
+  - Sources: https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-fam-trastuzumab-deruxtecan-nxki-her2-low-breast-cancer · https://clinicaltrials.gov/study/NCT04494425 · https://www.daiichisankyo.com/files/news/pressrelease/pdf/202406/20240602_E2.pdf · https://www.nejm.org/doi/abs/10.1056/NEJMoa2407086 · https://www.daiichisankyo.com/files/news/pressrelease/pdf/202512/20251225_E.pdf
+- **[Medium Priority Updates]** Medium impact updates_ 22 Aug 2025 to 28 Aug 2025
+  - Sources: https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/761394s000lbl.pdf · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=462 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=509 · https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=454 · https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/761394s000lbl.pdf#page=13
+
+
+## Second-pass harvest (auto-added 2026-07-03) — additional dated news & sources
+_Non-destructive second-pass harvest from the monthly decks, news-update trackers and archive. Closed-corpus; reuse these exact links in Background._
+
+### ENHERTU/Trastuzumab deruxtecan — additional
+- **2026-05-05:** Q1 2026 Earnings update [source](https://investors.biontech.de/news-releases/news-release-details/biontech-announces-first-quarter-2026-financial-results-and)
+- **2026-03-25:** Annual results [source](https://file-view.comein.cn/onlinePreview?url=aHR0cHM6Ly9kYXRhYmFzZS5jb21laW4uY24vb3JpZ2luYWwtZGF0YS9wZGYvZG9jdW1lbnRzQW5ub3VuY2VtZW50LzVlN2ZkZDYxNzVkMzkxZDdjNDNkMTdhYjlmMzdiOTEzLlBERj9wZGZEb3dubG9hZERpc2FibGU9ZmFsc2U%3D&officePreviewSwitchDisabled=true&officePreviewType=pdf&watermarkTxt=)
+- _Clinical trial registry_: [DESTINY-Breast04](https://clinicaltrials.gov/study/NCT03734029)
+- _Clinical trial registry_: [DB-04](https://classic.clinicaltrials.gov/ct2/show/NCT03734029)
+- _Congress / journal / trade_: [results](https://www.annalsofoncology.org/action/showPdf?pii=S0923-7534%2823%2901389-3)
+- _Clinical trial registry_: [Phase 3](https://clinicaltrials.gov/study/NCT06957886)
+- _Clinical trial registry_: [Phase 3](https://clinicaltrials.gov/study/NCT05814354)
+- _Clinical trial registry_: [DYNASTY-Breast02](https://clinicaltrials.gov/study/NCT06018337)
+- _Company / press release / other_: [HCP website](https://www.enhertuhcp.com/en)
+- _Menarini Stemline newsletter (prior alert)_: [NOT TODAY](https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=402)
+- _Company / press release / other_: [$15.29B](https://www.astrazeneca.com/content/dam/az/PDF/2026/eq1/Q1-2026-results-announcement.pdf)
+- _FDA / US regulator_: [Enhertu AEs](https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/761139s021lbl.pdf)
+- _Company / press release / other_: [Support and resource](https://www.enhertu.com/en/her2-low-breast/support-and-resources)
+- _Company / press release / other_: [Daiichi Sankyo Presentation](https://www.daiichisankyo.com/files/investors/library/materials/2024/ASCO_highlights_2024.pdf)
+
+
+## Second-pass harvest (auto-added 2026-07-03) — additional dated news & sources
+_Non-destructive second-pass harvest from the monthly decks, news-update trackers and archive. Closed-corpus; reuse these exact links in Background._
+
+### DATROWAY/Datopotamab deruxtecan — additional
+- _Company / press release / other_: [SUPPORT & RESOURCES](https://datrowayhcp.com/support-resources/care-team-corner)
+- _Company / press release / other_: [AstraZeneca Press release](https://www.astrazeneca.com/media-centre/press-releases/2025/dato-dxd-approved-in-us-for-hr-p-breast-cancer.html)
+- _Company / press release / other_: [Dosing](https://www.enhertuhcp.com/en/dosing/dosage)
+- _Company / press release / other_: [Managing Adverse Reactions](https://www.enhertuhcp.com/en/managing-adverse-reactions/other-select-adverse-reactions)
+- _Company / press release / other_: [Support and Resources](https://www.enhertuhcp.com/en/support-and-resources/for-patients-and-caregivers)
+- _Company / press release / other_: [ADVERSE REACTION MANAGEMENT](https://datrowayhcp.com/managing-adverse-reactions)
+- _Company / press release / other_: [Dosing Information](https://datroway.com/dosing)
+- _Company / press release / other_: [Savings & Support](https://datroway.com/savings-support)
+- _Company / press release / other_: [MOA,](https://datrowayhcp.com/mechanism-of-action)
+- _Company / press release / other_: [Access and support](https://datrowayhcp.com/support-resources/access-support)
+- _Company / press release / other_: [Financial statement](https://www.daiichisankyo.com/files/investors/library/quarterly_result/2024/Q3/FY2024Q3_Financial_Results_E.pdf)
+- _Company / press release / other_: [Presentation](https://www.daiichisankyo.com/files/investors/library/quarterly_result/2024/Q3/FY2024Q3_Financial_Results_Presentation_E.pdf)

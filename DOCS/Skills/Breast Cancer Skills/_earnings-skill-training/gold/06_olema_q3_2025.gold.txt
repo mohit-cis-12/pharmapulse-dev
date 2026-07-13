@@ -1,0 +1,69 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC; Phase 2 ER+/HER2- mBC
+Olema Oncology Q3 2025 financial results (Click for details)
+CIS Commentary:
+Olema Oncology holds a strong cash position of $329M as of Q3 2025, providing sufficient runway to advance its late-stage Palazestrant programs and early pipeline initiatives
+The company continues to deliver steady clinical momentum, with both Phase 3 OPERA programs advancing in parallel, highlighting strong execution across monotherapy and combination settings
+OPERA-01 (2L/3L monotherapy): Enrollment is progressing well, with top-line data expected in H2 2026 and a potential U.S. launch targeted for 2027
+OPERA-02 (1L combination with Ribociclib): Initiated in collaboration with Novartis, with top-line data anticipated in 2028 and a potential first-line label expansion expected in 2029
+A trial-in-progress update for OPERA-02 is planned for SABCS 2025
+OP-3136 (KAT6i): Phase 1 enrollment is ongoing, with initial results expected in 2026, additional data in 2027, and a potential Phase 3 initiation by 2028
+Olema’s collaboration with Pfizer to evaluate Palazestrant + Atirmociclib (CDK4i) in a Phase 1b/2 study (~35 patients, starting Q4 2025) reinforces its strategy to broaden combination approaches beyond traditional CDK4/6i in ER+, HER2- mBC
+The combination aims to explore a differentiated efficacy and safety profile, with Olema retaining full global rights to Palazestrant, supporting long-term commercial value and potential access to a broader ER+, HER2- mBC population if successful
+Olema’s focused roadmap, with an NDA for Palazestrant monotherapy expected in 2027 and a combination launch targeted for 2029, reflects disciplined execution, while partnerships with Novartis and Pfizer further strengthen its scientific and clinical credibility
+Overall, Olema is evolving into a late-stage oncology company, with upcoming OPERA and OP-3136 milestones poised to drive significant value inflection through 2026-2027
+Detailed News
+ER+, HER2- metastatic Breast Cancer
+Olema Oncology Q3 2025 financial results (Nov 10, 2025)
+Q3 Financial results
+As of Sep 30, 2025, Cash, cash equivalents, and marketable securities were $329.0M
+Net loss for Q3 2025 was $42.2M, compared to $34.6M in Q3 2024
+Increased net loss in Q3 was mainly due to higher R&D expenses driven by ongoing late-stage trials for Palazestrant and continued advancement of OP-3136
+Partially offset by higher interest income earned from marketable securities
+Q3 R&D expenses
+GAAP R&D expenses: $40.0M in Q3 2025, compared to $33.2M in Q3 2024
+Non-GAAP R&D expenses: $37.4M in Q3 2025 (excluding $2.6M non-cash stock-based compensation expense), compared to $28.9M (excluding $4.3M non-cash stock-based compensation expense) in Q3 2024
+9M R&D expenses
+GAAP R&D expense: $114,477M in 9M 2025, compare to $92,218M in 9M 2024
+Non-GAAP R&D expense: $ 104,885M in 9M 2025, compared to $ 80,293M in 9M 2024
+Q3 G&A expenses
+GAAP G&A expenses: $5.9M in Q3 2025, compared to $4.4M in Q3 2024 
+Non-GAAP G&A expenses: $4.3M in Q3 2025, compared to $3.0M in Q3 2024
+Pipeline updates:
+Palazestrant (OP-1250) (CERAN/SERD) – ER+, HER2- mBC
+Phase 3 OPERA-01 monotherapy (2L/3L)
+Global Market potential $5B+
+Enrolment for OPERA-01 is ongoing, with plans to report top-line data from OPERA-01 in the H2 2026
+Trial details: Phase 3 OPERA-01: n=510; Recruiting; Palazestrant 120mg, 90 mg QD vs SoC (Fulvestrant/Anastrozole/Letrozole/Exemestane); ER+, HER2- mBC (2L/3L); Primary outcome: PFS; PCD: Jun 2026; Locations: Global
+Commercial readiness for 2L/3L Palazestrant 
+Anticipated NDA submission in 2027
+Potential approval and U.S. launch for Palazestrant monotherapy (2L/3L) in 2027
+Phase 3 OPERA-02 combination therapy (1L) - In collaboration with Novartis
+Global market potential $10B+
+Initiated the OPERA-02 trial of Palazestrant + Ribociclib in 1L ER+, HER2- mBC
+Plans to present trial-in-progress for Phase 3 OPERA-02 at SABCS 2025
+Anticipated top-line data for 1L OPERA-02 in 2028; with potential approval in 2029
+Title: “OPERA-02: a phase 3 randomized, double-blind, active-controlled study of Palazestrant with Ribociclib versus Letrozole with Ribociclib for the first-line treatment of ER+, HER2- advanced breast cancer”
+Trial details: Phase 3 OPERA-02: n=1000; Not yet recruiting; Palazestrant 90 mg QD + Ribociclib 600 mg QD + Letrozole-matching placebo QD vs Letrozole 2.5 mg QD + Ribociclib 600 mg QD + Palazestrant-matching placebo; ER+, HER2- aBC (1L); Primary outcome: PFS; PCD: Dec 2028; Locations: US, Australia
+Phase 1b/2 Palazestrant + Ribociclib (and Other Combinations)
+Plans to initiate the Phase 1b/2 study evaluating Palazestrant with Atirmociclib (CDK4i) in ER+/HER2- mBC in Q4 2025 (Updated regimen in ct.gov: Treatment Group 4: Palazestrant + Atirmociclib)
+Presented updated data from the Phase 1b/2 (Palazestrant + Ribociclib) at the ESMO 2025
+Trial details: Phase 1b/2; n=190 Recruiting; Pala + Ribociclib, Pala + Alpelisib, Pala + Everolimus; Pala + Atirmociclib; ER+, HER2- mBC (2L+); Primary outcomes: DLTs, TRAEs, SAEs; PCD: Dec 2027; Locations: Australia, US
+Results (ESMO 2025):
+Efficacy:
+mPFS (all patients): 15.5 months; mPFS (prior CDK4/6i): 12.2 months
+ESR1 WT tumors: 9.2 months; ESR1m tumors: 13.8 months
+Safety: 
+Most common Grade 3-4 TRAE: Neutropenia (Grade 3: 50%, Grade 4: 10%)
+Most common TRAEs: Neutropenia (83%), Nausea (74%), Fatigue (53%)
+OP-3136 (KAT6 inhibitor) – ER+, HER2- mBC (2L/3L)
+Global market potential $5B+
+Continued Phase 1 enrollment for OP-3136 in advanced solid tumors
+Planning to report initial clinical results for OP-3136 in mid-2026
+Trial details: Phase 1; n=180; Recruiting; Part 1A  Dose esc: OP-3136, Part 1B Dose exp: OP-3136 + Fulvestrant, Part 1C Dose Esc OP-3136 + Palazestrant, Part 2A Dose esc OP-3136, Part 2B Dose exp OP-3136 + Fulvestrant/ Palazestrant ( @ RDE 1 & 2); ER+, HER2- mBC (2L/3L); Primary outcomes: DLTs, AEs, and lab abnormalities; PCD: May 2027; Locations: Australia, US
+Potential additional clinical results ~2027
+Potential Phase 3 trial initiation by ~2028
+"We have made significant progress advancing our programs this quarter, highlighted by the initiation of the Phase 3 OPERA-02 trial evaluating Palazestrant in combination with Ribociclib in the frontline setting and the presentation of compelling data at ESMO that further positions Palazestrant to become a potential best-in-class backbone endocrine therapy for ER+/HER2- metastatic breast cancer. Our clinical trial agreement with Pfizer to combine Palazestrant with Atirmociclib further underscores our confidence in Palazestrant’s activity in combination with other agents in the metastatic setting.”
+“Enrollment in the OPERA-01 trial evaluating Palazestrant as a monotherapy in second- and third-line ER+/HER2- metastatic Breast cancer continues to progress well, and we remain on track for top-line data in the second half of next year. The Phase 1/2 study of our KAT6 inhibitor, OP-3136, recently expanded into combinations with Fulvestrant and Palazestrant and continues to benefit from strong investigator interest. As we look ahead to 2026, we remain focused on sustaining positive momentum across the business, transforming the breast cancer treatment paradigm, and bringing Palazestrant to market.” - said Sean P. Bohen, M.D., Ph.D., President and Chief Executive Officer of Olema Oncology
+Source(s): Olema press release, October Corporate presentation
+(↑Back to top)

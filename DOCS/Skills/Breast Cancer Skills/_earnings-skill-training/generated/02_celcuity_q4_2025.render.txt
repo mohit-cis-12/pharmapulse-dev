@@ -1,0 +1,72 @@
+[BANNER: News Flash]
+
+### Index ###
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – [Approved](https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf) ER+/HER2- ESR1-mutated mBC; [Phase 2](https://classic.clinicaltrials.gov/ct2/show/NCT05596409) ER+/HER2- mBC
+Celcuity Q4 2025 Earnings Call (Click for details)
+
+CIS Commentary:
+▪ ***Financial position & spend ramp:*** Celcuity is in a **pre-commercial spend ramp**, with Q4 operating expenses of $49.2M (vs $36.4M) and FY OpEx of $172.2M as **G&A build-out** for launch accelerates; a **$441.5M** cash position funding operations **through 2027** covers both the mid-2026 launch and the imminent VIKTORIA-1 mutant readout without near-term financing risk
+▪ ***Regulatory inflection:*** FDA **Priority Review** with a **July 17, 2026 PDUFA** for gedatolisib in HR+/HER2-, **PIK3CA wild-type** aBC positions it as potentially the first **PI3K/mTOR** agent to reach a population with **no approved targeted therapy**, giving Celcuity clear near-term launch visibility
+▪ ***Near-term label-expansion catalyst:*** VIKTORIA-1 **PIK3CA-mutant cohort topline is expected in Q2 2026**; a positive triplet-vs-alpelisib readout would trigger an **sNDA** and unlock a **mutation-agnostic 2L franchise** addressing effectively the whole HR+/HER2- population rather than a biomarker-defined subset
+▪ ***Mechanistic & tolerability differentiation:*** Management continues to frame **comprehensive pan-PI3K + mTORC1/2 inhibition** — and the absence of alpelisib/inavolisib-style **hyperglycaemia management** — as the wedge over mutant-selective PI3Kα inhibitors, aiming to make gedatolisib the biomarker-agnostic ‘easy button’ for community oncologists
+▪ ***Move into 1L:*** VIKTORIA-2 (first-line, gedatolisib + palbociclib + ET vs a **ribociclib** control) advances toward full Phase 3 enrolment pending a safety run-in, extending gedatolisib’s competitive threat **upstream** into the endocrine-sensitive and -resistant 1L settings
+▪ ***ORSERDU read-through:*** Gedatolisib does not act on the ER/ESR1 axis and so does **not directly alter the SERD mechanism**, but as a **mutation-agnostic 2L backbone** whose wild-type mPFS (9.3/7.4 months triplet/doublet vs 2.0 months fulvestrant) far exceeds the **ESR1m-restricted** benchmarks ORSERDU leverages, an on-time 2026 launch — and a subsequent mutant-cohort win — could **compress ORSERDU’s addressable 2L pool** and reshape post-CDK4/6 sequencing in ER+/HER2- mBC
+
+### Detailed News ###
+**HR+, HER2- metastatic Breast Cancer**
+**Celcuity Q4 2025 Earnings Call (March 25, 2026, 4:30 PM ET)**
+▪ **Key Financial Results**
+  • Q4 2025 net loss was ==**$(51.0)M, or $(0.97) per share**==, compared with $(36.7)M, or $(0.85) per share, in Q4 2024
+  • Full-year 2025 net loss was **$(177.0)M, or $(3.79) per share**, versus $(111.8)M, or $(2.83) per share, in 2024
+  • Total operating expenses rose to ==**$49.2M vs $36.4M**== in Q4 (FY: $172.2M vs $113.3M), reflecting the pre-commercial launch ramp
+    o R&D expense: $37.6M vs $33.5M in Q4 (FY: $145.0M vs $104.2M), driven by the VIKTORIA-1 and VIKTORIA-2 programs
+    o G&A expense: $11.6M vs $3.0M in Q4 (FY: $27.2M vs $9.1M), reflecting commercial-organization build-out ahead of launch
+  • Net interest/other in Q4: interest expense $(6.2)M, interest income $4.4M, other expense $(1.8)M (FY: $(17.1)M / $12.3M / $(4.9)M)
+  • Cash, cash equivalents and short-term investments were ==**$441.5M at year-end 2025, expected to fund operations through 2027**==
+▪ **Pipeline Updates:** Gedatolisib (pan-PI3K/mTOR inhibitor) – HR+, HER2- advanced Breast Cancer
+  • ==**FDA accepted the NDA and granted Priority Review; PDUFA goal date July 17, 2026**== for gedatolisib in HR+/HER2-, PIK3CA wild-type aBC, under the [Real-Time Oncology Review](https://www.fda.gov/about-fda/oncology-center-excellence/real-time-oncology-review) program (Breakthrough Therapy + Fast Track designated); [press release](https://ir.celcuity.com/news-releases/news-release-details/celcuity-inc-reports-release-fourth-quarter-and-full-year-2025)
+  • VIKTORIA-1 PIK3CA wild-type cohort (2L, post-CDK4/6i + AI): gedatolisib triplet mPFS ==**9.3 months and doublet 7.4 months vs 2.0 months for fulvestrant**==
+    o 76% risk reduction (HR=0.24) for the triplet and 67% (HR=0.33) for the doublet vs fulvestrant; generally well tolerated with no new safety signals
+    o Results published in the Journal of Clinical Oncology and presented at [SABCS 2025](https://www.celcuity.com/wp-content/uploads/2025/12/2025-SABCS-Pistilli_Presentation.pdf) (Dec 2025)
+  • ==**VIKTORIA-1 PIK3CA-mutant cohort topline expected Q2 2026**== (gedatolisib triplet and doublet vs alpelisib + fulvestrant); a positive readout would support a supplemental NDA ([timing](https://ir.celcuity.com/news-releases/news-release-details/celcuity-inc-reports-release-fourth-quarter-and-full-year-2025#:~:text=Topline%20results%20from%20the%20PIK3CA%20mutant%20cohort%20of%20the%20Phase%203%20VIKTORIA%2D1%20study%20are%20expected%20to%20be%20released%20in%20the%20second%20quarter%20of%202026))
+  • Trial details: Phase 3; [VIKTORIA-1](https://clinicaltrials.gov/study/NCT05501886); n=701; Active, not recruiting; gedatolisib + fulvestrant ± palbociclib vs alpelisib + fulvestrant (SoC); 2L HR+/HER2- advanced BC after CDK4/6i + non-steroidal AI; Primary outcome: PFS by BICR (PIK3CA WT & mutant cohorts); PCD: Jun 2026; Location: Global (~200 sites; US, EU, LatAm, APAC)
+  • **Continue enrolment for the following studies:**
+    o Trial details: Phase 3; [VIKTORIA-2](https://clinicaltrials.gov/study/NCT06757634); n=1,180; Recruiting; Study 1 (endocrine-resistant, ~440): gedatolisib + palbociclib + fulvestrant vs ribociclib + fulvestrant — Study 2 (endocrine-sensitive, ~740): gedatolisib + palbociclib + letrozole vs ribociclib + letrozole; 1L HR+/HER2- advanced BC; Primary outcome: PFS by BICR; PCD: Mar 2029; Location: Global
+    o Trial details: Phase 1/2; CELC-G-201; gedatolisib + darolutamide in metastatic castration-resistant prostate cancer (dose-escalation ongoing; data expected end-2026/early-2027)
+**Q&A**
+**Q1 – Maurice Raycroft (Jefferies):** Is the database lock already in place for the mutant-cohort data?
+**A (Brian Sullivan, CEO):** No, I can’t comment on that.
+**Q2 – Maurice Raycroft (Jefferies):** Can you recap how the mutant-cohort disclosure will take place and what will be shared in the readout?
+**A (Brian Sullivan, CEO):** We’ll provide ==top-line data in a press release, then full details at an upcoming medical conference==.
+**Q3 – Maurice Raycroft (Jefferies):** Will those conference details come relatively soon, or more likely in the second half?
+**A (Brian Sullivan, CEO):** You’ll have to wait and see, Maury — I can’t provide more detail.
+**Q4 – Tara Bancroft (TD Cowen):** Which segments do you expect to be treated immediately upon wild-type approval versus more gradually?
+**A (Brian Sullivan, CEO):** We aren’t going to narrow-cast; gedatolisib offers an opportunity to give patients the best option, and our sales force will engage physicians broadly to help them understand the data.
+**Q5 – Tara Bancroft (TD Cowen):** Have physicians indicated a willingness to use gedatolisib off-label in mutant patients ahead of a potential mutant approval?
+**A (Brian Sullivan, CEO):** That’s not something we have conversations with doctors about.
+**Q6 – Stephen Willey (Stifel):** Will the top-line mutant release include PFS and risk-reduction numbers, or just a statement on statistical significance?
+**A (Brian Sullivan, CEO):** ==It will be just the statistical-significance statement== — we’re mindful of embargo requirements for a podium presentation.
+**Q7 – Stephen Willey (Stifel):** In prostate cancer, how high can you push the dose above 180 mg, and which metrics prioritize dose nomination — PFS, PSA response, RECIST?
+**A (Brian Sullivan, CEO):** We were pleasantly surprised by safety at 180 mg — ==no dose-limiting toxicities and very limited Grade 3 events==; we’re stepwise increasing dose, balancing tolerability against dose-response, with data expected end-of-year or early next year.
+**Q8 – Stephen Willey (Stifel):** What duration-of-therapy estimate do you use for peak-revenue projections?
+**A (Brian Sullivan, CEO):** A round number of ==~10 months== — not a projection, just an assumption to drive the market estimate.
+**Q9 – Josh Boen (Guggenheim):** With the commercial build complete, what’s the key gating factor for the frontline endocrine-sensitive trial?
+**A (Brian Sullivan, CEO):** ==Completing the gedatolisib-plus-ribociclib safety run-in==; we expect a study-design update in Q2, then proceed to Phase 3 enrolment.
+**Q10 – Gil Blum (Needham & Company):** How do you plan to overcome the challenge of IV-infusion requirements?
+**A (Brian Sullivan, CEO):** Market research shows efficacy is the most important factor, and IV administration registers as a negative in less than 10% of responses; for metastatic disease, efficacy and tolerability drive selection, not route of administration.
+**Q11 – Gil Blum (Needham & Company):** What are the commercial advantages of a gedatolisib label spanning breast-cancer subtypes?
+**A (Brian Sullivan, CEO):** A biomarker-agnostic option simplifies physician decision-making — an ‘easy button’ that especially helps community oncologists managing complex alternatives.
+**Q12 – Oliver McCammon (LifeSci Capital):** What learnings from the inavolisib launch support gedatolisib’s positioning in VIKTORIA-2?
+**A (Brian Sullivan, CEO):** Inavolisib restricted enrollment to metabolically healthy patients (HbA1c <6, excluding prediabetics/diabetics) and its label requires extensive glucose monitoring; ==gedatolisib does not induce hyperglycaemia requiring management, so we won’t restrict prediabetic/diabetic patients==, showing the value of comprehensive versus selective inhibition.
+**Q13 – Oliver McCammon (LifeSci Capital):** Given persevERA results and your Phase 1b frontline data, what’s your interest level in the frontline endocrine-sensitive study?
+**A (Brian Sullivan, CEO):** Very logical given the favorable data — Phase 1b (n=41) showed ==median PFS >48 months and a 79% objective response rate with gedatolisib/palbociclib/letrozole==, comparing very favorably to approved therapies.
+**Q14 – Eva Fortea-Verdejo (Wells Fargo):** Updated thoughts on European commercial strategy — timing for an update, and a partnering approach?
+**A (Brian Sullivan, CEO):** If the mutant cohort is positive we’ll file an sNDA, then use both datasets for an ==MAA submission in Q4 2026 (~13-month review)==, while exploring partners for a Europe/global launch and engaging Japanese regulators in parallel — proceeding at pace without delaying launch windows.
+**Q15 – Kalpit Patel (Wolfe Research):** Do you need both the doublet and triplet arms to file, or can you file on the triplet alone?
+**A (Brian Sullivan, CEO):** The ==primary endpoint compares the triplet to alpelisib and forms the basis for the regulatory submission==; the doublet-versus-alpelisib comparison is an exploratory/secondary analysis.
+**Q16 – Chase Knickerbocker (Craig-Hallum):** What feedback have you had from payers on the wild-type profile, and has it solidified or altered your pricing thoughts?
+**A (Brian Sullivan, CEO):** Overall reception has been very positive; payers are collaborating well, laying the groundwork for early patient access.
+**Q17 – Chase Knickerbocker (Craig-Hallum):** Thoughts on future competition from mutant-selective PI3K inhibitors and next-generation assets?
+**A (Brian Sullivan, CEO):** Safer alpelisib alternatives are a worthy project, but the underlying biology may be outdated; ==mutant-selective drugs may improve safety yet face biological efficacy limits==, whereas gedatolisib’s comprehensive pan-PI3K + mTORC1/2 inhibition is required for maximum antitumor control — we believe the selective approach could be obsoleted if positive data are reported.
+Source: Celcuity Q4 & full-year 2025 earnings release and conference call, March 25, 2026 — [press release](https://ir.celcuity.com/news-releases/news-release-details/celcuity-inc-reports-release-fourth-quarter-and-full-year-2025); [investor presentation](https://ir.celcuity.com/static-files/567a0fc6-e616-40ee-8966-86caa8cc7435); [webcast](https://viavid.webcasts.com/starthere.jsp?ei=1751140&tp_key=9ff20687c4); [call transcript](https://www.insidermonkey.com/blog/celcuity-inc-nasdaqcelc-q4-2025-earnings-call-transcript-1726201/); prior Menarini Stemline alert [Q4 2025](https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=649)
+(↑ Back to top)

@@ -1,0 +1,58 @@
+[BANNER: News Flash]
+
+### Index ###
+Stemline's Program: ORSERDU (Elacestrant) (SERD) – [Approved](https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf) ER+/HER2- ESR1-mutated mBC; [Phase 2](https://classic.clinicaltrials.gov/ct2/show/NCT05596409) ER+/HER2- mBC
+AstraZeneca Q1 2024 Earnings Call (Click for details)
+
+CIS Commentary:
+▪ ***Financial position:*** AstraZeneca opened FY2024 with **Total Revenue up 19% (CER) to $12,679m** and **Core EPS up 13% to $2.06**, led by **Oncology +26% (CER) to $5,108m** (40% of Group revenue); management **reiterated** low-double-digit-to-low-teens FY2024 revenue and Core EPS guidance, underscoring a well-funded oncology engine able to sustain heavy breast-cancer pipeline investment against Stemline's single-asset ORSERDU franchise
+▪ ***Commercial strategy — Truqap launch:*** **Truqap (capivasertib) delivered $50m** in its first full quarter with **NGS testing rates already >60%**, and management framed a breast-plus-prostate **"multi-blockbuster"** ambition — a **direct 2L HR+/HER2- endocrine-partner competitor** that overlaps the post-CDK4/6i setting ORSERDU is establishing, though gated to **PIK3CA/AKT1/PTEN** alterations rather than ESR1
+▪ ***Clinical differentiation — ADC "third pillar":*** With **combined Enhertu sales of $879m (+66%)**, the **DESTINY-Breast06 readout guided to H1 2024** in HR+/HER2-low and ultra-low post-endocrine disease, and **datopotamab deruxtecan's US BLA accepted (TROPION-Breast01)**, AstraZeneca is pulling HR+/HER2- patients toward **antibody-drug conjugates immediately after endocrine therapy** — indirectly compressing the 2L window ORSERDU occupies
+▪ ***Direct SERD threat — camizestrant:*** Management confirmed **camizestrant (next-generation oral SERD) is in multiple Phase 3 trials in combination with capivasertib**, keeping AZ's oral SERD — the **most direct mechanistic rival** to ORSERDU — on an active registrational path (SERENA-6 ctDNA-guided switch, SERENA-4/-2)
+▪ ***Regulatory inflection:*** **Truqap + Faslodex won Japan approval** (CAPItello-291, Mar 2024) in PIK3CA/AKT1/PTEN-altered HR+/HER2- BC, extending capivasertib's **global 2L footprint** and reinforcing biomarker-gated endocrine-partner competition in markets where ORSERDU is still expanding
+▪ ***Lifecycle & catalysts:*** A raised **FY2024 dividend to $3.10/share (+7%)** and a **21 May 2024 Investor Day** signal confidence in sustaining industry-leading growth, funding parallel late-stage breast programs (capivasertib, camizestrant, Dato-DXd, Enhertu) that collectively **reshape the HR+/HER2- treatment algorithm**
+▪ ***ORSERDU read-through:*** Q1 does **not directly alter** ORSERDU's ESR1-mutant 2L positioning today, but the convergence of **camizestrant (direct SERD)**, **capivasertib (endocrine partner)** and **ADCs (Enhertu, Dato-DXd)** around the same post-CDK4/6i patient could **crowd sequencing** and argues for Stemline to accelerate combination and earlier-line evidence for elacestrant
+
+### Detailed News ###
+**HR+, HER2- Metastatic Breast Cancer**
+**AstraZeneca Q1 2024 Earnings Call (Apr 25, 2024)**
+▪ **Key Financial Results** (period ended 31 March 2024; reported in USD; growth at CER unless stated)
+  • Total Revenue ==**$12,679m, +19% (CER) / +17% (actual)**== — Product Sales $12,177m (+18%), Alliance Revenue $457m (+59%), Collaboration Revenue $45m (+66%)
+    o Oncology Total Revenue ==**$5,108m, +26% (CER)**== — 40% of Group revenue; "strong performance across all key medicines and regions"
+    o By region: US $5,124m (+19%); Emerging Markets $3,732m (+26%, incl. China $1,748m +13%); Europe $2,634m (+19%); Established RoW $1,189m (+2%)
+  • Core EPS ==**$2.06, +13% (CER)**==; Reported EPS $1.41 (+30% CER) — Core EPS growth trailed revenue growth principally due to a $241m prior-year gain on the disposal of Pulmicort Flexhaler US rights
+  • Core Operating Margin 34%; Core Product Sales Gross Margin 82%; Core Tax Rate 21%
+  • R&D expense $2,783m (vs $2,611m); SG&A expense $4,495m (vs $4,059m); Reported Operating Profit $3,115m (vs $2,549m)
+  • FY2024 guidance reiterated (CER): Total Revenue to increase by a ==**low double-digit to low teens percentage**==; Core EPS to increase by a low double-digit to low teens percentage; Core Tax Rate between 18-22%
+  • Capital return: FY2024 total dividend raised $0.20 to $3.10 per share (+7%)
+▪ **Marketed breast-cancer product sales (Q1 2024 vs Q1 2023):**
+  • Enhertu (AZ Total Revenue): $461m vs (Q1 2023 base) — +79% actual & CER; incl. $339m Alliance Revenue (vs $220m)
+  • ==**Enhertu combined worldwide sales (Daiichi Sankyo + AstraZeneca): $879m vs $531m (+66%)**==
+  • Truqap: ==**$50m in its first full quarter**== (n/m growth; US launch Nov 2023)
+  • Faslodex (fulvestrant): no longer itemised (<$12m threshold; now within 'Other Oncology' $107m, -19% CER, reflecting China VBP and EU generic erosion)
+▪ **Pipeline Updates:** Enhertu (trastuzumab deruxtecan; HER2-directed ADC) – HR+/HER2-low mBC (with Daiichi Sankyo)
+  • ==**DESTINY-Breast06 readout guided to H1 2024**== — Enhertu vs investigator's-choice chemo in HR+/HER2-low and HER2 ultra-low mBC after ≥1 prior endocrine therapy; moves T-DXd earlier, ahead of chemotherapy
+    o Achieved milestone (Apr 2024): US approval of Enhertu in HER2-positive (IHC3+) solid tumours (tumour-agnostic; DESTINY-PanTumor02, -Lung01, -CRC02)
+  • Trial details: Phase 3; [DESTINY-Breast06](https://clinicaltrials.gov/study/NCT04494425); n=866; Active, not recruiting; T-DXd vs investigator's choice (capecitabine / paclitaxel / nab-paclitaxel); HR+/HER2-low (IHC1+ or 2+/ISH-) & HER2 ultra-low, post-endocrine mBC; Primary outcome: PFS (HER2-low); PCD: Mar 2024; Location: Global
+▪ **Pipeline Updates:** Truqap (capivasertib; AKT inhibitor) – HR+/HER2- mBC (with Faslodex)
+  • Q1 uptake: ==**Truqap Total Revenue $50m in its first full quarter**==; NGS biomarker testing rates >60%
+  • ==**Achieved milestone (Mar 2024): Japan approved Truqap + Faslodex**== in unresectable/recurrent PIK3CA/AKT1/PTEN-altered HR+/HER2- breast cancer (CAPItello-291)
+  • Trial details: Phase 3; [CAPItello-291](https://clinicaltrials.gov/study/NCT04305496); n=818; Active, not recruiting; capivasertib + fulvestrant vs placebo + fulvestrant; HR+/HER2- locally advanced/metastatic BC after progression on/after an AI (≤2 prior ET, ≤1 prior chemo for advanced disease); Primary outcome: PFS (overall & PIK3CA/AKT1/PTEN-altered population); PCD: May 2023; Location: Global
+▪ **Pipeline Updates:** Datopotamab deruxtecan (Dato-DXd; TROP2-directed ADC) – HR+/HER2- mBC (with Daiichi Sankyo)
+  • ==**Achieved milestone: US BLA accepted for Dato-DXd in HR+/HER2- breast cancer (TROPION-Breast01)**==
+  • Trial details: Phase 3, open-label; [TROPION-Breast01](https://clinicaltrials.gov/study/NCT05104866); n=732; Active, not recruiting; Dato-DXd vs investigator's-choice chemo (eribulin / capecitabine / vinorelbine / gemcitabine); inoperable/metastatic HR+/HER2- BC after 1-2 prior chemo lines and unsuitable for endocrine therapy; Primary outcomes: PFS (BICR) & OS; PCD: Jul 2024; Location: Global
+▪ **Pipeline Updates:** Camizestrant (AZD9833; next-generation oral SERD) – HR+/HER2- mBC, ESR1-mutant
+  • Management confirmed camizestrant is in multiple Phase 3 trials, including combinations with capivasertib — AZ's most direct mechanistic rival to ORSERDU (elacestrant)
+  • Trial details: Phase 3, double-blind; [SERENA-6](https://clinicaltrials.gov/study/NCT04964934); n=315; camizestrant + CDK4/6i vs continue AI (anastrozole/letrozole) + CDK4/6i; ctDNA-guided early switch on emergent ESR1m (Guardant360 CDx), 1L HR+/HER2- mBC without progression on AI + CDK4/6i; Primary outcome: PFS; PCD: Jun 2025; Location: Global
+  • Continue enrolment for the following studies: [SERENA-4](https://clinicaltrials.gov/study/NCT04711252) (camizestrant + palbociclib vs anastrozole + palbociclib, 1L); SERENA-2 (Phase 2, 2L)
+  "AstraZeneca had a very strong start in 2024 with substantial Total Revenue growth of 19% in the first quarter. Our strong pipeline momentum continued and already this year we announced positive trial results for Imfinzi and Tagrisso that were unprecedented in lung cancer... At our Annual General Meeting we were pleased to announce a 7% increase in the annual dividend, and at our Investor Day on 21 May 2024 we will outline the evolution of our company, underscoring our confidence in sustaining industry-leading growth."
+— Pascal Soriot, Chief Executive Officer, AstraZeneca (prepared remarks)
+**Q&A — breast-cancer-relevant exchanges**
+**Q1 — Sachin Jain (Bank of America):** Initial Truqap launch feedback; can it reach the ~$2B scale of a competitor's PI3K asset; and the relative breast vs prostate opportunity?
+**A — Dave Fredrickson (EVP, Oncology):** "We are really pleased with the launch... the uptake is really moving quite nicely," with ==NGS testing rates exceeding 60%==; differentiated Truqap's post-CDK4/6i, PIK3CA/AKT1/PTEN-altered population from the competitor's narrower ANOVA-120 eligibility, and concluded that breast plus prostate give "the potential for Truqap to be a multi-blockbuster."
+**Q2 — Andrew Berens (Leerink):** How does the AKT inhibitor integrate with CDK2, CDK4-selective inhibitors, oral SERDs and ADCs in the evolving HR+/HER2- treatment paradigm?
+**A — Susan Galbraith (EVP, Oncology R&D) / Dave Fredrickson:** AKT sits in "the most commonly mutated or aberrant pathway in cancer"; ==AZ is combining capivasertib with camizestrant (oral SERD) across multiple Phase 3 trials== and advancing a highly selective CDK2 inhibitor to address CDK4/6 resistance. Fredrickson positioned AKT as keeping patients "on ET-based therapies," with ADCs a third pillar between classical chemotherapy and endocrine approaches.
+**Q3 — Steve Scala (TD Cowen):** Is DESTINY-Breast06 data in-house, and what underpins confidence in the ultra-low HER2 population?
+**A — Susan Galbraith:** Confirmed the H1 2024 readout; DB-06 tests an earlier, pre-chemo setting spanning IHC1+/2+ and the ultra-low group. ==Ultra-low tumours carry ~20,000-100,000 HER2 receptors/cell vs ~20,000 in normal epithelium==, supporting benefit beyond classical HER2-low.
+Source: AstraZeneca [Q1 2024 Results Announcement](https://www.astrazeneca.com/content/dam/az/PDF/2024/q1/Q1-2024-results-announcement.pdf) (25 April 2024); [Results Presentation](https://www.astrazeneca.com/content/dam/az/PDF/2024/q1/Q1-2024-results-presentation.pdf); [Clinical Trials Appendix](https://www.astrazeneca.com/content/dam/az/PDF/2024/q1/Q1-2024-results-clinical-trials-appendix.pdf); [Webcast](https://astrazeneca.zoom.us/webinar/register/WN_-e6kE5KqSpetdyflEsgh0A); Q1 2024 earnings-call transcript ([Motley Fool, 25 Apr 2024](https://www.fool.com/earnings/call-transcripts/2024/04/25/astrazeneca-plc-azn-q1-2024-earnings-call-transcri/)); Truqap Japan approval ([AstraZeneca, Mar 2024](https://www.astrazeneca.com/media-centre/press-releases/2024/truqap-plus-faslodex-approved-in-japan-for-patients-with-advanced-hr-positive-breast-cancer.html))
+(↑ Back to top)

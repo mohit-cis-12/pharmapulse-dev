@@ -1,0 +1,75 @@
+acronym,aliases,asset,company,setting,phase,confidence
+EVANGELINE,EVANGELINE,(Z)-Endoxifen,Atossa Therapeutics,Neoadjuvant premenopausal (Z-endoxifen + goserelin vs exemestane + goserelin),Phase 2,high
+FOURLIGHT-1,FOURLIGHT-1;FOURLIGHT 1;FOURLIGHT1;FourLight-1;4Light-1,Atirmociclib (PF-07220060),Pfizer,"2L metastatic (atirmociclib + fulvestrant vs fulvestrant or everolimus+exemestane, post-CDK4/6i)",Phase 3,high
+FOURLIGHT-3,FOURLIGHT-3;FOURLIGHT 3;FOURLIGHT3;FourLight-3;4Light-3,Atirmociclib (PF-07220060),Pfizer,1L metastatic (atirmociclib + letrozole vs CDK4/6i + letrozole),Phase 3,high
+SERENA-1,SERENA-1;SERENA 1;SERENA1,Camizestrant (AZD9833),AstraZeneca,"Metastatic (mono + CDK4/6i combos, dose-finding)",Phase 1,high
+CAMBRIA-1,CAMBRIA-1;CAMBRIA 1;CAMBRIA1,Camizestrant/AZD9833,AstraZeneca,Adjuvant early BC (switch after 2-5y ET; intermediate/high risk),Phase 3,high
+CAMBRIA-2,CAMBRIA-2;CAMBRIA 2;CAMBRIA2,Camizestrant/AZD9833,AstraZeneca,Adjuvant early BC (upfront 7y camizestrant vs standard ET),Phase 3,high
+SERENA-2,SERENA-2;SERENA 2;SERENA2,Camizestrant/AZD9833,AstraZeneca,Metastatic post-endocrine (camizestrant vs fulvestrant),Phase 2,high
+SERENA-4,SERENA-4;SERENA 4;SERENA4,Camizestrant/AZD9833,AstraZeneca,1L metastatic (camizestrant+palbociclib vs anastrozole+palbociclib),Phase 3,high
+SERENA-6,SERENA-6;SERENA 6;SERENA6,Camizestrant/AZD9833,AstraZeneca,1L metastatic ctDNA/ESR1-guided switch (camizestrant+CDK4/6i),Phase 3,high
+CULMINATE-2,CULMINATE-2;CULMINATE 2;CULMINATE2,Culmerciclib (TQB3616),Chia Tai Tianqing / Sino Biopharma,1L metastatic (culmerciclib + fulvestrant),Phase 3,high
+DAWNA-1,DAWNA-1;DAWNA 1;DAWNA1,Dalpiciclib (SHR6390),Jiangsu Hengrui,2L+ metastatic (dalpiciclib + fulvestrant),Phase 3,high
+DAWNA-2,DAWNA-2;DAWNA 2;DAWNA2,Dalpiciclib (SHR6390),Jiangsu Hengrui,1L metastatic (dalpiciclib + letrozole/anastrozole),Phase 3,high
+DAWNA-A,DAWNA-A;DAWNA A;DAWNAA,Dalpiciclib (SHR6390),Jiangsu Hengrui,Adjuvant / early BC (dalpiciclib + ET),Phase 3,medium
+TROPION-PanTumor01,TROPION-PanTumor01;TROPION-PanTumor-01;TROPION PanTumor01;TROPION-PanTumor 01,Datopotamab deruxtecan (Datroway / Dato-DXd),Daiichi Sankyo / AstraZeneca,Metastatic solid tumors incl. HR+ BC (Dato-DXd mono; dose-finding),Phase 1,high
+TROPION-Breast01,TROPION-Breast01;TROPION-Breast-01;TROPION Breast01;TROPION Breast 01;TROPION-Breast 01,DATROWAY/Datopotamab deruxtecan,Daiichi Sankyo / AstraZeneca,Metastatic HR+/HER2-low-or-neg post-endocrine (Dato-DXd vs chemo),Phase 3,high
+ADELA,ADELA,Elacestrant (Orserdu / RAD1901),Menarini / Stemline,2L+ metastatic ESR1mut (elacestrant + everolimus vs elacestrant + placebo),Phase 3,high
+ELCIN,ELCIN,Elacestrant (Orserdu / RAD1901),Menarini / Stemline,"Metastatic, CDK4/6i-naive (elacestrant mono after 1-2 prior ET)",Phase 2,high
+ELECTRA,ELECTRA,Elacestrant (Orserdu / RAD1901),Menarini / Stemline,Metastatic incl. brain mets (elacestrant + abemaciclib),Phase 1b/2,high
+ELEGANT,ELEGANT,Elacestrant (Orserdu / RAD1901),Menarini / Stemline,"Adjuvant / early BC (elacestrant vs SOC ET, node+ high-risk)",Phase 3,high
+ELEVATE,ELEVATE,Elacestrant (Orserdu / RAD1901),Menarini / Stemline,Metastatic combinations (elacestrant + capivasertib / everolimus / alpelisib / CDK4/6i),Phase 1b/2,high
+DESTINY-Breast04,DESTINY-Breast04;DESTINY-Breast-04;DESTINY Breast04;DESTINY Breast 04;DESTINY-Breast 04;DB-04;DB04,ENHERTU/Trastuzumab deruxtecan,Daiichi Sankyo / AstraZeneca,Metastatic HER2-low post-chemo (T-DXd vs TPC),Phase 3,high
+DESTINY-Breast06,DESTINY-Breast06;DESTINY-Breast-06;DESTINY Breast06;DESTINY Breast 06;DESTINY-Breast 06;DB-06;DB06,ENHERTU/Trastuzumab deruxtecan,Daiichi Sankyo / AstraZeneca,"Metastatic HR+ HER2-low/ultralow, chemo-naive post-endocrine (T-DXd vs chemo)",Phase 3,high
+VIKTORIA-1,VIKTORIA-1;VIKTORIA 1;VIKTORIA1,Gedatolisib (PF-05212384),Celcuity,2L metastatic (gedatolisib + fulvestrant +/- palbociclib vs alpelisib + fulvestrant; PIK3CA WT & MT cohorts),Phase 3,high
+VIKTORIA-2,VIKTORIA-2;VIKTORIA 2;VIKTORIA2,Gedatolisib (PF-05212384),Celcuity,1L metastatic (gedatolisib + CDK4/6i + ET),Phase 3,high
+acelERA,acelERA;acelERA Breast Cancer;ACELERA;acelERA trial,Giredestrant,Roche/Genentech,2L/3L metastatic (giredestrant vs physician's-choice endocrine monotherapy),Phase 2,high
+coopERA,coopERA;coopERA Breast Cancer;COOPERA;coopERA trial,Giredestrant,Roche/Genentech,Neoadjuvant (giredestrant vs anastrozole; Ki-67 window),Phase 2,high
+evERA,evERA;evERA Breast Cancer;EVERA;evERA trial,Giredestrant,Roche/Genentech,Metastatic post-CDK4/6i (giredestrant+everolimus; positive PFS),Phase 3,high
+lidERA,lidERA;lidERA Breast Cancer;LIDERA;lidERA trial,Giredestrant,Roche/Genentech,Adjuvant early BC (giredestrant vs physician's-choice endocrine monotherapy),Phase 3,high
+persevERA,persevERA;persevERA Breast Cancer;perseverA;PERSEVERA;persevERA trial,Giredestrant,Roche/Genentech,1L metastatic (giredestrant+palbociclib vs letrozole+palbociclib; missed PFS),Phase 3,high
+pionERA,pionERA;pionERA Breast Cancer;PIONERA;pionERA trial,Giredestrant,Roche/Genentech,2L metastatic post-CDK4/6i (giredestrant+CDK4/6i vs fulvestrant+CDK4/6i),Phase 3,high
+PADA-1,PADA-1;PADA 1;PADA1,Ibrance/Palbociclib,"UNICANCER (palbociclib + AI/fulvestrant, ESR1 ctDNA-guided)",1L metastatic ESR1-mut ctDNA-guided switch,Phase 3,high
+PALOMA-2,PALOMA-2;PALOMA 2;PALOMA2,Ibrance/Palbociclib,Pfizer,1L metastatic (+letrozole),Phase 3,high
+PALOMA-3,PALOMA-3;PALOMA 3;PALOMA3,Ibrance/Palbociclib,Pfizer,"2L metastatic (post-endocrine, +fulvestrant)",Phase 3,high
+SONIA,SONIA;SONIA trial,Ibrance/Palbociclib,"BOOG / Dutch Breast Cancer Research Group (CDK4/6i class, palbociclib predominant)",Metastatic - CDK4/6i sequencing 1L vs 2L,Phase 3,high
+EMBER,EMBER-1;EMBER 1;EMBER1,Imlunestrant (LY3484356),Eli Lilly,"Metastatic (mono + combos, dose-finding)",Phase 1a/1b,high
+INAVO120,INAVO120;INAVO-120;INAVO 120,Inavolisib,Roche/Genentech,1L metastatic PIK3CA-mut (+palbociclib +fulvestrant),Phase 3,high
+INAVO121,INAVO121;INAVO-121;INAVO 121,Inavolisib,Roche/Genentech,2L metastatic PIK3CA-mut post-CDK4/6i (inavolisib+fulvestrant vs alpelisib+fulvestrant),Phase 3,high
+INAVO123,INAVO123;INAVO-123;INAVO 123,Inavolisib (Itovebi / GDC-0077),Roche / Genentech,1L metastatic endocrine-sensitive PIK3CAmut (inavolisib + CDK4/6i + letrozole),Phase 3,high
+EMBER-3,EMBER-3;EMBER 3;EMBER3,INLURIYO/Imlunestrant,Eli Lilly,2L metastatic post-endocrine (imlunestrant +/- abemaciclib vs SOC ET),Phase 3,high
+EMBER-4,EMBER-4;EMBER 4;EMBER4,INLURIYO/Imlunestrant,Eli Lilly,Adjuvant early BC (imlunestrant vs standard adjuvant ET after 2-5y),Phase 3,high
+MONALEESA-2,MONALEESA-2;MONALEESA 2;MONALEESA2;MONALEESA-2 trial,Kisqali/Ribociclib,Novartis,1L metastatic postmenopausal (+letrozole),Phase 3,high
+MONALEESA-3,MONALEESA-3;MONALEESA 3;MONALEESA3,Kisqali/Ribociclib,Novartis,1L/2L metastatic (+fulvestrant),Phase 3,high
+MONALEESA-7,MONALEESA-7;MONALEESA 7;MONALEESA7,Kisqali/Ribociclib,Novartis,1L metastatic premenopausal (+endocrine +goserelin),Phase 3,high
+NATALEE,NATALEE;NATALEE trial,Kisqali/Ribociclib,Novartis,"Adjuvant (broad stage II/III early BC, +NSAI)",Phase 3,high
+ELAINE-1,ELAINE-1;ELAINE 1;ELAINE1,Lasofoxifene,Sermonix Pharmaceuticals,2L+ metastatic ESR1mut (lasofoxifene mono vs fulvestrant),Phase 2,high
+ELAINE-2,ELAINE-2;ELAINE 2;ELAINE2,Lasofoxifene + abemaciclib,Sermonix Pharmaceuticals,Metastatic ESR1mut (lasofoxifene + abemaciclib),Phase 2,high
+ELAINE-3,ELAINE-3;ELAINE 3;ELAINE3,Lasofoxifene + abemaciclib,Sermonix Pharmaceuticals,Metastatic ESR1mut (lasofoxifene + abemaciclib vs fulvestrant + abemaciclib; registrational),Phase 3,high
+OlympiA,OlympiA;OlympiA trial,Lynparza/Olaparib,AstraZeneca / Merck,"Adjuvant early BC, gBRCA-mut high-risk HER2- (includes HR+)",Phase 3,high
+OlympiAD,OlympiAD;OlympiAD trial,Lynparza/Olaparib,AstraZeneca / Merck,Metastatic gBRCA-mut HER2- (olaparib vs TPC; includes HR+),Phase 3,high
+EMERALD,EMERALD;EMERALD trial,Orserdu/Elacestrant,Menarini / Stemline,2L/3L metastatic post-CDK4/6i (ESR1-mut; elacestrant monotherapy vs SOC),Phase 3,high
+OPERA-01,OPERA-01;OPERA 01;OPERA01,Palazestrant/OP-1250,Olema Oncology,2L/3L metastatic post-CDK4/6i (palazestrant monotherapy vs SOC),Phase 3,high
+OPERA-02,OPERA-02;OPERA 02;OPERA02,Palazestrant/OP-1250,Olema Oncology,1L metastatic (palazestrant+ribociclib vs letrozole+ribociclib),Phase 3,high
+PALLAS,PALLAS,Palbociclib (Ibrance),Pfizer / ABCSG,Adjuvant / early BC (palbociclib + ET; negative),Phase 3,high
+PENELOPE-B,PENELOPE-B;PENELOPE B;PENELOPEB,Palbociclib (Ibrance),Pfizer / GBG,Adjuvant / post-neoadjuvant residual disease (palbociclib + ET; negative),Phase 3,high
+BYLieve,BYLieve;BYLieve trial,Piqray/Alpelisib,Novartis,Metastatic PIK3CA-mut post-CDK4/6i (+fulvestrant or letrozole),Phase 2,high
+SOLAR-1,SOLAR-1;SOLAR 1;SOLAR1,Piqray/Alpelisib,Novartis,2L metastatic PIK3CA-mut (+fulvestrant),Phase 3,high
+KATSIS-1,KATSIS-1;KATSIS 1;KATSIS1,Prifetrastat (PF-07248144),Pfizer,"2L+ metastatic (KAT6i + fulvestrant vs everolimus + ET, post-CDK4/6i)",Phase 3,high
+ReDiscover,ReDiscover;Re-Discover;REDISCOVER;ReDiscover-2;ReDiscover 2;REDISCOVER-2,RLY-2608 (zovegalisib),Relay Therapeutics,Metastatic PIK3CAmut (RLY-2608 + fulvestrant; ReDiscover-2 Ph3 vs capivasertib + fulvestrant),Phase 1/Phase 3,high
+SUMIT-BC,SUMIT-BC;SUMIT BC;SUMITBC,Samuraciclib (CT7001),Carrick Therapeutics,2L+ metastatic post-CDK4/6i (samuraciclib + fulvestrant vs fulvestrant),Phase 2,medium
+PETRA,PETRA,Saruparib (AZD5305),AstraZeneca,Metastatic HRR-mut solid tumors incl. HR+ BC (saruparib mono/combo; dose-finding),Phase 1/2a,high
+EvoPAR-Breast01,EvoPAR-Breast01;EvoPAR Breast01;EvoPAR-Breast-01;EvoPAR-BR01;EVOPAR-BREAST01,Saruparib (AZD5305) + camizestrant,AstraZeneca,1L metastatic BRCA1/2/PALB2mut (saruparib + camizestrant vs CDK4/6i + ET),Phase 3,high
+EMBRACA,EMBRACA;EMBRACA trial,TALZENNA/Talazoparib,Pfizer,Metastatic gBRCA-mut HER2- (talazoparib vs TPC; includes HR+),Phase 3,high
+DESTINY-Breast08,DESTINY-Breast08;DESTINY-Breast-08;DESTINY Breast08;DESTINY-Breast 08;DB-08;DB 08;DB08,Trastuzumab deruxtecan (Enhertu / T-DXd),Daiichi Sankyo / AstraZeneca,Metastatic HER2-low incl. HR+ (T-DXd + capecitabine/anastrozole/fulvestrant/capivasertib/durvalumab combos),Phase 1b,high
+ASCENT-07,ASCENT-07;ASCENT 07;ASCENT07,Trodelvy/Sacituzumab Govitecan,Gilead Sciences,"Metastatic HR+/HER2- post-endocrine, chemo-naive (SG vs TPC; missed PFS)",Phase 3,high
+CAPItello-291,CAPItello-291;CAPItello 291;CAPItello291;CAPITELLO-291,Truqap/Capivasertib,AstraZeneca,"Metastatic (post-AI, +fulvestrant; PIK3CA/AKT1/PTEN-altered)",Phase 3,high
+CAPItello-292,CAPItello-292;CAPItello 292;CAPItello292;CAPITELLO-292,Truqap/Capivasertib,AstraZeneca,Metastatic (capivasertib+fulvestrant+CDK4/6i),Phase 3,high
+TACTIVE-U,TACTIVE-U;TACTIVE U;TACTIVEU;TACTIVE-N;TACTIVE N;TACTIVEN;TACTIVE-K;TACTIVE-E,Vepdegestrant (ARV-471 / PF-07850327),Arvinas / Pfizer,Metastatic / neoadjuvant combination sub-studies (umbrella),Phase 1b/2,medium
+VERITAC,VERITAC-1;VERITAC 1;VERITAC1,Vepdegestrant (ARV-471 / PF-07850327),Arvinas / Pfizer,Metastatic (Phase 1b/2 vepdegestrant + palbociclib),Phase 1b/2,medium
+VERITAC-2,VERITAC-2;VERITAC 2;VERITAC2,Vepdegestrant/ARV-471,Pfizer / Arvinas,2L metastatic post-CDK4/6i (vepdegestrant monotherapy vs fulvestrant; ESR1-mut),Phase 3,high
+VERITAC-3,VERITAC-3;VERITAC 3;VERITAC3,Vepdegestrant/ARV-471,Pfizer / Arvinas,1L metastatic (vepdegestrant+palbociclib vs letrozole+palbociclib),Phase 3,high
+MONARCH-2,MONARCH-2;MONARCH 2;MONARCH2,Verzenio/Abemaciclib,Eli Lilly,"2L metastatic (post-endocrine, +fulvestrant)",Phase 3,high
+MONARCH-3,MONARCH-3;MONARCH 3;MONARCH3,Verzenio/Abemaciclib,Eli Lilly,1L metastatic (+NSAI),Phase 3,high
+monarchE,monarchE;monarch E;monarch-E;monarchE trial,Verzenio/Abemaciclib,Eli Lilly,Adjuvant (high-risk node-positive early BC),Phase 3,high
+postMONARCH,postMONARCH;post-MONARCH;post MONARCH,Verzenio/Abemaciclib,Eli Lilly,"2L metastatic (post-CDK4/6i, abemaciclib+fulvestrant)",Phase 3,high

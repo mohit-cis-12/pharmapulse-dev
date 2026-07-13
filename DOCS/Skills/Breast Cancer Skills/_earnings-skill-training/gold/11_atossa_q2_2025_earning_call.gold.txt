@@ -1,0 +1,64 @@
+Index
+Stemline’s Program: ORSERDU (Elacestrant) (SERD) – Approved ER+/HER2- ESR1-mutated mBC); Phase 2 ER+/HER2- mBC
+Atossa Therapeutics Q2 2025 earnings update (Click for details)
+CIS Commentary: 
+Despite holding only $57.86 M in cash, Atossa Therapeutics expects its existing working capital to be sufficient to fund operations for over a year
+The company is positioning (Z)-Endoxifen as a long-term, versatile SERM with potential across multiple indications rather than a single-use product
+While the initial focus is on mBC, the company see’s (Z)-Endoxifen’s potential across neoadjuvant, adjuvant, and prevention settings with it's differentiated mechanism of action and favourable tolerability
+The company recently received positive FDA feedback that further supports the (Z)-Endoxifen development strategy in mBC
+IND submission targeted for Q4 2025 with initiation of dose ranging trial by H2 2026 
+Detailed News
+HR+/HER2- Metastatic Breast Cancer
+Atossa Therapeutics Q2 2025 financial results update (Aug 12, 2025)
+Financial highlights
+R&D expenses were $9.66 M in H1 2025, (+$2.36 M; +32%) vs $7.30 M in H1 2024
+R&D expenses were $5.5 M in Q2 2025, (+$1.95 M; +55%) vs $3.55 M in Q2 2024, driven by increased clinical/non-clinical development costs for (Z)-Endoxifen, increased headcount, and higher consulting fees
+Total operating expenses were $16.50 M in H1 2025, (+$2.40 M) vs. $14.10 M in H1 2024
+Total operating expenses were $9.0 M in Q2 2025, (+$1.90 M) vs. $7.10 M in Q2 2024
+As of June 30, 2025, cash and cash equivalents were $57.86 M, claiming more than one year of working capital, with no outstanding debts
+Management opted not to access its ATM facility amid what it describes as undervalued share pricing, signalling confidence in intrinsic value and future milestones
+Pipeline updates:
+FDA provides positive feedback, and clears the path for Atossa Therapeutics to file IND for (Z)-Endoxifen in mBC
+No additional toxicity studies required
+mBC PI and CRO selection in mid-2025; first patient on path in H2 2025
+mBC combination update in 1H 2026 and combination selection by H2 2026
+Presented data for Phase 2 I-SPY trial at ASCO 2025
+Trial details: Phase 2; I-SPY; n=5000; Recruiting; Z-Endoxifen: 10mg PO QD, (Z)-Endoxifen 80mg QD + Abemaciclib 150mg BID (pilot); ER+, HER2- BC (Neoadjuvant); Primary outcomes: pCR; PCD: Dec 2030; Locations: US
+Results: 
+Category
+Metric / Observation
+Value / Detail
+Biomarker Response
+Median Ki-67 reduction
+10.5% → 5% by Week 3
+Patients achieving Ki-67 ≤10%
+65% (per POETIC trial, a key prognostic marker)
+Tumor Reduction
+Median tumor volume reduction (MRI)
+77.70%
+Reduction in longest tumor diameter (pre-surgery)
+36.80%
+Safety Profile
+Most common adverse events
+Grade 1: hot flushes, fatigue
+Higher-grade events
+1 patient with three Grade 3 events (all unrelated to study drug)
+Severe events
+No Grade 4 or 5 events reported
+Phase 2 EVANGELINE trial update anticipated in H2 2026 - ER+, HER2- BC (Neoadjuvant)
+Trial details: Phase 2; EVANGELINE; n=214; Recruiting; PK cohort: (Z)-Endoxifen 20/40/80 mg, Initial regimen: (Z)-Endoxifen 20/40/80 mg + Goserelin 3.6 mg; premenopausal ER+, HER2- BC (Neoadjuvant); Primary outcomes: PK, Ki-67 percentage after 4 and 24 weeks; PCD: Feb 2026; Locations: US
+The 4-week Ki-67 ≤10% response rate: >85% across dose levels, with or without the presence of OFS
+Phase 2 KARISMA prevention trial – demonstrated significant mammographic breast density change-19.3% and -26.5% for the 1 and 2mg arms, respectively (PR)
+Trial details: Phase 2; KARISMA; n=240; Active, not recruiting; (Z)-Endoxifen 1mg/2mg; Premenopausal Women With Measurable Breast Density; Primary outcomes: Change of mammographic density area; PCD: Aug 2024; Location: Sweden
+Upcoming milestones
+Selection of CRO to lead metastatic dose-ranging study with Atossa Therapeutics clinical team
+Disclosure of dose-ranging trial design, including specifics on patient selection criteria and combination treatment backbone
+Targeting IND submission in Q4 2025, in alignment with feedback under the FDA Project Optimus initiative
+Advancing enrollment and data generation from ongoing Phase 2 trials (I-SPY, EVANGELINE, KARISMA)
+Working with the FDA on strategies for breast cancer beyond metastatic disease, including adjuvant treatment, DCIS, and prevention in high-risk women
+Commercial opportunity:
+>$20 B Total addressable market for prevention and neoadjuvant therapy 
+~240k ER+ BC cancers diagnosed annually with average 6-month neoadjuvant and 5-years of adjuvant treatment
+“Atossa Therapeutics continues to make meaningful and measurable progress across our pipeline, underscored by recent, highly constructive interactions with the FDA that further support our (Z)-Endoxifen development strategy in metastatic breast cancer. With a strong balance sheet, we believe we are well-positioned to execute on our planned upcoming IND submission and advance our metastatic clinical program toward key value-creating milestones. We remain disciplined in our capital strategy and have deliberately chosen not to utilize our ATM facility at recent share price levels, which we believe significantly undervalue the true potential of our company. As we progress toward multiple upcoming potential catalysts, we are confident that our focused execution, scientific rigor, and unwavering commitment to patients will demonstrate the substantial intrinsic value of Atossa Therapeutics and position (Z)-Endoxifen to make a meaningful impact in the treatment of breast cancer” - said Steven Quay, M.D., Ph.D., President, and CEO of Atossa Therapeutics
+Sources: Atossa Therapeutics Press Release, Form 10-Q, Corporate presentation
+(↑Back to top)

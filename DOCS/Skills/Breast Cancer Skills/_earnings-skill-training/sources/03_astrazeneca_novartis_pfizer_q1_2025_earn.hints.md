@@ -1,0 +1,54 @@
+# Source hints — iter 03 — AstraZeneca, Novartis & Pfizer_Q1 2025 Earning call.docx
+
+## Source line(s) from the gold alert (the original articles):
+- Source(s): AZ Result Announcement, Presentation, Clinical trial appendix, Webcast
+- Source(s): Novartis Press Release, Presentation, Webcast, Condensed financial report
+- Source(s): Press Release, Presentation, Prepared remarks, Webcast
+
+## All hyperlinks found in the gold alert (candidate sources / trials):
+- https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf
+- https://classic.clinicaltrials.gov/ct2/show/NCT05596409
+- https://clinicaltrials.gov/study/NCT04784715
+- https://www.astrazeneca.com.cn/zh/media/press-releases/2025/04-22-01.html
+- https://www.nice.org.uk/news/articles/approval-for-new-twice-a-day-tablet-for-advanced-breast-cancer
+- https://classic.clinicaltrials.gov/ct2/show/NCT04305496
+- https://classic.clinicaltrials.gov/ct2/show/study/NCT04862663
+- https://classic.clinicaltrials.gov/ct2/show/study/NCT04964934
+- https://clinicaltrials.gov/study/NCT06760637
+- https://clinicaltrials.gov/study/NCT061056
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=518
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=512
+- https://www.astrazeneca.com/content/dam/az/PDF/2025/q1/Q1-2025-results-presentation.pdf
+- https://classic.clinicaltrials.gov/ct2/show/NCT03616587
+- https://www.astrazeneca.com/content/dam/az/PDF/2025/q1/Q1-2025-results-clinical-trials-appendix.pdf
+- https://classic.clinicaltrials.gov/ct2/show/study/NCT04711252
+- https://classic.clinicaltrials.gov/ct2/show/study/NCT05774951
+- https://classic.clinicaltrials.gov/ct2/show/NCT05952557
+- https://classic.clinicaltrials.gov/ct2/show/NCT06188520
+- https://www.astrazeneca.com/media-centre/press-releases/2019/astrazeneca-and-daiichi-sankyo-enter-collaboration-for-novel-her-2-targeting-antibody-drug-conjugate.html
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=507
+- https://classic.clinicaltrials.gov/ct2/show/NCT04494425
+- https://clinicaltrials.gov/study/NCT04494425
+- https://www.astrazeneca.com/media-centre/press-releases/2020/astrazeneca-and-daiichi-sankyo-enter-collaboration-to-develop-and-commercialise-new-antibody-drug-conjugate.html
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=509
+- https://clinicaltrials.gov/study/NCT05104866
+- https://www.astrazeneca.com/content/dam/az/PDF/2025/q1/Q1-2025-results-announcement.pdf
+- https://astrazeneca.zoom.us/webinar/register/WN_BQRkqr65SpappnmW4F4VwA
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=425
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=517
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=481
+- https://clinicaltrials.gov/study/NCT06726148
+- https://www.novartis.com/sites/novartis_com/files/q1-2025-media-release-en.pdf
+- https://www.novartis.com/sites/novartis_com/files/q1-2025-investor-presentation.pdf
+- https://edge.media-server.com/mmc/p/8oygwmc4
+- https://www.novartis.com/sites/novartis_com/files/2025-04-interim-financial-report-en.pdf
+- https://classic.clinicaltrials.gov/ct2/show/NCT06105632
+- https://classic.clinicaltrials.gov/ct2/show/study/NCT04606446
+- https://www.pfizer.com/news/press-release/press-release-detail/pfizer-advances-bold-vision-future-cancer-care-asco-2025
+- https://classic.clinicaltrials.gov/ct2/show/NCT05654623
+- https://ir.arvinas.com/news-releases/news-release-details/arvinas-announces-results-veritac-2-trial-selected-late-breaking
+- https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=498
+- https://s28.q4cdn.com/781576035/files/doc_financials/2025/q1/Q1-2025-PFE-Earnings-Release-FINAL.pdf
+- https://s28.q4cdn.com/781576035/files/doc_financials/2025/q1/Q1-2025-Earnings-Charts-FINAL.pdf
+- https://s28.q4cdn.com/781576035/files/doc_financials/2025/q1/Q1-2025-Earnings-Conference-Call-Prepared-Remarks-FINAL.pdf
+- https://onlinexperiences.com/Launch/QReg/ShowUUID=84AFBBFE-F655-4DB9-BCE5-0908EA61A7D1&LangLocaleID=1033&GroupID=Onyx
