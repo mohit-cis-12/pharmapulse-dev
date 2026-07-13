@@ -1,0 +1,54 @@
+{
+ "consoleErrors": [],
+ "failedRequests": [],
+ "sections": {
+  "login": {
+   "ok": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nGood morning, Dikshant.\nHere's what changed since 3 days ago.\nThe brief\nGenerate an AI summary of what changed since "
+  },
+  "Brief": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nGood morning, Dikshant.\nHere's what changed since 3 days ago.\nThe brief\nGenerate an AI summary of what changed since your last visit and why it matters.\nGenerate brief\n0\nHigh-priority news\n17\nNew signals\n0\nCatalysts (14d)\n34\nAwaiting review\nWhat changed\nView all →\nVOLUME SPIKE\nscore 6.0\nCoverage spike: hsd17b13\n12 articles this window vs 1 prior (~6.0× ).\nVOLUME SPIKE\nscore 5.2\nCoverage spike: Inventiva\n13 article"
+  },
+  "News": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nWelcome, Dikshant\nSelect a news feed to explore\nINTELLIGENCE FEED\nMASH Intelligence\nMAESTRO-NASH: Resmetirom May Reduce Cardiovascular Risk in MASH, With or Without Statins - HCPLive\n11 Jun\n•\nOther\nMedium\nHCPLive\nHard Truth Announces 2026 Double Oaked Sweet Mash Rye - Fred Minnick\n11 Jun\n•\nOther\nMedium\nFred Minnick\nThe Cooldown Room's World Cup - F1 trivia mash-up - Formula 1\n11 Jun\n•\nOther\nMedium\nFormula 1\nView a"
+  },
+  "Summarize": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nΦ\nCI Scientists\nANALYSIS HUB\nIntelligence Desk\nSYSTEMS & LOGIC\nCategories & Templates\nBackground Intel\nAlert Debrief\nCI Pipeline\n1000-source automation\nSYNC HISTORY\n0 ITEMS\nAwaiting first synthesis...\nENGINE ONLINE\nLLM Temperature: 0.1 (Strict)\nSUMMARIZATION ENGINE\nCI Scientists 0.9 Strict Context Protocol\nManual Import\nCI Analyst\nCompetitive Intelligence\nIntelligence Intake\nSelect a category, then paste or upload"
+  },
+  "Competitors": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nCompetitors & Assets\nTrack companies, drugs and molecules — follow the ones you care about.\nBrowse all\nMy Watchlist (0)\nInsights\nCollections\nCompanies\nProducts\nMolecules\nCompanies only\nSave\nNovo Nordisk\n59 articles · last 06/06/2026\nMadrigal Pharmaceuticals\n48 articles · last 06/06/2026\nEli Lilly and Company\n33 articles · last 06/06/2026\nD&D Pharmatech\n30 articles · last 06/06/2026\nInventiva\n29 articles · last 05/"
+  },
+  "Intelligence": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nIntelligence\nFrom monitoring to intelligence — the living competitive landscape, catalysts and signals.\nMASH\nAUD\nALD\nALL\nLandscape\nCatalysts\nSignals\nDeals\nGraph\nForecast\nForesight\nEvent history\nSo What?\nPipeline landscape\n104 assets · 39 academic/repurposing hidden\n· as of 6 Jun 2026 · 4 days ago\nCompetitive\nAll trials\nBrief this view\nRefresh from CT.gov\nPhase × Mechanism — active assets\nMECHANISM\tPHASE 1\tPHASE 2\t"
+  },
+  "Agent": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nSearch Assistant\nAsk questions about the archive — answers cite the articles they draw from.\nTry asking…\nWhat has Madrigal announced in MASH recently?\nSummarize recent Novo Nordisk obesity developments.\nWhich competitors had Phase 3 readouts this quarter?\nWhat are the top regulatory actions in MASH?\nAsk"
+  },
+  "Workflow": {
+   "opened": true,
+   "text": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nWorkflows\nAutomated digests — pick what to watch, when, and where it goes.\nNew workflow\nDaily CI Digest\nREVIEW-FIRST\nDaily at 07:00 UTC\nAll indications, 24h → no recipients\nLast run: 11/06/2026, 02:30:01\nPause\nRun now"
+  },
+  "News-dates": {
+   "visibleDates": [
+    "11 Jun",
+    "11 Jun",
+    "11 Jun",
+    "11 Jun",
+    "10 Jun",
+    "11 Jun",
+    "11 Jun",
+    "10 Jun",
+    "9 Jun"
+   ]
+  },
+  "Summarize-flow": {
+   "resultText": "Brief\nNews\nSummarize\nCompetitors\nIntelligence\nAgent\nWorkflow\n99+\nReport an issue\nD\nΦ\nCI Scientists\nANALYSIS HUB\nIntelligence Desk\nSYSTEMS & LOGIC\nCategories & Templates\nBackground Intel\nAlert Debrief\nCI Pipeline\n1000-source automation\nSYNC HISTORY\n0 ITEMS\nAwaiting first synthesis...\nENGINE ONLINE\nLLM Temperature: 0.1 (Strict)\nSUMMARIZATION ENGINE\nCI Scientists 0.9 Strict Context Protocol\nManual Import\nCI Analyst\nCompetitive Intelligence\nIntelligence Intake\nSelect a category, then paste or upload your source\nSTRICT MODE\nCI SKILL\nSkill\nTemplate\nEarnings Alert\nGuidelines Alert\nMarket Access Alert\nPartnerships Alert\nPipeline Alert\nRegulatory Alert\nGenerates the firm's branded .docx from the skill's closed corpus — paste an earnings / regulatory / deal release below.\nSOURCE INPUT\nFetch\nUpload\nA"
+  }
+ }
+}
