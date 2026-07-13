@@ -49,5 +49,28 @@ DOCS/meetily-main/
 DOCS/MiroFish-main/
 learning/
 
+# --- client work product: NOT code, and NOT for the repo -----------------------
+# DOCS/ mixes our technical docs with delivered CI output: Roche/Daiichi earnings
+# write-ups, monitoring universes, trackers. Git history is permanent and the repo is
+# shared with the team, so these stay on disk and in OneDrive, out of version control.
+# Functional templates are unaffected: they live in skills/*/templates/ and TEMPLATES/,
+# never under DOCS/.
+DOCS/**/*.docx
+DOCS/**/*.xlsx
+DOCS/**/*.pptx
+DOCS/**/*.pdf
+
+# --- built/packaged skill bundles (rebuildable from the source dirs) ---
+DOCS/**/*.zip
+
+# --- ad-hoc test run artifacts: keep the .mjs scripts, drop the churn ---
+# Screenshots/logs land in tests/_auto/shots/, mirroring the tests/shots/ rule above.
+tests/_auto/shots/
+tests/_auto/*.txt
+tests_autoshots/
+*.orig-baseline
+*.proposed
+*.err
+
 # --- local agent/session state ---
 .claude/
