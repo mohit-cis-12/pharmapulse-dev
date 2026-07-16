@@ -15,7 +15,7 @@ docker compose -f "$COMPOSE" exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d
 set +e
 docker compose -f "$COMPOSE" run --rm --no-deps -T -v "${SRC}:/app/app:ro" -v "${WORKERS}:/app/workers:ro" -v "${STORAGE}:/app/storage:ro" api sh -c '
 export DATABASE_URL="${DATABASE_URL%/*}/live_selftest"
-python - <<PYEOF 2>/dev/null
+python - <<PYEOF
 import app.live.transcription as T
 T._is_online = lambda *a, **k: True
 assert T.resolve_transcription_engine("primary", event_type="medical_congress", db=None)["forced_local"] is True
@@ -47,7 +47,10 @@ assert r.status_code==200 and r.json()["has_api_key"] is True and "api_key" not 
 with SessionLocal() as db:
     assert T.resolve_transcription_engine("primary", db=db)["engine"]=="openai"
 assert c.put("/transcription-settings/primary", headers=A, json={"engine":"deepgram","model":"x"}).status_code==422
-assert c.put("/transcription-settings/live", headers=A, json={"engine":"gemini","model":"x"}).status_code==422
+# The live role now accepts cloud interim engines too (cloud interim scale-out, 17 §12 /
+# config.live_interim_cloud_engine), not just faster_whisper; only a truly-unknown engine is 422.
+assert c.put("/transcription-settings/live", headers=A, json={"engine":"groq","model":"whisper-large-v3-turbo"}).status_code==200
+assert c.put("/transcription-settings/live", headers=A, json={"engine":"deepgram","model":"x"}).status_code==422
 assert c.put("/transcription-settings/bogus", headers=A, json={"engine":"gemini","model":"x"}).status_code==404
 assert c.put("/transcription-settings/primary", headers=M, json={"engine":"gemini","model":"x"}).status_code==403
 assert c.post("/transcription-settings/primary/test", headers=M, json={"engine":"gemini","model":"x"}).status_code==403

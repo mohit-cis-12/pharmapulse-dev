@@ -15,7 +15,7 @@ docker compose -f "$COMPOSE" exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d
 set +e
 docker compose -f "$COMPOSE" run --rm --no-deps -T -v "${SRC}:/app/app:ro" -v "${WORKERS}:/app/workers:ro" -v "${STORAGE}:/app/storage:ro" api sh -c '
 export DATABASE_URL="${DATABASE_URL%/*}/live_selftest"
-python - <<PYEOF 2>/dev/null
+python - <<PYEOF
 import importlib.util, tempfile, datetime
 from sqlalchemy import select
 # lazy-import guard: app + asr load without the wheel; warm() degrades amber
@@ -26,10 +26,13 @@ ok, detail = asr.warm(model="tiny.en"); assert ok is False and "faster_whisper" 
 from app.database import Base, engine, SessionLocal
 import app.models
 from app.models.live_event import LiveEvent, LiveSession, LiveAudioChunk, LiveTranscriptSegment
+from app.models.transcription_config import TranscriptionConfig
 from app.config import settings
 from app.live import media
 settings.live_media_dir = tempfile.mkdtemp()
-Base.metadata.create_all(engine, tables=[t.__table__ for t in [LiveEvent, LiveSession, LiveAudioChunk, LiveTranscriptSegment]], checkfirst=True)
+# transcription_configs is needed by session_transcriber -> resolve_transcription_engine
+# (reads the per-role DB row before falling back to the env default).
+Base.metadata.create_all(engine, tables=[t.__table__ for t in [LiveEvent, LiveSession, LiveAudioChunk, LiveTranscriptSegment, TranscriptionConfig]], checkfirst=True)
 with SessionLocal() as db:
     ev = LiveEvent(title="AZN Q2", company="AstraZeneca", ticker="AZN", event_type="earnings_call", feed_keys=["BC_HRP"], starts_at=datetime.datetime(2026,7,29,11,30,tzinfo=datetime.timezone.utc), timezone="Asia/Kolkata", status="processing")
     db.add(ev); db.flush()

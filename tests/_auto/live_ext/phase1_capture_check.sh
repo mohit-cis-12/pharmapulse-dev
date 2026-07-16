@@ -27,8 +27,13 @@ from app.models.intelligence import Catalyst
 from app.security import create_access_token
 from app.config import settings
 from app.live import media
-from workers.celery_app import celery_app
-celery_app.conf.task_always_eager = True
+import workers.live_tasks as _LT
+# Session-API test: STUB the async enqueues. session_transcriber is a persistent
+# loop (running it eagerly would hang go_live forever) and process_event would flip
+# the event to "ready" before the post-/end assertion expects "processing". Both
+# tasks are covered by their own gates (phase1b / phase2b); here we test the API.
+_LT.session_transcriber.delay = lambda *a, **k: None
+_LT.process_event.delay = lambda *a, **k: None
 settings.live_media_dir = tempfile.mkdtemp()
 _store = {}
 media.put_object = lambda key, body, ct: (_store.__setitem__(key, (body, ct)) or key)

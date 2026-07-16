@@ -22,9 +22,9 @@ docker compose -f "$_COMPOSE" exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -
 
 FAST=(phase0t_check phase0_dblayer_check phase0_backend_check phase1_capture_check
       phase1b_transcriber_check phase2a_switching_check phase2b_structuring_check
-      phase2c_ship_check phase2c_render_check)
-UI=(phase0_frontend_check phase1c_studio_check)
-HEAVY=(phase1b_asr_check)
+      phase2c_ship_check phase2c_render_check phase3_review_check)
+UI=(phase0_frontend_check phase1c_studio_check phase3_review_ui_check)
+HEAVY=(phase1b_asr_check phase2d_incremental_check)
 pass=0; fail=0; failed=""
 run() {
   for g in "$@"; do

@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -32,7 +32,13 @@ from app.live.engines import (
     TRANSCRIPTION_MODEL_OPTIONS,
 )
 from app.models.intelligence import Catalyst
-from app.models.live_event import LiveArtifact, LiveEvent, LiveSession
+from app.models.live_event import (
+    LiveArtifact,
+    LiveEvent,
+    LiveSession,
+    LiveSlide,
+    LiveTranscriptSegment,
+)
 from app.models.therapy_area import TherapyArea
 from app.schemas.live_event import (
     EVENT_TYPES,
@@ -430,6 +436,271 @@ def delete_event(
     db.delete(ev)
     db.commit()
     return {"ok": True}
+
+
+# ── artifact read / review / regenerate / edit (05 §4) ───────────────────────
+# These four endpoints are the human review-and-ship loop that Phase 1-2 left
+# unbuilt: after process_event writes a DRAFT artifact and flips the event to
+# `ready`, the reviewer needs to READ the full structured artifact, watch
+# processing, regenerate, and EDIT before finalize+ship (all specced in 05 but
+# previously only reachable via raw curl).
+def _artifact_for(db: Session, event_id, version: int | None = None) -> LiveArtifact | None:
+    stmt = select(LiveArtifact).where(LiveArtifact.event_id == event_id)
+    if version is not None:
+        return db.execute(stmt.where(LiveArtifact.version == version)).scalar_one_or_none()
+    return db.execute(stmt.order_by(LiveArtifact.version.desc()).limit(1)).scalar_one_or_none()
+
+
+def _event_session_ids(db: Session, event_id) -> list:
+    return list(db.execute(
+        select(LiveSession.id).where(LiveSession.event_id == event_id)
+    ).scalars())
+
+
+def _slide_out(s: LiveSlide) -> dict:
+    # Slides are served ONLY through the authed /live/media proxy (05 §5); build
+    # the same relative URLs the poll + sidecar use.
+    return {
+        "id": str(s.id), "idx": s.idx, "ts_ms": s.ts_ms, "phash": s.phash,
+        "starred": s.starred, "hidden": s.hidden, "caption": s.caption,
+        "width": s.width, "height": s.height,
+        "url": f"/live/media/{s.image_key}",
+        "thumb_url": f"/live/media/{s.thumb_key or s.image_key}",
+    }
+
+
+def _artifact_out(art: LiveArtifact) -> dict:
+    return {
+        "version": art.version, "status": art.status,
+        "exec_summary": art.exec_summary,
+        "sections": list(art.sections or []),
+        "qa_pairs": list(art.qa_pairs or []),
+        "metrics": list(art.metrics or []),
+        "highlights": list(art.highlights or []),
+        "speakers": list(art.speakers or []),
+        "full_md": art.full_md,
+        "llm_meta": dict(art.llm_meta or {}),
+        "created_at": art.created_at.isoformat() if art.created_at else None,
+        "updated_at": art.updated_at.isoformat() if art.updated_at else None,
+    }
+
+
+@router.get("/events/{event_id}/artifact")
+def get_event_artifact(
+    event_id: str,
+    version: str | None = Query("latest"),
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
+) -> dict:
+    """The full structured artifact + final transcript + slides for the Review UI.
+    `version` = 'latest' (default) or an integer. Read-open to anyone who can see
+    the event."""
+    ev = _visible_or_404(db, event_id, visible)
+    ver: int | None = None
+    if version and version != "latest":
+        try:
+            ver = int(version)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="version must be an integer or 'latest'")
+    art = _artifact_for(db, ev.id, ver)
+    if art is None:
+        raise HTTPException(status_code=404, detail="No artifact for this event yet — process it first.")
+
+    versions = db.execute(
+        select(LiveArtifact.version, LiveArtifact.status, LiveArtifact.updated_at)
+        .where(LiveArtifact.event_id == ev.id).order_by(LiveArtifact.version.desc())
+    ).all()
+
+    session_ids = _event_session_ids(db, ev.id)
+    transcript: list[dict] = []
+    slides: list[dict] = []
+    if session_ids:
+        seg_rows = db.execute(
+            select(LiveTranscriptSegment).where(
+                LiveTranscriptSegment.session_id.in_(session_ids),
+                LiveTranscriptSegment.source == "final",
+            ).order_by(LiveTranscriptSegment.t0_ms.asc(), LiveTranscriptSegment.idx.asc())
+        ).scalars().all()
+        transcript = [{
+            "idx": s.idx, "t0_ms": s.t0_ms, "t1_ms": s.t1_ms, "text": s.text,
+            "speaker": s.speaker, "section": s.section,
+        } for s in seg_rows]
+        slide_rows = db.execute(
+            select(LiveSlide).where(LiveSlide.session_id.in_(session_ids))
+            .order_by(LiveSlide.idx.asc())
+        ).scalars().all()
+        slides = [_slide_out(s) for s in slide_rows]
+
+    return {
+        "event": _out(ev, _active_session_ids(db, [ev.id]).get(ev.id)).model_dump(),
+        "artifact": _artifact_out(art),
+        "versions": [{"version": v, "status": st,
+                      "updated_at": ua.isoformat() if ua else None} for v, st, ua in versions],
+        "transcript": transcript,
+        "slides": slides,
+    }
+
+
+# Canonical post-call pipeline steps for the Processing view (05 §4). Named to
+# match process_event's stages; per-stage timing/model comes from llm_meta.
+_PROCESSING_STEPS = ["finalize_audio", "transcribe", "structure", "exec_summary", "assemble"]
+
+
+@router.get("/events/{event_id}/processing")
+def get_event_processing(
+    event_id: str,
+    db: Session = Depends(get_db),
+    _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
+) -> dict:
+    """`{state, steps[]}` for the Processing page. Coarse step status derives from
+    event.status; per-stage detail (model/tokens/ms) comes from artifact.llm_meta
+    (each structuring stage records its own entry)."""
+    ev = _visible_or_404(db, event_id, visible)
+    art = _artifact_for(db, ev.id, None)
+    meta = dict(art.llm_meta or {}) if art else {}
+    done = ev.status in ("ready", "shipped")
+
+    steps: list[dict] = []
+    for name in _PROCESSING_STEPS:
+        info = meta.get(name) if isinstance(meta.get(name), dict) else None
+        if info is not None:
+            status = "done"
+        elif done:
+            status = "done"
+        elif ev.status == "processing":
+            status = "running"
+        else:
+            status = "pending"
+        step = {"name": name, "status": status}
+        if info:
+            step.update({"model": info.get("model"), "ms": info.get("ms"),
+                         "tokens": info.get("tokens")})
+        steps.append(step)
+
+    # Surface any extra stages present in llm_meta but not in the canonical list.
+    for name, info in meta.items():
+        if name not in _PROCESSING_STEPS and isinstance(info, dict):
+            steps.append({"name": name, "status": "done", "model": info.get("model"),
+                          "ms": info.get("ms"), "tokens": info.get("tokens")})
+
+    return {
+        "state": ev.status,
+        "overall": "done" if done else ("running" if ev.status == "processing" else "pending"),
+        "artifact_version": art.version if art else None,
+        "artifact_status": art.status if art else None,
+        "steps": steps,
+    }
+
+
+@router.post("/events/{event_id}/process", status_code=202)
+def reprocess_event(
+    event_id: str,
+    step: str | None = Query(None),
+    db: Session = Depends(get_db),
+    _user=Depends(require_permission("live.manage")),
+    visible=Depends(get_visible_indications),
+) -> dict:
+    """(Re)run the post-call pipeline. `step` re-runs a single structuring stage
+    (drives the review Regenerate buttons); no `step` re-runs the whole pipeline.
+    Enqueued on the live_final lane via the existing process_event task."""
+    ev = _visible_or_404(db, event_id, visible)
+    if ev.status == "shipped":
+        raise HTTPException(status_code=409, detail="Unship before reprocessing a shipped event.")
+    try:
+        from workers.live_tasks import process_event
+        process_event.delay(str(ev.id), step=step)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=503, detail=f"Could not enqueue processing: {exc}")
+    # A full reprocess resets the event to processing; a single-stage regenerate
+    # leaves the event `ready` (it only refreshes one artifact field).
+    if step is None and ev.status not in ("processing",):
+        ev.status = "processing"
+        db.commit()
+    return {"processing": True, "step": step}
+
+
+class ArtifactPatch(BaseModel):
+    exec_summary: str | None = None
+    sections: list | None = None
+    qa_pairs: list | None = None
+    metrics: list | None = None
+    highlights: list | None = None
+    speakers: list | None = None
+    full_md: str | None = None
+    # [{id, starred?, hidden?, caption?}] — slide edits done alongside the artifact.
+    slide_ops: list[dict] | None = None
+
+
+def _clone_artifact_as_draft(db: Session, art: LiveArtifact) -> LiveArtifact:
+    next_ver = (db.execute(
+        select(func.coalesce(func.max(LiveArtifact.version), 0)).where(
+            LiveArtifact.event_id == art.event_id)
+    ).scalar_one()) + 1
+    clone = LiveArtifact(
+        event_id=art.event_id, version=next_ver, status="draft",
+        exec_summary=art.exec_summary, sections=list(art.sections or []),
+        qa_pairs=list(art.qa_pairs or []), metrics=list(art.metrics or []),
+        highlights=list(art.highlights or []), speakers=list(art.speakers or []),
+        full_md=art.full_md, llm_meta=dict(art.llm_meta or {}),
+    )
+    db.add(clone)
+    db.flush()
+    return clone
+
+
+@router.patch("/events/{event_id}/artifact")
+def patch_event_artifact(
+    event_id: str,
+    payload: ArtifactPatch,
+    new_version: bool = Query(False),
+    db: Session = Depends(get_db),
+    _user=Depends(require_permission("live.manage")),
+    visible=Depends(get_visible_indications),
+) -> dict:
+    """Human edits to the DRAFT artifact (05 §4). Editing a `final` artifact needs
+    `?new_version=true`, which branches a fresh draft (finalized versions are
+    immutable — the shipped article references a specific version)."""
+    ev = _visible_or_404(db, event_id, visible)
+    art = _artifact_for(db, ev.id, None)
+    if art is None:
+        raise HTTPException(status_code=409, detail="No artifact to edit — process the event first.")
+    if art.status == "final":
+        if not new_version:
+            raise HTTPException(
+                status_code=409,
+                detail="Artifact is final; pass ?new_version=true to branch a new draft.")
+        art = _clone_artifact_as_draft(db, art)
+
+    data = payload.model_dump(exclude_unset=True)
+    # JSONB columns must be REASSIGNED (not mutated in place) for SQLAlchemy to
+    # detect the change; model_dump gives fresh values so setattr is safe.
+    for f in ("exec_summary", "sections", "qa_pairs", "metrics", "highlights",
+              "speakers", "full_md"):
+        if f in data and data[f] is not None:
+            setattr(art, f, data[f])
+
+    slide_ops = data.get("slide_ops")
+    if slide_ops:
+        allowed = set(_event_session_ids(db, ev.id))
+        for op in slide_ops:
+            sid = op.get("id")
+            if not sid:
+                continue
+            slide = db.get(LiveSlide, sid)
+            if slide is None or slide.session_id not in allowed:
+                continue
+            if "starred" in op:
+                slide.starred = bool(op["starred"])
+            if "hidden" in op:
+                slide.hidden = bool(op["hidden"])
+            if "caption" in op:
+                slide.caption = op["caption"]
+
+    db.commit()
+    db.refresh(art)
+    return {"version": art.version, "status": art.status, "updated": True}
 
 
 # ── artifact finalize + SHIP (09) ────────────────────────────────────────────

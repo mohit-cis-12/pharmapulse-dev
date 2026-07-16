@@ -176,6 +176,7 @@ celery_app.conf.update(
         "workers.live_tasks.session_transcriber": {"queue": "live_interim"},
         "workers.live_tasks.process_event": {"queue": "live_final"},
         "workers.live_tasks.live_calendar_sweep": {"queue": "live_final"},
+        "workers.live_tasks.live_media_janitor": {"queue": "live_final"},
     },
 )
 
@@ -390,6 +391,13 @@ celery_app.conf.beat_schedule = {
     "live-calendar-sweep-hourly": {
         "task": "workers.live_tasks.live_calendar_sweep",
         "schedule": crontab(minute=48),
+    },
+    # CI Scientists Live — daily retention/GC at 03:20 UTC (quiet window): reclaim
+    # finalized audio-chunk files from the live_media volume, purge old UNSHIPPED
+    # event media, and report disk usage vs live_max_disk_gb. Degrades to a no-op.
+    "live-media-janitor-daily": {
+        "task": "workers.live_tasks.live_media_janitor",
+        "schedule": crontab(minute=20, hour=3),
     },
 }
 

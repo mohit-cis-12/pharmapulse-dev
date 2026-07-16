@@ -1,14 +1,21 @@
 // CI Scientists Live — the extension shell (DOCS 10 §2). Internal view state
-// machine (house no-router style, like NewsApp): 'calendar' | 'event'. The
-// Studio / Processing / Review views land in Phases 1-2.
+// machine (house no-router style, like NewsApp): calendar | event | studio |
+// processing | review.
 import { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { liveApi, type LiveConfig, type LiveEvent } from './api';
 import { CalendarPage } from './CalendarPage';
 import { EventPage } from './EventPage';
 import { StudioPage } from './StudioPage';
+import { ProcessingPage } from './ProcessingPage';
+import { ReviewPage } from './ReviewPage';
 
-type View = { name: 'calendar' } | { name: 'event'; id: string } | { name: 'studio'; event: LiveEvent };
+type View =
+  | { name: 'calendar' }
+  | { name: 'event'; id: string }
+  | { name: 'studio'; event: LiveEvent }
+  | { name: 'processing'; id: string }
+  | { name: 'review'; id: string };
 
 export function LiveApp() {
   const [config, setConfig] = useState<LiveConfig | null>(null);
@@ -41,6 +48,25 @@ export function LiveApp() {
   if (view.name === 'studio') {
     return <StudioPage event={view.event} onExit={() => setView({ name: 'event', id: view.event.id })} />;
   }
+  if (view.name === 'processing') {
+    return (
+      <ProcessingPage
+        eventId={view.id}
+        onBack={() => setView({ name: 'event', id: view.id })}
+        onReady={() => setView({ name: 'review', id: view.id })}
+      />
+    );
+  }
+  if (view.name === 'review') {
+    return (
+      <ReviewPage
+        config={config}
+        eventId={view.id}
+        onBack={() => setView({ name: 'event', id: view.id })}
+        onShipped={() => { /* stay on review; event/list reload on their own mount */ }}
+      />
+    );
+  }
   if (view.name === 'event') {
     return (
       <EventPage
@@ -49,6 +75,8 @@ export function LiveApp() {
         onBack={() => setView({ name: 'calendar' })}
         onChanged={() => { /* list reloads on its own mount */ }}
         onGoLive={(ev) => setView({ name: 'studio', event: ev })}
+        onOpenProcessing={(id) => setView({ name: 'processing', id })}
+        onOpenReview={(id) => setView({ name: 'review', id })}
       />
     );
   }

@@ -20,9 +20,12 @@ for p in ["/live/events","/live/config","/live/events/{event_id}","/live/events/
     assert p in routes, f"missing {p}"
 from workers.celery_app import celery_app
 import workers.live_tasks
-assert "live" in {q.name for q in celery_app.conf.task_queues}
-assert celery_app.conf.task_routes["workers.live_tasks.*"]["queue"] == "live"
-for t in ["workers.live_tasks.session_transcriber","workers.live_tasks.process_event","workers.live_tasks.live_calendar_sweep"]:
+qnames = {q.name for q in celery_app.conf.task_queues}
+assert {"live_interim","live_final"} <= qnames, qnames   # scale rework split the live lane
+troutes = celery_app.conf.task_routes
+assert troutes["workers.live_tasks.session_transcriber"]["queue"] == "live_interim"
+assert troutes["workers.live_tasks.process_event"]["queue"] == "live_final"
+for t in ["workers.live_tasks.session_transcriber","workers.live_tasks.process_event","workers.live_tasks.live_calendar_sweep","workers.live_tasks.live_media_janitor"]:
     assert t in celery_app.tasks, t
 assert celery_app.conf.task_annotations["workers.live_tasks.process_event"]["time_limit"] == 7500
 from app.api.live_events import _local_to_utc, _utc_to_local_iso, _catalyst_type

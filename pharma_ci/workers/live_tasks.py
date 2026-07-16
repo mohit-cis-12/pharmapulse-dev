@@ -233,16 +233,121 @@ def session_transcriber(self, session_id: str) -> dict:
 
 def _incremental_pass(*, db_factory, cdir, session_id, present, prompt, use_cloud,
                       resolved, event_type, embargo_at, cfg_json):
-    """Delta-only transcription of the NEW audio since the last cycle — O(new)
-    per cycle instead of O(whole-call). Returns the FULL revised interim segment
-    list (idx 0..N absolute) or ``None`` to signal the caller to fall back to the
-    robust whole-decode path.
+    """Delta-only interim transcription: re-ASR ONLY the last
+    ``live_incremental_window_s`` of audio each cycle and REUSE the frozen prefix
+    (interim segments already committed before the window) instead of re-decoding
+    the whole call every cycle — turning per-cycle cost from O(call) into
+    O(window), which is what lets the box sustain 4-5 concurrent LOCAL panes on
+    long calls. Returns the FULL revised interim segment list (absolute ms) or
+    ``None`` to fall back to the robust whole-decode path.
 
-    NOTE: returns ``None`` until the incremental WebM-window decode strategy is
-    validated against real MediaRecorder chunks (the ``live_incremental_transcription``
-    flag stays OFF until then). The seam is here so enabling it is a one-function
-    change once the capture test confirms timestamp correctness (scenario A vs B)."""
-    return None
+    Correctness rests on PyAV being able to SEEK the concatenated MediaRecorder
+    WebM to (duration - window) and decode forward with correct absolute
+    timestamps (scenario A vs B). That is what the off-peak capture gate validates;
+    until it passes, ``live_incremental_transcription`` stays OFF and this is never
+    called. It is written to FAIL SAFE: any uncertainty (short call, seek error, no
+    frozen prefix yet, PyAV/numpy missing) returns ``None`` → whole-decode, so a
+    wrong assumption degrades to the proven path, never to corrupt/missing text."""
+    import os
+    import tempfile
+
+    try:
+        import av
+        import av.audio.resampler
+        import numpy as np
+    except Exception:  # noqa: BLE001 — PyAV/numpy unavailable → whole-decode
+        return None
+
+    window_s = max(30, settings.live_incremental_window_s)
+    min_call_s = max(window_s, settings.live_incremental_min_call_s)
+
+    tmp = tempfile.NamedTemporaryFile(suffix=".webm", delete=False)
+    try:
+        for i in present:
+            p = cdir / f"{i}.webm"
+            if p.exists():
+                tmp.write(p.read_bytes())
+        tmp.flush()
+        tmp.close()
+
+        # Decode ONLY the tail window via seek → float32 mono@16k samples.
+        try:
+            container = av.open(tmp.name)
+        except Exception:  # noqa: BLE001
+            return None
+        try:
+            astream = next((s for s in container.streams if s.type == "audio"), None)
+            if astream is None:
+                return None
+            duration_s = float(container.duration) / 1_000_000 if container.duration else 0.0
+            if duration_s <= 0 and astream.duration and astream.time_base:
+                duration_s = float(astream.duration * astream.time_base)
+            if duration_s < min_call_s:
+                return None   # short call — whole-decode is cheap enough
+
+            cutoff_s = max(0.0, duration_s - window_s)
+            try:
+                container.seek(int(cutoff_s * 1_000_000), backward=True, any_frame=False)
+            except Exception:  # noqa: BLE001 — seek unsupported/inaccurate → whole-decode
+                return None
+
+            resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=16000)
+            pcm = bytearray()
+            first_pts_s = None
+            for frame in container.decode(astream):
+                if first_pts_s is None and frame.pts is not None and frame.time_base is not None:
+                    first_pts_s = float(frame.pts * frame.time_base)
+                for rframe in resampler.resample(frame):
+                    pcm += bytes(rframe.planes[0])
+            if not pcm:
+                return None
+            samples = np.frombuffer(bytes(pcm), dtype=np.int16).astype(np.float32) / 32768.0
+        finally:
+            container.close()
+
+        window_start_ms = int((first_pts_s if first_pts_s is not None else cutoff_s) * 1000)
+
+        # Frozen prefix: interim segments already committed before the window start.
+        # Without one (first pass), bootstrap via whole-decode so the prefix exists.
+        from sqlalchemy import select as _sel
+
+        from app.models.live_event import LiveTranscriptSegment as _Seg
+        with db_factory() as db:
+            frozen = [
+                {"t0_ms": s.t0_ms, "t1_ms": s.t1_ms, "text": s.text}
+                for s in db.execute(
+                    _sel(_Seg).where(
+                        _Seg.session_id == session_id, _Seg.source == "live",
+                        _Seg.t1_ms <= window_start_ms,
+                    ).order_by(_Seg.idx.asc())
+                ).scalars().all()
+            ]
+        if not frozen:
+            return None
+
+        # ASR only the window (greedy, shared model, gate-bounded).
+        from app.live import asr
+        tail = asr.transcribe_samples(
+            samples, model=settings.live_interim_asr_model,
+            cpu_threads=settings.live_interim_cpu_threads,
+            num_workers=settings.live_max_concurrent_decodes,
+            beam_size=settings.live_interim_beam_size,
+            initial_prompt=prompt, condition_on_previous_text=False)
+        for t in tail:
+            t["t0_ms"] += window_start_ms
+            t["t1_ms"] += window_start_ms
+
+        merged = frozen + tail
+        merged.sort(key=lambda s: s["t0_ms"])
+        return merged
+    except Exception as exc:  # noqa: BLE001 — ANY incremental failure → whole-decode
+        logger.debug("_incremental_pass fallback (%s)", exc)
+        return None
+    finally:
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
 
 
 def _event_dict(ev) -> dict:
@@ -263,14 +368,122 @@ def _set_progress(r, event_id: str, pct: int, note: str) -> None:
         pass
 
 
+def _regenerate_stage(event_id: str, step: str) -> dict:
+    """Re-run a SINGLE structuring stage over the EXISTING final segments and update
+    just that field of the latest DRAFT artifact (drives the review Regenerate
+    buttons, 05 §4) — no re-transcription. Content-stage regens also re-assemble
+    full_md so the shipped text stays consistent. A missing/final artifact is a
+    no-op (finalized versions are immutable)."""
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.live import structuring
+    from app.models.live_event import (
+        LiveArtifact, LiveEvent, LiveSession, LiveSlide, LiveTranscriptSegment,
+    )
+
+    valid = {"structure", "sections", "speakers", "qa", "metrics", "highlights",
+             "exec_summary", "assemble"}
+    if step not in valid:
+        return {"event_id": event_id, "status": "bad_step", "step": step}
+
+    with SessionLocal() as db:
+        ev = db.get(LiveEvent, event_id)
+        if ev is None:
+            return {"event_id": event_id, "status": "no_event"}
+        art = db.execute(
+            select(LiveArtifact).where(LiveArtifact.event_id == ev.id)
+            .order_by(LiveArtifact.version.desc()).limit(1)
+        ).scalar_one_or_none()
+        if art is None or art.status != "draft":
+            return {"event_id": event_id, "status": "no_draft_artifact"}
+
+        feed_keys = list(ev.feed_keys or [])
+        labels = ", ".join(feed_keys)
+        ev_dict = _event_dict(ev)
+        sess = db.execute(
+            select(LiveSession).where(LiveSession.event_id == ev.id)
+            .order_by(LiveSession.started_at.desc()).limit(1)
+        ).scalar_one_or_none()
+        segments, slides = [], []
+        if sess is not None:
+            segments = [{"t0_ms": s.t0_ms, "t1_ms": s.t1_ms, "text": s.text, "speaker": s.speaker}
+                        for s in db.execute(
+                            select(LiveTranscriptSegment).where(
+                                LiveTranscriptSegment.session_id == sess.id,
+                                LiveTranscriptSegment.source == "final")
+                            .order_by(LiveTranscriptSegment.idx.asc())).scalars().all()]
+            slides = [{"id": str(s.id), "ts_ms": s.ts_ms} for s in db.execute(
+                select(LiveSlide).where(LiveSlide.session_id == sess.id, LiveSlide.hidden.is_(False))
+                .order_by(LiveSlide.idx.asc())).scalars().all()]
+        numbered = structuring._numbered(segments)
+        meta = dict(art.llm_meta or {})
+
+        if step == "structure":
+            payload = structuring.run_structuring(
+                segments, event=ev_dict, feed_keys=feed_keys, feed_labels=labels, slides=slides)
+            art.sections = payload["sections"]
+            art.qa_pairs = payload["qa_pairs"]
+            art.metrics = payload["metrics"]
+            art.highlights = payload["highlights"]
+            art.speakers = payload["speakers"]
+            art.exec_summary = payload["exec_summary"]
+            art.full_md = payload["full_md"]
+            meta["summary"] = {"headline": payload["headline"], "so_what": payload["so_what"]}
+        elif step == "sections":
+            art.sections = structuring.s9_slide_alignment(structuring.s1_sections(numbered), slides)
+        elif step == "speakers":
+            art.speakers = structuring.s3_speakers(numbered, ev.company)
+        elif step == "qa":
+            art.qa_pairs = structuring.s4_qa(numbered)
+        elif step == "metrics":
+            art.metrics = structuring.s5_metrics(numbered)
+        elif step == "highlights":
+            hl: list = []
+            for fk in feed_keys:
+                hl += structuring.s6_highlights(numbered, fk, labels)
+            art.highlights = hl
+        elif step == "exec_summary":
+            exec_obj = structuring.s7_exec_summary(
+                list(art.metrics or []), list(art.qa_pairs or []), list(art.highlights or []), labels)
+            art.exec_summary = exec_obj["exec_summary"]
+            meta["summary"] = {"headline": exec_obj["headline"], "so_what": exec_obj["so_what"]}
+        elif step == "assemble":
+            summ = meta.get("summary", {}) if isinstance(meta.get("summary"), dict) else {}
+            exec_obj = {"headline": summ.get("headline", ""),
+                        "exec_summary": art.exec_summary or "", "so_what": summ.get("so_what", "")}
+            art.full_md = structuring.s8_assemble(
+                ev_dict, exec_obj, list(art.metrics or []), list(art.sections or []),
+                list(art.qa_pairs or []), list(art.highlights or []), list(art.speakers or []))
+
+        # Keep the shipped text (full_md) consistent after any content-stage regen.
+        if step not in ("structure", "assemble"):
+            summ = meta.get("summary", {}) if isinstance(meta.get("summary"), dict) else {}
+            exec_obj = {"headline": summ.get("headline", ""),
+                        "exec_summary": art.exec_summary or "", "so_what": summ.get("so_what", "")}
+            art.full_md = structuring.s8_assemble(
+                ev_dict, exec_obj, list(art.metrics or []), list(art.sections or []),
+                list(art.qa_pairs or []), list(art.highlights or []), list(art.speakers or []))
+
+        meta["regenerated"] = step
+        art.llm_meta = meta
+        db.commit()
+        return {"event_id": event_id, "status": "regenerated", "step": step, "version": art.version}
+
+
 @celery_app.task(bind=True, name="workers.live_tasks.process_event")
-def process_event(self, event_id: str) -> dict:
+def process_event(self, event_id: str, step: str | None = None) -> dict:
     """Post-call pipeline (DOCS 17 §5): finalize audio → resolve the transcription
     engine → transcribe → structure → write final segments + the ``live_artifacts``
     row → event ``ready``. A LOCAL (embargoed) final reserves decode slots so it
     never oversubscribes the box on top of live panes; a Gemini final reserves
     nothing (~0 local CPU). The admission slot is released in a ``finally`` so an
-    error anywhere in the pipeline can never leak it."""
+    error anywhere in the pipeline can never leak it.
+
+    When ``step`` is given, ONLY that structuring stage is re-run over the existing
+    final segments (the review Regenerate buttons) — no finalize/transcribe."""
+    if step:
+        return _regenerate_stage(event_id, step)
     import contextlib
     import os
     import tempfile
@@ -484,3 +697,106 @@ def live_calendar_sweep(self) -> dict:
             except Exception:  # noqa: BLE001
                 pass
     return {"status": "ok", "resurrected": resurrected, "stalled": stalled, "reclaimed": reclaimed}
+
+
+def _dir_size_gb(path) -> float:
+    total = 0
+    try:
+        for p in path.rglob("*"):
+            if p.is_file():
+                try:
+                    total += p.stat().st_size
+                except OSError:
+                    pass
+    except Exception:  # noqa: BLE001
+        pass
+    return total / 1024 ** 3
+
+
+def _purge_minio_prefix(prefix: str) -> None:
+    """Best-effort delete of a MinIO key prefix (guarded — S3Client may not expose
+    a prefix delete; the local chunk GC is the real disk win, MinIO purge is a
+    nice-to-have)."""
+    try:
+        from app.live import media
+        client = media._s3()
+        for name in ("delete_live_prefix", "delete_prefix", "remove_prefix"):
+            fn = getattr(client, name, None)
+            if callable(fn):
+                fn(prefix)
+                return
+    except Exception:  # noqa: BLE001
+        pass
+
+
+@celery_app.task(bind=True, name="workers.live_tasks.live_media_janitor")
+def live_media_janitor(self) -> dict:
+    """Daily retention/GC for the live_media volume + MinIO (DOCS 12 §5). Consumes
+    ``live_retention_days`` / ``live_max_disk_gb`` / ``live_keep_raw_audio``.
+
+    (1) Delete the redundant local audio-chunk files of any session whose audio has
+        been FINALIZED (``audio_key`` set) — chunks live only until finalize
+        (04 §3). Gating on ``audio_key`` (not just status) avoids racing a
+        ``process_event`` that is still concatenating chunks. This is the main disk win.
+    (2) Retention purge of UNSHIPPED events older than ``live_retention_days``
+        (local dir + best-effort MinIO). SHIPPED events keep their media forever
+        (the feed sidecar references it).
+    (3) Report live_media disk usage vs the cap (warn if exceeded)."""
+    import datetime as _dt
+    import shutil
+    from pathlib import Path
+
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.live import media
+    from app.models.live_event import LiveEvent, LiveSession
+
+    root = Path(settings.live_media_dir)
+    freed_chunks, purged_events = 0, 0
+    now = _dt.datetime.now(_dt.timezone.utc)
+    retention = _dt.timedelta(days=settings.live_retention_days)
+
+    with SessionLocal() as db:
+        # (1) finalized sessions → drop their local chunk dirs
+        finalized = db.execute(
+            select(LiveSession).where(LiveSession.audio_key.isnot(None))
+        ).scalars().all()
+        for s in finalized:
+            cdir = media.chunk_dir(str(s.event_id), str(s.id))
+            if cdir.exists():
+                try:
+                    shutil.rmtree(cdir, ignore_errors=True)
+                    freed_chunks += 1
+                except Exception:  # noqa: BLE001
+                    pass
+
+        # (2) retention purge of old UNSHIPPED events (shipped kept indefinitely)
+        old = db.execute(
+            select(LiveEvent).where(
+                LiveEvent.starts_at < (now - retention),
+                LiveEvent.status != "shipped",
+            )
+        ).scalars().all()
+        for ev in old:
+            evdir = root / str(ev.id)
+            if evdir.exists():
+                shutil.rmtree(evdir, ignore_errors=True)
+            _purge_minio_prefix(f"live/{ev.id}/")
+            purged_events += 1
+
+    # (3) disk-pressure report
+    disk = None
+    try:
+        usage = shutil.disk_usage(str(root))
+        used_gb = _dir_size_gb(root)
+        disk = {"free_gb": round(usage.free / 1024 ** 3, 1),
+                "live_used_gb": round(used_gb, 1), "max_gb": settings.live_max_disk_gb}
+        if used_gb > settings.live_max_disk_gb:
+            logger.warning("live_media_janitor: live usage %.1fGB exceeds cap %sGB",
+                           used_gb, settings.live_max_disk_gb)
+    except Exception:  # noqa: BLE001
+        pass
+
+    return {"status": "ok", "freed_chunk_dirs": freed_chunks,
+            "purged_events": purged_events, "disk": disk}

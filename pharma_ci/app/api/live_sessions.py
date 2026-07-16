@@ -361,13 +361,20 @@ def poll_segments(
                 lag_ms = max(0, int(last_ts) - int(done_ts))
         except Exception:  # noqa: BLE001 — never break the poll for a health figure
             pass
+        # Real free-space check on the live_media volume (was hardcoded True). Cheap
+        # (one statvfs), and never 500s the hot poll: any failure falls back to True.
+        try:
+            import shutil
+            disk_ok = shutil.disk_usage(settings.live_media_dir).free > 2 * 1024 ** 3  # >2 GB headroom
+        except Exception:  # noqa: BLE001
+            disk_ok = True
         out["health"] = {
             "session_status": sess.status,
             "last_seq": sess.last_seq,
             "transcribed_seq": transcribed_seq,
             "lag_ms": lag_ms,
             "asr_model": settings.live_interim_asr_model,
-            "disk_ok": True,
+            "disk_ok": disk_ok,
         }
     return out
 

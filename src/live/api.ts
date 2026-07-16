@@ -204,6 +204,80 @@ export async function uploadSlide(
   return res.json();
 }
 
+// ── Review / artifact types (05 §4; shapes mirror LIVE_ARTIFACT_SCHEMA, 17 §6) ──
+export interface QAPair {
+  idx: number; asker: string; asker_firm: string | null; question: string;
+  answerer: string; answer: string; verbatim_quote: string | null;
+  topics: string[]; assets: string[]; t0_ms: number;
+}
+export interface Metric {
+  label: string; value: string; period: string | null; comparison: string | null;
+  kind: string; quote: string; t_ms: number;
+}
+export interface Highlight {
+  feed_key: string; text: string; why: string; asset: string | null;
+  t_ms: number; weight: number;
+}
+export interface Section {
+  id: string; title: string; kind: string; t0_ms: number; t1_ms: number;
+  body_md: string; slide_ids: string[];
+}
+export interface Speaker { name: string; role: string; org: string | null; }
+
+export interface ArtifactBody {
+  version: number; status: 'draft' | 'final';
+  exec_summary: string | null;
+  sections: Section[]; qa_pairs: QAPair[]; metrics: Metric[];
+  highlights: Highlight[]; speakers: Speaker[];
+  full_md: string | null; llm_meta: Record<string, unknown>;
+  created_at: string | null; updated_at: string | null;
+}
+export interface FinalSegment {
+  idx: number; t0_ms: number; t1_ms: number; text: string;
+  speaker: string | null; section: string | null;
+}
+export interface ReviewSlide {
+  id: string; idx: number; ts_ms: number; phash: string;
+  starred: boolean; hidden: boolean; caption: string | null;
+  width: number | null; height: number | null; url: string; thumb_url: string;
+}
+export interface ArtifactVersionMeta { version: number; status: string; updated_at: string | null; }
+export interface ArtifactFull {
+  event: LiveEvent;
+  artifact: ArtifactBody;
+  versions: ArtifactVersionMeta[];
+  transcript: FinalSegment[];
+  slides: ReviewSlide[];
+}
+
+export interface ProcessingStep {
+  name: string; status: 'done' | 'running' | 'pending' | 'error';
+  model?: string | null; ms?: number | null; tokens?: number | null;
+}
+export interface ProcessingState {
+  state: EventStatus; overall: 'done' | 'running' | 'pending';
+  artifact_version: number | null; artifact_status: string | null;
+  steps: ProcessingStep[];
+}
+
+export interface SlideOp { id: string; starred?: boolean; hidden?: boolean; caption?: string | null; }
+export interface ArtifactPatchBody {
+  exec_summary?: string | null;
+  sections?: Section[]; qa_pairs?: QAPair[]; metrics?: Metric[];
+  highlights?: Highlight[]; speakers?: Speaker[];
+  full_md?: string | null; slide_ops?: SlideOp[];
+}
+export interface ShipBody {
+  feed_keys: string[]; headline: string; event_type?: string | null;
+  materiality_override?: number | null; artifact_version?: number | null;
+}
+export interface ShipResult { article_id: string; feed_keys: string[]; url: string; }
+
+// Structuring stages the review Regenerate buttons can target (05 §4 / process?step=).
+export type RegenStep =
+  | 'structure' | 'sections' | 'speakers' | 'qa' | 'metrics' | 'highlights'
+  | 'exec_summary' | 'assemble';
+
 export const liveApi = {
   config: () => request<LiveConfig>('/live/config'),
   listEvents: (params: Record<string, string | number | undefined> = {}) =>
@@ -224,6 +298,25 @@ export const liveApi = {
     request<{ processing: boolean }>(`/live/sessions/${sid}/end`, jsonInit('POST', { client_stats: clientStats ?? {} })),
   uploadChunk,
   uploadSlide,
+  // ── processing + review + ship (05 §4, 09) ──
+  getProcessing: (id: string) => request<ProcessingState>(`/live/events/${id}/processing`),
+  reprocess: (id: string, step?: RegenStep) =>
+    request<{ processing: boolean; step: string | null }>(
+      `/live/events/${id}/process${qs({ step })}`, jsonInit('POST')),
+  getArtifact: (id: string, version: number | 'latest' = 'latest') =>
+    request<ArtifactFull>(`/live/events/${id}/artifact${qs({ version })}`),
+  patchArtifact: (id: string, body: ArtifactPatchBody, newVersion = false) =>
+    request<{ version: number; status: string; updated: boolean }>(
+      `/live/events/${id}/artifact${qs({ new_version: newVersion ? 'true' : undefined })}`,
+      jsonInit('PATCH', body)),
+  finalizeArtifact: (id: string) =>
+    request<{ version: number; status: string }>(`/live/events/${id}/artifact/finalize`, jsonInit('POST')),
+  ship: (id: string, body: ShipBody) =>
+    request<ShipResult>(`/live/events/${id}/ship`, jsonInit('POST', body)),
+  reship: (id: string, body: ShipBody) =>
+    request<ShipResult>(`/live/events/${id}/reship`, jsonInit('POST', body)),
+  unship: (id: string) =>
+    request<{ unshipped: boolean; article_id: string }>(`/live/events/${id}/unship`, jsonInit('POST')),
 };
 
 // ── UI helpers ──────────────────────────────────────────────────────────────

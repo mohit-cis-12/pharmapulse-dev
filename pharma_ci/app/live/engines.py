@@ -22,8 +22,11 @@ ENGINE_MATRIX: dict[str, list[str]] = {
 }
 
 # Model follows engine — never hand a whisper id to Gemini (17 §4.2).
+# gemini-flash-latest = the rolling "latest flash" alias (multimodal/audio-capable);
+# pinned gemini-2.5-flash was retired for new API keys, so use the alias to avoid
+# re-deprecation (verified working against a real key + the LIVE_ARTIFACT_SCHEMA).
 ENGINE_DEFAULT_MODEL: dict[str, str] = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-flash-latest",
     "openai": "whisper-1",
     "groq": "whisper-large-v3-turbo",
     "faster_whisper": "distil-large-v3",
@@ -38,7 +41,7 @@ ENGINE_LABELS: dict[str, str] = {
 
 # Curated model choices per engine (the UI adds a Custom… option on top).
 TRANSCRIPTION_MODEL_OPTIONS: dict[str, list[str]] = {
-    "gemini": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+    "gemini": ["gemini-flash-latest", "gemini-pro-latest", "gemini-2.0-flash"],
     "openai": ["whisper-1"],
     "groq": ["whisper-large-v3-turbo", "whisper-large-v3"],
     "faster_whisper": ["distil-large-v3", "small.en", "medium.en", "large-v3"],

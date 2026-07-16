@@ -1,7 +1,7 @@
 // CI Scientists Live — event detail (DOCS 10 §2 EventPage). Phase 0: details,
 // edit, cancel + a Go-Live entry point (the Capture Studio lands in Phase 1).
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Pencil, Ban, Radio, ExternalLink, Clock } from 'lucide-react';
+import { ArrowLeft, Pencil, Ban, Radio, ExternalLink, Clock, FileText, Loader2 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import {
   liveApi, EVENT_TYPE_LABEL, STATUS_STYLE,
@@ -10,13 +10,15 @@ import {
 import { EventFormModal } from './EventFormModal';
 
 export function EventPage({
-  config, eventId, onBack, onChanged, onGoLive,
+  config, eventId, onBack, onChanged, onGoLive, onOpenProcessing, onOpenReview,
 }: {
   config: LiveConfig;
   eventId: string;
   onBack: () => void;
   onChanged: () => void;
   onGoLive?: (ev: LiveEvent) => void;
+  onOpenProcessing?: (id: string) => void;
+  onOpenReview?: (id: string) => void;
 }) {
   const { can } = useAuth();
   const canManage = can('live.manage');
@@ -80,6 +82,20 @@ export function EventPage({
                         onClick={() => onGoLive?.(ev)}
                         className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold rounded-lg bg-red-600 text-white hover:bg-red-700">
                   <Radio className="w-4 h-4" /> Go Live
+                </button>
+              )}
+              {ev.status === 'processing' && (
+                <button data-testid="view-processing-btn"
+                        onClick={() => onOpenProcessing?.(ev.id)}
+                        className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold rounded-lg bg-amber-500 text-white hover:bg-amber-600">
+                  <Loader2 className="w-4 h-4" /> View processing
+                </button>
+              )}
+              {(ev.status === 'ready' || ev.status === 'shipped') && (
+                <button data-testid="review-ship-btn"
+                        onClick={() => onOpenReview?.(ev.id)}
+                        className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                  <FileText className="w-4 h-4" /> {ev.status === 'shipped' ? 'Review' : 'Review & Ship'}
                 </button>
               )}
               {canManage && ev.status !== 'shipped' && ev.status !== 'cancelled' && (

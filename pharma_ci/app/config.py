@@ -101,7 +101,7 @@ class Settings(BaseSettings):
     # event_exec_summary: analyst-ready exec summary + so-what (always run for tone)
     # → Gemini flash by default (cost-conscious), switchable to Anthropic in the UI.
     live_exec_summary_provider: str = "gemini"
-    live_exec_summary_model: str = "gemini-2.5-flash"
+    live_exec_summary_model: str = "gemini-flash-latest"
 
     # ── CI Scientists Live — storage, transcription engine + retention ──────────
     # (DOCS 04 §5, 17 §11). Media bucket + shared volume for in-call audio chunks.
@@ -157,6 +157,13 @@ class Settings(BaseSettings):
     # depends on WebM continuation-chunk decode behaviour — GATED OFF until the
     # empirical capture test proves timestamps are correct (then flip via .env).
     live_incremental_transcription: bool = False
+    # Delta-decode window: when incremental is ON, re-ASR only the last N seconds of
+    # audio each cycle and REUSE the frozen prefix (interim segments already written
+    # before the window) — turning the per-cycle interim cost from O(call length)
+    # into O(window). Below live_incremental_min_call_s the whole-decode is cheap
+    # enough that windowing is skipped (returns to the robust whole path).
+    live_incremental_window_s: int = 150
+    live_incremental_min_call_s: int = 60
 
     # Proxy pool
     proxy_pool_enabled: bool = False

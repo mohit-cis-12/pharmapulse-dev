@@ -52,9 +52,21 @@ def _latest_artifact(db, event_id) -> LiveArtifact | None:
     ).scalar_one_or_none()
 
 
-def finalize_artifact(db, event) -> dict:
-    """Mark the latest artifact final (ship requires a final artifact, 05 §4)."""
-    art = _latest_artifact(db, event.id)
+def _artifact_by_version(db, event_id, version: int | None) -> LiveArtifact | None:
+    """The specific artifact version if given (so ship/reship publish exactly the
+    reviewed version), else the latest."""
+    if version is None:
+        return _latest_artifact(db, event_id)
+    return db.execute(
+        select(LiveArtifact).where(
+            LiveArtifact.event_id == event_id, LiveArtifact.version == version)
+    ).scalar_one_or_none()
+
+
+def finalize_artifact(db, event, artifact_version: int | None = None) -> dict:
+    """Mark an artifact final (ship requires a final artifact, 05 §4). Defaults to
+    the latest; a specific version can be finalized explicitly."""
+    art = _artifact_by_version(db, event.id, artifact_version)
     if art is None:
         raise HTTPException(status_code=409, detail="No artifact to finalize.")
     art.status = "final"
@@ -68,8 +80,9 @@ def ship_event(
     artifact_version: int | None = None, user=None, enqueue: bool = True,
 ) -> dict:
     """Steps A+B of 09. Returns ``{article_id, feed_keys, url}``. Raises HTTPException
-    on a non-final artifact (412) or a missing one (409)."""
-    art = _latest_artifact(db, event.id)
+    on a non-final artifact (412) or a missing one (409). Ships the requested
+    ``artifact_version`` (the reviewed one) if given, else the latest."""
+    art = _artifact_by_version(db, event.id, artifact_version)
     if art is None:
         raise HTTPException(status_code=409, detail="Nothing to ship — process the event first.")
     if art.status != "final":

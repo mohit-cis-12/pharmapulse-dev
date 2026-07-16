@@ -138,7 +138,7 @@ def _transcription_defaults(role: str) -> dict:
                 "api_key": "", "endpoint": "", "fallback_engine": None, "params": {}}
     # primary
     engine = (settings.live_asr_engine or "gemini").strip().lower()
-    return {"engine": engine, "model": ENGINE_DEFAULT_MODEL.get(engine, "gemini-2.5-flash"),
+    return {"engine": engine, "model": ENGINE_DEFAULT_MODEL.get(engine, "gemini-flash-latest"),
             "api_key": "", "endpoint": "", "fallback_engine": None, "params": {}}
 
 
@@ -326,7 +326,7 @@ class GeminiEngine:
             "every financial figure and named asset verbatim. Never invent facts that were not spoken."
         )
         resp = client.models.generate_content(
-            model=self.cfg.get("model") or "gemini-2.5-flash",
+            model=self.cfg.get("model") or "gemini-flash-latest",
             contents=[prompt or default_prompt, *parts],
             config=types.GenerateContentConfig(**cfg_kwargs),
         )
@@ -335,7 +335,7 @@ class GeminiEngine:
         segs = [{"t0_ms": t.get("t0_ms", 0), "t1_ms": t.get("t1_ms", 0),
                  "text": t.get("text", ""), "speaker": t.get("speaker")} for t in transcript]
         return {"segments": segs, "structured": structured, "engine": self.name,
-                "model": self.cfg.get("model") or "gemini-2.5-flash",
+                "model": self.cfg.get("model") or "gemini-flash-latest",
                 "tokens_used": 0, "cost_usd": 0.0, "duration_s": round(time.time() - t0, 2)}
 
 

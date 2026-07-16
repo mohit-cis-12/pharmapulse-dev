@@ -23,18 +23,54 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import select, text  # noqa: E402
 
 from app.database import SessionLocal  # noqa: E402
+from app.models.source import (  # noqa: E402
+    ScrapingMethod,
+    Source,
+    SourceStatus,
+    SourceType,
+)
+
+# Stable identity of the internal first-party source that shipped event-capture
+# articles are attributed to (09 §2). The URL is a unique registry key, distinct
+# from the per-event article URLs (``https://live.ci-scientists/e/{id}``).
+LIVE_SOURCE_NAME = "CI Scientists Live"
+LIVE_SOURCE_URL = "https://live.ci-scientists/"
 
 
 def seed() -> None:
-    # Verify connectivity (fails loudly in the init chain if the DB is wrong)
-    # and hold the seam for the ship-phase sources row.
+    # Connectivity probe (fails loudly in the init chain if the DB is wrong).
     with SessionLocal() as db:
-        db.execute(text("SELECT 1"))  # write-free connectivity probe
-        # TODO(ship phase): upsert the internal "CI Scientists Live" sources row
-        # (09 §2) here so ship-time attach_article_to_feeds has a stable source.
+        db.execute(text("SELECT 1"))
+    # Best-effort source-row upsert in its OWN session. The `sources` table exists
+    # in the real init chain (created earlier), but a partial/scratch DB — e.g. the
+    # DDL self-test, which builds only the live_* tables — legitimately lacks it, so
+    # a missing table must SKIP rather than fail the seed.
+    try:
+        with SessionLocal() as db:
+            existing = db.execute(
+                select(Source).where(Source.url == LIVE_SOURCE_URL)
+            ).scalar_one_or_none()
+            if existing is None:
+                db.add(Source(
+                    name=LIVE_SOURCE_NAME,
+                    url=LIVE_SOURCE_URL,
+                    source_type=SourceType.investor,      # earnings/investor event capture
+                    scraping_method=ScrapingMethod.api,   # first-party, not scraped
+                    trust_score=100,                      # tier-1 curated
+                    status=SourceStatus.active,
+                    use_generic_parser=False,
+                    requires_proxy=False,
+                    notes="Internal first-party source for CI Scientists Live event captures (09 §2).",
+                ))
+                db.commit()
+                print(f"seed_live_defaults: created sources row '{LIVE_SOURCE_NAME}'.")
+            else:
+                print(f"seed_live_defaults: sources row '{LIVE_SOURCE_NAME}' already present.")
+    except Exception as exc:  # noqa: BLE001 — missing sources table (scratch DB) must not fail the seed
+        print(f"seed_live_defaults: skipped sources row ({type(exc).__name__}); sources table not present yet.")
     print("seed_live_defaults: ok (transcription/model defaults are lazy-seeded).")
 
 
