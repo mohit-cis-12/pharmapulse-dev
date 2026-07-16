@@ -164,6 +164,12 @@ class Settings(BaseSettings):
     # enough that windowing is skipped (returns to the robust whole path).
     live_incremental_window_s: int = 150
     live_incremental_min_call_s: int = 60
+    # Gemini-ONLY mode for Live Events (user directive): all transcription runs on
+    # Gemini whole-file — NO local faster-whisper anywhere (no fallback, no forced-
+    # local for congress/embargo, no local interim pane). The interim live-transcript
+    # loop is skipped entirely; the shipped transcript is Gemini's post-call pass.
+    # Set false to restore the multi-engine + local-fallback behavior.
+    live_gemini_only: bool = True
 
     # Proxy pool
     proxy_pool_enabled: bool = False

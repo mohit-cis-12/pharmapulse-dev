@@ -17,6 +17,10 @@ docker compose -f "$COMPOSE" run --rm --no-deps -T -v "${SRC}:/app/app:ro" -v "$
 export DATABASE_URL="${DATABASE_URL%/*}/live_selftest"
 python - <<PYEOF
 import app.live.transcription as T
+# gemini-only mode (default) short-circuits every role to Gemini, no local terminal fallback
+assert T.resolve_transcription_engine("primary", event_type="medical_congress", db=None)["engine"]=="gemini"
+assert T._fallback_chain({"engine":"gemini","forced_local":False})==["gemini"]
+T.settings.live_gemini_only = False   # remaining checks exercise the general (multi-engine) resolver
 T._is_online = lambda *a, **k: True
 assert T.resolve_transcription_engine("primary", event_type="medical_congress", db=None)["forced_local"] is True
 assert T.resolve_transcription_engine("primary", embargo_at="2026-09-01", db=None)["engine"]=="faster_whisper"

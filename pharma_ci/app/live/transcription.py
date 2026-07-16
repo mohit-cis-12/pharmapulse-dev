@@ -160,6 +160,13 @@ def resolve_transcription_engine(
     event_config = event_config or {}
     valid = set(ENGINE_MATRIX.get(role, ENGINE_MATRIX["primary"]))
 
+    # Gemini-only mode (user directive): every role resolves to Gemini — no force-
+    # local, no DB/override to another engine, no local fallback.
+    if settings.live_gemini_only:
+        return {"engine": "gemini", "model": ENGINE_DEFAULT_MODEL["gemini"],
+                "api_key": "", "endpoint": "", "fallback_engine": None,
+                "params": {}, "forced_local": False}
+
     force_local = (
         event_type == "medical_congress"
         or embargo_at is not None
@@ -209,7 +216,9 @@ def _fallback_chain(resolved: dict) -> list[str]:
     chain = [resolved["engine"]]
     if resolved.get("fallback_engine"):
         chain.append(resolved["fallback_engine"])
-    chain.append(TERMINAL_FALLBACK_ENGINE)
+    # Gemini-only mode drops the local terminal fallback (no faster-whisper anywhere).
+    if not settings.live_gemini_only:
+        chain.append(TERMINAL_FALLBACK_ENGINE)
     seen: set[str] = set()
     return [e for e in chain if not (e in seen or seen.add(e))]
 

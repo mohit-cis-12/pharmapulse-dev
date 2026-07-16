@@ -95,6 +95,11 @@ def session_transcriber(self, session_id: str) -> dict:
     token'd Redis lock — refreshed each cycle AND before the long decode, released
     only if we still own it — keeps one loop per session and frees fast if the loop
     dies. Restart-safe: cursor derived from the DB, writes idempotent."""
+    # Gemini-only mode (user directive): no local interim pane — Gemini is whole-file
+    # / post-call, so there is no live local transcription. The shipped transcript is
+    # produced by process_event's Gemini pass at /end.
+    if settings.live_gemini_only:
+        return {"session_id": session_id, "status": "gemini_only_no_interim"}
     import os
     import tempfile
     import uuid
