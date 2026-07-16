@@ -5,7 +5,7 @@
 // Slides | Transcript.
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft, Save, CheckCircle2, Send, Star, EyeOff, Eye, Loader2, RotateCw, Trash2,
+  ArrowLeft, Save, CheckCircle2, Send, Star, EyeOff, Eye, Loader2, RotateCw, Trash2, Download,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import {
@@ -13,6 +13,7 @@ import {
   type LiveConfig, type ArtifactFull, type QAPair, type Metric, type RegenStep, type ShipResult,
 } from './api';
 import { ShipDialog } from './ShipDialog';
+import { exportTranscriptDocx } from './transcriptDocx';
 
 type Tab = 'summary' | 'qa' | 'metrics' | 'sections' | 'slides' | 'transcript';
 const TABS: { key: Tab; label: string }[] = [
@@ -38,6 +39,7 @@ export function ReviewPage({ config, eventId, onBack, onShipped }: {
   const [regenerating, setRegenerating] = useState<string | null>(null);
   const [showShip, setShowShip] = useState<false | 'ship' | 'reship'>(false);
   const [shipResult, setShipResult] = useState<ShipResult | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   // editable draft state
   const [execSummary, setExecSummary] = useState('');
@@ -112,6 +114,14 @@ export function ReviewPage({ config, eventId, onBack, onShipped }: {
     } finally { setRegenerating(null); }
   };
 
+  const downloadTranscript = async () => {
+    if (!data) return;
+    setExporting(true); setError(null);
+    try { await exportTranscriptDocx(data); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Transcript export failed'); }
+    finally { setExporting(false); }
+  };
+
   const unship = async () => {
     if (!window.confirm('Unship this article? It will be hidden from the feed.')) return;
     setBusy(true);
@@ -158,6 +168,11 @@ export function ReviewPage({ config, eventId, onBack, onShipped }: {
           <div className="text-[12px] text-slate-500 mt-0.5">{ev.company}{ev.ticker ? ` (${ev.ticker})` : ''}</div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <button data-testid="download-transcript" onClick={downloadTranscript} disabled={exporting}
+                  title="Download the full verbatim transcript as a Word (.docx) file"
+                  className="flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:border-slate-300 disabled:opacity-50">
+            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Transcript .docx
+          </button>
           {canManage && dirty && (
             <button data-testid="save-artifact" onClick={save} disabled={busy}
                     className="flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50">
