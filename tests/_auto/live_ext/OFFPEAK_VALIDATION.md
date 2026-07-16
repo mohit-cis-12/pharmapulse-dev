@@ -89,6 +89,30 @@ in `pharma_ci/.env` and `docker compose up -d --force-recreate live_worker_inter
 inaccurate, leave it OFF — the decode-gate + admission caps still bound the box at 4-5 concurrent
 (just with higher interim lag on long calls); the FINAL transcript is unaffected either way.
 
+## 5c. Gemini whole-file windowing + vocabulary (REAL key, keyed cutover gate)
+
+The FAST suite runs keyless, so it does **not** exercise the production Gemini path. This gate does —
+it needs a real `GEMINI_API_KEY` (already in `pharma_ci/.env`) and a >120 s spoken-audio WAV. It
+proved out two prod-critical fixes (both would have failed the FIRST real live call):
+- **Files API ACTIVE-wait** — an uploaded audio file is `PROCESSING` before `generate_content` may
+  use it (`_wait_files_active`); using it immediately is `400 FAILED_PRECONDITION`.
+- **WAV, not .webm** — Gemini infers `video/webm` from the extension and fails an audio-only webm as
+  video. Windows are cut to 16 kHz mono WAV (`_cut_audio_window`), and the single whole-file call
+  transcodes any non-safe container to WAV first (`_transcode_to_wav`) — this is what prod's
+  assembled-chunk `.webm` hits.
+
+```bash
+# Generate a >120s spoken WAV (any TTS; on Windows: System.Speech → _gemini_test.wav), then:
+cd "c:/Dikshant/Platform/pharmapulse-ci-live/pharma_ci"
+MSYS_NO_PATHCONV=1 docker compose run --rm --no-deps -T \
+  -v "$(pwd -W):/mnt/wt:ro" -e TEST_WAV=/mnt/wt/_gemini_test.wav \
+  api python /mnt/wt/../tests/_auto/live_ext/phase_gemini_windowed_check.py
+```
+Asserts: ffmpeg cut, `_merge_windows` offset+dedup, a real 2-window transcription that covers BOTH
+window-1 (financials) and window-2 (Q&A) — proving the merge stitched the whole call — the per-event
+vocabulary terms transcribed exactly, and the single-call `.webm`→WAV path. Expect
+`RESULT: ALL WINDOWED-GEMINI + VOCAB CHECKS PASSED`.
+
 ## 6. Tear down (free the VM for prod)
 ```bash
 cd "c:/Dikshant/Platform/pharmapulse-ci-live/pharma_ci"

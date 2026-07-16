@@ -342,16 +342,59 @@ def _audio_duration_s(path: str) -> float:
 
 
 def _cut_audio_window(path: str, t0: float, t1: float) -> str:
-    """Cut [t0, t1] of the audio into a fresh temp .webm (opus) via ffmpeg input-seek."""
+    """Cut [t0, t1] of the audio into a fresh temp 16 kHz mono WAV via ffmpeg input-seek.
+    WAV (not .webm/opus) because Gemini's Files API infers video/webm from the extension
+    and rejects an audio-only webm as a failed video; audio/wav is always processed. 16 kHz
+    mono is the standard ASR rate and keeps each window's upload small."""
     import subprocess
     import tempfile
-    fd, out = tempfile.mkstemp(suffix=".webm")
+    fd, out = tempfile.mkstemp(suffix=".wav")
     os.close(fd)
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", path,
-         "-t", f"{max(0.1, t1 - t0):.3f}", "-vn", "-c:a", "libopus", "-b:a", "32k", out],
+         "-t", f"{max(0.1, t1 - t0):.3f}", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", out],
         check=True, timeout=600)
     return out
+
+
+_GEMINI_SAFE_AUDIO = (".wav", ".mp3", ".flac", ".m4a", ".aac", ".ogg", ".aiff", ".aif")
+
+
+def _transcode_to_wav(path: str) -> str:
+    """Whole-file transcode to 16 kHz mono WAV so a single Gemini upload is a format
+    the Files API always processes (the assembled call audio is .webm/opus, which
+    Gemini mis-detects as video and fails). Caller unlinks the returned temp file."""
+    import subprocess
+    import tempfile
+    fd, out = tempfile.mkstemp(suffix=".wav")
+    os.close(fd)
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", path, "-vn", "-ac", "1", "-ar", "16000",
+         "-c:a", "pcm_s16le", out],
+        check=True, timeout=1200)
+    return out
+
+
+def _wait_files_active(client, files, *, timeout_s: float = 180.0, poll_s: float = 1.0) -> None:
+    """Gemini Files API: an uploaded audio/video file is PROCESSING before it may be
+    used in generate_content — using it too early is a 400 FAILED_PRECONDITION
+    ("not in an ACTIVE state"). Poll each file until ACTIVE (raise on FAILED/timeout).
+    Larger opus windows take a few seconds to become ACTIVE, so this is load-bearing."""
+    deadline = time.time() + timeout_s
+    for f in files:
+        name = getattr(f, "name", None)
+        if not name:
+            continue
+        while True:
+            state = getattr(client.files.get(name=name), "state", None)
+            state_name = (getattr(state, "name", None) or str(state or "")).upper()
+            if state_name == "ACTIVE":
+                break
+            if state_name == "FAILED":
+                raise RuntimeError(f"Gemini file {name} processing FAILED")
+            if time.time() > deadline:
+                raise TimeoutError(f"Gemini file {name} not ACTIVE after {timeout_s:.0f}s (state={state_name})")
+            time.sleep(poll_s)
 
 
 def _merge_windows(parts: list) -> dict | None:
@@ -436,6 +479,7 @@ class GeminiEngine:
         parts = [uploaded]
         for img in images or []:
             parts.append(client.files.upload(file=img))
+        _wait_files_active(client, parts)  # audio/video must reach ACTIVE before use
         cfg_kwargs = {"response_mime_type": "application/json", "max_output_tokens": self._max_output_tokens()}
         if want_structured:
             cfg_kwargs["response_schema"] = LIVE_ARTIFACT_SCHEMA
@@ -497,7 +541,23 @@ class GeminiEngine:
         if want_structured and duration_s > settings.live_gemini_window_threshold_s and _ffmpeg_available():
             structured = self._transcribe_windowed(client, audio_path, duration_s, prompt=prompt)
         else:
-            structured = self._gen_one(client, audio_path, prompt=prompt, images=images, want_structured=want_structured)
+            # Single whole-file call: transcode non-safe containers (.webm/opus) to WAV
+            # first, else Gemini mis-detects them as video and the upload fails.
+            src, tmp_wav = audio_path, None
+            if _ffmpeg_available() and not str(audio_path).lower().endswith(_GEMINI_SAFE_AUDIO):
+                try:
+                    tmp_wav = _transcode_to_wav(audio_path)
+                    src = tmp_wav
+                except Exception as exc:  # noqa: BLE001 — fall back to raw upload
+                    logger.warning("gemini single-call transcode failed, uploading raw: %s", exc)
+            try:
+                structured = self._gen_one(client, src, prompt=prompt, images=images, want_structured=want_structured)
+            finally:
+                if tmp_wav and os.path.exists(tmp_wav):
+                    try:
+                        os.unlink(tmp_wav)
+                    except OSError:
+                        pass
         transcript = (structured or {}).get("transcript", []) if structured else []
         segs = [{"t0_ms": t.get("t0_ms", 0), "t1_ms": t.get("t1_ms", 0),
                  "text": t.get("text", ""), "speaker": t.get("speaker")} for t in transcript]
