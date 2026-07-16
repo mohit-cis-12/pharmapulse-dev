@@ -95,11 +95,12 @@ def session_transcriber(self, session_id: str) -> dict:
     token'd Redis lock — refreshed each cycle AND before the long decode, released
     only if we still own it — keeps one loop per session and frees fast if the loop
     dies. Restart-safe: cursor derived from the DB, writes idempotent."""
-    # Gemini-only mode (user directive): no local interim pane — Gemini is whole-file
-    # / post-call, so there is no live local transcription. The shipped transcript is
-    # produced by process_event's Gemini pass at /end.
+    # Gemini-only mode: run the PROGRESSIVE loop — as each ~10-min window of audio
+    # accumulates during the call, Gemini transcribes it in the background and writes
+    # it to the live pane (no local model). process_event only handles the final
+    # partial window at /end, so the artifact is ready in seconds.
     if settings.live_gemini_only:
-        return {"session_id": session_id, "status": "gemini_only_no_interim"}
+        return _gemini_progressive_loop(session_id)
     import os
     import tempfile
     import uuid
@@ -355,6 +356,223 @@ def _incremental_pass(*, db_factory, cdir, session_id, present, prompt, use_clou
             pass
 
 
+# ── Gemini PROGRESSIVE windowed transcription (during-call; gemini-only) ──────
+def _record_window(session_id: str, w0_ms: int, w1_ms: int, structured: dict) -> None:
+    """Persist one processed window's structured result on session.stats.gemini_windows
+    (restart-safe: the loop + the /end merge both read this)."""
+    from app.database import SessionLocal
+    from app.models.live_event import LiveSession
+    with SessionLocal() as db:
+        sess = db.get(LiveSession, session_id)
+        if sess is None:
+            return
+        stats = dict(sess.stats or {})
+        wins = list(stats.get("gemini_windows", []))
+        wins.append({"w0_ms": w0_ms, "w1_ms": w1_ms, "structured": structured})
+        stats["gemini_windows"] = wins
+        sess.stats = stats
+        db.commit()
+
+
+def _write_live_segments(session_id: str, offset_ms: int, structured: dict) -> int:
+    """Append a window's transcript to live_transcript_segments (source='live'), offset
+    to absolute call time, for the Studio/Review live pane."""
+    from sqlalchemy import func as _func
+    from sqlalchemy import select as _sel
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+    from app.database import SessionLocal
+    from app.models.live_event import LiveTranscriptSegment
+    segs = structured.get("transcript") or []
+    if not segs:
+        return 0
+    with SessionLocal() as db:
+        base = (db.execute(_sel(_func.coalesce(_func.max(LiveTranscriptSegment.idx), -1)).where(
+            LiveTranscriptSegment.session_id == session_id,
+            LiveTranscriptSegment.source == "live")).scalar_one()) + 1
+        for j, s in enumerate(segs):
+            db.execute(pg_insert(LiveTranscriptSegment.__table__).values(
+                session_id=session_id, source="live", idx=base + j,
+                t0_ms=int(s.get("t0_ms", 0)) + offset_ms, t1_ms=int(s.get("t1_ms", 0)) + offset_ms,
+                text=s.get("text", ""), speaker=s.get("speaker"), is_final=False,
+            ).on_conflict_do_nothing(index_elements=["session_id", "source", "idx"]))
+        db.commit()
+    return len(segs)
+
+
+def _gemini_progressive_loop(session_id: str) -> dict:
+    """Gemini-only during-call loop: cut each FULL ~10-min window from the growing chunk
+    prefix (ffmpeg), transcribe+structure it with Gemini (using the event vocabulary),
+    write it to the live pane, and stash it on session.stats for the fast /end merge.
+    One loop per session (Redis lock); restart-safe (resumes from recorded windows)."""
+    import os
+    import tempfile
+    import time
+    import uuid
+
+    from app.database import SessionLocal
+    from app.live import media, transcription
+    from app.models.live_event import LiveEvent, LiveSession
+
+    if not transcription._ffmpeg_available():
+        return {"session_id": session_id, "status": "no_ffmpeg"}   # /end will end-window instead
+
+    r = _redis()
+    lock_key = f"live:{session_id}:loop"
+    token = uuid.uuid4().hex
+    if r is not None:
+        try:
+            if not r.set(lock_key, token, nx=True, px=_LOCK_TTL_MS):
+                return {"session_id": session_id, "status": "already_running"}
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("progressive(%s): lock set failed (%s)", session_id, exc)
+            r = None
+
+    def _heartbeat() -> bool:
+        if r is None:
+            return True
+        try:
+            return bool(r.eval(_LUA_REFRESH, 1, lock_key, token, _LOCK_TTL_MS))
+        except Exception:  # noqa: BLE001
+            return True
+
+    window_s = max(120, settings.live_gemini_window_s)
+    overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
+    step = max(60, window_s - overlap_s)
+    try:
+        with SessionLocal() as db:
+            sess = db.get(LiveSession, session_id)
+            if sess is None:
+                return {"session_id": session_id, "status": "no_session"}
+            ev = db.get(LiveEvent, sess.event_id)
+            event_id = str(ev.id)
+            vocab = (ev.config or {}).get("vocabulary")
+            done = {int(w["w0_ms"]) for w in (sess.stats or {}).get("gemini_windows", [])}
+
+        api_key = transcription._effective_transcription_key("gemini", None)
+        if not api_key:
+            return {"session_id": session_id, "status": "no_gemini_key"}
+        model = transcription.ENGINE_DEFAULT_MODEL["gemini"]
+        eng = transcription.GeminiEngine({"model": model}, api_key=api_key)
+        prompt = transcription.prompt_with_vocab(vocab)
+        emitted = 0
+
+        while True:
+            if not _heartbeat():
+                break
+            with SessionLocal() as db:
+                sess = db.get(LiveSession, session_id)
+                if sess is None:
+                    break
+                status = sess.status
+
+            cdir = media.chunk_dir(event_id, session_id)
+            present = sorted(int(p.stem) for p in cdir.glob("*.webm")) if cdir.exists() else []
+            full_path, duration_s = None, 0.0
+            if present:
+                tmp = tempfile.NamedTemporaryFile(suffix=".webm", delete=False)
+                try:
+                    for i in present:
+                        p = cdir / f"{i}.webm"
+                        if p.exists():
+                            tmp.write(p.read_bytes())
+                    tmp.flush()
+                    tmp.close()
+                    full_path = tmp.name
+                    duration_s = transcription._audio_duration_s(full_path)
+                except Exception:  # noqa: BLE001
+                    full_path = None
+
+            if full_path and duration_s > 0:
+                w0 = 0.0
+                while w0 + window_s <= duration_s:      # only FULL windows during the call
+                    w0_ms = int(w0 * 1000)
+                    if w0_ms not in done:
+                        _heartbeat()
+                        try:
+                            win = transcription._cut_audio_window(full_path, w0, w0 + window_s)
+                            try:
+                                st = eng.transcribe_window(win, prompt=prompt)
+                            finally:
+                                try:
+                                    os.unlink(win)
+                                except OSError:
+                                    pass
+                            if st:
+                                _record_window(session_id, w0_ms, int((w0 + window_s) * 1000), st)
+                                emitted += _write_live_segments(session_id, w0_ms, st)
+                                done.add(w0_ms)
+                                logger.info("progressive window @%.0fs done (session %s)", w0, session_id)
+                        except Exception as exc:  # noqa: BLE001 — a bad window must not kill the loop
+                            logger.warning("progressive window @%.0fs failed: %s", w0, exc)
+                    w0 += step
+                try:
+                    os.unlink(full_path)
+                except OSError:
+                    pass
+            elif full_path:
+                try:
+                    os.unlink(full_path)
+                except OSError:
+                    pass
+
+            if status not in _OPEN_STATUSES:
+                break
+            time.sleep(max(10, settings.live_gemini_progress_poll_s))
+
+        return {"session_id": session_id, "status": "done", "windows": len(done), "segments": emitted}
+    finally:
+        if r is not None:
+            try:
+                r.eval(_LUA_RELEASE, 1, lock_key, token)
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: str) -> dict | None:
+    """At /end: merge the during-call windows (session.stats.gemini_windows) with the
+    FINAL partial window (one more Gemini call), so the artifact is ready in seconds.
+    Returns merged structured, or None if no progressive windows ran (caller falls back
+    to full end-windowing)."""
+    import os
+
+    from app.database import SessionLocal
+    from app.live import transcription
+    from app.models.live_event import LiveSession
+
+    with SessionLocal() as db:
+        sess = db.get(LiveSession, session_id)
+        wins = list((sess.stats or {}).get("gemini_windows", [])) if sess else []
+    if not wins:
+        return None
+
+    window_s = max(120, settings.live_gemini_window_s)
+    overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
+    step = max(60, window_s - overlap_s)
+    parts = [(int(w["w0_ms"]), w["structured"]) for w in wins]
+
+    duration_s = transcription._audio_duration_s(audio_path) if audio_path else 0.0
+    next_start = (max(int(w["w0_ms"]) for w in wins) / 1000.0) + step
+    if duration_s - next_start > 5 and transcription._ffmpeg_available():
+        api_key = transcription._effective_transcription_key("gemini", None)
+        eng = transcription.GeminiEngine({"model": model}, api_key=api_key)
+        prompt = transcription.prompt_with_vocab((cfg_json or {}).get("vocabulary"))
+        try:
+            win = transcription._cut_audio_window(audio_path, next_start, duration_s)
+            try:
+                st = eng.transcribe_window(win, prompt=prompt)
+            finally:
+                try:
+                    os.unlink(win)
+                except OSError:
+                    pass
+            if st:
+                parts.append((int(next_start * 1000), st))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("final progressive window failed: %s", exc)
+    return transcription._merge_windows(parts)
+
+
 def _event_dict(ev) -> dict:
     when = ev.starts_at.strftime("%d %b %Y %H:%M UTC") if ev.starts_at else ""
     return {"title": ev.title, "company": ev.company, "ticker": ev.ticker,
@@ -560,10 +778,22 @@ def process_event(self, event_id: str, step: str | None = None) -> dict:
             # panes degrade gracefully; the Gemini cloud path reserves nothing.
             reservation = (asr.reserve_decode_slots(2) if cfg["engine"] == "faster_whisper"
                            else contextlib.nullcontext())
-            with reservation:
-                res = transcription.transcribe(
-                    audio_path, role="primary", event_type=event_type, embargo_at=embargo_at,
-                    event_config=cfg_json, images=None, want_structured=want_structured)
+            res = None
+            # Gemini progressive: if the during-call loop already transcribed most windows,
+            # merge them + only the FINAL partial window here (fast). None ⇒ fall back.
+            if cfg["engine"] == "gemini" and session_id:
+                _merged = _finalize_progressive(session_id, audio_path, cfg_json, cfg["model"])
+                if _merged is not None:
+                    _set_progress(r, event_id, 65, "Merging live windows")
+                    res = {"structured": _merged, "engine": "gemini", "model": cfg["model"], "cost_usd": 0.0,
+                           "segments": [{"t0_ms": s.get("t0_ms", 0), "t1_ms": s.get("t1_ms", 0),
+                                         "text": s.get("text", ""), "speaker": s.get("speaker")}
+                                        for s in (_merged.get("transcript") or [])]}
+            if res is None:
+                with reservation:
+                    res = transcription.transcribe(
+                        audio_path, role="primary", event_type=event_type, embargo_at=embargo_at,
+                        event_config=cfg_json, images=None, want_structured=want_structured)
             engine_used, model_used, cost = res["engine"], res["model"], res.get("cost_usd", 0.0)
             segments = res["segments"]
             _set_progress(r, event_id, 70, "Structuring")

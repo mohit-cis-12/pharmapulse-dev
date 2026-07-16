@@ -124,6 +124,11 @@ export function EventPage({
             </Row>
           )}
           {ev.notes && <Row label="Notes"><span className="text-slate-600">{ev.notes}</span></Row>}
+          {ev.config.vocabulary && (
+            <Row label="Terms to watch for">
+              <span className="text-slate-600 whitespace-pre-wrap text-[12px]">{String(ev.config.vocabulary)}</span>
+            </Row>
+          )}
           <Row label="Slide capture"><span className="text-slate-600">{ev.config.slide_capture !== false ? 'On' : 'Off'}</span></Row>
           <Row label="Keep video"><span className="text-slate-600">{ev.config.keep_video ? 'Yes' : 'No'}</span></Row>
           <Row label="On the calendar"><span className="text-slate-600">{ev.catalyst_id ? 'Synced ✓' : '—'}</span></Row>

@@ -37,6 +37,7 @@ export function EventFormModal({
     existing ? existing.config.slide_capture !== false : config.defaults.slide_capture,
   );
   const [keepVideo, setKeepVideo] = useState(existing?.config.keep_video === true);
+  const [vocabulary, setVocabulary] = useState((existing?.config.vocabulary as string | undefined) ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -60,7 +61,7 @@ export function EventFormModal({
         duration_min: durationMin,
         webcast_url: webcastUrl.trim() || null,
         notes: notes.trim() || null,
-        config: { slide_capture: slideCapture, keep_video: keepVideo },
+        config: { slide_capture: slideCapture, keep_video: keepVideo, vocabulary: vocabulary.trim() || undefined },
       };
       const saved = editing
         ? await liveApi.patchEvent(existing!.id, body)
@@ -153,6 +154,14 @@ export function EventFormModal({
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2}
                       placeholder="focus: Enhertu franchise, margin guidance…"
                       className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+          </Field>
+
+          <Field label="Terms to watch for (pronunciation guardrail)">
+            <textarea value={vocabulary} onChange={(e) => setVocabulary(e.target.value)} rows={3}
+                      data-testid="ev-vocab"
+                      placeholder={'Pharma assets, trial acronyms, KOL names likely spoken — one per line, optional pronunciation:\nTrodelvy (troh-DEL-vee)\ndatopotamab deruxtecan\nDESTINY-Breast09'}
+                      className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+            <p className="text-[11px] text-slate-400 mt-1">Gemini transcribes these exactly, even if pronounced unusually or non-natively.</p>
           </Field>
 
           <div className="flex items-center gap-5 pt-1">

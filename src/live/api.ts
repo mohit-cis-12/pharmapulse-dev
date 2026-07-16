@@ -56,6 +56,7 @@ export interface LiveEventConfig {
   slide_capture?: boolean;
   consent_ack?: boolean;
   asr_engine?: string;
+  vocabulary?: string;   // per-event "terms to watch for" — injected into Gemini's prompt
   [k: string]: unknown;
 }
 

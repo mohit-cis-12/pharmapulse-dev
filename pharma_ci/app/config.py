@@ -170,6 +170,17 @@ class Settings(BaseSettings):
     # loop is skipped entirely; the shipped transcript is Gemini's post-call pass.
     # Set false to restore the multi-engine + local-fallback behavior.
     live_gemini_only: bool = True
+    # Windowed Gemini for LONG calls: split the finalized audio into overlapping
+    # ~20-min windows (ffmpeg-cut), transcribe+structure each on its own Gemini call,
+    # then merge/dedup at the seams. This keeps each call's OUTPUT under the model's
+    # 64k-token ceiling (a 2h whole-file call would truncate) AND sharpens extraction
+    # (full attention on a short span, no "lost in the middle"). Below the threshold
+    # a single whole-file call is used.
+    live_gemini_window_s: int = 600             # 10-minute windows
+    live_gemini_overlap_s: int = 60             # overlap between windows (dedup seam)
+    live_gemini_window_threshold_s: int = 660   # window only when audio exceeds ~11 min
+    live_gemini_max_output_tokens: int = 65536  # model max (was capped at 32k)
+    live_gemini_progress_poll_s: int = 30       # progressive loop: how often to check for a ready window
 
     # Proxy pool
     proxy_pool_enabled: bool = False

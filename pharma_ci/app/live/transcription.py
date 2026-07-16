@@ -18,6 +18,7 @@ Resolution precedence (``resolve_transcription_engine``), highest first:
 from __future__ import annotations
 
 import logging
+import os
 import socket
 import time
 from typing import Protocol, TypedDict
@@ -301,6 +302,116 @@ class GroqWhisperEngine(_OpenAICompatWhisper):
     name = "groq"
 
 
+# Default multimodal prompt for Gemini whole-file transcription + structuring.
+_GEMINI_PROMPT = (
+    "Transcribe and structure this pharmaceutical earnings/investor call. Preserve drug brand "
+    "names, INN/generic names, mechanisms of action, trial names/acronyms, gene/target symbols, "
+    "dosages and regulatory terms EXACTLY as intended (correct obvious mis-hearings), and keep "
+    "every financial figure and named asset verbatim. Never invent facts that were not spoken."
+)
+
+
+def prompt_with_vocab(vocabulary: str | None) -> str:
+    """Augment the Gemini prompt with the per-event 'terms to watch for' glossary so
+    unusual pharma-asset pronunciations are transcribed correctly. Empty vocabulary
+    returns '' → the engine falls back to the default prompt."""
+    v = (vocabulary or "").strip()
+    if not v:
+        return ""
+    return (_GEMINI_PROMPT + "\n\nEXPECTED TERMS — the following names/terms are likely spoken in this "
+            "audio; transcribe each EXACTLY as written even if pronounced unusually or non-natively, "
+            "and NEVER substitute a similar-sounding common word for one of them:\n" + v)
+
+
+def _ffmpeg_available() -> bool:
+    import shutil
+    return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+
+def _audio_duration_s(path: str) -> float:
+    """Audio duration in seconds via ffprobe; 0.0 if unavailable (→ single-call path)."""
+    import subprocess
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", path],
+            capture_output=True, text=True, timeout=60)
+        return float((out.stdout or "0").strip() or 0.0)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _cut_audio_window(path: str, t0: float, t1: float) -> str:
+    """Cut [t0, t1] of the audio into a fresh temp .webm (opus) via ffmpeg input-seek."""
+    import subprocess
+    import tempfile
+    fd, out = tempfile.mkstemp(suffix=".webm")
+    os.close(fd)
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-ss", f"{t0:.3f}", "-i", path,
+         "-t", f"{max(0.1, t1 - t0):.3f}", "-vn", "-c:a", "libopus", "-b:a", "32k", out],
+        check=True, timeout=600)
+    return out
+
+
+def _merge_windows(parts: list) -> dict | None:
+    """Merge per-window structured outputs: offset each window's timestamps by its
+    absolute start, concatenate, and dedup at the overlap seams. exec_summary is left
+    blank — the caller's S7 recomputes it over the merged whole (17 §5)."""
+    if not parts:
+        return None
+    out: dict = {"transcript": [], "sections": [], "qa_pairs": [], "metrics": [],
+                 "highlights": [], "speakers": [], "exec_summary": ""}
+    seen_qa: set = set()
+    seen_metric: set = set()
+    seen_hl: set = set()
+    seen_spk: set = set()
+    for offset_ms, st in parts:
+        for seg in st.get("transcript") or []:
+            out["transcript"].append({**seg, "t0_ms": int(seg.get("t0_ms", 0)) + offset_ms,
+                                      "t1_ms": int(seg.get("t1_ms", 0)) + offset_ms})
+        for sec in st.get("sections") or []:
+            out["sections"].append({**sec, "t0_ms": int(sec.get("t0_ms", 0)) + offset_ms,
+                                    "t1_ms": int(sec.get("t1_ms", 0)) + offset_ms})
+        for q in st.get("qa_pairs") or []:
+            key = (q.get("question") or "").strip().lower()[:60]
+            if key and key in seen_qa:
+                continue
+            seen_qa.add(key)
+            out["qa_pairs"].append({**q, "t0_ms": int(q.get("t0_ms", 0)) + offset_ms})
+        for m in st.get("metrics") or []:
+            key = ((m.get("label") or "").strip().lower(), str(m.get("value") or "").strip().lower())
+            if key in seen_metric:
+                continue
+            seen_metric.add(key)
+            out["metrics"].append({**m, "t_ms": int(m.get("t_ms", 0)) + offset_ms})
+        for h in st.get("highlights") or []:
+            key = (h.get("feed_key") or "", (h.get("text") or "").strip().lower()[:40])
+            if key in seen_hl:
+                continue
+            seen_hl.add(key)
+            out["highlights"].append({**h, "t_ms": int(h.get("t_ms", 0)) + offset_ms})
+        for s in st.get("speakers") or []:
+            key = (s.get("name") or "").strip().lower()
+            if not key or key in seen_spk:
+                continue
+            seen_spk.add(key)
+            out["speakers"].append(s)
+    # transcript: sort by time + drop near-identical duplicates from the overlap seams
+    out["transcript"].sort(key=lambda s: s.get("t0_ms", 0))
+    deduped: list = []
+    for seg in out["transcript"]:
+        if deduped and abs(seg["t0_ms"] - deduped[-1]["t0_ms"]) < 1500 \
+                and (seg.get("text") or "").strip()[:40] == (deduped[-1].get("text") or "").strip()[:40]:
+            continue
+        deduped.append(seg)
+    out["transcript"] = deduped
+    out["sections"].sort(key=lambda s: s.get("t0_ms", 0))
+    for i, q in enumerate(out["qa_pairs"]):
+        q["idx"] = i
+    return out
+
+
 class GeminiEngine:
     name = "gemini"
 
@@ -314,37 +425,83 @@ class GeminiEngine:
     def warm(self) -> None:
         return None
 
-    def transcribe_file(self, audio_path, *, prompt="", images=None, want_structured=False) -> TranscriptionResult:
-        from google import genai
+    def _max_output_tokens(self) -> int:
+        params = self.cfg.get("params") if isinstance(self.cfg.get("params"), dict) else {}
+        return int(params.get("max_output_tokens") or settings.live_gemini_max_output_tokens)
+
+    def _gen_one(self, client, audio_path: str, *, prompt: str, images, want_structured: bool) -> dict | None:
+        """One multimodal Gemini call over one audio file (+ optional slide images)."""
         from google.genai import types
-        t0 = time.time()
-        client = genai.Client(api_key=self._api_key)
         uploaded = client.files.upload(file=audio_path)
         parts = [uploaded]
         for img in images or []:
             parts.append(client.files.upload(file=img))
-        cfg_kwargs = {"response_mime_type": "application/json"}
+        cfg_kwargs = {"response_mime_type": "application/json", "max_output_tokens": self._max_output_tokens()}
         if want_structured:
             cfg_kwargs["response_schema"] = LIVE_ARTIFACT_SCHEMA
-        cfg_kwargs["max_output_tokens"] = int(self.cfg.get("params", {}).get("max_output_tokens", 32000)) \
-            if isinstance(self.cfg.get("params"), dict) else 32000
-        default_prompt = (
-            "Transcribe and structure this pharmaceutical earnings/investor call. Preserve drug brand "
-            "names, INN/generic names, mechanisms of action, trial names/acronyms, gene/target symbols, "
-            "dosages and regulatory terms EXACTLY as intended (correct obvious mis-hearings), and keep "
-            "every financial figure and named asset verbatim. Never invent facts that were not spoken."
-        )
         resp = client.models.generate_content(
             model=self.cfg.get("model") or "gemini-flash-latest",
-            contents=[prompt or default_prompt, *parts],
-            config=types.GenerateContentConfig(**cfg_kwargs),
-        )
-        structured = _parse_gemini_json(resp.text)
-        transcript = structured.get("transcript", []) if structured else []
+            contents=[prompt or _GEMINI_PROMPT, *parts],
+            config=types.GenerateContentConfig(**cfg_kwargs))
+        return _parse_gemini_json(resp.text)
+
+    def transcribe_window(self, audio_path: str, *, prompt: str = "") -> dict | None:
+        """Transcribe + structure ONE pre-cut audio window (used by the progressive
+        during-call loop). Returns the structured dict (LIVE_ARTIFACT_SCHEMA shape)."""
+        from google import genai
+        client = genai.Client(api_key=self._api_key)
+        return self._gen_one(client, audio_path, prompt=prompt, images=None, want_structured=True)
+
+    def _transcribe_windowed(self, client, audio_path: str, duration_s: float, *, prompt: str) -> dict | None:
+        """Long call → overlapping ~20-min windows, each its own Gemini call, merged.
+        A single window failure is logged and skipped (the rest still land)."""
+        window_s = max(120, settings.live_gemini_window_s)
+        overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
+        step = max(60, window_s - overlap_s)
+        bounds: list = []
+        t = 0.0
+        while t < duration_s:
+            w1 = min(duration_s, t + window_s)
+            bounds.append((t, w1))
+            if w1 >= duration_s:
+                break
+            t += step
+        logger.info("gemini windowed: %.0fs audio → %d windows (%ds win / %ds overlap)",
+                    duration_s, len(bounds), window_s, overlap_s)
+        parts: list = []
+        for (w0, w1) in bounds:
+            win = None
+            try:
+                win = _cut_audio_window(audio_path, w0, w1)
+                st = self._gen_one(client, win, prompt=prompt, images=None, want_structured=True)
+                if st:
+                    parts.append((int(w0 * 1000), st))
+            except Exception as exc:  # noqa: BLE001 — a bad window must not sink the whole call
+                logger.warning("gemini window [%.0f,%.0f] failed: %s", w0, w1, exc)
+            finally:
+                if win:
+                    try:
+                        os.unlink(win)
+                    except OSError:
+                        pass
+        return _merge_windows(parts)
+
+    def transcribe_file(self, audio_path, *, prompt="", images=None, want_structured=False) -> TranscriptionResult:
+        from google import genai
+        t0 = time.time()
+        client = genai.Client(api_key=self._api_key)
+        model = self.cfg.get("model") or "gemini-flash-latest"
+        duration_s = _audio_duration_s(audio_path)
+        # Long call → window it (keeps output < 64k + sharpens extraction). Short call
+        # or no ffmpeg → a single whole-file call (the original path, unchanged).
+        if want_structured and duration_s > settings.live_gemini_window_threshold_s and _ffmpeg_available():
+            structured = self._transcribe_windowed(client, audio_path, duration_s, prompt=prompt)
+        else:
+            structured = self._gen_one(client, audio_path, prompt=prompt, images=images, want_structured=want_structured)
+        transcript = (structured or {}).get("transcript", []) if structured else []
         segs = [{"t0_ms": t.get("t0_ms", 0), "t1_ms": t.get("t1_ms", 0),
                  "text": t.get("text", ""), "speaker": t.get("speaker")} for t in transcript]
-        return {"segments": segs, "structured": structured, "engine": self.name,
-                "model": self.cfg.get("model") or "gemini-flash-latest",
+        return {"segments": segs, "structured": structured, "engine": self.name, "model": model,
                 "tokens_used": 0, "cost_usd": 0.0, "duration_s": round(time.time() - t0, 2)}
 
 
@@ -402,7 +559,8 @@ def transcribe(
         if not ok:
             continue
         try:
-            return eng.transcribe_file(audio_path, prompt=(event_config or {}).get("prompt", ""),
+            _prompt = prompt_with_vocab((event_config or {}).get("vocabulary")) or (event_config or {}).get("prompt", "")
+            return eng.transcribe_file(audio_path, prompt=_prompt,
                                        images=images, want_structured=(want_structured and engine_name == "gemini"))
         except Exception as exc:  # noqa: BLE001 — advance the chain
             logger.warning("transcription engine %s failed: %s", engine_name, exc)

@@ -127,8 +127,11 @@ RUN pip install --default-timeout=180 --retries 5 \
 # tesseract 5 layout (python:3.11-slim).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr tesseract-ocr-eng \
+    ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 ENV TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
+# ffmpeg (above) is a pure codec/cutting tool — NOT a model — used to slice the
+# finalized call audio into 20-min windows for Gemini (app/live/transcription.py).
 
 # Claude Code CLI — the SUBSCRIPTION backend for the `document` profile
 # (app/claude_subscription.py). The Anthropic SDK can only bill API credits; a
