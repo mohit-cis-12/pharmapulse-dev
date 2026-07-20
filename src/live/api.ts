@@ -152,9 +152,21 @@ export interface TranscriptSegment {
   is_final: boolean; source: string; speaker: string | null;
 }
 export interface SlideLite { id: string; idx: number; ts_ms: number; starred: boolean; thumb_url: string; }
+/** `interim_state` is the in-call transcription loop's self-report. The pane only
+ *  emits COMPLETE windows, so without this an analyst cannot tell "the first window
+ *  hasn't elapsed yet" from "the loop died" — both look like an empty transcript. */
+export type InterimState =
+  | 'starting' | 'waiting_for_audio' | 'transcribing' | 'ok' | 'done' | 'error';
 export interface SessionHealth {
   session_status: string; last_seq: number; transcribed_seq: number;
   lag_ms: number; asr_model: string; disk_ok: boolean;
+  interim_state?: InterimState;
+  captured_s?: number | null;
+  windows_done?: number | null;
+  windows_pending?: number | null;
+  next_window_in_s?: number | null;
+  window_s?: number | null;
+  interim_error?: string | null;
 }
 export interface PollResult {
   cursor: string; segments: TranscriptSegment[];

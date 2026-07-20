@@ -49,47 +49,47 @@ export function ProcessingPage({ eventId, onBack, onReady }: {
 
   return (
     <Shell onBack={onBack}>
-      <div className="bg-white border border-slate-200 rounded-2xl p-8">
+      <div className="bg-surface border border-border-subtle rounded-2xl p-8">
         <div className="flex items-center gap-3 mb-6">
           {done
             ? <CheckCircle2 className="w-6 h-6 text-emerald-500" />
             : <Loader2 className="w-6 h-6 text-amber-500 animate-spin" />}
           <div>
-            <h1 className="text-lg font-bold text-slate-800">
+            <h1 className="text-lg font-bold text-text-primary">
               {done ? 'Processing complete' : 'Processing the capture…'}
             </h1>
-            <p className="text-[13px] text-slate-500">
+            <p className="text-body text-text-secondary">
               Transcribing and structuring the call. This runs in the background — you can leave and come back.
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="text-[13px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3 mb-4">{error}</div>
+          <div className="text-body text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3 mb-4">{error}</div>
         )}
 
         <ol className="space-y-2.5" data-testid="processing-steps">
           {(state?.steps ?? []).map((s) => (
-            <li key={s.name} data-testid={`step-${s.name}`} className="flex items-center gap-3 text-[13px]">
+            <li key={s.name} data-testid={`step-${s.name}`} className="flex items-center gap-3 text-body">
               {s.status === 'done' ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 : s.status === 'running' ? <Loader2 className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
                 : s.status === 'error' ? <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
-                : <Circle className="w-4 h-4 text-slate-300 shrink-0" />}
-              <span className={s.status === 'pending' ? 'text-slate-400' : 'text-slate-700 font-medium'}>
+                : <Circle className="w-4 h-4 text-text-muted shrink-0" />}
+              <span className={s.status === 'pending' ? 'text-text-muted' : 'text-text-primary font-medium'}>
                 {STEP_LABEL[s.name] ?? s.name}
               </span>
-              {s.model && <span className="text-[11px] text-slate-400">· {s.model}</span>}
+              {s.model && <span className="text-meta text-text-muted">· {s.model}</span>}
               {typeof s.ms === 'number' && s.ms > 0 && (
-                <span className="text-[11px] text-slate-400">· {(s.ms / 1000).toFixed(1)}s</span>
+                <span className="text-meta text-text-muted">· {(s.ms / 1000).toFixed(1)}s</span>
               )}
             </li>
           ))}
-          {!state && <li className="text-slate-400 text-[13px]">Loading…</li>}
+          {!state && <li className="text-text-muted text-body">Loading…</li>}
         </ol>
 
         {done && (
           <button data-testid="open-review-btn" onClick={onReady}
-                  className="mt-6 px-4 py-2 text-[13px] font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                  className="mt-6 px-4 py-2 text-body font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
             Review &amp; Ship →
           </button>
         )}
@@ -100,10 +100,10 @@ export function ProcessingPage({ eventId, onBack, onReady }: {
 
 function Shell({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-surface-raised">
       <div className="max-w-4xl mx-auto w-full p-6 md:p-8">
         <button onClick={onBack} data-testid="back-to-event"
-                className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 hover:text-slate-700 mb-4">
+                className="flex items-center gap-1.5 text-body font-semibold text-text-secondary hover:text-text-primary mb-4">
           <ArrowLeft className="w-4 h-4" /> Back to event
         </button>
         {children}

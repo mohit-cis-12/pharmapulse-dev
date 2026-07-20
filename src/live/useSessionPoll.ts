@@ -9,6 +9,10 @@ export function useSessionPoll(sid: string | null, active: boolean, intervalMs =
   const [segments, setSegments] = useState<TranscriptSegment[]>([]);
   const [slides, setSlides] = useState<SlideLite[]>([]);
   const [health, setHealth] = useState<SessionHealth | null>(null);
+  // Consecutive poll failures. A permanently 401-ing/500-ing poll used to be
+  // indistinguishable from "nobody has spoken yet" — both rendered an empty pane.
+  // One blip is normal (the API restarts, the laptop sleeps); a run of them is not.
+  const [pollErrors, setPollErrors] = useState(0);
   const cursor = useRef('live:-1');
   const slideAfter = useRef(-1);
 
@@ -38,12 +42,16 @@ export function useSessionPoll(sid: string | null, active: boolean, intervalMs =
           });
         }
         if (r.health) setHealth(r.health);
-      } catch { /* transient — keep polling */ }
+        setPollErrors(0);
+      } catch {
+        // Keep polling (recoverable), but COUNT it so the UI can say so.
+        setPollErrors((n) => n + 1);
+      }
       if (!stopped) timer = setTimeout(tick, intervalMs);
     };
     void tick();
     return () => { stopped = true; if (timer) clearTimeout(timer); };
   }, [sid, active, intervalMs]);
 
-  return { segments, slides, health };
+  return { segments, slides, health, pollErrors };
 }

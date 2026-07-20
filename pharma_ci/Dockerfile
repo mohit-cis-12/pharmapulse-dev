@@ -100,6 +100,13 @@ RUN pip install --default-timeout=180 --retries 5 \
     bcrypt==4.1.3 \
     python-multipart==0.0.9
 
+# Encryption at rest — Fernet (AES128+HMAC) for provider API keys / OAuth tokens
+# stored in ai_model_configs / transcription_configs (app/crypto.py). Pinned to the
+# version already resolved transitively (scrapling/scrapegraphai) so this layer never
+# downgrades it. Prebuilt manylinux cp311 wheels — no Rust build on python:3.11-slim.
+RUN pip install --default-timeout=180 --retries 5 \
+    cryptography==49.0.0
+
 # Optional ML backend (P3 "torch path") — CPU-only PyTorch (~190MB wheel, NOT the
 # ~2GB CUDA build). Powers app.forecast.torch_model.TorchOutcomeModel behind the
 # OutcomeModel seam; the app degrades to the numpy logistic model if this is absent.

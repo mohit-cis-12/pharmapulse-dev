@@ -47,29 +47,29 @@ export function ShipDialog({ config, artifact, isReship, onClose, onShipped }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
-      <div data-testid="ship-dialog" className="bg-white rounded-2xl shadow-xl w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <h2 className="text-base font-bold text-slate-800">{isReship ? 'Re-ship to the feed' : 'Ship to the feed'}</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
+      <div data-testid="ship-dialog" className="bg-surface rounded-2xl shadow-xl w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+          <h2 className="text-base font-bold text-text-primary">{isReship ? 'Re-ship to the feed' : 'Ship to the feed'}</h2>
+          <button onClick={onClose} className="text-text-muted hover:text-text-secondary"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="px-6 py-5 space-y-4">
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Headline</label>
+            <label className="text-meta font-semibold text-text-muted uppercase tracking-wide">Headline</label>
             <input data-testid="ship-headline" value={headline} onChange={(e) => setHeadline(e.target.value)}
-                   className="mt-1 w-full text-[14px] border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" />
+                   className="mt-1 w-full text-body border border-border-subtle rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Feeds</label>
+            <label className="text-meta font-semibold text-text-muted uppercase tracking-wide">Feeds</label>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {config.feed_keys.map((f) => {
                 const on = feedKeys.includes(f.key);
                 return (
                   <button key={f.key} onClick={() => toggle(f.key)} data-testid={`ship-feed-${f.key}`}
-                          className={`text-[12px] font-semibold px-2.5 py-1 rounded-full border ${on
+                          className={`text-meta font-semibold px-2.5 py-1 rounded-full border ${on
                             ? 'bg-brand-50 text-brand border-brand/30'
-                            : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}`}>
+                            : 'bg-surface text-text-secondary border-border-subtle hover:border-border-subtle'}`}>
                     {f.key}
                   </button>
                 );
@@ -78,19 +78,19 @@ export function ShipDialog({ config, artifact, isReship, onClose, onShipped }: {
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Materiality override (optional)</label>
+            <label className="text-meta font-semibold text-text-muted uppercase tracking-wide">Materiality override (optional)</label>
             <input data-testid="ship-materiality" type="number" min={0} max={100} value={materiality}
                    onChange={(e) => setMateriality(e.target.value)} placeholder="auto"
-                   className="mt-1 w-32 text-[14px] border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" />
+                   className="mt-1 w-32 text-body border border-border-subtle rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" />
           </div>
 
-          {error && <div className="text-[13px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}
+          {error && <div className="text-body text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-100">
-          <button onClick={onClose} className="px-4 py-2 text-[13px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:border-slate-300">Cancel</button>
+        <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-border-subtle">
+          <button onClick={onClose} className="px-4 py-2 text-body font-semibold rounded-lg border border-border-subtle text-text-secondary hover:border-border-subtle">Cancel</button>
           <button data-testid="ship-submit" onClick={submit} disabled={!canShip}
-                  className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="flex items-center gap-1.5 px-4 py-2 text-body font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             {isReship ? 'Re-ship' : 'Ship it'}
           </button>

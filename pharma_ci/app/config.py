@@ -48,6 +48,15 @@ class Settings(BaseSettings):
     deepseek_api_key: str = ""
     voyage_api_key: str = ""
 
+    # Master key for encrypting API keys/tokens stored in ai_model_configs and
+    # transcription_configs (app.crypto — Fernet/AES128+HMAC). Generate ONCE with
+    # `python scripts/generate_key.py` and keep it stable — like auth_secret_key,
+    # rotating it makes every already-saved key undecryptable (it is then treated as
+    # opaque legacy plaintext; see app.crypto.decrypt_secret). Blank is fine for a
+    # fresh DB with nothing saved; a Save in AI/Transcription Settings fails loudly
+    # until it is set.
+    encryption_key: str = ""
+
     # Claude SUBSCRIPTION backend (app.claude_subscription) — bills a Pro/Max plan
     # instead of API credits, by shelling out to the Claude Code CLI. Optional; the
     # token is normally pasted into AI Settings → Document Generation instead (this
@@ -176,11 +185,20 @@ class Settings(BaseSettings):
     # 64k-token ceiling (a 2h whole-file call would truncate) AND sharpens extraction
     # (full attention on a short span, no "lost in the middle"). Below the threshold
     # a single whole-file call is used.
-    live_gemini_window_s: int = 600             # 10-minute windows
-    live_gemini_overlap_s: int = 60             # overlap between windows (dedup seam)
-    live_gemini_window_threshold_s: int = 660   # window only when audio exceeds ~11 min
+    # 5-MINUTE windows (was 10): the in-call pane only emits COMPLETE windows, so the
+    # window length IS the analyst's worst-case wait for the first text. 5 min halves
+    # that wait and gives a visible block roughly every 4.5 min (step = window - overlap).
+    live_gemini_window_s: int = 300             # 5-minute windows
+    live_gemini_overlap_s: int = 30             # overlap between windows (dedup seam)
+    live_gemini_window_threshold_s: int = 330   # window the FINAL once audio exceeds ~5.5 min
     live_gemini_max_output_tokens: int = 65536  # model max (was capped at 32k)
     live_gemini_progress_poll_s: int = 30       # progressive loop: how often to check for a ready window
+    # Browser MediaRecorder timeslice — MUST match the `timeslice` passed to
+    # MediaRecorder.start() in src/live/capture/recorder.ts. The progressive loop derives
+    # captured-seconds from the chunk COUNT (last_seq+1) * this, rather than probing a
+    # container header: MediaRecorder writes streaming WebM with NO duration element, so
+    # a header probe returns N/A and any scheduling built on it never fires at all.
+    live_chunk_seconds: int = 5
 
     # Proxy pool
     proxy_pool_enabled: bool = False

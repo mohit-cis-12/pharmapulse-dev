@@ -9,6 +9,7 @@ import { getApiBase, getAuthToken } from '../pipeline/api';
 import {
   liveApi, type LiveEvent, type SessionHealth, type SlideLite, type TranscriptSegment,
 } from './api';
+import { AuthImg, fmtClock } from './shared';
 import { acquireDisplay, startAudioRecorder, type RecorderHandle } from './capture/recorder';
 import { ChunkUploader } from './capture/uploader';
 import { SlideDetector } from './capture/slideDetector';
@@ -33,7 +34,7 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
   const detRef = useRef<SlideDetector | null>(null);
   const startClockRef = useRef(0);
 
-  const { segments, slides, health } = useSessionPoll(sid, phase === 'recording');
+  const { segments, slides, health, pollErrors } = useSessionPoll(sid, phase === 'recording');
 
   const teardown = useCallback(() => {
     recRef.current?.stop();
@@ -121,7 +122,7 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
       <StudioShell title={event.title} onExit={onExit}>
         <Notice icon={<Radio className="w-8 h-8 text-emerald-500" />} title="Capture ended — processing"
           body="The transcript, slides and Q&A are being structured. You'll review and ship the artifact when it's ready." />
-        <div className="text-center"><button onClick={onExit} className="mt-4 px-4 py-2 text-[13px] font-bold rounded-lg bg-brand text-white hover:bg-brand-hover">Back to event</button></div>
+        <div className="text-center"><button onClick={onExit} className="mt-4 px-4 py-2 text-body font-bold rounded-lg bg-brand text-white hover:bg-brand-hover">Back to event</button></div>
       </StudioShell>
     );
   }
@@ -130,17 +131,17 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
     return (
       <StudioShell title={event.title} onExit={onExit}>
         <div className="text-center max-w-md mx-auto">
-          <div className="w-16 h-16 bg-white border border-slate-100 rounded-full shadow-sm flex items-center justify-center mx-auto mb-5">
+          <div className="w-16 h-16 bg-surface border border-border-subtle rounded-full shadow-sm flex items-center justify-center mx-auto mb-5">
             <Radio className="w-8 h-8 text-brand" />
           </div>
-          <h2 className="text-lg font-bold text-slate-800 mb-1">Ready to capture</h2>
-          <p className="text-[13px] text-slate-500 mb-2">
+          <h2 className="text-lg font-bold text-text-primary mb-1">Ready to capture</h2>
+          <p className="text-body text-text-secondary mb-2">
             Click below, then <b>share the webcast tab</b> (tick “Also share tab audio”) or your whole
             screen with system audio. Recording starts immediately.
           </p>
-          {error && <div className="text-[12px] text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2 my-3">{error}</div>}
+          {error && <div className="text-meta text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2 my-3">{error}</div>}
           <button onClick={start} disabled={phase === 'arming'} data-testid="studio-start"
-            className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 text-[14px] font-bold rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
+            className="mt-3 inline-flex items-center gap-2 px-5 py-2.5 text-body font-bold rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
             <Radio className="w-4 h-4" /> {phase === 'arming' ? 'Starting…' : 'Share screen & start recording'}
           </button>
         </div>
@@ -150,21 +151,21 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
 
   // recording / ending
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-slate-50">
+    <div className="flex-1 min-h-0 flex flex-col bg-surface-raised">
       <video ref={videoRef} muted playsInline className="hidden" />
       <StatusBar event={event} health={health} qaMarked={qaMarked}
         note={note} onNote={setNote} onAddNote={addNote}
         onMarkQa={markQa} onCapture={captureManual} onEnd={end} ending={phase === 'ending'}
         slideCapture={event.config.slide_capture !== false} />
       {asrMode === 'deferred' && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-[12px] text-amber-800 flex items-center gap-2">
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-meta text-amber-800 flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           High live-transcription load right now — this pane may lag more than usual. Capture is unaffected and the
           full structured transcript will be complete when you ship.
         </div>
       )}
       <div className="flex-1 min-h-0 grid grid-cols-[55fr_45fr]">
-        <TranscriptPane segments={segments} />
+        <TranscriptPane segments={segments} health={health} pollErrors={pollErrors} />
         <SlideReel slides={slides} onCapture={captureManual} slideCapture={event.config.slide_capture !== false} />
       </div>
     </div>
@@ -172,7 +173,57 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
 }
 
 // ── panes ───────────────────────────────────────────────────────────────────
-function TranscriptPane({ segments }: { segments: TranscriptSegment[] }) {
+/** Proof-of-life for a windowed transcriber.
+ *
+ *  The in-call loop only emits COMPLETE windows, so the pane is legitimately empty for
+ *  the first window (5 min) of every call. Previously that was indistinguishable from a
+ *  dead loop — an analyst watched "Waiting for the first words…" for 36 minutes with no
+ *  way to know transcription had never started. This strip always answers three
+ *  questions: is audio arriving, how many blocks are done, and when is the next one.
+ */
+function ProgressStrip({ health, pollErrors }: { health: SessionHealth | null; pollErrors: number }) {
+  const st = health?.interim_state ?? 'starting';
+  const windowS = health?.window_s ?? 300;
+  const captured = health?.captured_s ?? 0;
+  const done = health?.windows_done ?? 0;
+  const nextIn = health?.next_window_in_s ?? null;
+  const err = health?.interim_error;
+
+  const offline = pollErrors >= 3;
+  const tone = offline || st === 'error' ? 'error' : st === 'ok' || st === 'transcribing' ? 'ok' : 'wait';
+  const barPct = nextIn != null && windowS > 0
+    ? Math.max(0, Math.min(100, ((windowS - nextIn) / windowS) * 100))
+    : (captured > 0 ? Math.min(100, (captured / windowS) * 100) : 0);
+
+  let message: string;
+  if (offline) message = `Lost contact with the server (${pollErrors} failed polls) — retrying`;
+  else if (st === 'error') message = `Transcription problem: ${err || 'see server logs'}`;
+  else if (st === 'transcribing') message = 'Transcribing the latest block…';
+  else if (done > 0) message = nextIn != null ? `Next block in ${fmtClock(nextIn * 1000)}` : 'Up to date';
+  else message = nextIn != null
+    ? `Capturing audio — first block in ${fmtClock(nextIn * 1000)}`
+    : `Capturing audio — first block after ${fmtClock(windowS * 1000)}`;
+
+  const dot = tone === 'error' ? 'bg-red-500' : tone === 'ok' ? 'bg-emerald-500' : 'bg-amber-400';
+  return (
+    <div data-testid="transcript-progress"
+      className="px-4 py-2 border-b border-border-subtle bg-surface flex items-center gap-3 text-meta">
+      <span className={`w-2 h-2 rounded-full shrink-0 ${dot} ${tone === 'wait' ? 'animate-pulse' : ''}`} />
+      <span className={tone === 'error' ? 'text-red-600 font-semibold' : 'text-text-secondary'}>{message}</span>
+      <span className="flex-1" />
+      <span className="text-text-muted tabular-nums" title="Audio captured / blocks transcribed">
+        {fmtClock(captured * 1000)} captured · {done} {done === 1 ? 'block' : 'blocks'}
+      </span>
+      <div className="w-24 h-1.5 rounded-full bg-border-subtle overflow-hidden shrink-0" aria-hidden>
+        <div className={`h-full ${tone === 'error' ? 'bg-red-400' : 'bg-brand'}`} style={{ width: `${barPct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function TranscriptPane({ segments, health, pollErrors }: {
+  segments: TranscriptSegment[]; health: SessionHealth | null; pollErrors: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   // Smart auto-scroll (Meetily-study): only follow new text if the analyst is
   // already near the bottom — never yank them back down while they scroll up to
@@ -183,16 +234,24 @@ function TranscriptPane({ segments }: { segments: TranscriptSegment[] }) {
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
     if (atBottom) el.scrollTop = el.scrollHeight;
   }, [segments.length, segments[segments.length - 1]?.text]);
+  const windowS = health?.window_s ?? 300;
   return (
-    <div className="min-h-0 flex flex-col border-r border-slate-200">
-      <div className="px-4 py-2 border-b border-slate-100 bg-white text-[12px] font-bold text-slate-500 uppercase tracking-wide">Live transcript</div>
-      <div ref={ref} data-testid="transcript-pane" className="flex-1 overflow-y-auto p-4 space-y-1.5 text-[13px] leading-relaxed">
-        {segments.length === 0 && <p className="text-slate-400 italic">Waiting for the first words…</p>}
+    <div className="min-h-0 flex flex-col border-r border-border-subtle">
+      <div className="px-4 py-2 border-b border-border-subtle bg-surface text-meta font-bold text-text-muted uppercase tracking-wide">Live transcript</div>
+      <ProgressStrip health={health} pollErrors={pollErrors} />
+      <div ref={ref} data-testid="transcript-pane" className="flex-1 overflow-y-auto p-4 space-y-1.5 text-body leading-relaxed">
+        {segments.length === 0 && (
+          <p className="text-text-muted italic">
+            {health?.interim_state === 'error'
+              ? 'Transcription is not running — see the banner above.'
+              : `Transcription runs in ${Math.round(windowS / 60)}-minute blocks; the first one appears once that much audio has been captured.`}
+          </p>
+        )}
         {segments.map((s, i) => {
           const inProgress = !s.is_final && i === segments.length - 1;
           return (
-            <p key={s.idx} className={s.is_final ? 'text-slate-800' : 'text-slate-400'}>
-              <span className="text-[10px] text-slate-300 font-mono mr-2 align-top">{fmtClock(s.t0_ms)}</span>
+            <p key={s.idx} className={s.is_final ? 'text-text-primary' : 'text-text-muted'}>
+              <span className="text-micro text-text-muted font-mono mr-2 align-top">{fmtClock(s.t0_ms)}</span>
               {s.text}
               {inProgress && <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-slate-300 animate-pulse" />}
             </p>
@@ -206,19 +265,22 @@ function TranscriptPane({ segments }: { segments: TranscriptSegment[] }) {
 function SlideReel({ slides, onCapture, slideCapture }: { slides: SlideLite[]; onCapture: () => void; slideCapture: boolean }) {
   const current = slides[slides.length - 1];
   return (
-    <div className="min-h-0 flex flex-col bg-white">
-      <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-        <span className="text-[12px] font-bold text-slate-500 uppercase tracking-wide">Slides · recall reel</span>
-        <span className="text-[11px] text-slate-400">{slides.length} captured</span>
+    <div className="min-h-0 flex flex-col bg-surface">
+      <div className="px-4 py-2 border-b border-border-subtle flex items-center justify-between">
+        <span className="text-meta font-bold text-text-secondary uppercase tracking-wide">Slides · recall reel</span>
+        <span className="text-meta text-text-muted">{slides.length} captured</span>
       </div>
       <div className="flex-1 min-h-0 flex flex-col p-4 gap-3">
         <div className="flex-1 min-h-0 flex items-center justify-center bg-slate-900/95 rounded-lg overflow-hidden" data-testid="slide-current">
+          {/* Placeholder uses a fixed light grey, NOT a semantic token: the viewer behind
+              it is always dark (bg-slate-900/95), so a theme-flipping token would render
+              dark-on-dark in light mode. */}
           {current ? <AuthImg url={current.thumb_url} alt={`Slide ${current.idx}`} className="max-w-full max-h-full object-contain" />
-            : <span className="text-slate-500 text-[12px]">{slideCapture ? 'No slide captured yet' : 'Slide capture is off for this event'}</span>}
+            : <span className="text-slate-400 text-meta">{slideCapture ? 'No slide captured yet' : 'Slide capture is off for this event'}</span>}
         </div>
         <div className="flex gap-2 overflow-x-auto" data-testid="slide-filmstrip">
           {slides.map((s) => (
-            <div key={s.id} className="w-24 h-14 shrink-0 rounded border border-slate-200 overflow-hidden bg-slate-100">
+            <div key={s.id} className="w-24 h-14 shrink-0 rounded border border-border-subtle overflow-hidden bg-surface-raised">
               <AuthImg url={s.thumb_url} alt={`Slide ${s.idx}`} className="w-full h-full object-cover" />
             </div>
           ))}
@@ -235,34 +297,43 @@ function StatusBar(props: {
 }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => { const t = setInterval(() => setElapsed((e) => e + 1), 1000); return () => clearInterval(t); }, []);
-  const laggy = (props.health?.lag_ms ?? 0) > 15000;
+  // Drive the ASR light from the loop's own state, NOT raw lag_ms. With 5-minute
+  // windows a healthy transcriber is legitimately ~1 window "behind", so the old
+  // `lag_ms > 15s` rule painted it amber on every single call — a permanently-amber
+  // warning light is worse than none, because it can no longer signal anything.
+  const st = props.health?.interim_state;
+  const asrErr = st === 'error';
+  const asrWaiting = st === 'starting' || st === 'waiting_for_audio' || !st;
+  const asrTitle = asrErr
+    ? (props.health?.interim_error || 'transcription error')
+    : `${props.health?.asr_model ?? 'starting'} · ${props.health?.windows_done ?? 0} blocks`;
   return (
-    <div className="bg-white border-b border-slate-200 px-4 py-2 flex items-center gap-3 flex-wrap">
-      <span className="flex items-center gap-1.5 text-[13px] font-bold text-red-600">
+    <div className="bg-surface border-b border-border-subtle px-4 py-2 flex items-center gap-3 flex-wrap">
+      <span className="flex items-center gap-1.5 text-body font-bold text-red-600">
         <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" /> REC {fmtClock(elapsed * 1000)}
       </span>
-      <span className="text-[13px] font-semibold text-slate-700 truncate max-w-[280px]">{props.event.title}</span>
-      {props.event.feed_keys.map((k) => <span key={k} className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">{k}</span>)}
+      <span className="text-body font-semibold text-text-primary truncate max-w-[280px]">{props.event.title}</span>
+      {props.event.feed_keys.map((k) => <span key={k} className="text-micro font-semibold bg-surface-raised text-text-secondary px-1.5 py-0.5 rounded">{k}</span>)}
       <span className="flex-1" />
-      <Led label="asr" ok={!laggy} amber={laggy} title={props.health ? `lag ${Math.round((props.health.lag_ms) / 1000)}s` : 'starting'} />
+      <Led label="asr" ok={!asrErr && !asrWaiting} amber={asrWaiting} title={asrTitle} />
       <Led label="disk" ok={props.health?.disk_ok !== false} />
       <button onClick={props.onMarkQa} data-testid="mark-qa"
-        className={`flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-semibold rounded-md border ${props.qaMarked ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+        className={`flex items-center gap-1 px-2.5 py-1.5 text-meta font-semibold rounded-md border ${props.qaMarked ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : 'border-border-subtle text-text-secondary hover:border-border-subtle'}`}>
         <Flag className="w-3.5 h-3.5" /> {props.qaMarked ? 'Q&A marked' : 'Mark Q&A'}
       </button>
       {props.slideCapture && (
-        <button onClick={props.onCapture} data-testid="manual-capture" className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-semibold rounded-md border border-slate-200 text-slate-600 hover:border-slate-300">
+        <button onClick={props.onCapture} data-testid="manual-capture" className="flex items-center gap-1 px-2.5 py-1.5 text-meta font-semibold rounded-md border border-border-subtle text-text-secondary hover:border-border-subtle">
           <Camera className="w-3.5 h-3.5" /> Capture
         </button>
       )}
       <div className="flex items-center gap-1">
-        <StickyNote className="w-3.5 h-3.5 text-slate-400" />
+        <StickyNote className="w-3.5 h-3.5 text-text-muted" />
         <input value={props.note} onChange={(e) => props.onNote(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') props.onAddNote(); }}
-          placeholder="note…" className="w-40 text-[12px] border border-slate-200 rounded-md px-2 py-1 outline-none focus:border-brand" />
+          placeholder="note…" className="w-40 text-meta border border-border-subtle rounded-md px-2 py-1 outline-none focus:border-brand" />
       </div>
       <button onClick={props.onEnd} disabled={props.ending} data-testid="end-session"
-        className="flex items-center gap-1 px-3 py-1.5 text-[12px] font-bold rounded-md bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50">
+        className="flex items-center gap-1 px-3 py-1.5 text-meta font-bold rounded-md bg-slate-800 text-white hover:bg-slate-900 disabled:opacity-50">
         <Square className="w-3.5 h-3.5" /> {props.ending ? 'Ending…' : 'End'}
       </button>
     </div>
@@ -272,15 +343,15 @@ function StatusBar(props: {
 // ── small helpers ───────────────────────────────────────────────────────────
 function Led({ label, ok, amber, title }: { label: string; ok: boolean; amber?: boolean; title?: string }) {
   const color = amber ? 'bg-amber-400' : ok ? 'bg-emerald-500' : 'bg-red-500';
-  return <span title={title} className="flex items-center gap-1 text-[10px] text-slate-400 uppercase"><span className={`w-2 h-2 rounded-full ${color}`} />{label}</span>;
+  return <span title={title} className="flex items-center gap-1 text-micro text-text-muted uppercase"><span className={`w-2 h-2 rounded-full ${color}`} />{label}</span>;
 }
 
 function StudioShell({ title, onExit, children }: { title: string; onExit: () => void; children: React.ReactNode }) {
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-surface-raised">
       <div className="max-w-3xl mx-auto w-full p-8">
-        <button onClick={onExit} className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 hover:text-slate-700 mb-4"><ArrowLeft className="w-4 h-4" /> Back</button>
-        <p className="text-[12px] text-slate-400 mb-6">{title}</p>
+        <button onClick={onExit} className="flex items-center gap-1.5 text-body font-semibold text-text-secondary hover:text-text-primary mb-4"><ArrowLeft className="w-4 h-4" /> Back</button>
+        <p className="text-meta text-text-muted mb-6">{title}</p>
         {children}
       </div>
     </div>
@@ -290,39 +361,12 @@ function StudioShell({ title, onExit, children }: { title: string; onExit: () =>
 function Notice({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
     <div className="text-center py-10">
-      <div className="w-16 h-16 bg-white border border-slate-100 rounded-full shadow-sm flex items-center justify-center mx-auto mb-5">{icon}</div>
-      <h2 className="text-lg font-bold text-slate-700 mb-1">{title}</h2>
-      <p className="text-[13px] text-slate-500 max-w-sm mx-auto">{body}</p>
+      <div className="w-16 h-16 bg-surface border border-border-subtle rounded-full shadow-sm flex items-center justify-center mx-auto mb-5">{icon}</div>
+      <h2 className="text-lg font-bold text-text-primary mb-1">{title}</h2>
+      <p className="text-body text-text-secondary max-w-sm mx-auto">{body}</p>
     </div>
   );
 }
 
-/** <img> for the JWT-authed media proxy: fetches with the bearer token and shows
- *  the blob (an <img src> can't set an Authorization header). */
-function AuthImg({ url, alt, className }: { url: string; alt: string; className?: string }) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    let obj: string | null = null;
-    let cancelled = false;
-    (async () => {
-      try {
-        const t = getAuthToken();
-        const res = await fetch(`${getApiBase()}${url}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
-        if (!res.ok) return;
-        const blob = await res.blob();
-        if (cancelled) return;
-        obj = URL.createObjectURL(blob);
-        setSrc(obj);
-      } catch { /* ignore */ }
-    })();
-    return () => { cancelled = true; if (obj) URL.revokeObjectURL(obj); };
-  }, [url]);
-  return src ? <img src={src} alt={alt} className={className} loading="lazy" /> : <span className={className} />;
-}
-
-function fmtClock(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  const mm = `${m}`.padStart(2, '0'), ss = `${sec}`.padStart(2, '0');
-  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-}
+// AuthImg + fmtClock now live in ./shared so the Review screen uses the SAME authed
+// image loader (its plain <img> 401'd on every slide thumbnail).

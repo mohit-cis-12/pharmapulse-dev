@@ -8,6 +8,7 @@ export * from './StatusPill';
 export * from './Card';
 export * from './State';
 export * from './Table';
+export * from './Tabs';
 
 // Re-exported for discoverability (still live in src/news/components.tsx —
 // they migrate here in a later slice).

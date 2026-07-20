@@ -77,33 +77,33 @@ export function EventFormModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
          data-testid="live-event-modal" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+      <div className="bg-surface rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
            onClick={(e) => e.stopPropagation()}>
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
-          <h2 className="text-[15px] font-bold text-brand-dark flex items-center gap-2">
+        <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between sticky top-0 bg-surface">
+          <h2 className="text-title font-bold text-brand-dark flex items-center gap-2">
             <CalendarPlus className="w-4 h-4" /> {editing ? 'Edit event' : 'Schedule a live event'}
           </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="text-text-muted hover:text-text-primary"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-6 space-y-4">
           <Field label="Title">
             <input value={title} onChange={(e) => setTitle(e.target.value)}
                    placeholder="AstraZeneca Q2 2026 Earnings Call" data-testid="ev-title"
-                   className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+                   className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand" />
           </Field>
 
           <div className="grid grid-cols-2 gap-4">
             <Field label="Company"><input value={company} onChange={(e) => setCompany(e.target.value)}
-                   className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" /></Field>
+                   className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand" /></Field>
             <Field label="Ticker"><input value={ticker} onChange={(e) => setTicker(e.target.value)}
-                   className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand font-mono" /></Field>
+                   className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand font-mono" /></Field>
           </div>
 
           <Field label="Event type">
             <select value={eventType} onChange={(e) => setEventType(e.target.value as EventType)}
                     data-testid="ev-type"
-                    className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand bg-white">
+                    className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand bg-surface">
               {config.event_types.map((t) => <option key={t} value={t}>{EVENT_TYPE_LABEL[t] ?? t}</option>)}
             </select>
           </Field>
@@ -113,14 +113,14 @@ export function EventFormModal({
               {config.feed_keys.map((f) => (
                 <button key={f.key} type="button" onClick={() => toggleFeed(f.key)}
                         data-testid={`ev-feed-${f.key}`}
-                        className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-colors ${
+                        className={`px-3 py-1.5 rounded-full text-meta font-semibold border transition-colors ${
                           feedKeys.includes(f.key)
                             ? 'bg-brand text-white border-brand'
-                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`}>
+                            : 'bg-surface text-text-secondary border-border-subtle hover:border-border-subtle'}`}>
                   {f.key}
                 </button>
               ))}
-              {config.feed_keys.length === 0 && <span className="text-[12px] text-slate-400">No visible indications.</span>}
+              {config.feed_keys.length === 0 && <span className="text-meta text-text-muted">No visible indications.</span>}
             </div>
           </Field>
 
@@ -128,11 +128,11 @@ export function EventFormModal({
             <Field label="Date & time (local)">
               <input type="datetime-local" value={startsAtLocal} onChange={(e) => setStartsAtLocal(e.target.value)}
                      data-testid="ev-datetime"
-                     className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+                     className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand" />
             </Field>
             <Field label="Timezone">
               <select value={timezone} onChange={(e) => setTimezone(e.target.value)}
-                      className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand bg-white">
+                      className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand bg-surface">
                 {config.timezones.map((tz) => <option key={tz} value={tz}>{tz}</option>)}
               </select>
             </Field>
@@ -142,46 +142,46 @@ export function EventFormModal({
             <Field label="Duration (min)">
               <input type="number" min={1} value={durationMin}
                      onChange={(e) => setDurationMin(parseInt(e.target.value, 10) || 60)}
-                     className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+                     className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand" />
             </Field>
             <Field label="Webcast URL">
               <input value={webcastUrl} onChange={(e) => setWebcastUrl(e.target.value)} placeholder="https://…"
-                     className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand font-mono text-xs" />
+                     className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand font-mono text-xs" />
             </Field>
           </div>
 
           <Field label="Notes">
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2}
                       placeholder="focus: Enhertu franchise, margin guidance…"
-                      className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
+                      className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand" />
           </Field>
 
           <Field label="Terms to watch for (pronunciation guardrail)">
             <textarea value={vocabulary} onChange={(e) => setVocabulary(e.target.value)} rows={3}
                       data-testid="ev-vocab"
                       placeholder={'Pharma assets, trial acronyms, KOL names likely spoken — one per line, optional pronunciation:\nTrodelvy (troh-DEL-vee)\ndatopotamab deruxtecan\nDESTINY-Breast09'}
-                      className="w-full text-sm border border-slate-200 rounded-md px-3 py-2 outline-none focus:border-brand" />
-            <p className="text-[11px] text-slate-400 mt-1">Gemini transcribes these exactly, even if pronounced unusually or non-natively.</p>
+                      className="w-full text-sm border border-border-subtle rounded-md px-3 py-2 outline-none focus:border-brand" />
+            <p className="text-meta text-text-muted mt-1">Gemini transcribes these exactly, even if pronounced unusually or non-natively.</p>
           </Field>
 
           <div className="flex items-center gap-5 pt-1">
-            <label className="flex items-center gap-2 text-[13px] text-slate-600">
+            <label className="flex items-center gap-2 text-body text-text-secondary">
               <input type="checkbox" checked={slideCapture} onChange={(e) => setSlideCapture(e.target.checked)} className="accent-brand" />
               Capture slides
             </label>
-            <label className="flex items-center gap-2 text-[13px] text-slate-600">
+            <label className="flex items-center gap-2 text-body text-text-secondary">
               <input type="checkbox" checked={keepVideo} onChange={(e) => setKeepVideo(e.target.checked)} className="accent-brand" />
               Keep full video
             </label>
           </div>
 
-          {err && <div className="text-[12px] text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">{err}</div>}
+          {err && <div className="text-meta text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">{err}</div>}
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-3 sticky bottom-0 bg-white">
-          <button onClick={onClose} className="px-4 py-2 text-[13px] font-semibold text-slate-500 hover:text-slate-700">Cancel</button>
+        <div className="px-6 py-4 border-t border-border-subtle flex justify-end gap-3 sticky bottom-0 bg-surface">
+          <button onClick={onClose} className="px-4 py-2 text-body font-semibold text-text-secondary hover:text-text-primary">Cancel</button>
           <button onClick={save} disabled={busy} data-testid="ev-save"
-                  className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold rounded-lg bg-brand text-white hover:bg-brand-hover disabled:opacity-40">
+                  className="flex items-center gap-1.5 px-4 py-2 text-body font-bold rounded-lg bg-brand text-white hover:bg-brand-hover disabled:opacity-40">
             <Save className="w-3.5 h-3.5" /> {busy ? 'Saving…' : editing ? 'Save changes' : 'Schedule event'}
           </button>
         </div>
@@ -193,7 +193,7 @@ export function EventFormModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-[12px] font-semibold text-slate-500 block mb-1">{label}</label>
+      <label className="text-meta font-semibold text-text-secondary block mb-1">{label}</label>
       {children}
     </div>
   );

@@ -19,11 +19,13 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import socket
 import time
 from typing import Protocol, TypedDict
 
 from app.config import settings
+from app.crypto import decrypt_secret
 from app.live.engines import (
     COST_RATES_USD_PER_HR,
     ENGINE_DEFAULT_MODEL,
@@ -198,7 +200,12 @@ def resolve_transcription_engine(
     if row is not None and (row.engine or "").strip().lower() in valid:
         return {"engine": row.engine.strip().lower(),
                 "model": (row.model or ENGINE_DEFAULT_MODEL.get(row.engine, "")).strip(),
-                "api_key": (row.api_key or "").strip(),
+                # Decrypt choke point for the transcription_configs key — mirrors
+                # app/llm.py::resolve_profile. build_engine()/_effective_transcription_key
+                # consume this transitively, so decrypting once here is enough. Written
+                # encrypted by app/api/transcription_settings.py; legacy plaintext rows
+                # pass through unchanged (app.crypto.decrypt_secret).
+                "api_key": decrypt_secret((row.api_key or "").strip()),
                 "endpoint": (row.endpoint or "").strip(),
                 "fallback_engine": (row.fallback_engine or None),
                 "params": dict(row.params or {}), "forced_local": False}
@@ -329,16 +336,63 @@ def _ffmpeg_available() -> bool:
 
 
 def _audio_duration_s(path: str) -> float:
-    """Audio duration in seconds via ffprobe; 0.0 if unavailable (→ single-call path)."""
+    """Audio duration in seconds. Returns 0.0 only when the file is genuinely unreadable.
+
+    THE TRAP THIS FUNCTION EXISTS TO CLOSE. The container-header probe
+    (``ffprobe -show_entries format=duration``) prints ``N/A`` for a WebM written in
+    STREAMING mode — which is exactly what the browser's MediaRecorder produces, and
+    therefore what every in-call chunk concatenation is. ``float("N/A")`` raises, and
+    the old bare ``except`` swallowed it and returned 0.0. That single silent zero
+    killed the live pane for an entire 36-minute production call: the progressive loop
+    gates on ``duration_s > 0`` so no window ever fired, while the post-call path's
+    ``duration > threshold`` check also went false and quietly fell back to a single
+    whole-file call (which works, hence "the final succeeded but live showed nothing").
+
+    So: try the cheap header probe first (correct for finalized/seekable files), and
+    when it yields nothing usable, DECODE the stream to measure it for real. ffmpeg
+    decodes headerless WebM fine — it just has to read the whole thing. Never return a
+    silent zero: every fallback and every failure is logged.
+    """
     import subprocess
+
+    # 1. Fast path — container header. Correct whenever the file was written seekably.
     try:
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "default=noprint_wrappers=1:nokey=1", path],
             capture_output=True, text=True, timeout=60)
-        return float((out.stdout or "0").strip() or 0.0)
-    except Exception:  # noqa: BLE001
-        return 0.0
+        raw = (out.stdout or "").strip()
+        val = float(raw)
+        if val > 0:
+            return val
+    except (ValueError, TypeError):
+        # "N/A"/"" → streaming-mode container with no Duration element. Expected for
+        # MediaRecorder output; fall through to the decode probe.
+        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("_audio_duration_s: ffprobe failed on %s (%s)", path, exc)
+
+    # 2. Decode probe — authoritative for headerless/streaming containers. Decodes the
+    #    stream and reports the final output timestamp.
+    #    `-progress pipe:1` emits machine-readable `out_time_us=` lines on STDOUT. Do not
+    #    switch this to scraping the human `time=` stats off stderr: those are info-level
+    #    and `-v error` silences them, which yields a false 0.0 — the very failure mode
+    #    this function exists to prevent.
+    try:
+        out = subprocess.run(
+            ["ffmpeg", "-v", "error", "-progress", "pipe:1", "-i", path, "-f", "null", "-"],
+            capture_output=True, text=True, timeout=1800)
+        us = re.findall(r"^out_time_us=(\d+)$", out.stdout or "", re.MULTILINE)
+        if us:
+            val = int(us[-1]) / 1_000_000.0
+            if val > 0:
+                logger.debug("_audio_duration_s: header had no duration; decoded %.1fs from %s", val, path)
+                return val
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("_audio_duration_s: decode probe failed on %s (%s)", path, exc)
+
+    logger.warning("_audio_duration_s: could not determine duration of %s — returning 0.0", path)
+    return 0.0
 
 
 def _cut_audio_window(path: str, t0: float, t1: float) -> str:

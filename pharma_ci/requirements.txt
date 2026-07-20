@@ -17,6 +17,11 @@ PyJWT==2.8.0
 bcrypt==4.1.3
 python-multipart==0.0.9
 
+# Encryption at rest for stored API keys / OAuth tokens (app/crypto.py) — Fernet
+# (AES128 + HMAC). Pinned to the version already resolved transitively so it never
+# downgrades; ships prebuilt manylinux cp311 wheels (no Rust build needed).
+cryptography==49.0.0
+
 # Crawling
 scrapy==2.11.1
 trafilatura==1.9.0

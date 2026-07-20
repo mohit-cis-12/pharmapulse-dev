@@ -24,6 +24,7 @@ import re
 
 from app import claude_subscription
 from app.config import settings
+from app.crypto import decrypt_secret
 
 logger = logging.getLogger(__name__)
 
@@ -209,7 +210,14 @@ def resolve_profile(profile: str) -> dict:
             return {
                 "provider": (row.provider or defaults["provider"]).strip().lower(),
                 "model": (row.model or defaults["model"]).strip(),
-                "api_key": (row.api_key or "").strip(),
+                # THE single decrypt choke point for the ai_model_configs key. Every
+                # consumer of cfg["api_key"] reads it from here — _effective_key/_chat
+                # (the 4 SDK providers), claude_subscription.chat/probe/token, and
+                # embeddings._resolve — so decrypting once at the source hands them all
+                # plaintext. Do NOT add a second decrypt in those callers (double-decrypt
+                # would raise). Written encrypted by app/api/ai_settings.py; legacy
+                # plaintext rows pass through unchanged (app.crypto.decrypt_secret).
+                "api_key": decrypt_secret((row.api_key or "").strip()),
                 "endpoint": (row.endpoint or "").strip(),
             }
     except Exception as exc:  # noqa: BLE001

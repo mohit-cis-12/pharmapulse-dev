@@ -12,6 +12,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.crypto import CryptoError, encrypt_secret
 from app.database import get_db
 from app.dependencies import require_permission
 from app.live.engines import (
@@ -105,7 +106,16 @@ def update_transcription_role(
     if incoming == _CLEAR_KEY:
         row.api_key = None
     elif incoming:
-        row.api_key = incoming
+        # Encrypt at rest (app.crypto), same contract as ai_settings. A missing
+        # ENCRYPTION_KEY surfaces as an actionable 500 rather than silently storing
+        # plaintext or a bare unhandled exception.
+        try:
+            row.api_key = encrypt_secret(incoming)
+        except CryptoError as exc:
+            raise HTTPException(
+                status_code=500,
+                detail="ENCRYPTION_KEY is not configured — set it in .env before saving an API key.",
+            ) from exc
     db.commit()
     return _role_read(db, role)
 

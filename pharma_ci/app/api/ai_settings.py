@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import claude_subscription
+from app.crypto import CryptoError, encrypt_secret
 from app.database import get_db
 from app.dependencies import require_permission
 from app.llm import resolve_profile
@@ -158,7 +159,17 @@ def update_ai_profile(
     if incoming_key == _CLEAR_KEY:
         row.api_key = None
     elif incoming_key:
-        row.api_key = incoming_key
+        # Encrypt at rest (app.crypto). The sentinel branch above short-circuits, so
+        # encrypt_secret never sees "__CLEAR__". A missing ENCRYPTION_KEY raises here
+        # rather than silently persisting plaintext — surface it as an actionable 500
+        # instead of a bare unhandled exception on the first Save click.
+        try:
+            row.api_key = encrypt_secret(incoming_key)
+        except CryptoError as exc:
+            raise HTTPException(
+                status_code=500,
+                detail="ENCRYPTION_KEY is not configured — set it in .env before saving an API key.",
+            ) from exc
     elif previous_provider and previous_provider != provider:
         # PROVIDER CHANGED AND NO NEW CREDENTIAL SUPPLIED → wipe the stored one.
         # "Leave untouched" is right for a re-save on the same provider, but across

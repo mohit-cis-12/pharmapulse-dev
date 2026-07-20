@@ -22,6 +22,7 @@ from app.database import get_db
 from app.dependencies import get_current_user
 from app.entitlements import ALL, get_visible_indications
 from app.live import media
+from app.live.engines import ENGINE_DEFAULT_MODEL
 from app.models.live_event import (
     LiveAudioChunk, LiveEvent, LiveMarker, LiveSession, LiveSlide, LiveTranscriptSegment,
 )
@@ -368,13 +369,34 @@ def poll_segments(
             disk_ok = shutil.disk_usage(settings.live_media_dir).free > 2 * 1024 ** 3  # >2 GB headroom
         except Exception:  # noqa: BLE001
             disk_ok = True
+        # Progress/diagnostics written by the in-call loop (workers.live_tasks._set_interim).
+        # Without this the pane cannot tell "waiting for the first window" from "the loop
+        # died 30 minutes ago" — both render as an empty transcript.
+        interim = dict((sess.stats or {}).get("interim") or {})
+        # Report the ENGINE ACTUALLY IN USE. This used to be hardcoded to
+        # live_interim_asr_model ("base.en") even in Gemini-only mode, so the health
+        # payload named a model that never ran.
+        asr_model = interim.get("engine") or (
+            f"gemini/{ENGINE_DEFAULT_MODEL['gemini']}" if settings.live_gemini_only
+            else settings.live_interim_asr_model
+        )
         out["health"] = {
             "session_status": sess.status,
             "last_seq": sess.last_seq,
             "transcribed_seq": transcribed_seq,
             "lag_ms": lag_ms,
-            "asr_model": settings.live_interim_asr_model,
+            "asr_model": asr_model,
             "disk_ok": disk_ok,
+            # Windowed-transcription progress. window_s is the analyst's worst-case wait
+            # for the first block, so the UI can show an honest countdown instead of an
+            # indefinite "Waiting for the first words…".
+            "interim_state": interim.get("state") or "starting",
+            "captured_s": interim.get("captured_s"),
+            "windows_done": interim.get("windows_done"),
+            "windows_pending": interim.get("windows_pending"),
+            "next_window_in_s": interim.get("next_window_in_s"),
+            "window_s": interim.get("window_s") or settings.live_gemini_window_s,
+            "interim_error": interim.get("last_error"),
         }
     return out
 

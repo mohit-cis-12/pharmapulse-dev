@@ -374,9 +374,16 @@ def _record_window(session_id: str, w0_ms: int, w1_ms: int, structured: dict) ->
         db.commit()
 
 
-def _write_live_segments(session_id: str, offset_ms: int, structured: dict) -> int:
+def _write_live_segments(session_id: str, offset_ms: int, structured: dict, *,
+                         window_ms: int | None = None) -> int:
     """Append a window's transcript to live_transcript_segments (source='live'), offset
-    to absolute call time, for the Studio/Review live pane."""
+    to absolute call time, for the Studio/Review live pane.
+
+    ``window_ms`` clamps each in-window timestamp to the window length before offsetting.
+    Gemini sometimes extrapolates timestamps past the audio it was given (the symptom:
+    a 36:47 call whose transcript ran to 51:50). The window length is a hard physical
+    bound, so clamping keeps absolute call time honest and monotonic across windows.
+    """
     from sqlalchemy import func as _func
     from sqlalchemy import select as _sel
     from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -386,6 +393,11 @@ def _write_live_segments(session_id: str, offset_ms: int, structured: dict) -> i
     segs = structured.get("transcript") or []
     if not segs:
         return 0
+
+    def _clamp(v: int) -> int:
+        v = max(0, int(v))
+        return min(v, window_ms) if window_ms else v
+
     with SessionLocal() as db:
         base = (db.execute(_sel(_func.coalesce(_func.max(LiveTranscriptSegment.idx), -1)).where(
             LiveTranscriptSegment.session_id == session_id,
@@ -393,11 +405,63 @@ def _write_live_segments(session_id: str, offset_ms: int, structured: dict) -> i
         for j, s in enumerate(segs):
             db.execute(pg_insert(LiveTranscriptSegment.__table__).values(
                 session_id=session_id, source="live", idx=base + j,
-                t0_ms=int(s.get("t0_ms", 0)) + offset_ms, t1_ms=int(s.get("t1_ms", 0)) + offset_ms,
+                t0_ms=_clamp(s.get("t0_ms", 0)) + offset_ms, t1_ms=_clamp(s.get("t1_ms", 0)) + offset_ms,
                 text=s.get("text", ""), speaker=s.get("speaker"), is_final=False,
             ).on_conflict_do_nothing(index_elements=["session_id", "source", "idx"]))
         db.commit()
     return len(segs)
+
+
+def _set_interim(session_id: str, **fields) -> None:
+    """Merge progress/diagnostic fields into ``live_sessions.stats['interim']``.
+
+    This is the ONLY channel by which the in-call loop tells anyone what it is doing.
+    Before this existed every failure mode (no ffmpeg, no key, lock held, Gemini error,
+    unparseable JSON) returned or continued silently, and the Studio pane could not
+    distinguish "still working" from "died 30 minutes ago" — they both render as an
+    empty transcript. The API surfaces this on the existing /segments health block.
+    """
+    import datetime as _dt
+
+    from app.database import SessionLocal
+    from app.models.live_event import LiveSession
+    try:
+        with SessionLocal() as db:
+            sess = db.get(LiveSession, session_id)
+            if sess is None:
+                return
+            stats = dict(sess.stats or {})
+            interim = dict(stats.get("interim") or {})
+            interim.update(fields)
+            interim["updated_at"] = _dt.datetime.now(_dt.timezone.utc).isoformat()
+            stats["interim"] = interim
+            sess.stats = stats
+            db.commit()
+    except Exception as exc:  # noqa: BLE001 — diagnostics must never break the loop
+        logger.debug("_set_interim(%s) failed: %s", session_id, exc)
+
+
+def _mark_chunks_transcribed(session_id: str, upto_seq: int) -> None:
+    """Mark chunks covered by a completed window as transcribed.
+
+    Drives ``transcribed_seq``/``lag_ms`` in the health block. The Gemini loop never did
+    this (only the now-dead faster-whisper path did), so ``transcribed_seq`` sat at -1
+    forever, ``lag_ms`` grew without bound, and the Studio's ASR light was amber on every
+    call regardless of health — exactly what the operator saw.
+    """
+    from sqlalchemy import update as _upd
+
+    from app.database import SessionLocal
+    from app.models.live_event import LiveAudioChunk
+    try:
+        with SessionLocal() as db:
+            db.execute(_upd(LiveAudioChunk).where(
+                LiveAudioChunk.session_id == session_id,
+                LiveAudioChunk.seq <= upto_seq,
+            ).values(transcribed=True))
+            db.commit()
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("_mark_chunks_transcribed(%s) failed: %s", session_id, exc)
 
 
 def _gemini_progressive_loop(session_id: str) -> dict:
@@ -415,7 +479,11 @@ def _gemini_progressive_loop(session_id: str) -> dict:
     from app.models.live_event import LiveEvent, LiveSession
 
     if not transcription._ffmpeg_available():
-        return {"session_id": session_id, "status": "no_ffmpeg"}   # /end will end-window instead
+        # Was a bare silent return — the pane then looks identical to "nobody spoke yet".
+        logger.error("progressive(%s): ffmpeg/ffprobe missing in this image — live pane "
+                     "will stay empty; /end will end-window instead", session_id)
+        _set_interim(session_id, state="error", last_error="ffmpeg/ffprobe not installed")
+        return {"session_id": session_id, "status": "no_ffmpeg"}
 
     r = _redis()
     lock_key = f"live:{session_id}:loop"
@@ -423,6 +491,9 @@ def _gemini_progressive_loop(session_id: str) -> dict:
     if r is not None:
         try:
             if not r.set(lock_key, token, nx=True, px=_LOCK_TTL_MS):
+                # Normal on a resume (go_live re-dispatches for an already-open session),
+                # so INFO not ERROR — but never again completely silent.
+                logger.info("progressive(%s): another loop already holds the lock", session_id)
                 return {"session_id": session_id, "status": "already_running"}
         except Exception as exc:  # noqa: BLE001
             logger.debug("progressive(%s): lock set failed (%s)", session_id, exc)
@@ -451,11 +522,23 @@ def _gemini_progressive_loop(session_id: str) -> dict:
 
         api_key = transcription._effective_transcription_key("gemini", None)
         if not api_key:
+            logger.error("progressive(%s): no GEMINI_API_KEY in this worker's environment "
+                         "— live pane will stay empty", session_id)
+            _set_interim(session_id, state="error", last_error="GEMINI_API_KEY not configured")
             return {"session_id": session_id, "status": "no_gemini_key"}
         model = transcription.ENGINE_DEFAULT_MODEL["gemini"]
         eng = transcription.GeminiEngine({"model": model}, api_key=api_key)
         prompt = transcription.prompt_with_vocab(vocab)
         emitted = 0
+
+        # Scheduling is driven by the CHUNK COUNT, never by a container-duration probe.
+        # MediaRecorder writes streaming WebM with no duration element, so ffprobe returns
+        # N/A on the concatenated prefix; the old `duration_s > 0` gate was therefore false
+        # for an entire 36-minute call and not one window ever fired. Chunk count is exact
+        # (the recorder emits a fixed timeslice) and costs nothing to read.
+        chunk_s = max(1, settings.live_chunk_seconds)
+        _set_interim(session_id, state="starting", engine=f"gemini/{model}",
+                     window_s=window_s, step_s=step, windows_done=len(done), last_error=None)
 
         while True:
             if not _heartbeat():
@@ -468,8 +551,32 @@ def _gemini_progressive_loop(session_id: str) -> dict:
 
             cdir = media.chunk_dir(event_id, session_id)
             present = sorted(int(p.stem) for p in cdir.glob("*.webm")) if cdir.exists() else []
-            full_path, duration_s = None, 0.0
-            if present:
+            captured_s = len(present) * chunk_s
+
+            # Which fully-elapsed windows are still outstanding?
+            pending: list[float] = []
+            w0 = 0.0
+            while w0 + window_s <= captured_s:
+                if int(w0 * 1000) not in done:
+                    pending.append(w0)
+                w0 += step
+            next_window_at_s = max(0.0, (w0 + window_s) - captured_s)
+
+            _set_interim(
+                session_id,
+                state=("transcribing" if pending else ("waiting_for_audio" if captured_s < window_s else "ok")),
+                captured_s=int(captured_s), chunks=len(present),
+                windows_done=len(done), windows_pending=len(pending),
+                next_window_in_s=int(next_window_at_s),
+            )
+
+            # Only pay for the concat when there is actually a window to cut. Chunk 0
+            # carries the WebM header and the rest are continuation clusters, so the
+            # stream is only decodable from 0 — hence concat-from-0 rather than a
+            # per-window slice; skipping it when idle avoids re-copying the whole call
+            # every cycle on a CPU-constrained box.
+            full_path = None
+            if pending:
                 tmp = tempfile.NamedTemporaryFile(suffix=".webm", delete=False)
                 try:
                     for i in present:
@@ -479,38 +586,53 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                     tmp.flush()
                     tmp.close()
                     full_path = tmp.name
-                    duration_s = transcription._audio_duration_s(full_path)
-                except Exception:  # noqa: BLE001
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("progressive(%s): chunk concat failed: %s", session_id, exc)
+                    _set_interim(session_id, state="error", last_error=f"chunk concat failed: {exc}")
                     full_path = None
 
-            if full_path and duration_s > 0:
-                w0 = 0.0
-                while w0 + window_s <= duration_s:      # only FULL windows during the call
+            if full_path:
+                for w0 in pending:
                     w0_ms = int(w0 * 1000)
-                    if w0_ms not in done:
-                        _heartbeat()
+                    _heartbeat()
+                    try:
+                        win = transcription._cut_audio_window(full_path, w0, w0 + window_s)
                         try:
-                            win = transcription._cut_audio_window(full_path, w0, w0 + window_s)
+                            st = eng.transcribe_window(win, prompt=prompt)
+                        finally:
                             try:
-                                st = eng.transcribe_window(win, prompt=prompt)
-                            finally:
-                                try:
-                                    os.unlink(win)
-                                except OSError:
-                                    pass
-                            if st:
+                                os.unlink(win)
+                            except OSError:
+                                pass
+                        if st:
+                            n = _write_live_segments(session_id, w0_ms, st,
+                                                     window_ms=int(window_s * 1000))
+                            if n:
                                 _record_window(session_id, w0_ms, int((w0 + window_s) * 1000), st)
-                                emitted += _write_live_segments(session_id, w0_ms, st)
+                                emitted += n
                                 done.add(w0_ms)
-                                logger.info("progressive window @%.0fs done (session %s)", w0, session_id)
-                        except Exception as exc:  # noqa: BLE001 — a bad window must not kill the loop
-                            logger.warning("progressive window @%.0fs failed: %s", w0, exc)
-                    w0 += step
-                try:
-                    os.unlink(full_path)
-                except OSError:
-                    pass
-            elif full_path:
+                                _mark_chunks_transcribed(session_id, int((w0 + window_s) / chunk_s) - 1)
+                                _set_interim(session_id, state="ok", windows_done=len(done),
+                                             last_error=None)
+                                logger.info("progressive window @%.0fs done (session %s, +%d segments)",
+                                            w0, session_id, n)
+                            else:
+                                # Structured but no transcript (silence, or a model miss).
+                                # Do NOT retire the window — retrying is cheap and a
+                                # permanently-retired window is a permanent hole in both
+                                # the pane and the /end merge.
+                                logger.warning("progressive window @%.0fs returned no transcript "
+                                               "(session %s) — will retry", w0, session_id)
+                                _set_interim(session_id, last_error=f"window @{int(w0)}s: empty transcript")
+                        else:
+                            # Unparseable / truncated / safety-blocked Gemini reply. This
+                            # used to be a silent no-op with no else branch at all.
+                            logger.warning("progressive window @%.0fs: Gemini returned no usable "
+                                           "JSON (session %s) — will retry", w0, session_id)
+                            _set_interim(session_id, last_error=f"window @{int(w0)}s: unparseable model reply")
+                    except Exception as exc:  # noqa: BLE001 — a bad window must not kill the loop
+                        logger.warning("progressive window @%.0fs failed: %s", w0, exc)
+                        _set_interim(session_id, last_error=f"window @{int(w0)}s: {exc}")
                 try:
                     os.unlink(full_path)
                 except OSError:
@@ -520,6 +642,7 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                 break
             time.sleep(max(10, settings.live_gemini_progress_poll_s))
 
+        _set_interim(session_id, state="done", windows_done=len(done))
         return {"session_id": session_id, "status": "done", "windows": len(done), "segments": emitted}
     finally:
         if r is not None:
