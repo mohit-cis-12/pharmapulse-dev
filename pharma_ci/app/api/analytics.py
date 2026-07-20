@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.entitlements import ALL, get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
@@ -299,7 +299,7 @@ def _rate_for(model: str | None) -> float:
 def costs(
     days: int = Query(30, ge=1, le=365, description="Window in days"),
     db: Session = Depends(get_db),
-    _user=Depends(get_current_user),
+    _user=Depends(require_admin),
 ) -> dict:
     """LLM token usage + estimated cost, by model and by day.
 

@@ -38,9 +38,12 @@ const NAV: { id: PipelineView; label: string; icon: typeof LayoutDashboard }[] =
 
 export function PipelineApp({ onExitToAnalysis }: { onExitToAnalysis: () => void }) {
   const [view, setView] = useState<PipelineView>('dashboard');
-  const { can } = useAuth();
+  const { can, isAdmin } = useAuth();
   // Sources is a config surface — hide it from members without permission.
-  const nav = NAV.filter((n) => n.id !== 'sources' || can('config.sources'));
+  // LLM Costs is ADMIN-ONLY: spend is not something every analyst should see, and it was
+  // previously ungated (visible to anyone who could reach the Console).
+  const nav = NAV.filter((n) => (n.id !== 'sources' || can('config.sources'))
+    && (n.id !== 'costs' || isAdmin));
   const [online, setOnline] = useState<boolean | null>(null);
   const [apiUrl, setApiUrlState] = useState(getApiBase());
   const [editingUrl, setEditingUrl] = useState(false);
@@ -161,7 +164,9 @@ export function PipelineApp({ onExitToAnalysis }: { onExitToAnalysis: () => void
           {view === 'articles' && <ArticlesView />}
           {view === 'search' && <SearchView />}
           {view === 'analytics' && <AnalyticsView />}
-          {view === 'costs' && <CostsView />}
+          {/* Gate the VIEW too, not just the nav entry — hiding a menu item is not access
+              control (the view is still reachable via state). */}
+          {view === 'costs' && isAdmin && <CostsView />}
           {view === 'duplicates' && <DuplicatesView />}
           {view === 'review' && <ReviewQueueView />}
           {view === 'alerts' && <AlertsView />}

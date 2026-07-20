@@ -612,8 +612,12 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                                 emitted += n
                                 done.add(w0_ms)
                                 _mark_chunks_transcribed(session_id, int((w0 + window_s) / chunk_s) - 1)
+                                # Billed audio is derivable from the window count (each
+                                # completed window is exactly window_s of audio sent to
+                                # Gemini), so it survives a loop restart for free — `done`
+                                # is itself restored from stats.
                                 _set_interim(session_id, state="ok", windows_done=len(done),
-                                             last_error=None)
+                                             audio_s=int(len(done) * window_s), last_error=None)
                                 logger.info("progressive window @%.0fs done (session %s, +%d segments)",
                                             w0, session_id, n)
                             else:
@@ -691,9 +695,52 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
                     pass
             if st:
                 parts.append((int(next_start * 1000), st))
+                # Tail audio counts toward spend too — record it so Console → LLM Costs
+                # reflects the FULL cost of the call, not just the in-call windows.
+                _set_interim(session_id,
+                             audio_s=int(len(wins) * window_s + max(0.0, duration_s - next_start)))
         except Exception as exc:  # noqa: BLE001
             logger.warning("final progressive window failed: %s", exc)
     return transcription._merge_windows(parts)
+
+
+def _billed_cost_usd(session_id: str, engine: str) -> float:
+    """Estimated $ for the audio this session actually sent to the cloud engine.
+
+    The merged-window path cannot report a cost the way a single whole-file call does —
+    the money was spent DURING the call, across N window calls. Without this the artifact
+    reported $0.00 for every windowed call and Live Events contributed nothing at all to
+    llm_usage, so transcription spend was invisible to admins.
+    """
+    from app.database import SessionLocal
+    from app.live.engines import COST_RATES_USD_PER_HR
+    from app.models.live_event import LiveSession
+    try:
+        with SessionLocal() as db:
+            sess = db.get(LiveSession, session_id)
+            audio_s = float(((sess.stats or {}).get("interim") or {}).get("audio_s") or 0.0)
+        return (audio_s / 3600.0) * float(COST_RATES_USD_PER_HR.get(engine, 0.0))
+    except Exception as exc:  # noqa: BLE001 — a cost figure must never fail the pipeline
+        logger.debug("_billed_cost_usd(%s) failed: %s", session_id, exc)
+        return 0.0
+
+
+def _record_live_cost(event_id: str, workload: str, model: str, cost_usd: float) -> None:
+    """Append the call's transcription spend to ``llm_usage`` (best-effort).
+
+    Live Events previously wrote NOTHING here, so Console → LLM Costs showed pipeline
+    spend only and silently under-reported the platform total.
+    """
+    if cost_usd <= 0:
+        return
+    from app.database import SessionLocal
+    from app.llm_metering import record_llm_usage
+    try:
+        with SessionLocal() as db:
+            record_llm_usage(db, workload, model=model, est_cost_usd=cost_usd)
+            db.commit()
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("_record_live_cost(%s) failed: %s", event_id, exc)
 
 
 def _event_dict(ev) -> dict:
@@ -918,6 +965,12 @@ def process_event(self, event_id: str, step: str | None = None) -> dict:
                         audio_path, role="primary", event_type=event_type, embargo_at=embargo_at,
                         event_config=cfg_json, images=None, want_structured=want_structured)
             engine_used, model_used, cost = res["engine"], res["model"], res.get("cost_usd", 0.0)
+            # The merged-window path reports 0.0 because the spend happened during the
+            # call; reconstruct it from the audio actually sent, then meter it so admins
+            # can see Live Events spend in Console → LLM Costs.
+            if cost <= 0 and session_id:
+                cost = _billed_cost_usd(session_id, engine_used)
+            _record_live_cost(event_id, "live_transcription", model_used, cost)
             segments = res["segments"]
             _set_progress(r, event_id, 70, "Structuring")
 

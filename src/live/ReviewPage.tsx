@@ -21,7 +21,7 @@ import {
 } from './api';
 import { ShipDialog } from './ShipDialog';
 import { AuthImg, fmtClock } from './shared';
-import { exportTranscriptDocx } from './transcriptDocx';
+import { exportTranscriptDocx, exportQaDocx } from './transcriptDocx';
 
 type Tab = 'summary' | 'qa' | 'metrics' | 'sections' | 'slides' | 'transcript' | 'preview';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -60,6 +60,7 @@ export function ReviewPage({ config, eventId, onBack, onShipped }: {
   const [showShip, setShowShip] = useState<false | 'ship' | 'reship'>(false);
   const [shipResult, setShipResult] = useState<ShipResult | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [exportingQa, setExportingQa] = useState(false);
   const [viewVersion, setViewVersion] = useState<number | 'latest'>('latest');
   const [tSearch, setTSearch] = useState('');
 
@@ -163,6 +164,16 @@ export function ReviewPage({ config, eventId, onBack, onShipped }: {
     try { await exportTranscriptDocx(data); }
     catch (e) { setError(e instanceof Error ? e.message : 'Transcript export failed'); }
     finally { setExporting(false); }
+  };
+
+  // Exports the LIVE `qa` state, not data.artifact.qa_pairs — so unsaved edits the
+  // analyst can see on screen are what lands in the Word file.
+  const downloadQa = async () => {
+    if (!data) return;
+    setExportingQa(true); setError(null);
+    try { await exportQaDocx(data, qa); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Q&A export failed'); }
+    finally { setExportingQa(false); }
   };
 
   const unship = async () => {
@@ -320,6 +331,19 @@ export function ReviewPage({ config, eventId, onBack, onShipped }: {
 
           {tab === 'qa' && (
             <div data-testid="tab-panel-qa" className="space-y-4">
+              {/* Q&A travels separately from the hour-long transcript — analysts circulate
+                  just this section, so it gets its own export. */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-meta text-text-muted">
+                  {qa.length} question{qa.length === 1 ? '' : 's'}
+                </span>
+                <Button size="sm" variant="secondary" data-testid="download-qa"
+                        onClick={downloadQa} loading={exportingQa} disabled={qa.length === 0}
+                        icon={<Download className="w-3 h-3" />}
+                        title={qa.length === 0 ? 'No Q&A to export' : 'Download just the Q&A as a Word (.docx) file'}>
+                  Q&A .docx
+                </Button>
+              </div>
               {qa.length === 0 && <EmptyState title="No Q&A extracted" hint="Try “Regenerate → qa”." />}
               {qa.map((q, i) => (
                 <div key={i} className="border border-border-subtle rounded-xl p-4 bg-surface-raised">
@@ -588,17 +612,17 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function MetaLine({ art }: { art: ArtifactFull['artifact'] }) {
-  const meta = art.llm_meta as { engine?: string; model?: string; cost_usd?: number; summary?: { headline?: string; so_what?: string } };
-  // Sub-cent runs used to render as a flat "$0.00"; show enough precision to be useful.
-  const cost = typeof meta.cost_usd === 'number'
-    ? (meta.cost_usd > 0 && meta.cost_usd < 0.01 ? '<$0.01' : `$${meta.cost_usd.toFixed(2)}`)
-    : null;
+  const meta = art.llm_meta as { engine?: string; model?: string; summary?: { headline?: string; so_what?: string } };
+  // NOTE: spend is deliberately NOT shown here. Cost is admin-only and lives in
+  // Console → LLM Costs, which is gated on isAdmin; this review screen is a working
+  // surface for every analyst. Engine/model stay because they explain the OUTPUT
+  // (which model wrote this), not what it cost.
   return (
     <div className="text-meta text-text-secondary border-t border-border-subtle pt-3 space-y-1">
       {meta.summary?.headline && <div><span className="font-semibold text-text-primary">Headline:</span> {meta.summary.headline}</div>}
       {meta.summary?.so_what && <div><span className="font-semibold text-text-primary">So what:</span> {meta.summary.so_what}</div>}
       <div className="text-micro text-text-muted">
-        engine {meta.engine ?? '—'} · model {meta.model ?? '—'}{cost ? ` · ${cost}` : ''}
+        engine {meta.engine ?? '—'} · model {meta.model ?? '—'}
       </div>
     </div>
   );
