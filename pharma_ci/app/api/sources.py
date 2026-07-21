@@ -9,8 +9,9 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.crypto import CryptoError, encrypt_config
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import get_current_user, require_permission
 from app.indications import get_enabled_keys
 from app.models.source import (
     ScrapingMethod,
@@ -32,7 +33,48 @@ from app.schemas.source import (
     SourceUpdate,
 )
 
-router = APIRouter(prefix="/sources", tags=["sources"])
+# Router-level auth: EVERY route here requires a signed-in user.
+#
+# The write routes already carry `require_permission("config.sources")`, but the four
+# read routes carried nothing — and because there is no global auth middleware in
+# app.main (routers are registered with no `dependencies=`), "no dependency" means
+# "public". Behind the Cloudflare tunnel that made `GET /sources` an anonymous dump of
+# the entire monitoring universe (943 sources: names, URLs, feed_keys, company_mapping)
+# plus every per-source config blob, and `GET /{id}/crawl-runs` an anonymous read of
+# crawl error text. Putting the dependency on the router — not on each handler — is what
+# makes it hold: a route added later is protected by default instead of by memory.
+router = APIRouter(
+    prefix="/sources",
+    tags=["sources"],
+    dependencies=[Depends(get_current_user)],
+)
+
+#: Columns that are free-form JSON and may carry a per-source credential. Kept in one
+#: place so the create and update handlers cannot drift apart on which blobs get
+#: encrypted (they must match the fields redacted in `schemas.source.SourceRead`).
+_SECRET_CONFIG_FIELDS = ("scrapegraph_config", "auth_config", "custom_headers")
+
+
+def _encrypt_config_fields(data: dict, source: Source | None = None) -> None:
+    """Encrypt the credentials inside any config blob present in ``data``, in place.
+
+    ``source`` supplies the currently-stored blob so a redacted ``__SET__`` value that a
+    client round-tripped resolves back to the existing ciphertext instead of wiping it.
+    """
+    for field in _SECRET_CONFIG_FIELDS:
+        if field not in data:
+            continue  # not being written — leave the stored value alone
+        existing = getattr(source, field, None) if source is not None else None
+        try:
+            data[field] = encrypt_config(data[field], existing)
+        except CryptoError as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=(
+                    "ENCRYPTION_KEY is not configured — set it in .env before saving a "
+                    "source credential."
+                ),
+            ) from exc
 
 
 def _latest_run(db: Session, source_id: uuid.UUID) -> SourceCrawlRun | None:
@@ -180,6 +222,7 @@ def create_source(body: SourceCreate, db: Session = Depends(get_db)) -> SourceRe
     """Create a new monitored source, optionally linked to one or more indication feeds."""
     data = body.model_dump()
     requested_feeds = data.pop("feed_keys", None)
+    _encrypt_config_fields(data)  # no prior row on create → nothing to carry over
 
     source = Source(**data)
     db.add(source)
@@ -295,6 +338,9 @@ def update_source(
         raise HTTPException(status_code=404, detail="Source not found")
     data = body.model_dump(exclude_unset=True)
     requested_feeds = data.pop("feed_keys", None)
+    # Before the scalar fields are applied, while `source` still holds the OLD blobs —
+    # that is what a round-tripped `__SET__` resolves against.
+    _encrypt_config_fields(data, source)
     for field, value in data.items():
         setattr(source, field, value)
     # Sync the N:M feed links AFTER the scalar fields are applied, so the legacy

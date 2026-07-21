@@ -103,3 +103,108 @@ def decrypt_secret(secret: str) -> str:
                 "— ENCRYPTION_KEY may have changed. Returning it unchanged."
             )
         return secret
+
+
+# ── Secrets embedded in free-form JSON/JSONB config blobs ────────────────────
+# ``sources.scrapegraph_config`` / ``auth_config`` / ``custom_headers`` are open
+# dicts that may carry a PER-SOURCE credential override: listing_spider reads
+# ``scrapegraph_config["api_key"]`` and hands it straight to the LLM provider, and
+# crawler/pubmed.py reads ``auth_config["api_key"]``. Those blobs were descoped when
+# this module first shipped, which left them the last plaintext credentials in the
+# database — and the ones ``GET /sources`` returned VERBATIM to every caller.
+#
+# The three helpers below give a JSON blob the same contract the dedicated
+# ``api_key`` columns already have, but split across the three places a dict is
+# touched, so no call site has to remember the rule:
+#   * :func:`encrypt_config`  — at the write choke point (the PUT/POST handler).
+#   * :func:`decrypt_config`  — at the read choke point (the crawler).
+#   * :func:`redact_config`   — at serialisation, so a secret can never leave over HTTP.
+
+#: What a redacted secret is replaced with in an API response. A client that edits a
+#: source round-trips this value back unchanged, and :func:`encrypt_config` reads it as
+#: "keep whatever is already stored" — the same leave-untouched convention the AI
+#: Settings PUT uses for a blank ``api_key``. Without it, a GET→edit→PUT in the Source
+#: Manager would silently erase the stored credential.
+SECRET_SET = "__SET__"
+
+#: Keys whose VALUES are credentials. Compared case-insensitively with ``-``/``_``
+#: normalised, so ``API-Key``, ``api_key`` and ``Authorization`` all match.
+_SECRET_KEYS = frozenset(
+    {
+        "api_key",
+        "apikey",
+        "token",
+        "access_token",
+        "auth_token",
+        "password",
+        "secret",
+        "client_secret",
+        "authorization",
+    }
+)
+
+
+def _is_secret_key(key: object) -> bool:
+    return isinstance(key, str) and key.strip().lower().replace("-", "_") in _SECRET_KEYS
+
+
+def redact_config(cfg: dict | None) -> dict | None:
+    """Return a copy of ``cfg`` with every credential value replaced by :data:`SECRET_SET`.
+
+    Used by the response schema, so no source-config secret — plaintext OR ciphertext —
+    is ever serialised. Returning the ciphertext would be nearly as bad as the plaintext:
+    it is still the exact material an attacker needs the moment they also hold the master
+    key, and it leaks that a credential exists and how long it is. Never mutates ``cfg``.
+    """
+    if not cfg:
+        return cfg
+    return {
+        k: (SECRET_SET if (_is_secret_key(k) and v) else v)
+        for k, v in cfg.items()
+    }
+
+
+def decrypt_config(cfg: dict | None) -> dict | None:
+    """Return a copy of ``cfg`` with every credential value decrypted, for consumers.
+
+    Inherits :func:`decrypt_secret`'s pass-through: a value written before this shipped
+    (legacy plaintext) comes back unchanged, so the crawler keeps working during rollout.
+    """
+    if not cfg:
+        return cfg
+    return {
+        k: (decrypt_secret(v) if (_is_secret_key(k) and isinstance(v, str) and v) else v)
+        for k, v in cfg.items()
+    }
+
+
+def encrypt_config(incoming: dict | None, existing: dict | None = None) -> dict | None:
+    """Prepare an operator-supplied config blob for storage, encrypting its secrets.
+
+    Per credential key, ``incoming`` decides the outcome:
+      * :data:`SECRET_SET` (the redacted value round-tripped by a client) → carry the
+        ALREADY-ENCRYPTED value over from ``existing``; drop the key if there is none.
+      * empty / ``None``  → drop the key entirely (an explicit clear).
+      * any other value   → a genuinely new credential → encrypt it.
+
+    Raises ``CryptoError`` (via :func:`encrypt_secret`) when no master key is configured,
+    rather than silently persisting plaintext — the same fail-loud invariant as the rest
+    of this module. Callers should surface that as an actionable 500.
+    """
+    if not incoming:
+        return incoming
+    existing = existing or {}
+    out: dict = {}
+    for key, value in incoming.items():
+        if not _is_secret_key(key):
+            out[key] = value
+            continue
+        if value == SECRET_SET:
+            kept = existing.get(key)
+            if kept:
+                out[key] = kept  # already ciphertext on disk — never re-encrypt
+            continue
+        if not value or not isinstance(value, str):
+            continue  # explicit clear
+        out[key] = encrypt_secret(value)
+    return out

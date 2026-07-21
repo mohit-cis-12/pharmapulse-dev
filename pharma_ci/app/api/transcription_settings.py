@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.crypto import CryptoError, encrypt_secret
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import get_current_user, require_permission
 from app.live.engines import (
     COST_RATES_USD_PER_HR, ENGINE_LABELS, ENGINE_MATRIX, TRANSCRIPTION_MODEL_OPTIONS,
 )
@@ -30,7 +30,14 @@ from app.schemas.transcription_config import (
     TranscriptionSettingsRead,
 )
 
-router = APIRouter(prefix="/transcription-settings", tags=["transcription-settings"])
+# Router-level auth: the GET routes here had none, and with no global auth
+# middleware in app.main that made them anonymously readable over the public
+# tunnel. Write routes keep their stricter require_* dependency on top.
+router = APIRouter(
+    prefix="/transcription-settings",
+    tags=["transcription-settings"],
+    dependencies=[Depends(get_current_user)],
+)
 
 _CLEAR_KEY = "__CLEAR__"
 

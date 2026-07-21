@@ -48,8 +48,17 @@ def _term_from(url: str) -> str:
 
 
 def _api_key(auth_config: dict | None = None) -> str | None:
-    if auth_config and auth_config.get("api_key"):
-        return str(auth_config["api_key"])
+    """The NCBI key: the per-source override, else the env var.
+
+    ``sources.auth_config`` stores its credentials Fernet-encrypted, so the value must be
+    decrypted before use — sending the ciphertext as ``api_key`` would just be rejected by
+    NCBI. ``decrypt_config`` passes legacy plaintext through unchanged.
+    """
+    from app.crypto import decrypt_config
+
+    decrypted = decrypt_config(auth_config) or {}
+    if decrypted.get("api_key"):
+        return str(decrypted["api_key"])
     return os.environ.get("NCBI_API_KEY") or None
 
 

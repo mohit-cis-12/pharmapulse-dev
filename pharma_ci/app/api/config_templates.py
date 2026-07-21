@@ -22,11 +22,18 @@ from sqlalchemy.orm import Session
 from app import config_resolver as R
 from app.config_resolver import MERGE_SPEC, _chain, _merged_payload
 from app.database import get_db
-from app.dependencies import require_admin
+from app.dependencies import get_current_user, require_admin
 from app.models.config_template import ConfigTemplate
 from app.models.therapy_area import TherapyArea
 
-router = APIRouter(prefix="/config-templates", tags=["config-templates"])
+# Router-level auth: the GET routes here had none, and with no global auth
+# middleware in app.main that made them anonymously readable over the public
+# tunnel. Write routes keep their stricter require_* dependency on top.
+router = APIRouter(
+    prefix="/config-templates",
+    tags=["config-templates"],
+    dependencies=[Depends(get_current_user)],
+)
 
 _MAX_DEPTH = 8
 

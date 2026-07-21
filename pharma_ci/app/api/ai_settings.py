@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app import claude_subscription
 from app.crypto import CryptoError, encrypt_secret
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import get_current_user, require_permission
 from app.llm import resolve_profile
 from app.models.ai_config import AIModelConfig
 from app.schemas.ai_config import (
@@ -34,7 +34,14 @@ from app.schemas.ai_config import (
     AISettingsRead,
 )
 
-router = APIRouter(prefix="/ai-settings", tags=["ai-settings"])
+# Router-level auth: the GET routes here had none, and with no global auth
+# middleware in app.main that made them anonymously readable over the public
+# tunnel. Write routes keep their stricter require_* dependency on top.
+router = APIRouter(
+    prefix="/ai-settings",
+    tags=["ai-settings"],
+    dependencies=[Depends(get_current_user)],
+)
 
 # Sentinel a client sends in api_key to explicitly clear a stored key.
 _CLEAR_KEY = "__CLEAR__"

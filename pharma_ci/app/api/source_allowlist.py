@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import get_current_user, require_permission
 from app.filtering import load_allowlist
 from app.models.source_allowlist import SourceAllowlist
 from app.schemas.source_allowlist import (
@@ -18,7 +18,14 @@ from app.schemas.source_allowlist import (
     SourceAllowlistUpdate,
 )
 
-router = APIRouter(prefix="/source-allowlist", tags=["allowlist"])
+# Router-level auth: the GET routes here had none, and with no global auth
+# middleware in app.main that made them anonymously readable over the public
+# tunnel. Write routes keep their stricter require_* dependency on top.
+router = APIRouter(
+    prefix="/source-allowlist",
+    tags=["allowlist"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 def _clean_list(values: list[str]) -> list[str]:

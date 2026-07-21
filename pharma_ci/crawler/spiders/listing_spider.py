@@ -336,9 +336,15 @@ def _scrapegraph_config(source) -> dict:
     the endpoint.
     """
     from app.config import settings
+    from app.crypto import decrypt_config
     from app.llm import PROFILE_SCRAPE, resolve_profile
 
-    src = source.scrapegraph_config or {}
+    # Decrypt at the point of USE, mirroring llm.resolve_profile: `scrapegraph_config`
+    # is stored with its credentials Fernet-encrypted, so reading `api_key` raw here
+    # would hand ciphertext to the provider as a bearer token (a 401 with no obvious
+    # cause). decrypt_config passes legacy plaintext through unchanged, so a source
+    # written before encryption shipped keeps working.
+    src = decrypt_config(source.scrapegraph_config) or {}
     prof = resolve_profile(PROFILE_SCRAPE)
     provider = (src.get("provider") or prof["provider"] or "openai").lower()
     model = src.get("model") or prof["model"]

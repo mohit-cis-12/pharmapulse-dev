@@ -4,8 +4,9 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
+from app.crypto import redact_config
 from app.models.source import (
     CrawlRunStatus,
     ScrapingMethod,
@@ -75,6 +76,18 @@ class SourceRead(BaseModel):
     notes: str | None = None
     created_at: datetime
     updated_at: datetime | None = None
+
+    # These three columns are free-form JSON that may carry a per-source credential
+    # (listing_spider reads scrapegraph_config["api_key"]; pubmed.py reads
+    # auth_config["api_key"]; custom_headers can hold an Authorization header). They
+    # used to be serialised VERBATIM, which is how `GET /sources` came to hand out
+    # credentials. Redacting in a serializer rather than in each handler makes it
+    # structural: list, detail, create and update all inherit it, and a future endpoint
+    # returning SourceRead cannot reintroduce the leak by forgetting to strip them.
+    # SourceDetail subclasses SourceRead, so it is covered too.
+    @field_serializer("scrapegraph_config", "auth_config", "custom_headers")
+    def _redact_secrets(self, value: dict | None) -> dict | None:
+        return redact_config(value)
 
 
 class SourceDetail(SourceRead):

@@ -61,6 +61,47 @@ def _backfill_table(db, cipher: Fernet, model, label: str) -> tuple[int, int]:
     return encrypted, skipped
 
 
+def _backfill_source_configs(db, cipher: Fernet) -> tuple[int, int]:
+    """Encrypt credentials embedded in the sources JSON blobs. Returns (encrypted, skipped).
+
+    ``scrapegraph_config`` / ``auth_config`` / ``custom_headers`` are free-form dicts that
+    can carry a per-source provider key. They were descoped from the original encryption
+    work, which left them the last plaintext credentials in the DB.
+    """
+    from sqlalchemy import select
+    from sqlalchemy.orm.attributes import flag_modified
+
+    from app.crypto import _is_secret_key  # noqa: PLC2701 — same package, one definition
+    from app.models.source import Source
+
+    encrypted = skipped = 0
+    for row in db.execute(select(Source)).scalars().all():
+        for field in ("scrapegraph_config", "auth_config", "custom_headers"):
+            cfg = getattr(row, field, None)
+            if not isinstance(cfg, dict) or not cfg:
+                continue
+            changed = False
+            new_cfg = dict(cfg)
+            for key, value in cfg.items():
+                if not _is_secret_key(key) or not isinstance(value, str) or not value:
+                    continue
+                if _is_encrypted(cipher, value):
+                    skipped += 1
+                    continue
+                new_cfg[key] = encrypt_secret(value)
+                changed = True
+                encrypted += 1
+            if changed:
+                # Reassign rather than mutate: SQLAlchemy does not track in-place edits
+                # to a JSON/JSONB dict, so an in-place update would never be persisted.
+                setattr(row, field, new_cfg)
+                flag_modified(row, field)
+    db.commit()
+    print(f"encrypt_existing_api_keys: sources.*_config: encrypted {encrypted}, "
+          f"already-encrypted {skipped}.")
+    return encrypted, skipped
+
+
 def main() -> int:
     key = (settings.encryption_key or "").strip()
     if not key:
@@ -89,6 +130,13 @@ def main() -> int:
                 db.rollback()
                 print(f"encrypt_existing_api_keys: skipped {label} "
                       f"({type(exc).__name__}) — table not present yet.")
+        try:
+            enc, _ = _backfill_source_configs(db, cipher)
+            total += enc
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            print(f"encrypt_existing_api_keys: skipped sources.*_config "
+                  f"({type(exc).__name__}) — table not present yet.")
     print(f"encrypt_existing_api_keys: ok ({total} newly encrypted).")
     return 0
 

@@ -32,6 +32,7 @@ from app import (
     skills_runtime,
 )
 from app.database import get_db
+from app.dependencies import get_current_user
 from app.entitlements import get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article
@@ -40,7 +41,13 @@ from app.models.enrichment import ArticleAIAnalysis
 from app.scope_gateway import scope_clause
 from app.skill_alerts import run_and_store
 
-router = APIRouter(tags=["article-alerts"])
+# Router-level auth: the GET routes here had none, and with no global auth
+# middleware in app.main that made them anonymously readable over the public
+# tunnel. Write routes keep their stricter require_* dependency on top.
+router = APIRouter(
+    tags=["article-alerts"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 def _skill_failure_status(error: str | None) -> int:
