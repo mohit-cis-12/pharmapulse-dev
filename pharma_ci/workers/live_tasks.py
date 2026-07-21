@@ -707,6 +707,19 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
     window_s = max(120, settings.live_gemini_window_s)
     overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
     step = max(60, window_s - overlap_s)
+    # In-call windows recorded under a DIFFERENT window/overlap setting sit on a different
+    # grid (overlap=30 → w0 at 0/270/540…; overlap=0 → 0/300/600…). Merging those with
+    # backfill windows tiled on the CURRENT grid re-creates exactly the seam duplication
+    # that setting change removed — the two grids double-cover most of the call. So drop
+    # the misaligned ones and let the backfill re-transcribe those spans on the current
+    # grid. Matters for any session captured before the change and finalized after it.
+    step_ms = int(step * 1000)
+    aligned = [w for w in wins if int(w.get("w0_ms", 0)) % step_ms == 0]
+    if len(aligned) != len(wins):
+        logger.warning("finalize(%s): dropping %d/%d in-call window(s) tiled on a stale "
+                       "grid (step is now %ds) — re-transcribing those spans",
+                       session_id, len(wins) - len(aligned), len(wins), int(step))
+        wins = aligned
     parts = [(int(w["w0_ms"]), w["structured"]) for w in wins]
 
     duration_s = transcription._audio_duration_s(audio_path) if audio_path else 0.0
