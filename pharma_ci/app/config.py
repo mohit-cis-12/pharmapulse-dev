@@ -191,7 +191,41 @@ class Settings(BaseSettings):
     live_gemini_window_s: int = 300             # 5-minute windows
     live_gemini_overlap_s: int = 30             # overlap between windows (dedup seam)
     live_gemini_window_threshold_s: int = 330   # window the FINAL once audio exceeds ~5.5 min
-    live_gemini_max_output_tokens: int = 65536  # model max (was capped at 32k)
+    # THE 2026-07-21 NOVARTIS-CALL INCIDENT: this was 65536 (the model max). A single
+    # window covers AT MOST ~5.5 min of audio (window_s / the non-windowed threshold) —
+    # nowhere near needing 64k tokens. On a dense Q&A stretch the model repeatedly spent
+    # 7-17 MINUTES generating toward that ceiling before giving up truncated, which
+    # silently expired the in-call Redis lock (killing the live pane) and, worse, made
+    # the post-call BACKFILL of missing windows take 40+ minutes per window — the
+    # finalize task was still running 41 minutes in when it was killed. 24576 is
+    # generous for even a very dense multi-speaker window while capping worst-case
+    # generation time to a fraction of what 65536 allowed.
+    live_gemini_max_output_tokens: int = 24576
+    # Thinking-token budget, SEPARATE from max_output_tokens (types.ThinkingConfig).
+    # Root-cause finding: gemini-flash-latest/gemini-pro-latest are "thinking" models;
+    # with no thinking_config at all, reasoning tokens drew from the SAME budget as the
+    # JSON output, so a confusing stretch of audio could let the model "think" its way
+    # through the entire ceiling before writing a single output token. VERIFIED against
+    # the real API before shipping: gemini-pro-latest REJECTS thinking_budget=0 with
+    # "This model only works in thinking mode" (400 INVALID_ARGUMENT) — thinking is
+    # mandatory there, so this must be a small bounded budget, not a toggle. Both the
+    # flash and pro tiers accept this same value.
+    live_gemini_thinking_budget: int = 2048
+    # Hard per-HTTP-call timeout (ms, via types.HttpOptions) covering file upload, the
+    # ACTIVE-state polls, and generate_content itself. Nothing bounded these calls
+    # before — a pathological generation could and did block for 5+ minutes with no
+    # way to abort it. 90s is generous for a properly-token-budgeted window call; a
+    # transcription profile the general-chat app/llm.py path already uses the same
+    # HttpOptions(timeout=...) pattern at 60s (_LLM_TIMEOUT_S) for plain text.
+    live_gemini_request_timeout_s: int = 90
+    # Wall-clock ceiling on the FINALIZE backfill loop (workers.live_tasks
+    # ._finalize_progressive). It attempts to recover every window the in-call loop
+    # missed; on the incident call that meant 8 windows, several of them pathological,
+    # with no time limit at all — the task was still running 41 minutes in in when
+    # killed. Once this budget is spent, ship whatever was recovered and log the rest
+    # as a known gap rather than risk the task's own 7500s hard Celery limit (which
+    # would SIGKILL it and lose every already-recovered window, not just the slow one).
+    live_gemini_backfill_budget_s: int = 1200   # 20 minutes
     # Model for the POST-CALL final pass. The in-call pane stays on the flash tier for
     # latency (ENGINE_DEFAULT_MODEL['gemini']), but the shipped transcript is worth the
     # pro tier: dense pharma terminology is exactly where flash degrades. Blank = use the

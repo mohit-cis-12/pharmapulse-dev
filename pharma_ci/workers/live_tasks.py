@@ -34,7 +34,18 @@ _POLL_DEFERRED_S = 12.0             # throttled cadence for admission-deferred s
 # spawn a 2nd loop; short enough that a genuinely dead loop is resurrected by the
 # sweep within a few minutes. The segment writes are ALSO idempotent (ON CONFLICT)
 # so a transient double-loop can never corrupt data — belt and suspenders.
-_LOCK_TTL_MS = 300_000
+#
+# 2026-07-21 incident: was 300_000 (5 min). A single window's Gemini call could
+# (and did) block for 5-17 minutes with nothing renewing the lock mid-call — only
+# _heartbeat() at the TOP of each window, never during the blocking API call
+# itself. The lock silently expired, the loop read that as "lock stolen" and
+# exited CLEANLY (no error, no crash) — which is exactly why this looked like
+# nothing had gone wrong: the task just quietly stopped 23 minutes before the call
+# ended. Now bounded on two sides: _gemini_with_retry renews the lock before each
+# attempt (see `heartbeat=`), and this TTL is raised to give comfortable margin
+# even so — request timeouts + a smaller token budget (app/config.py) mean a
+# single attempt should no longer approach either number.
+_LOCK_TTL_MS = 600_000
 # Refresh/release only if WE still own the lock (token match) — never stomp a lock
 # a resurrected loop legitimately took over.
 _LUA_REFRESH = ("if redis.call('get', KEYS[1]) == ARGV[1] then "
@@ -603,7 +614,8 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                     try:
                         win = transcription._cut_audio_window(full_path, w0, w0 + window_s)
                         try:
-                            st = _gemini_with_retry(eng, win, prompt, f"window @{int(w0)}s")
+                            st = _gemini_with_retry(eng, win, prompt, f"window @{int(w0)}s",
+                                                    heartbeat=_heartbeat)
                         finally:
                             try:
                                 os.unlink(win)
@@ -676,6 +688,7 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
     Returns merged structured, or None if no progressive windows ran (caller falls back
     to full end-windowing)."""
     import os
+    import time
 
     from app.database import SessionLocal
     from app.live import transcription
@@ -704,6 +717,15 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
         # errors). Previously finalize only filled FORWARD from max(w0)+step, so a window
         # that failed mid-call stayed a permanent hole in the shipped transcript — that is
         # the 64s gap observed on the Novartis call.
+        #
+        # 2026-07-21 incident: this loop had NO time limit. 8 missing windows, several
+        # pathological (see live_gemini_thinking_budget), and the task was still running
+        # 41 minutes in when it had to be killed by hand. It would eventually have hit the
+        # task's own 7500s hard Celery limit and been SIGKILLed — losing every window
+        # already recovered, not just the slow one, and leaving the event stuck in
+        # "processing" with no artifact at all. Now: a wall-clock budget. Once spent, ship
+        # whatever was recovered and log the rest as a known gap instead of gambling the
+        # whole task on finishing every window.
         have = {int(w["w0_ms"]) for w in wins}
         missing: list[float] = []
         w0 = 0.0
@@ -711,7 +733,18 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
             if int(w0 * 1000) not in have:
                 missing.append(w0)
             w0 += step
+        backfill_deadline = time.monotonic() + max(60, settings.live_gemini_backfill_budget_s)
+        backfilled = 0
+        _set_interim(session_id, state="backfilling", backfill_done=0, backfill_total=len(missing))
         for m0 in missing:
+            if time.monotonic() > backfill_deadline:
+                skipped = len(missing) - backfilled
+                logger.warning("backfill budget (%ds) exhausted — shipping with %d/%d windows "
+                               "recovered, %d still missing (session %s)",
+                               settings.live_gemini_backfill_budget_s, backfilled, len(missing),
+                               skipped, session_id)
+                _set_interim(session_id, last_error=f"backfill budget exhausted: {skipped} window(s) missing")
+                break
             try:
                 win = transcription._cut_audio_window(audio_path, m0, min(m0 + window_s, duration_s))
                 try:
@@ -723,9 +756,11 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
                         pass
                 if st:
                     parts.append((int(m0 * 1000), st))
+                    backfilled += 1
                     logger.info("backfilled missing window @%.0fs (session %s)", m0, session_id)
             except Exception as exc:  # noqa: BLE001 — a bad backfill must not lose the rest
                 logger.warning("backfill window @%.0fs failed: %s", m0, exc)
+            _set_interim(session_id, backfill_done=backfilled)
 
         # Tail: the audio after the last scheduled window. Kept INSIDE this block so it
         # shares `eng`/`prompt` — as a sibling `if` it would NameError the moment the two
@@ -770,17 +805,25 @@ def _retry_delay_s(exc: Exception, default: float) -> float:
     return default
 
 
-def _gemini_with_retry(eng, win_path: str, prompt: str, label: str, *, attempts: int = 3):
+def _gemini_with_retry(eng, win_path: str, prompt: str, label: str, *, attempts: int = 3,
+                       heartbeat=None):
     """One window through Gemini, retrying transient failures — especially 429.
 
     A 429 used to drop the window on the floor: the Novartis call lost 3 windows (~15 min
     of audio) to per-day quota with no retry at all. Backing off and re-trying recovers a
     burst limit; a genuine per-DAY quota still fails, but it fails loudly and the caller
     records it so the transcript's gap is explained rather than mysterious.
+
+    `heartbeat`, when given (the in-call loop's Redis-lock renewal closure), is called
+    before EVERY attempt, not just the first — a multi-attempt window with backoff between
+    tries could otherwise run long enough to let the loop's lock expire mid-retry even
+    with the raised _LOCK_TTL_MS, since nothing was renewing it between attempts before.
     """
     import time as _t
     last: Exception | None = None
     for i in range(attempts):
+        if heartbeat is not None:
+            heartbeat()
         try:
             return eng.transcribe_window(win_path, prompt=prompt)
         except Exception as exc:  # noqa: BLE001

@@ -627,6 +627,14 @@ class GeminiEngine:
             # maximum latitude to paraphrase, which is the opposite of what a verbatim
             # record needs.
             "temperature": 0.0,
+            # Bound "thinking" tokens SEPARATELY from output tokens. With no thinking_config
+            # at all, reasoning drew from the SAME budget as the JSON output — on a
+            # confusing stretch of audio the model could spend the entire max_output_tokens
+            # ceiling thinking, then get cut off before writing any output (the 2026-07-21
+            # incident: 7-17 minutes per call, repeated MAX_TOKENS truncation). Verified
+            # against the real API: gemini-pro-latest REJECTS budget=0 ("this model only
+            # works in thinking mode"), so this is a bounded budget, not a disable switch.
+            "thinking_config": types.ThinkingConfig(thinking_budget=settings.live_gemini_thinking_budget),
         }
         if want_structured:
             cfg_kwargs["response_schema"] = LIVE_ARTIFACT_SCHEMA
@@ -650,7 +658,12 @@ class GeminiEngine:
         """Transcribe + structure ONE pre-cut audio window (used by the progressive
         during-call loop). Returns the structured dict (LIVE_ARTIFACT_SCHEMA shape)."""
         from google import genai
-        client = genai.Client(api_key=self._api_key)
+        from google.genai import types
+        # Bounds EVERY HTTP call this client makes (upload, ACTIVE-state polls,
+        # generate_content) — nothing bounded these before, and a pathological
+        # generation blocked for 5+ minutes with no way to abort it.
+        client = genai.Client(api_key=self._api_key,
+                              http_options=types.HttpOptions(timeout=settings.live_gemini_request_timeout_s * 1000))
         return self._gen_one(client, audio_path, prompt=prompt, images=None, want_structured=True)
 
     def _transcribe_windowed(self, client, audio_path: str, duration_s: float, *, prompt: str) -> dict | None:
@@ -689,8 +702,10 @@ class GeminiEngine:
 
     def transcribe_file(self, audio_path, *, prompt="", images=None, want_structured=False) -> TranscriptionResult:
         from google import genai
+        from google.genai import types
         t0 = time.time()
-        client = genai.Client(api_key=self._api_key)
+        client = genai.Client(api_key=self._api_key,
+                              http_options=types.HttpOptions(timeout=settings.live_gemini_request_timeout_s * 1000))
         model = self.cfg.get("model") or "gemini-flash-latest"
         duration_s = _audio_duration_s(audio_path)
         # Long call → window it (keeps output < 64k + sharpens extraction). Short call

@@ -22,11 +22,18 @@ ENGINE_MATRIX: dict[str, list[str]] = {
 }
 
 # Model follows engine — never hand a whisper id to Gemini (17 §4.2).
-# gemini-flash-latest = the rolling "latest flash" alias (multimodal/audio-capable);
-# pinned gemini-2.5-flash was retired for new API keys, so use the alias to avoid
-# re-deprecation (verified working against a real key + the LIVE_ARTIFACT_SCHEMA).
+# gemini-3.1-flash-lite = the IN-CALL model only (cheapest tier — cost was the
+# deciding factor for the live pane, where speed matters more than the last bit of
+# accuracy). VERIFIED against a real key before shipping: accepts audio input, the
+# LIVE_ARTIFACT_SCHEMA structured-JSON schema, and thinking_budget=0; with the
+# per-event vocabulary glossary applied (prompt_with_vocab) it correctly transcribed
+# Kisqali/ribociclib/Piqray in a real audio test — without the glossary it mis-heard
+# "Kisqali" as "Kiskali", so this tier leans on the glossary more than flash did.
+# This constant does NOT affect the shipped/final transcript — that's
+# settings.live_gemini_final_model (gemini-pro-latest), resolved separately in
+# app/live/transcription.py::resolve_transcription_engine for role="primary".
 ENGINE_DEFAULT_MODEL: dict[str, str] = {
-    "gemini": "gemini-flash-latest",
+    "gemini": "gemini-3.1-flash-lite",
     "openai": "whisper-1",
     "groq": "whisper-large-v3-turbo",
     "faster_whisper": "distil-large-v3",
