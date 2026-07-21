@@ -202,15 +202,19 @@ class Settings(BaseSettings):
     # generation time to a fraction of what 65536 allowed.
     live_gemini_max_output_tokens: int = 24576
     # Thinking-token budget, SEPARATE from max_output_tokens (types.ThinkingConfig).
-    # Root-cause finding: gemini-flash-latest/gemini-pro-latest are "thinking" models;
-    # with no thinking_config at all, reasoning tokens drew from the SAME budget as the
-    # JSON output, so a confusing stretch of audio could let the model "think" its way
-    # through the entire ceiling before writing a single output token. VERIFIED against
-    # the real API before shipping: gemini-pro-latest REJECTS thinking_budget=0 with
-    # "This model only works in thinking mode" (400 INVALID_ARGUMENT) — thinking is
-    # mandatory there, so this must be a small bounded budget, not a toggle. Both the
-    # flash and pro tiers accept this same value.
-    live_gemini_thinking_budget: int = 2048
+    # Root-cause finding: these are "thinking" models; with no thinking_config at all,
+    # reasoning tokens drew from the SAME budget as the JSON output, so a confusing
+    # stretch of audio could let the model "think" its way through the entire ceiling
+    # before writing a single output token (the 2026-07-21 incident — 7-17 min/window,
+    # repeated MAX_TOKENS truncation, at pro-tier prices → a single 1h call billed ₹549).
+    # 0 = thinking DISABLED entirely (user directive: "thinking should be zero"), which
+    # is the cheapest and safest setting and is the RIGHT one for transcription — a
+    # mechanical verbatim task that does not benefit from reasoning. NOTE: this is only
+    # valid because every transcription call now runs on flash/flash-lite;
+    # gemini-pro-latest REJECTS budget=0 ("this model only works in thinking mode",
+    # 400) — so if live_gemini_final_model is ever pointed back at a pro model, this
+    # MUST become a small nonzero budget (e.g. 2048) or the final pass 400s.
+    live_gemini_thinking_budget: int = 0
     # Hard per-HTTP-call timeout (ms, via types.HttpOptions) covering file upload, the
     # ACTIVE-state polls, and generate_content itself. Nothing bounded these calls
     # before — a pathological generation could and did block for 5+ minutes with no
@@ -226,11 +230,14 @@ class Settings(BaseSettings):
     # as a known gap rather than risk the task's own 7500s hard Celery limit (which
     # would SIGKILL it and lose every already-recovered window, not just the slow one).
     live_gemini_backfill_budget_s: int = 1200   # 20 minutes
-    # Model for the POST-CALL final pass. The in-call pane stays on the flash tier for
-    # latency (ENGINE_DEFAULT_MODEL['gemini']), but the shipped transcript is worth the
-    # pro tier: dense pharma terminology is exactly where flash degrades. Blank = use the
-    # in-call model for the final too.
-    live_gemini_final_model: str = "gemini-pro-latest"
+    # Model for the POST-CALL final/shipped pass. BLANK = use the same model as the
+    # in-call pane (ENGINE_DEFAULT_MODEL['gemini'] = gemini-3.1-flash-lite, the cheapest
+    # tier). User directive 2026-07-21: cheapest model EVERYWHERE — the pro tier's
+    # marginal accuracy on dense pharma terms is not worth ~25x the output-token price
+    # when the per-event vocabulary glossary already carries the drug/trial names.
+    # (Point this at "gemini-pro-latest" to restore the higher-quality final pass — but
+    # then live_gemini_thinking_budget MUST be nonzero, see above.)
+    live_gemini_final_model: str = ""
     live_gemini_progress_poll_s: int = 30       # progressive loop: how often to check for a ready window
     # Browser MediaRecorder timeslice — MUST match the `timeslice` passed to
     # MediaRecorder.start() in src/live/capture/recorder.ts. The progressive loop derives
