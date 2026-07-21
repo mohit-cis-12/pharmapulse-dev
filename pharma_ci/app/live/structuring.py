@@ -248,6 +248,105 @@ def run_structuring(
     }
 
 
+def reconcile_speakers(structured: dict) -> dict:
+    """Unify speaker labels across windows so one voice → one canonical name.
+
+    Each Gemini window is transcribed independently and labels speakers on its own, so
+    the same person surfaces as several labels — observed on a real call: the CEO as
+    ``Exec`` / ``exec`` / ``Vas`` / ``Vass`` / ``Vas Narasimhan`` / ``Speaker 1`` (329
+    segments, 6 labels), and pure case-dupes like ``operator``/``Operator``. Two steps:
+
+      1. Fold pure case/whitespace variants (free, deterministic), preferring the
+         fullest form as the display.
+      2. One cheap LLM call maps the remaining distinct labels → canonical names, seeded
+         with the call's own ``speakers[]`` roster.
+
+    Best-effort: the case-fold always applies even if the LLM step returns nothing, and
+    this never raises (a bad reconciliation must not lose the transcript). This is
+    alias-unification, NOT voice diarisation — it stops one person appearing under many
+    names but cannot re-attribute a turn Gemini assigned to the wrong person.
+    """
+    if not isinstance(structured, dict):
+        return structured
+    transcript = structured.get("transcript") or []
+    qa = structured.get("qa_pairs") or []
+    roster = structured.get("speakers") or []
+
+    labels: list[str] = []
+    seen: set[str] = set()
+
+    def _collect(v) -> None:
+        v = (v or "").strip()
+        if v and v.lower() not in seen:
+            seen.add(v.lower())
+            labels.append(v)
+
+    for s in transcript:
+        _collect(s.get("speaker"))
+    for q in qa:
+        _collect(q.get("asker"))
+        _collect(q.get("answerer"))
+    if not labels:
+        return structured
+
+    # Step 1 — case/whitespace fold. lowercased-normalised key → chosen display (longest).
+    fold: dict[str, str] = {}
+    for lab in labels:
+        norm = " ".join(lab.split())
+        k = norm.lower()
+        if k not in fold or len(norm) > len(fold[k]):
+            fold[k] = norm
+    cmap = {lab: fold[" ".join(lab.split()).lower()] for lab in labels}   # raw → folded
+
+    # Step 2 — LLM alias unification over the folded set.
+    folded = sorted(set(cmap.values()))
+    roster_txt = "; ".join(
+        f"{r.get('name')} ({r.get('role') or 'exec'}{', ' + r['org'] if r.get('org') else ''})"
+        for r in roster if (r.get("name") or "").strip()
+    )
+    llm_map: dict[str, str] = {}
+    if len(folded) > 1:
+        out = classify_json(
+            "You unify speaker labels from an earnings-call transcript that was "
+            "transcribed in independent chunks, so ONE person may appear under several "
+            "labels — a first name, a full name, a title like \"Exec\", or \"Speaker 1\". "
+            "Return JSON {\"map\":{<label>:<canonical name>}} mapping EVERY input label to "
+            "one canonical name. Labels for the SAME person MUST map to the identical "
+            "name. Prefer a real full name from the roster when a label clearly matches "
+            "one; keep the operator as \"Operator\"; map a generic analyst label with no "
+            "name to \"Analyst\". Never invent a name not implied by the labels or roster, "
+            "and never merge two clearly different people.",
+            f"Roster: {roster_txt or '(none)'}\nLabels: {folded}",
+            profile=_STRUCT, max_tokens=2048,
+        )
+        raw_map = out.get("map") if isinstance(out, dict) else None
+        if isinstance(raw_map, dict):
+            llm_map = {str(k): str(v).strip() for k, v in raw_map.items() if str(v).strip()}
+
+    def _final(raw: str) -> str:
+        folded_name = cmap.get(raw, " ".join((raw or "").split()))
+        return llm_map.get(folded_name) or llm_map.get(raw) or folded_name
+
+    for s in transcript:
+        if (s.get("speaker") or "").strip():
+            s["speaker"] = _final(s["speaker"])
+    for q in qa:
+        if (q.get("asker") or "").strip():
+            q["asker"] = _final(q["asker"])
+        if (q.get("answerer") or "").strip():
+            q["answerer"] = _final(q["answerer"])
+    if roster:
+        seen_r: set[str] = set()
+        new_r: list[dict] = []
+        for r in roster:
+            nm = _final(r.get("name") or "")
+            if nm and nm.lower() not in seen_r:
+                seen_r.add(nm.lower())
+                new_r.append({**r, "name": nm})
+        structured["speakers"] = new_r
+    return structured
+
+
 def coerce_gemini_structured(structured: dict, feed_keys: list[str]) -> dict:
     """Map Gemini's one-call structured output into the §6 live_artifacts shape,
     coercing every field (so both engines produce identical shapes)."""

@@ -528,7 +528,11 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                 return {"session_id": session_id, "status": "no_session"}
             ev = db.get(LiveEvent, sess.event_id)
             event_id = str(ev.id)
-            vocab = (ev.config or {}).get("vocabulary")
+            # Auto-seed the ASR glossary for the IN-CALL windows too (they are the bulk of
+            # the shipped transcript). Typed terms win; indication assets/trials fill in.
+            from app import indications as _indications
+            vocab = _indications.live_glossary(
+                db, list(ev.feed_keys or []), ev.company, (ev.config or {}).get("vocabulary"))
             done = {int(w["w0_ms"]) for w in (sess.stats or {}).get("gemini_windows", [])}
 
         # Resolve through the normal resolver so a key saved in Transcription Settings is
@@ -1048,6 +1052,12 @@ def process_event(self, event_id: str, step: str | None = None) -> dict:
             ).scalar_one_or_none()
             feed_keys = list(ev.feed_keys or [])
             event_type, embargo_at, cfg_json = ev.event_type, ev.embargo_at, dict(ev.config or {})
+            # Auto-seed the ASR glossary (indication assets/trials + company) merged with any
+            # typed vocab, so the finalize backfill/tail windows AND the whole-file fallback
+            # bias toward the right pharma proper nouns even when the field was left blank.
+            from app import indications as _indications
+            cfg_json["vocabulary"] = _indications.live_glossary(
+                db, feed_keys, ev.company, cfg_json.get("vocabulary"))
             ev_dict = _event_dict(ev)
             session_id = str(sess.id) if sess else None
             slides = []
@@ -1117,6 +1127,16 @@ def process_event(self, event_id: str, step: str | None = None) -> dict:
             if cost <= 0 and session_id:
                 cost = _billed_cost_usd(session_id, engine_used)
             _record_live_cost(event_id, "live_transcription", model_used, cost)
+            # Unify speaker labels across windows (one voice → one canonical name) BEFORE
+            # the segments and Q&A are persisted — each Gemini window labels speakers
+            # independently, so the same person otherwise ships under many aliases. Covers
+            # both the merged-window path and the whole-file fallback (both set structured);
+            # re-derive segments from the reconciled transcript so the DB rows match.
+            if res.get("structured") and cfg["engine"] == "gemini":
+                res["structured"] = structuring.reconcile_speakers(res["structured"])
+                res["segments"] = [{"t0_ms": s.get("t0_ms", 0), "t1_ms": s.get("t1_ms", 0),
+                                    "text": s.get("text", ""), "speaker": s.get("speaker")}
+                                   for s in (res["structured"].get("transcript") or [])]
             segments = res["segments"]
             _set_progress(r, event_id, 70, "Structuring")
 
@@ -1164,7 +1184,10 @@ def process_event(self, event_id: str, step: str | None = None) -> dict:
                     LiveTranscriptSegment.session_id == session_id,
                     LiveTranscriptSegment.source == "final"))
                 db.flush()
-                for idx, s in enumerate(segments):
+                # Persist in strict chronological order. _merge_windows already sorts, but
+                # re-sort here so idx (the render order) can never disagree with t0_ms — the
+                # interleave symptom was idx order drifting from time order.
+                for idx, s in enumerate(sorted(segments, key=lambda s: int(s.get("t0_ms", 0) or 0))):
                     db.add(LiveTranscriptSegment(
                         session_id=session_id, source="final", idx=idx,
                         t0_ms=int(s.get("t0_ms", 0)), t1_ms=int(s.get("t1_ms", 0)),

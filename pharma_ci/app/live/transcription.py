@@ -528,6 +528,7 @@ def _normalize_window_ts(segs: list, window_ms: int) -> list:
     """
     if not segs:
         return segs
+    n = len(segs)
     t0s = [int(s.get("t0_ms", 0) or 0) for s in segs]
     mx = max(t0s)
     win_s = max(1, window_ms // 1000)
@@ -536,26 +537,37 @@ def _normalize_window_ts(segs: list, window_ms: int) -> list:
     scale = 1000.0 if 0 < mx <= win_s * 1.5 else 1.0
     scaled = [int(t * scale) for t in t0s]
     span = (max(scaled) - min(scaled)) if scaled else 0
-    # Positions are meaningless if everything collapses into <20% of the window, or if any
-    # land >30% past the end (extrapolation) — then space evenly by order instead.
-    degenerate = span < window_ms * 0.2 or max(scaled) > window_ms * 1.3
-    n = len(segs)
+    distinct = len(set(scaled))
+    # THE COLLAPSE BUG (2026-07-21): Gemini frequently returns a whole window's segments
+    # with the SAME (or near-same) t0_ms — 13-15 sequential sentences all stamped at one
+    # value, zero-width. The previous "degenerate" test missed this whenever a couple of
+    # outliers stretched `span` past 20% of the window, so the else-branch copied the
+    # collapsed values verbatim and a stable t0-only sort then block-interleaved them.
+    # Raw numbers are trustworthy ONLY when they are spread AND mostly distinct AND stay
+    # inside the window; the segment ORDER is always reliable. Otherwise place segments
+    # evenly by order so the output is guaranteed monotonic and readable.
+    healthy = (span >= window_ms * 0.3
+               and distinct >= max(2, int(n * 0.6))
+               and max(scaled) <= window_ms * 1.3)
+    # Per-segment floor: no two segments may share a t0, and t1 is always > t0. Even
+    # division of the window guarantees strict monotonicity even for a fully-collapsed
+    # input (the 32:00 / 36:30 clusters).
+    min_gap = max(1, window_ms // (n + 1))
     out = []
+    prev = -min_gap
     for i, s in enumerate(segs):
-        if degenerate:
-            t0 = int(i * window_ms / n)
-            t1 = int((i + 1) * window_ms / n)
-        else:
+        if healthy:
             t0 = max(0, min(scaled[i], window_ms))
-            t1 = int((s.get("t1_ms", 0) or 0) * scale)
-            t1 = t0 + 1 if t1 <= t0 else min(t1, window_ms)
+        else:
+            t0 = int((i + 1) * window_ms / (n + 1))     # 1/(n+1) … n/(n+1) of the window
+        if t0 <= prev:                                  # kill ties / out-of-order → strict increase
+            t0 = min(prev + min_gap, window_ms)
+        prev = t0
+        raw_t1 = int((s.get("t1_ms", 0) or 0) * scale) if healthy else 0
+        t1 = min(raw_t1, window_ms) if raw_t1 > t0 else min(t0 + min_gap, window_ms)
+        if t1 <= t0:
+            t1 = t0 + 1
         out.append({**s, "t0_ms": t0, "t1_ms": t1})
-    # Enforce monotonic non-decreasing t0 (a stray out-of-order segment must not reorder
-    # the merged output or defeat the seam dedup below).
-    for i in range(1, len(out)):
-        if out[i]["t0_ms"] < out[i - 1]["t0_ms"]:
-            out[i]["t0_ms"] = out[i - 1]["t0_ms"]
-            out[i]["t1_ms"] = max(out[i]["t1_ms"], out[i]["t0_ms"] + 1)
     return out
 
 
@@ -633,12 +645,19 @@ def _merge_windows(parts: list) -> dict | None:
     # AND a normalised-text match still keeps genuinely repeated phrasing ("Thank you.
     # Next question…") that is far apart in time.
     out["transcript"].sort(key=lambda s: s.get("t0_ms", 0))
+    # SAFETY NET ONLY. With live_gemini_overlap_s=0 the windows no longer double-cover any
+    # audio, so there is normally nothing to dedup here. This still catches a residual near
+    # duplicate (e.g. an in-call window and a finalize backfill both touching one position):
+    # require BOTH an exact normalised-text match AND time proximity, so genuinely repeated
+    # short lines ("Thank you." / "Next question.") far apart in time are kept. Tolerance is
+    # floored at 4s (independent of the now-zero overlap) with a slightly wider lookback.
+    dedup_ms = max(overlap_ms, 4000)
     deduped: list = []
     for seg in out["transcript"]:
         n = _norm(seg.get("text", ""))
         if n and any(
-            abs(seg["t0_ms"] - prev["t0_ms"]) <= overlap_ms and _norm(prev.get("text", "")) == n
-            for prev in deduped[-8:]
+            abs(seg["t0_ms"] - prev["t0_ms"]) <= dedup_ms and _norm(prev.get("text", "")) == n
+            for prev in deduped[-12:]
         ):
             continue
         deduped.append(seg)

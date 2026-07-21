@@ -239,6 +239,70 @@ def keyword_terms_for(db: Session, key: str) -> tuple[str, ...]:
     return _cached(f"kw:{k}", fetch)
 
 
+def live_glossary(db: Session, feed_keys, company: str | None, user_vocab: str | None,
+                  asset_cap: int = 64, trial_cap: int = 48) -> str:
+    """The ASR-biasing glossary string for a live event (→ transcription.prompt_with_vocab).
+
+    Order = the analyst's typed "terms to watch" FIRST (they always win), then the event
+    company name, then auto-seeded canonical asset + pivotal-trial names for the event's
+    indication(s), pulled from ``keyword_rules``. Previously the glossary was ONLY the
+    typed terms, so a call with the field left blank got no glossary at all and mis-heard
+    drug names (Scemblix→"Zemblo", Vanrafia→"Venvrasia").
+
+    HONEST LIMITATION: an earnings call spans the company's WHOLE portfolio, but the event
+    is scoped to one indication (``feed_keys``), so this seeds that indication's assets
+    (e.g. breast-cancer Kisqali) — not cross-indication ones (Kesimpta/Pluvicto). Typed
+    terms still cover those. Capped to avoid over-biasing the model onto rare names.
+    """
+    user = (user_vocab or "").strip()
+
+    def fetch() -> tuple[str, ...]:
+        from app.models.feed_config import KeywordRule
+        keys = [k for k in (feed_keys or []) if k]
+        if not keys:
+            return ()
+        rows = _safe_query(db, lambda: db.execute(
+            select(KeywordRule.tab, KeywordRule.terms, KeywordRule.priority)
+            .where(KeywordRule.feed_key.in_(keys))
+        ).all())
+        if not rows:
+            return ()
+        prio = {"high": 0, "medium": 1, "low": 2}
+        assets: list[str] = []
+        trials: list[str] = []
+        for tab, terms, priority in sorted(rows, key=lambda r: prio.get(r[2], 3)):
+            terms = terms or {}
+            if tab == "asset":
+                names = terms.get("asset") or []
+                if names:
+                    assets.append(names[0])                 # canonical (first) alias only
+            elif tab == "trial":
+                trials.extend(terms.get("trial_acronym") or [])
+        # Dedupe on an alphanumeric key so "SERENA-1"/"SERENA 1"/"SERENA1" collapse to the
+        # first (canonical, usually hyphenated) form; keep priority order.
+        out: list[str] = []
+        seen: set[str] = set()
+        for t in assets[:asset_cap] + trials:
+            t = (t or "").strip()
+            k = re.sub(r"[^a-z0-9]", "", t.lower())
+            if k and k not in seen and len(t) <= 60:
+                seen.add(k)
+                out.append(t)
+                if len(out) >= asset_cap + trial_cap:
+                    break
+        return tuple(out)
+
+    auto = _cached(f"liveglossary:{','.join(sorted(k for k in (feed_keys or []) if k))}", fetch)
+    parts: list[str] = []
+    if user:
+        parts.append(user)
+    if (company or "").strip():
+        parts.append(company.strip())
+    if auto:
+        parts.append(", ".join(auto))
+    return "\n".join(parts).strip()
+
+
 def ctgov_queries(db: Session) -> dict[str, str]:
     """All enabled key -> CT.gov query (the replacement for resolve_indication_queries)."""
     return {k: q for k in get_enabled_keys(db) if (q := ctgov_query_for(db, k))}

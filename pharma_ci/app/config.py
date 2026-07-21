@@ -189,7 +189,17 @@ class Settings(BaseSettings):
     # window length IS the analyst's worst-case wait for the first text. 5 min halves
     # that wait and gives a visible block roughly every 4.5 min (step = window - overlap).
     live_gemini_window_s: int = 300             # 5-minute windows
-    live_gemini_overlap_s: int = 30             # overlap between windows (dedup seam)
+    # 2026-07-21 (assembly-quality review): overlap was 30. Every seam therefore
+    # DOUBLE-COVERED 30s of audio, transcribed independently by two windows (in-call vs
+    # backfill, or two adjacent in-call windows). The two passes word the seam slightly
+    # differently AND land ~30s apart after each window's timestamps are normalised
+    # independently, so the merge dedup (which needs BOTH a ≤overlap time match AND exact
+    # text) could not catch them — the same passage shipped twice under two speaker
+    # labels (observed: the Kesimpta block as both "Vas" @4:00 and "Exec" @4:30). 0 =
+    # non-overlapping windows: no double-covered span, so there is nothing to duplicate.
+    # Cost: a sentence straddling a 300s boundary may split into two halves (~9
+    # boundaries/call, ~1 word each) — strictly better than full-passage duplication.
+    live_gemini_overlap_s: int = 0              # 0 = non-overlapping windows (no seam dupes)
     live_gemini_window_threshold_s: int = 330   # window the FINAL once audio exceeds ~5.5 min
     # THE 2026-07-21 NOVARTIS-CALL INCIDENT: this was 65536 (the model max). A single
     # window covers AT MOST ~5.5 min of audio (window_s / the non-windowed threshold) —

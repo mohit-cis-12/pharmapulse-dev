@@ -1,16 +1,21 @@
-"""Seam-merge + prompt-policy guards for CI Scientists Live.
+"""Assembly-layer + prompt-policy guards for CI Scientists Live.
 
-Covers the two things that made a real 73-minute capture come back "not word for word":
+Covers the defects a real ~48-min capture surfaced AFTER coverage was solid — the raw
+ASR was strong but the transcript shipped duplicated passages, one speaker under six
+labels, and clusters of segments collapsed onto a single timestamp:
 
-1. **Seam dedup.** Windows overlap by `live_gemini_overlap_s`, so the same speech is
-   transcribed twice. The old rule needed BOTH t0 within 1500ms AND a byte-identical
-   first-40-chars, compared only against the previous segment — but Gemini's in-window
-   timestamps drift, so the duplicate landed >1.5s away and survived (~30s of duplicated
-   speech per seam), while a different word-chop defeated the byte compare. The existing
-   gate never caught this: its fixture has conveniently non-colliding timestamps.
-2. **Prompt policy.** The transcript must be VERBATIM while Q&A is SANITIZED. These are
-   opposite instructions in one prompt, so a regression here is silent and only shows up
-   in a shipped transcript.
+1. **Timestamp collapse (`_normalize_window_ts`).** Gemini often returns a whole window's
+   segments stamped at ONE value (13-15 zero-width segments at 32:00 / 36:30). The fix
+   must return strictly-increasing, distinct, non-zero-width timestamps regardless — the
+   segment ORDER is reliable, the numbers are not.
+2. **Duplication.** With `live_gemini_overlap_s=0` the windows no longer double-cover any
+   audio, so the primary duplication source is gone; `_merge_windows` keeps only a
+   conservative exact-text backstop that must still drop a true consecutive duplicate
+   without dropping genuinely distinct or far-apart-repeated speech.
+3. **Speaker unification (`reconcile_speakers`).** One voice must resolve to one name —
+   case/space dupes fold deterministically; the LLM step maps the rest.
+4. **Prompt policy.** Transcript VERBATIM, Q&A SANITIZED (opposite instructions, one
+   prompt).
 
     docker compose ... run --rm --no-deps api python tests/test_live_merge_prompt.py
 """
@@ -35,48 +40,106 @@ def _win(segs):
 
 
 def main() -> int:
-    # ── 1. THE REAL FAILURE: same sentence, drifted timestamps + different chop ──
-    # Window A ends with a sentence at 280s; window B (starting 270s) sees the same
-    # sentence 2.4s "later" by its own clock and punctuates it differently.
-    a = _win([{"t0_ms": 280_000, "t1_ms": 286_000,
-               "text": "Kisqali delivered strong growth in the quarter."}])
-    b = _win([{"t0_ms": 12_400, "t1_ms": 18_000,          # +270s offset → 282.4s absolute
-               "text": "KISQALI delivered strong growth in the quarter,"}])
-    merged = transcription._merge_windows([(0, a), (270_000, b)])
-    texts = [s["text"] for s in merged["transcript"]]
-    check("seam duplicate removed despite 2.4s timestamp drift + different casing/punctuation",
-          len(texts) == 1, f"{len(texts)} segments: {texts}")
+    WIN = 300_000
 
-    # ── 2. Must NOT drop genuinely distinct speech that merely starts alike ──
-    c = _win([
-        {"t0_ms": 0, "t1_ms": 4000, "text": "Thank you. Next question comes from Peter at BNP."},
-        {"t0_ms": 60_000, "t1_ms": 64_000, "text": "Thank you. Next question comes from Sachin at BofA."},
+    # ── 1. THE COLLAPSE FIX: a fully-collapsed window → distinct, monotonic, sane ──
+    collapsed = [{"t0_ms": 0, "t1_ms": 0, "text": f"sentence {i}"} for i in range(15)]
+    norm = transcription._normalize_window_ts(collapsed, WIN)
+    t0s = [s["t0_ms"] for s in norm]
+    check("collapsed window → 15 DISTINCT t0_ms (was all 0)", len(set(t0s)) == 15,
+          f"{len(set(t0s))} distinct")
+    check("collapsed window → strictly increasing t0_ms",
+          all(t0s[i] > t0s[i - 1] for i in range(1, len(t0s))))
+    check("collapsed window → every t1_ms > t0_ms (no zero-width)",
+          all(s["t1_ms"] > s["t0_ms"] for s in norm))
+    check("collapsed window → all timestamps stay inside the window",
+          all(0 <= s["t0_ms"] <= WIN and s["t1_ms"] <= WIN for s in norm))
+    check("collapsed window → segment order and text preserved",
+          [s["text"] for s in norm] == [f"sentence {i}" for i in range(15)])
+
+    # ── 2. Healthy timestamps are preserved (real timing kept, still monotonic) ──
+    healthy = [{"t0_ms": t, "t1_ms": t + 2000, "text": f"s{t}"}
+               for t in (0, 40_000, 95_000, 150_000, 210_000, 275_000)]
+    hn = transcription._normalize_window_ts(healthy, WIN)
+    check("healthy window keeps its spread timestamps",
+          [s["t0_ms"] for s in hn] == [0, 40_000, 95_000, 150_000, 210_000, 275_000],
+          str([s["t0_ms"] for s in hn]))
+
+    # ── 3. Seconds-mislabelled-as-ms is rescaled, not collapsed ──
+    secs = [{"t0_ms": v, "t1_ms": v + 2, "text": f"x{v}"} for v in (0, 60, 120, 180, 240, 290)]
+    sn = transcription._normalize_window_ts(secs, WIN)
+    st0 = [s["t0_ms"] for s in sn]
+    check("seconds-scale window rescaled to spread ms (not squashed into 0.3s)",
+          max(st0) - min(st0) > 100_000 and len(set(st0)) == 6, str(st0))
+
+    # ── 4. Merge backstop: a true consecutive duplicate is dropped ... ──
+    dup = _win([
+        {"t0_ms": 0, "t1_ms": 5_000, "text": "Kisqali delivered strong growth."},
+        {"t0_ms": 100_000, "t1_ms": 105_000, "text": "In the US we saw 21% TRx growth."},
+        {"t0_ms": 100_500, "t1_ms": 105_500, "text": "In the US we saw 21% TRx growth."},
     ])
-    merged2 = transcription._merge_windows([(0, c)])
-    check("distinct segments sharing a long prefix are both kept",
-          len(merged2["transcript"]) == 2, str(len(merged2["transcript"])))
+    md = transcription._merge_windows([(0, dup)])
+    check("consecutive exact duplicate (within 4s) is dropped by the backstop",
+          len(md["transcript"]) == 2, f"{len(md['transcript'])} segments")
 
-    # ── 3. Far-apart identical phrasing is kept (real repetition, not a seam) ──
-    d = _win([
-        {"t0_ms": 0, "t1_ms": 2000, "text": "Thank you."},
-        {"t0_ms": 600_000, "t1_ms": 602_000, "text": "Thank you."},
+    # ── 5. ... but distinct speech that merely starts alike is KEPT ──
+    keep = _win([
+        {"t0_ms": 0, "t1_ms": 4_000, "text": "Thank you. Next question from Peter at BNP."},
+        {"t0_ms": 30_000, "t1_ms": 34_000, "text": "Thank you. Next question from Sachin at BofA."},
+    ])
+    check("distinct segments sharing a long prefix are both kept",
+          len(transcription._merge_windows([(0, keep)])["transcript"]) == 2)
+
+    # ── 6. Far-apart identical phrasing is kept (real repetition, not a duplicate) ──
+    far = _win([
+        {"t0_ms": 0, "t1_ms": 2_000, "text": "Thank you."},
+        {"t0_ms": 250_000, "t1_ms": 252_000, "text": "Thank you."},
     ])
     check("identical phrasing far apart in time is NOT deduped",
-          len(transcription._merge_windows([(0, d)])["transcript"]) == 2)
+          len(transcription._merge_windows([(0, far)])["transcript"]) == 2)
 
-    # ── 4. Q&A seam dedup survives sanitized rewording ──
-    qa_a = {**_win([]), "qa_pairs": [{"asker": "Peter Verdult", "asker_firm": "BNP",
-                                      "question": "Could you talk about Cosentyx volume dynamics?",
-                                      "answerer": "Vas", "answer": "Stable gross-to-nets.", "t0_ms": 280_000}]}
-    qa_b = {**_win([]), "qa_pairs": [{"asker": "Peter Verdult", "asker_firm": "BNP",
-                                      # same exchange, sanitized differently by the other window
-                                      "question": "Can you discuss Cosentyx volume dynamics?",
-                                      "answerer": "Vas", "answer": "Stable gross to nets.", "t0_ms": 10_000}]}
-    m3 = transcription._merge_windows([(0, qa_a), (270_000, qa_b)])
-    check("same Q&A pair from two windows is deduped even when reworded",
-          len(m3["qa_pairs"]) == 1, f"{len(m3['qa_pairs'])} pairs")
+    # ── 7. Speaker reconciliation: LLM map unifies aliases; roster deduped ──
+    art = {
+        **_win([{"t0_ms": 0, "t1_ms": 1, "text": "a", "speaker": "Vas"},
+                {"t0_ms": 1, "t1_ms": 2, "text": "b", "speaker": "Exec"},
+                {"t0_ms": 2, "t1_ms": 3, "text": "c", "speaker": "Speaker 1"},
+                {"t0_ms": 3, "t1_ms": 4, "text": "d", "speaker": "operator"}]),
+        "qa_pairs": [{"asker": "Peter", "answerer": "Vass", "question": "q", "answer": "y", "t0_ms": 0}],
+        "speakers": [{"name": "Vas", "role": "exec", "org": "Novartis"},
+                     {"name": "Vas Narasimhan", "role": "exec", "org": "Novartis"}],
+    }
+    _orig = structuring.classify_json
+    structuring.classify_json = lambda *a, **k: {"map": {
+        "Vas": "Vasant Narasimhan", "Exec": "Vasant Narasimhan", "Speaker 1": "Vasant Narasimhan",
+        "Vass": "Vasant Narasimhan", "Vas Narasimhan": "Vasant Narasimhan",
+        "Operator": "Operator", "Peter": "Peter Verdult"}}
+    try:
+        r = structuring.reconcile_speakers(art)
+    finally:
+        structuring.classify_json = _orig
+    spks = {s["speaker"] for s in r["transcript"]}
+    check("CEO aliases (Vas/Exec/Speaker 1) collapse to one canonical name",
+          spks == {"Vasant Narasimhan", "Operator"}, str(spks))
+    check("Q&A answerer alias is unified too", r["qa_pairs"][0]["answerer"] == "Vasant Narasimhan")
+    check("roster collapses two CEO rows into one",
+          len(r["speakers"]) == 1 and r["speakers"][0]["name"] == "Vasant Narasimhan",
+          str([s["name"] for s in r["speakers"]]))
 
-    # ── 5. Prompt policy: verbatim transcript vs sanitized Q&A ──
+    # ── 8. Reconciliation degrades safely: if the LLM step returns nothing, case-fold ──
+    art2 = {**_win([{"t0_ms": 0, "t1_ms": 1, "text": "a", "speaker": "Exec"},
+                    {"t0_ms": 1, "t1_ms": 2, "text": "b", "speaker": "exec"},
+                    {"t0_ms": 2, "t1_ms": 3, "text": "c", "speaker": "operator"},
+                    {"t0_ms": 3, "t1_ms": 4, "text": "d", "speaker": "Operator"}]), "qa_pairs": []}
+    structuring.classify_json = lambda *a, **k: {}
+    try:
+        r2 = structuring.reconcile_speakers(art2)
+    finally:
+        structuring.classify_json = _orig
+    spks2 = {s["speaker"] for s in r2["transcript"]}
+    check("pure case-dupes fold even when the LLM step returns nothing",
+          spks2 == {"Exec", "Operator"}, str(spks2))
+
+    # ── 9. Prompt policy: verbatim transcript vs sanitized Q&A ──
     p = transcription._GEMINI_PROMPT
     check("prompt demands a VERBATIM transcript", "VERBATIM" in p.upper())
     check("prompt tells the model to KEEP fillers in the transcript",
@@ -89,13 +152,12 @@ def main() -> int:
     check("verbatim_quote is protected from sanitization", "verbatim_quote" in p)
     check("never-invent guardrail retained", "never invent" in p.lower())
 
-    # ── 6. The same clause reaches the regen path (s4_qa), so regen doesn't restyle ──
+    # ── 10. The same clause reaches the regen path (s4_qa) ──
     import inspect
-    src = inspect.getsource(structuring.s4_qa)
     check("s4_qa imports the SHARED sanitization clause (regen stays consistent)",
-          "QA_SANITIZATION" in src)
+          "QA_SANITIZATION" in inspect.getsource(structuring.s4_qa))
 
-    # ── 7. Vocabulary still prefixes the full prompt on every window ──
+    # ── 11. Vocabulary still prefixes the full prompt on every window ──
     vp = transcription.prompt_with_vocab("KISQALI / PIQRAY")
     check("vocab prompt still contains the verbatim policy", "VERBATIM" in vp.upper())
     check("vocab terms injected", "KISQALI" in vp and "PIQRAY" in vp)
@@ -105,9 +167,9 @@ def main() -> int:
     if FAILURES:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
         return 1
-    print("RESULT: PASS — seam dedup survives timestamp drift and rewording without dropping "
-          "distinct speech, and the verbatim-transcript / sanitized-Q&A policy is intact on "
-          "both the Gemini and regen paths.")
+    print("RESULT: PASS — timestamps come out distinct+monotonic even when collapsed, the "
+          "dedup backstop drops only true duplicates, speaker aliases unify (with a safe "
+          "case-fold fallback), and the verbatim/sanitized prompt policy is intact.")
     return 0
 
 
