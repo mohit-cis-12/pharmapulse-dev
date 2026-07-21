@@ -166,8 +166,35 @@ def resolve_transcription_engine(
     # Gemini-only mode (user directive): every role resolves to Gemini — no force-
     # local, no DB/override to another engine, no local fallback.
     if settings.live_gemini_only:
-        return {"engine": "gemini", "model": ENGINE_DEFAULT_MODEL["gemini"],
-                "api_key": "", "endpoint": "", "fallback_engine": None,
+        # MODEL SPLIT: the in-call pane ('live') stays on the flash tier for latency; the
+        # post-call 'primary' pass — the transcript that actually ships — uses the pro
+        # tier, because dense pharma terminology is exactly where flash degrades.
+        model = ENGINE_DEFAULT_MODEL["gemini"]
+        if role == "primary" and (settings.live_gemini_final_model or "").strip():
+            model = settings.live_gemini_final_model.strip()
+        # Honour a key saved in Transcription Settings. This branch used to return
+        # api_key="" unconditionally, so build_engine fell through to the env
+        # GEMINI_API_KEY and a key pasted into the UI had NO effect on Live Events —
+        # which matters when the env key's project is rate-limited and you need to swap
+        # to another one without a redeploy.
+        api_key = ""
+        try:
+            close_k = False
+            if db is None:
+                from app.database import SessionLocal
+                _db, close_k = SessionLocal(), True
+            else:
+                _db = db
+            try:
+                row = _row_for_role(_db, role)
+                api_key = decrypt_secret((getattr(row, "api_key", None) or "").strip())
+            finally:
+                if close_k:
+                    _db.close()
+        except Exception as exc:  # noqa: BLE001 — never block transcription on a key lookup
+            logger.debug("resolve_transcription_engine(%s): DB key lookup failed (%s)", role, exc)
+        return {"engine": "gemini", "model": model,
+                "api_key": api_key, "endpoint": "", "fallback_engine": None,
                 "params": {}, "forced_local": False}
 
     force_local = (
@@ -309,12 +336,42 @@ class GroqWhisperEngine(_OpenAICompatWhisper):
     name = "groq"
 
 
-# Default multimodal prompt for Gemini whole-file transcription + structuring.
+# Q&A cleanup policy. Shared verbatim with app/live/structuring.py::s4_qa so the Gemini
+# one-call path and the DeepSeek regen path produce the SAME style — otherwise clicking
+# "Regenerate → qa" visibly rewrites the Q&A the analyst already reviewed.
+QA_SANITIZATION = (
+    "For qa_pairs ONLY (never the transcript), write clean readable prose: remove filler "
+    "words (uh, um, er, you know, I mean, sort of), false starts, stammers, self-"
+    "corrections and verbatim repetitions. This is DISFLUENCY REMOVAL, NOT summarising: "
+    "keep the full substance, meaning, intent, hedging and tone of every question and "
+    "answer; keep every number, percentage, currency, date, drug name, trial name and "
+    "guidance figure EXACTLY as spoken; never merge distinct questions, never reorder "
+    "them, never drop a question, and never add anything that was not said. If removing a "
+    "filler would change the meaning, keep it."
+)
+
+# Default multimodal prompt for Gemini transcription + structuring.
+#
+# THE TRAP THIS PROMPT EXISTS TO AVOID. It previously said "(correct obvious mis-hearings)"
+# and scoped "verbatim" to figures and asset names only — which told the model it was free
+# to rewrite everything else, so the transcript came back as tidied prose rather than what
+# was actually said. The transcript and the Q&A need OPPOSITE policies, and the prompt has
+# to say so explicitly or the model applies one policy to both.
 _GEMINI_PROMPT = (
-    "Transcribe and structure this pharmaceutical earnings/investor call. Preserve drug brand "
-    "names, INN/generic names, mechanisms of action, trial names/acronyms, gene/target symbols, "
-    "dosages and regulatory terms EXACTLY as intended (correct obvious mis-hearings), and keep "
-    "every financial figure and named asset verbatim. Never invent facts that were not spoken."
+    "Transcribe and structure this pharmaceutical earnings/investor call.\n\n"
+    "TRANSCRIPT — STRICTLY VERBATIM. The `transcript` array must be a word-for-word record "
+    "of what was actually said, including filler words (uh, um), false starts, stammers, "
+    "repetitions and incomplete sentences. Do NOT clean it up, do NOT paraphrase, do NOT "
+    "summarise, do NOT drop asides or small talk, and do NOT skip any speech. Transcribe "
+    "the ENTIRE audio from start to finish. The ONLY correction permitted is to spell "
+    "pharmaceutical proper nouns correctly — drug brand names, INN/generic names, "
+    "mechanisms of action, trial names/acronyms, gene/target symbols, dosages and "
+    "regulatory terms — which must appear EXACTLY as intended. Every financial figure and "
+    "named asset must be verbatim.\n\n"
+    + QA_SANITIZATION +
+    "\n\nverbatim_quote must be an EXACT substring of the transcript — it is the audit "
+    "trail an analyst uses to verify a cleaned-up answer, so it is never sanitized.\n\n"
+    "Never invent facts, numbers or names that were not spoken."
 )
 
 
@@ -459,7 +516,12 @@ def _merge_windows(parts: list) -> dict | None:
         return None
     out: dict = {"transcript": [], "sections": [], "qa_pairs": [], "metrics": [],
                  "highlights": [], "speakers": [], "exec_summary": ""}
-    seen_qa: set = set()
+    # Shared by the transcript and Q&A seam dedup below.
+    overlap_ms = max(1500, int(max(0, settings.live_gemini_overlap_s) * 1000))
+
+    def _norm(t: str) -> str:
+        return re.sub(r"[^a-z0-9 ]+", "", (t or "").lower()).strip()[:60]
+
     seen_metric: set = set()
     seen_hl: set = set()
     seen_spk: set = set()
@@ -471,11 +533,19 @@ def _merge_windows(parts: list) -> dict | None:
             out["sections"].append({**sec, "t0_ms": int(sec.get("t0_ms", 0)) + offset_ms,
                                     "t1_ms": int(sec.get("t1_ms", 0)) + offset_ms})
         for q in st.get("qa_pairs") or []:
-            key = (q.get("question") or "").strip().lower()[:60]
-            if key and key in seen_qa:
+            # Dedup on normalised question OR (same asker at the same moment). Keying on
+            # question text alone breaks now that Q&A is sanitized: two windows seeing the
+            # same exchange word it slightly differently, so the same question would land
+            # twice on every seam.
+            t0 = int(q.get("t0_ms", 0)) + offset_ms
+            qn, an = _norm(q.get("question", "")), _norm(q.get("asker", ""))
+            if any(
+                (qn and qn == _norm(p.get("question", "")))
+                or (an and an == _norm(p.get("asker", "")) and abs(t0 - int(p.get("t0_ms", 0))) <= overlap_ms)
+                for p in out["qa_pairs"]
+            ):
                 continue
-            seen_qa.add(key)
-            out["qa_pairs"].append({**q, "t0_ms": int(q.get("t0_ms", 0)) + offset_ms})
+            out["qa_pairs"].append({**q, "t0_ms": t0})
         for m in st.get("metrics") or []:
             key = ((m.get("label") or "").strip().lower(), str(m.get("value") or "").strip().lower())
             if key in seen_metric:
@@ -494,12 +564,28 @@ def _merge_windows(parts: list) -> dict | None:
                 continue
             seen_spk.add(key)
             out["speakers"].append(s)
-    # transcript: sort by time + drop near-identical duplicates from the overlap seams
+    # transcript: sort by time + drop the duplicates the overlap seams produce.
+    #
+    # The previous rule required BOTH t0 within 1500 ms AND a byte-identical first 40
+    # chars, comparing only against the immediately preceding segment. Both halves failed
+    # in practice: Gemini's in-window timestamps drift (documented in live_tasks.py), so
+    # the same sentence seen by two adjacent windows lands >1.5s apart and was NOT
+    # deduped — ~30s of duplicated speech per seam. And a byte comparison misses when the
+    # two windows chop the sentence at different words or punctuate it differently.
+    #
+    # Now: normalise the text (case/punctuation/whitespace) so wording differences don't
+    # defeat it, widen the time tolerance to the overlap length, and compare against a
+    # short lookback rather than only the last segment. Requiring BOTH a time-proximity
+    # AND a normalised-text match still keeps genuinely repeated phrasing ("Thank you.
+    # Next question…") that is far apart in time.
     out["transcript"].sort(key=lambda s: s.get("t0_ms", 0))
     deduped: list = []
     for seg in out["transcript"]:
-        if deduped and abs(seg["t0_ms"] - deduped[-1]["t0_ms"]) < 1500 \
-                and (seg.get("text") or "").strip()[:40] == (deduped[-1].get("text") or "").strip()[:40]:
+        n = _norm(seg.get("text", ""))
+        if n and any(
+            abs(seg["t0_ms"] - prev["t0_ms"]) <= overlap_ms and _norm(prev.get("text", "")) == n
+            for prev in deduped[-8:]
+        ):
             continue
         deduped.append(seg)
     out["transcript"] = deduped
@@ -534,13 +620,30 @@ class GeminiEngine:
         for img in images or []:
             parts.append(client.files.upload(file=img))
         _wait_files_active(client, parts)  # audio/video must reach ACTIVE before use
-        cfg_kwargs = {"response_mime_type": "application/json", "max_output_tokens": self._max_output_tokens()}
+        cfg_kwargs = {
+            "response_mime_type": "application/json",
+            "max_output_tokens": self._max_output_tokens(),
+            # Transcription is a near-deterministic task. The default (1.0) gave the model
+            # maximum latitude to paraphrase, which is the opposite of what a verbatim
+            # record needs.
+            "temperature": 0.0,
+        }
         if want_structured:
             cfg_kwargs["response_schema"] = LIVE_ARTIFACT_SCHEMA
         resp = client.models.generate_content(
             model=self.cfg.get("model") or "gemini-flash-latest",
             contents=[prompt or _GEMINI_PROMPT, *parts],
             config=types.GenerateContentConfig(**cfg_kwargs))
+        # A MAX_TOKENS finish truncates the JSON, which _parse_gemini_json then reports as
+        # an unparseable reply — indistinguishable from a model failure. Name it, so a
+        # truncated window shows up as a token-budget problem instead of a mystery.
+        try:
+            fr = str(getattr((resp.candidates or [None])[0], "finish_reason", "") or "")
+            if "MAX_TOKENS" in fr.upper():
+                logger.warning("Gemini hit MAX_TOKENS (%s) — window output truncated; "
+                               "raise live_gemini_max_output_tokens or shorten the window", fr)
+        except Exception:  # noqa: BLE001 — diagnostics only
+            pass
         return _parse_gemini_json(resp.text)
 
     def transcribe_window(self, audio_path: str, *, prompt: str = "") -> dict | None:

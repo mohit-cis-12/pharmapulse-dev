@@ -21,7 +21,7 @@ const stream = await navigator.mediaDevices.getDisplayMedia({
 |---|---|
 | Webcast plays in a **browser tab** (most IR webcasts, Zoom web client) | Share **that tab** + "Also share tab audio" → cleanest audio, no room noise |
 | Meeting runs in a **native app** (Zoom/Webex client) | Share **entire screen** and tick **"Also share system audio"** (Chrome/Edge on Windows support system-audio loopback) |
-| No shareable audio (rare) | Fallback: microphone capture of speakers (getUserMedia) — flagged `audio_source: mic` and expected lower ASR quality |
+| No shareable audio (rare) | **Device audio only — there is NO microphone fallback.** Capture is `getDisplayMedia` (tab/system loopback); `getUserMedia` is deliberately never used anywhere in the app, so a mic track cannot enter the pipeline. If the shared surface carries no audio the Studio errors before recording; if it carries a silent track the pre-flight level check warns the analyst. Do not add a mic path. |
 
 Electron note: the desktop shell must implement
 `session.setDisplayMediaRequestHandler` with `desktopCapturer` for `getDisplayMedia` to work; the

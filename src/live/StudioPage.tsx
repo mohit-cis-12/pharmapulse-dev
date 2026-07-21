@@ -10,7 +10,7 @@ import {
   liveApi, type LiveEvent, type SessionHealth, type SlideLite, type TranscriptSegment,
 } from './api';
 import { AuthImg, fmtClock } from './shared';
-import { acquireDisplay, startAudioRecorder, type RecorderHandle } from './capture/recorder';
+import { acquireDisplay, audioLevelMeter, startAudioRecorder, type RecorderHandle } from './capture/recorder';
 import { ChunkUploader } from './capture/uploader';
 import { SlideDetector } from './capture/slideDetector';
 import { useSessionPoll } from './useSessionPoll';
@@ -26,6 +26,7 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
   const [note, setNote] = useState('');
   const [qaMarked, setQaMarked] = useState(false);
   const [asrMode, setAsrMode] = useState<string>('live');   // 'deferred' when the box is at capacity
+  const [silent, setSilent] = useState(false);              // shared surface produced no audio signal
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -33,6 +34,7 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
   const upRef = useRef<ChunkUploader | null>(null);
   const detRef = useRef<SlideDetector | null>(null);
   const startClockRef = useRef(0);
+  const sidRef = useRef<string | null>(null);
 
   const { segments, slides, health, pollErrors } = useSessionPoll(sid, phase === 'recording');
 
@@ -61,6 +63,7 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
       streamRef.current = stream;
       const go = await liveApi.goLive(event.id);
       setSid(go.session_id);
+      sidRef.current = go.session_id;
       setAsrMode(go.asr?.mode ?? 'live');
       startClockRef.current = performance.now();
 
@@ -83,8 +86,30 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
       // if the user stops sharing from the browser UI, end gracefully
       stream.getVideoTracks()[0]?.addEventListener('ended', () => { void end(); });
       setPhase('recording');
+
+      // Silence pre-flight. A shared-but-muted tab produces a VALID audio track carrying
+      // no signal, so the existing "no audio track" guard passes and we happily record an
+      // hour of nothing. Warn (never block) — a quiet pre-roll before the call starts is
+      // completely normal, so this must not abort a legitimate capture.
+      void (async () => {
+        try {
+          const meter = audioLevelMeter(stream);
+          let peak = 0;
+          for (let i = 0; i < 24; i++) {           // ~6s at 250ms
+            await new Promise((r) => setTimeout(r, 250));
+            peak = Math.max(peak, meter.level());
+            if (peak > 0.01) break;                // real audio — stop sampling
+          }
+          meter.close();
+          if (peak <= 0.01) setSilent(true);
+        } catch { /* meter is advisory only */ }
+      })();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not start capture.');
+      // The server session is created BEFORE the recorder can throw (e.g. the user did
+      // not tick "share audio"), so without this every failed attempt leaves an orphaned
+      // recording session behind — and a retry creates another.
+      if (sidRef.current) { try { await liveApi.endSession(sidRef.current, { dropped: 0 }); } catch { /* best effort */ } }
       teardown();
       setPhase('error');
     }
@@ -162,6 +187,18 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           High live-transcription load right now — this pane may lag more than usual. Capture is unaffected and the
           full structured transcript will be complete when you ship.
+        </div>
+      )}
+      {silent && (
+        <div data-testid="silent-warning"
+          className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-meta text-amber-800 flex items-center gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            <b>No sound detected</b> from the shared surface. Check you ticked “Also share tab audio”
+            (or system audio) in the share dialog and that the webcast is actually playing — otherwise
+            this will record silence. Recording continues either way.
+          </span>
+          <button onClick={() => setSilent(false)} className="ml-auto font-semibold underline shrink-0">Dismiss</button>
         </div>
       )}
       <div className="flex-1 min-h-0 grid grid-cols-[55fr_45fr]">

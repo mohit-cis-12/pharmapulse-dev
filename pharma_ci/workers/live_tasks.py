@@ -520,13 +520,18 @@ def _gemini_progressive_loop(session_id: str) -> dict:
             vocab = (ev.config or {}).get("vocabulary")
             done = {int(w["w0_ms"]) for w in (sess.stats or {}).get("gemini_windows", [])}
 
-        api_key = transcription._effective_transcription_key("gemini", None)
+        # Resolve through the normal resolver so a key saved in Transcription Settings is
+        # honoured (it decrypts the DB row and falls back to the env key). This used to
+        # call _effective_transcription_key("gemini", None), which is env-ONLY — so a key
+        # pasted into the UI silently had no effect on Live Events.
+        _resolved = transcription.resolve_transcription_engine("live")
+        api_key = transcription._effective_transcription_key("gemini", _resolved.get("api_key"))
         if not api_key:
-            logger.error("progressive(%s): no GEMINI_API_KEY in this worker's environment "
-                         "— live pane will stay empty", session_id)
-            _set_interim(session_id, state="error", last_error="GEMINI_API_KEY not configured")
+            logger.error("progressive(%s): no Gemini API key (neither Transcription "
+                         "Settings nor GEMINI_API_KEY) — live pane will stay empty", session_id)
+            _set_interim(session_id, state="error", last_error="Gemini API key not configured")
             return {"session_id": session_id, "status": "no_gemini_key"}
-        model = transcription.ENGINE_DEFAULT_MODEL["gemini"]
+        model = _resolved.get("model") or transcription.ENGINE_DEFAULT_MODEL["gemini"]
         eng = transcription.GeminiEngine({"model": model}, api_key=api_key)
         prompt = transcription.prompt_with_vocab(vocab)
         emitted = 0
@@ -598,7 +603,7 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                     try:
                         win = transcription._cut_audio_window(full_path, w0, w0 + window_s)
                         try:
-                            st = eng.transcribe_window(win, prompt=prompt)
+                            st = _gemini_with_retry(eng, win, prompt, f"window @{int(w0)}s")
                         finally:
                             try:
                                 os.unlink(win)
@@ -636,7 +641,16 @@ def _gemini_progressive_loop(session_id: str) -> dict:
                             _set_interim(session_id, last_error=f"window @{int(w0)}s: unparseable model reply")
                     except Exception as exc:  # noqa: BLE001 — a bad window must not kill the loop
                         logger.warning("progressive window @%.0fs failed: %s", w0, exc)
-                        _set_interim(session_id, last_error=f"window @{int(w0)}s: {exc}")
+                        # Name a quota failure for what it is. "429 RESOURCE_EXHAUSTED …"
+                        # in the UI is noise; an analyst needs to know the transcript will
+                        # have holes and why. The window is NOT marked done, so the loop
+                        # retries it and finalize backfills whatever is still missing.
+                        if _is_quota_error(exc):
+                            _set_interim(session_id, state="error", last_error=(
+                                "Gemini quota exceeded — this call's transcript will have gaps. "
+                                "The API key's project is rate-limited (check its billing tier)."))
+                        else:
+                            _set_interim(session_id, last_error=f"window @{int(w0)}s: {exc}")
                 try:
                     os.unlink(full_path)
                 except OSError:
@@ -680,28 +694,106 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
 
     duration_s = transcription._audio_duration_s(audio_path) if audio_path else 0.0
     next_start = (max(int(w["w0_ms"]) for w in wins) / 1000.0) + step
-    if duration_s - next_start > 5 and transcription._ffmpeg_available():
-        api_key = transcription._effective_transcription_key("gemini", None)
+    if duration_s > 0 and transcription._ffmpeg_available():
+        _resolved = transcription.resolve_transcription_engine("primary")
+        api_key = transcription._effective_transcription_key("gemini", _resolved.get("api_key"))
         eng = transcription.GeminiEngine({"model": model}, api_key=api_key)
         prompt = transcription.prompt_with_vocab((cfg_json or {}).get("vocabulary"))
-        try:
-            win = transcription._cut_audio_window(audio_path, next_start, duration_s)
+
+        # BACKFILL any window the in-call loop never completed (quota 429s, transient
+        # errors). Previously finalize only filled FORWARD from max(w0)+step, so a window
+        # that failed mid-call stayed a permanent hole in the shipped transcript — that is
+        # the 64s gap observed on the Novartis call.
+        have = {int(w["w0_ms"]) for w in wins}
+        missing: list[float] = []
+        w0 = 0.0
+        while w0 + window_s <= duration_s:
+            if int(w0 * 1000) not in have:
+                missing.append(w0)
+            w0 += step
+        for m0 in missing:
             try:
-                st = eng.transcribe_window(win, prompt=prompt)
-            finally:
+                win = transcription._cut_audio_window(audio_path, m0, min(m0 + window_s, duration_s))
                 try:
-                    os.unlink(win)
-                except OSError:
-                    pass
-            if st:
-                parts.append((int(next_start * 1000), st))
-                # Tail audio counts toward spend too — record it so Console → LLM Costs
-                # reflects the FULL cost of the call, not just the in-call windows.
-                _set_interim(session_id,
-                             audio_s=int(len(wins) * window_s + max(0.0, duration_s - next_start)))
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("final progressive window failed: %s", exc)
+                    st = _gemini_with_retry(eng, win, prompt, f"backfill @{int(m0)}s")
+                finally:
+                    try:
+                        os.unlink(win)
+                    except OSError:
+                        pass
+                if st:
+                    parts.append((int(m0 * 1000), st))
+                    logger.info("backfilled missing window @%.0fs (session %s)", m0, session_id)
+            except Exception as exc:  # noqa: BLE001 — a bad backfill must not lose the rest
+                logger.warning("backfill window @%.0fs failed: %s", m0, exc)
+
+        # Tail: the audio after the last scheduled window. Kept INSIDE this block so it
+        # shares `eng`/`prompt` — as a sibling `if` it would NameError the moment the two
+        # conditions ever diverge.
+        if duration_s - next_start > 5:
+            try:
+                win = transcription._cut_audio_window(audio_path, next_start, duration_s)
+                try:
+                    st = _gemini_with_retry(eng, win, prompt, "final tail")
+                finally:
+                    try:
+                        os.unlink(win)
+                    except OSError:
+                        pass
+                if st:
+                    parts.append((int(next_start * 1000), st))
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("final progressive window failed: %s", exc)
+
+        # Billed audio = every window we actually sent (in-call + backfilled) plus the
+        # tail, so Console → LLM Costs reflects the FULL cost of the call.
+        _set_interim(session_id, audio_s=int(
+            len(parts) * window_s + max(0.0, duration_s - next_start)))
     return transcription._merge_windows(parts)
+
+
+def _is_quota_error(exc: Exception) -> bool:
+    """True for a Gemini rate-limit / quota rejection (HTTP 429 RESOURCE_EXHAUSTED)."""
+    s = str(exc)
+    return "429" in s or "RESOURCE_EXHAUSTED" in s or "quota" in s.lower()
+
+
+def _retry_delay_s(exc: Exception, default: float) -> float:
+    """Honour the server's own retryDelay ('retryDelay': '37s') when it gives one."""
+    import re as _re
+    m = _re.search(r"'retryDelay':\s*'(\d+(?:\.\d+)?)s'", str(exc))
+    if m:
+        try:
+            return min(120.0, float(m.group(1)) + 1.0)
+        except ValueError:
+            pass
+    return default
+
+
+def _gemini_with_retry(eng, win_path: str, prompt: str, label: str, *, attempts: int = 3):
+    """One window through Gemini, retrying transient failures — especially 429.
+
+    A 429 used to drop the window on the floor: the Novartis call lost 3 windows (~15 min
+    of audio) to per-day quota with no retry at all. Backing off and re-trying recovers a
+    burst limit; a genuine per-DAY quota still fails, but it fails loudly and the caller
+    records it so the transcript's gap is explained rather than mysterious.
+    """
+    import time as _t
+    last: Exception | None = None
+    for i in range(attempts):
+        try:
+            return eng.transcribe_window(win_path, prompt=prompt)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if i == attempts - 1:
+                break
+            delay = _retry_delay_s(exc, default=2.0 * (2 ** i)) if _is_quota_error(exc) else 2.0 * (2 ** i)
+            logger.warning("%s: %s (attempt %d/%d) — retrying in %.0fs",
+                           label, "quota/429" if _is_quota_error(exc) else "error", i + 1, attempts, delay)
+            _t.sleep(delay)
+    if last:
+        raise last
+    return None
 
 
 def _billed_cost_usd(session_id: str, engine: str) -> float:

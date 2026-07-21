@@ -123,11 +123,18 @@ def s3_speakers(segments: list[dict], company: str | None) -> list[dict]:
 
 
 def s4_qa(segments: list[dict]) -> list[dict]:
+    # QA_SANITIZATION is shared with the Gemini one-call prompt (app/live/transcription.py).
+    # On a normal Gemini event this function never runs — Gemini authors the Q&A itself —
+    # but it IS what the "Regenerate → qa" button calls. Using the same clause in both is
+    # what stops a regen from silently rewriting Q&A the analyst already reviewed.
+    from app.live.transcription import QA_SANITIZATION
     out = classify_json(
         "Extract structured Q&A from an earnings-call Q&A session. Return JSON {\"qa_pairs\":[{"
         "\"asker\":str,\"asker_firm\":str|null,\"question\":str,\"answerer\":str,\"answer\":str,"
         "\"verbatim_quote\":str|null,\"topics\":[str],\"assets\":[str],\"t0_ms\":int}]}. "
-        "Faithful condensation, keep every number & named asset; do not merge distinct questions; preserve order." + _ASR_HYGIENE,
+        "Keep every number & named asset; do not merge distinct questions; preserve order. "
+        "verbatim_quote must be an EXACT substring of the source text — never sanitize it. "
+        + QA_SANITIZATION + _ASR_HYGIENE,
         f"Q&A segments:\n{_block(segments)}",
         profile=_STRUCT, max_tokens=_MAX,
     )

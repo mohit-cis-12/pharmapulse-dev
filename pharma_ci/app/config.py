@@ -192,6 +192,11 @@ class Settings(BaseSettings):
     live_gemini_overlap_s: int = 30             # overlap between windows (dedup seam)
     live_gemini_window_threshold_s: int = 330   # window the FINAL once audio exceeds ~5.5 min
     live_gemini_max_output_tokens: int = 65536  # model max (was capped at 32k)
+    # Model for the POST-CALL final pass. The in-call pane stays on the flash tier for
+    # latency (ENGINE_DEFAULT_MODEL['gemini']), but the shipped transcript is worth the
+    # pro tier: dense pharma terminology is exactly where flash degrades. Blank = use the
+    # in-call model for the final too.
+    live_gemini_final_model: str = "gemini-pro-latest"
     live_gemini_progress_poll_s: int = 30       # progressive loop: how often to check for a ready window
     # Browser MediaRecorder timeslice — MUST match the `timeslice` passed to
     # MediaRecorder.start() in src/live/capture/recorder.ts. The progressive loop derives

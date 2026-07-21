@@ -3,12 +3,31 @@
 // header, the rest are continuation clusters, so the server concatenates them
 // into one seamless stream (no chunk-boundary word loss — 07 §1.1).
 
+/** DEVICE AUDIO ONLY — this is an invariant, not a preference.
+ *
+ *  Capture is `getDisplayMedia` (tab / system loopback). It CANNOT return a microphone
+ *  track: mic capture is a different API (`getUserMedia`), which appears nowhere in this
+ *  app. So there is no mic to disable, and none can be introduced accidentally here.
+ *
+ *  The audio processing flags are all off deliberately: echo cancellation has no valid
+ *  far-end reference on a loopback tap and would duck real speech; noise suppression is
+ *  tuned for close-mic voice and adds artifacts ASR handles worse than the original
+ *  noise; AGC pumps during pauses. Mono because ASR is mono.
+ *
+ *  Note `monitorTypeSurfaces` is deliberately NOT restricted — whole-screen sharing is
+ *  required to capture native Zoom/Webex clients, not just browser tabs.
+ */
 export async function acquireDisplay(): Promise<MediaStream> {
   return navigator.mediaDevices.getDisplayMedia({
     video: { frameRate: { ideal: 5, max: 10 }, width: { max: 1920 }, height: { max: 1080 } },
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
     // Chromium hints (not in the TS lib types):
-    ...( { systemAudio: 'include', selfBrowserSurface: 'exclude', surfaceSwitching: 'include' } as Record<string, unknown>),
+    ...( {
+      systemAudio: 'include',        // offer the system/tab audio checkbox in the picker
+      selfBrowserSurface: 'exclude', // never capture the PharmaPulse tab itself
+      surfaceSwitching: 'include',
+      preferCurrentTab: false,       // don't default the picker at this tab
+    } as Record<string, unknown>),
   } as DisplayMediaStreamOptions);
 }
 
@@ -34,7 +53,12 @@ export function startAudioRecorder(
   if (tracks.length === 0) throw new Error('No audio track in the shared stream — tick "Also share tab/system audio".');
   const audio = new MediaStream(tracks);
   const mimeType = pickAudioMime();
-  const rec = new MediaRecorder(audio, { mimeType, audioBitsPerSecond: 24_000 });
+  // 32 kbps, not 24: Opus stays intelligible at 24k for ordinary words, but that is
+  // exactly the bitrate where low-probability proper nouns blur — drug names, trial
+  // acronyms, gene symbols — which is the vocabulary this product is judged on. The
+  // server then downsamples to 16 kHz mono anyway, so this is the last chance to keep
+  // that detail. Costs ~7 MB/hour more upload.
+  const rec = new MediaRecorder(audio, { mimeType, audioBitsPerSecond: 32_000 });
   const t0 = performance.now();
   let seq = 0;
   rec.ondataavailable = (e: BlobEvent) => {
