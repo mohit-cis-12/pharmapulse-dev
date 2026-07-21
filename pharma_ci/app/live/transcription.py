@@ -508,6 +508,57 @@ def _wait_files_active(client, files, *, timeout_s: float = 180.0, poll_s: float
             time.sleep(poll_s)
 
 
+def _normalize_window_ts(segs: list, window_ms: int) -> list:
+    """Coerce ONE window's per-segment timestamps into a sane, monotonic [0, window_ms]
+    local range before the caller offsets them to absolute call time.
+
+    THE BUG THIS EXISTS TO FIX (2026-07-21): Gemini's transcript timestamps are wildly
+    inconsistent in SCALE across windows on the same call — observed on real audio, all
+    for 300s windows:
+      * window @1620s → t0_ms 0..295   (SECONDS mislabelled as ms; ×1000 gives 0..295s)
+      * window @1890s → t0_ms 0..447500 (ms, but extrapolated 147s PAST the window)
+      * window @2160s → t0_ms 0..355000 (ms, extrapolated past the window)
+    Offset raw, the first collapses 55 segments into 0.3s and the others scatter past
+    their neighbour — which on a real 72-min call left a 13-MINUTE hole in the merged
+    transcript even though every window transcribed perfectly. The per-segment ORDER
+    Gemini returns IS reliable; only the numbers aren't. So: detect the scale, clamp into
+    the window, and when the values are degenerate (everything at ~0, or scattered far
+    past the end) fall back to an even by-order distribution so the text stays gap-free
+    and monotonic.
+    """
+    if not segs:
+        return segs
+    t0s = [int(s.get("t0_ms", 0) or 0) for s in segs]
+    mx = max(t0s)
+    win_s = max(1, window_ms // 1000)
+    # A whole window whose timestamps never exceed ~1.5x the window length *in seconds*
+    # is the model emitting seconds — rescale to ms.
+    scale = 1000.0 if 0 < mx <= win_s * 1.5 else 1.0
+    scaled = [int(t * scale) for t in t0s]
+    span = (max(scaled) - min(scaled)) if scaled else 0
+    # Positions are meaningless if everything collapses into <20% of the window, or if any
+    # land >30% past the end (extrapolation) — then space evenly by order instead.
+    degenerate = span < window_ms * 0.2 or max(scaled) > window_ms * 1.3
+    n = len(segs)
+    out = []
+    for i, s in enumerate(segs):
+        if degenerate:
+            t0 = int(i * window_ms / n)
+            t1 = int((i + 1) * window_ms / n)
+        else:
+            t0 = max(0, min(scaled[i], window_ms))
+            t1 = int((s.get("t1_ms", 0) or 0) * scale)
+            t1 = t0 + 1 if t1 <= t0 else min(t1, window_ms)
+        out.append({**s, "t0_ms": t0, "t1_ms": t1})
+    # Enforce monotonic non-decreasing t0 (a stray out-of-order segment must not reorder
+    # the merged output or defeat the seam dedup below).
+    for i in range(1, len(out)):
+        if out[i]["t0_ms"] < out[i - 1]["t0_ms"]:
+            out[i]["t0_ms"] = out[i - 1]["t0_ms"]
+            out[i]["t1_ms"] = max(out[i]["t1_ms"], out[i]["t0_ms"] + 1)
+    return out
+
+
 def _merge_windows(parts: list) -> dict | None:
     """Merge per-window structured outputs: offset each window's timestamps by its
     absolute start, concatenate, and dedup at the overlap seams. exec_summary is left
@@ -518,6 +569,7 @@ def _merge_windows(parts: list) -> dict | None:
                  "highlights": [], "speakers": [], "exec_summary": ""}
     # Shared by the transcript and Q&A seam dedup below.
     overlap_ms = max(1500, int(max(0, settings.live_gemini_overlap_s) * 1000))
+    window_ms = max(1, int(settings.live_gemini_window_s) * 1000)
 
     def _norm(t: str) -> str:
         return re.sub(r"[^a-z0-9 ]+", "", (t or "").lower()).strip()[:60]
@@ -526,7 +578,9 @@ def _merge_windows(parts: list) -> dict | None:
     seen_hl: set = set()
     seen_spk: set = set()
     for offset_ms, st in parts:
-        for seg in st.get("transcript") or []:
+        # Normalise this window's unreliable per-segment timestamps into [0, window_ms]
+        # BEFORE offsetting to absolute time — see _normalize_window_ts.
+        for seg in _normalize_window_ts(list(st.get("transcript") or []), window_ms):
             out["transcript"].append({**seg, "t0_ms": int(seg.get("t0_ms", 0)) + offset_ms,
                                       "t1_ms": int(seg.get("t1_ms", 0)) + offset_ms})
         for sec in st.get("sections") or []:

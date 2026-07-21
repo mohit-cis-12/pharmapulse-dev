@@ -1142,6 +1142,17 @@ def process_event(self, event_id: str, step: str | None = None) -> dict:
             if ev is None:
                 return {"event_id": event_id, "status": "no_event"}
             if session_id and segments:
+                # Idempotent re-processing. The write keys idx from 0, so on ANY re-run
+                # (a manual re-process, or a future retry) it collided with the previous
+                # run's rows on the (session_id, source, idx) unique constraint and the
+                # whole task raised IntegrityError AFTER doing all the transcription work
+                # — leaving the earlier, worse transcript in place. Clear prior final rows
+                # first so the new transcript actually lands.
+                from sqlalchemy import delete as _sql_delete
+                db.execute(_sql_delete(LiveTranscriptSegment).where(
+                    LiveTranscriptSegment.session_id == session_id,
+                    LiveTranscriptSegment.source == "final"))
+                db.flush()
                 for idx, s in enumerate(segments):
                     db.add(LiveTranscriptSegment(
                         session_id=session_id, source="final", idx=idx,
