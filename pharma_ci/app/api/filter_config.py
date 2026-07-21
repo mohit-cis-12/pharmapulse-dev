@@ -11,13 +11,24 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import get_current_user, require_permission
 from app.filtering import load_filter_config
 from app.indications import is_valid_feed
 from app.models.feed_filter import FeedFilterConfig
 from app.schemas.filter_config import FilterConfigRead, FilterConfigUpdate
 
-router = APIRouter(prefix="/feeds", tags=["filter"])
+# Router-level auth: the write routes here are permission-gated, but the GET
+# reads were left open — same forgotten-auth gap as /sources. With the backend on
+# a public tunnel and no global auth middleware, that exposed feed config, keyword
+# rules, filters, trial-change data and recipient emails to anyone. Every one of
+# these is called by the authed frontend (request() sends the bearer), and the
+# sibling /trials/{nct} page already requires auth, so gating the whole router is
+# correct and non-breaking.
+router = APIRouter(
+    prefix="/feeds",
+    tags=["filter"],
+    dependencies=[Depends(get_current_user)],
+)
 
 def _feed(db: Session, feed_key: str) -> str:
     """Validate a feed key against the live registry (P1-C2)."""

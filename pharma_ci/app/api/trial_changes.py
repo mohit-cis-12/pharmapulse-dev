@@ -17,7 +17,17 @@ from app.dependencies import get_current_user
 from app.models.trial_change import TrialChange
 from app.models.user import User
 
-router = APIRouter(tags=["trial-changes"])
+# Router-level auth: the write routes here are permission-gated, but the GET
+# reads were left open — same forgotten-auth gap as /sources. With the backend on
+# a public tunnel and no global auth middleware, that exposed feed config, keyword
+# rules, filters, trial-change data and recipient emails to anyone. Every one of
+# these is called by the authed frontend (request() sends the bearer), and the
+# sibling /trials/{nct} page already requires auth, so gating the whole router is
+# correct and non-breaking.
+router = APIRouter(
+    tags=["trial-changes"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 class ChangeOut(BaseModel):

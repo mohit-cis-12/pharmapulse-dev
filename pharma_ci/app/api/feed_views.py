@@ -20,7 +20,18 @@ from app.materiality import EVENT_WEIGHT
 from app.models.feed_view import FeedMute, FeedView
 from app.models.user import User
 
-router = APIRouter(prefix="/feed", tags=["feed-views"])
+# Router-level auth: the write routes here are permission-gated, but the GET
+# reads were left open — same forgotten-auth gap as /sources. With the backend on
+# a public tunnel and no global auth middleware, that exposed feed config, keyword
+# rules, filters, trial-change data and recipient emails to anyone. Every one of
+# these is called by the authed frontend (request() sends the bearer), and the
+# sibling /trials/{nct} page already requires auth, so gating the whole router is
+# correct and non-breaking.
+router = APIRouter(
+    prefix="/feed",
+    tags=["feed-views"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 # ----------------------------- schemas -------------------------------------

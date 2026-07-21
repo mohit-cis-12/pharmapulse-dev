@@ -12,7 +12,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import get_current_user, require_permission
 from app.indications import is_valid_feed
 from app.models.article import Article, ArticleStatus
 from app.models.feed_config import (
@@ -39,7 +39,18 @@ from app.schemas.feed_config import (
     RecipientRead,
 )
 
-router = APIRouter(prefix="/feeds", tags=["feed-config"])
+# Router-level auth: the write routes here are permission-gated, but the GET
+# reads were left open — same forgotten-auth gap as /sources. With the backend on
+# a public tunnel and no global auth middleware, that exposed feed config, keyword
+# rules, filters, trial-change data and recipient emails to anyone. Every one of
+# these is called by the authed frontend (request() sends the bearer), and the
+# sibling /trials/{nct} page already requires auth, so gating the whole router is
+# correct and non-breaking.
+router = APIRouter(
+    prefix="/feeds",
+    tags=["feed-config"],
+    dependencies=[Depends(get_current_user)],
+)
 
 VALID_TABS = {"asset", "company", "trial_id"}
 
