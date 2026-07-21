@@ -72,6 +72,18 @@ def main() -> int:
     check("seconds-scale window rescaled to spread ms (not squashed into 0.3s)",
           max(st0) - min(st0) > 100_000 and len(set(st0)) == 6, str(st0))
 
+    # ── 3b. Timestamps extrapolated PAST the window end must not pile on the ceiling ──
+    # Gemini often runs a window's stamps past its end. Clamping them to window_ms tied
+    # every overflow segment at one timestamp (real regression: 8 tail segments at 2700s).
+    over = [{"t0_ms": t, "t1_ms": t + 3000, "text": f"o{t}"}
+            for t in (0, 60_000, 140_000, 240_000, 310_000, 340_000, 360_000, 380_000)]
+    on = transcription._normalize_window_ts(over, WIN)
+    ot0 = [s["t0_ms"] for s in on]
+    check("extrapolated-past-window stamps are compressed, not piled on the ceiling",
+          len(set(ot0)) == len(ot0) and max(ot0) <= WIN, str(ot0))
+    check("extrapolated window stays strictly increasing",
+          all(ot0[i] > ot0[i - 1] for i in range(1, len(ot0))))
+
     # ── 4. Merge backstop: a true consecutive duplicate is dropped ... ──
     dup = _win([
         {"t0_ms": 0, "t1_ms": 5_000, "text": "Kisqali delivered strong growth."},

@@ -549,6 +549,13 @@ def _normalize_window_ts(segs: list, window_ms: int) -> list:
     healthy = (span >= window_ms * 0.3
                and distinct >= max(2, int(n * 0.6))
                and max(scaled) <= window_ms * 1.3)
+    # Gemini routinely extrapolates a little PAST the window end (up to the 1.3x the
+    # health check tolerates). Clamping those to window_ms piles every overflow segment
+    # onto the ceiling — observed after the first fix as 8 tail segments tied at one
+    # timestamp. Compress proportionally instead, so order and relative spacing survive
+    # and nothing collides at the end.
+    mxs = max(scaled) if scaled else 0
+    squeeze = (window_ms / mxs) if (healthy and mxs > window_ms) else 1.0
     # Per-segment floor: no two segments may share a t0, and t1 is always > t0. Even
     # division of the window guarantees strict monotonicity even for a fully-collapsed
     # input (the 32:00 / 36:30 clusters).
@@ -557,13 +564,13 @@ def _normalize_window_ts(segs: list, window_ms: int) -> list:
     prev = -min_gap
     for i, s in enumerate(segs):
         if healthy:
-            t0 = max(0, min(scaled[i], window_ms))
+            t0 = max(0, min(int(scaled[i] * squeeze), window_ms))
         else:
             t0 = int((i + 1) * window_ms / (n + 1))     # 1/(n+1) … n/(n+1) of the window
         if t0 <= prev:                                  # kill ties / out-of-order → strict increase
             t0 = min(prev + min_gap, window_ms)
         prev = t0
-        raw_t1 = int((s.get("t1_ms", 0) or 0) * scale) if healthy else 0
+        raw_t1 = int((s.get("t1_ms", 0) or 0) * scale * squeeze) if healthy else 0
         t1 = min(raw_t1, window_ms) if raw_t1 > t0 else min(t0 + min_gap, window_ms)
         if t1 <= t0:
             t1 = t0 + 1

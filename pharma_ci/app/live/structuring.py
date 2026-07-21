@@ -317,10 +317,13 @@ def reconcile_speakers(structured: dict) -> dict:
             "labels — a first name, a full name, a title like \"Exec\", or \"Speaker 1\". "
             "Return JSON {\"map\":{<label>:<canonical name>}} mapping EVERY input label to "
             "one canonical name. Labels for the SAME person MUST map to the identical "
-            "name. Prefer a real full name from the roster when a label clearly matches "
-            "one; keep the operator as \"Operator\"; map a generic analyst label with no "
-            "name to \"Analyst\". Never invent a name not implied by the labels or roster, "
-            "and never merge two clearly different people.",
+            "name. Choose the MOST COMPLETE form as that canonical name — a full "
+            "\"First Last\" beats a bare first name, a nickname, an initial or a title "
+            "(so prefer \"Vas Narasimhan\" over \"Vas\", \"Vass\" or \"Exec\"). Prefer a "
+            "real full name from the roster when a label clearly matches one; keep the "
+            "operator as \"Operator\"; map a generic analyst label with no name to "
+            "\"Analyst\". Never invent a name not implied by the labels or roster, and "
+            "never merge two clearly different people.",
             f"Roster: {roster_txt or '(none)'}\nLabels: {folded}",
             profile=_STRUCT, max_tokens=2048,
         )
