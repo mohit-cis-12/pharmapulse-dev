@@ -1,5 +1,17 @@
 # Keep the build context small and never bake secrets / caches into the image.
+# Exclude EVERY env file, then re-include only the *.example templates. The bare
+# `.env` line missed `.env.bak`, `.env.bak_<ts>`, `.env.local`, etc. — and because
+# the Dockerfile does `COPY . .`, every one of those was baked into the image
+# layers with live secrets in it (KEY, AUTH_SECRET_KEY, POSTGRES_PASSWORD). A `**/`
+# prefix so a nested copy can't sneak one back in.
 .env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!.env.staging.example
+!**/.env.example
+!**/.env.staging.example
 **/__pycache__/
 **/*.pyc
 **/*.pyo

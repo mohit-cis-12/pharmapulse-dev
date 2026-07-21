@@ -190,12 +190,29 @@ if _static_dir and os.path.isfile(_index_file):
     if os.path.isdir(_assets_dir):
         app.mount("/assets", StaticFiles(directory=_assets_dir), name="assets")
 
+    _static_root = os.path.realpath(_static_dir)
+
     @app.get("/{full_path:path}", include_in_schema=False)
     def serve_spa(full_path: str) -> FileResponse:
-        """Serve a real static file if it exists, else the SPA's index.html."""
-        candidate = os.path.join(_static_dir, full_path)
-        if full_path and os.path.isfile(candidate):
-            return FileResponse(candidate)
+        """Serve a real static file if it exists, else the SPA's index.html.
+
+        ROOT CONTAINMENT (load-bearing): ``full_path`` is attacker-controlled and can
+        contain ``../``. Without the realpath check below, ``os.path.join(_static_dir,
+        "../.env.bak")`` escapes the web root and this catch-all would serve any file the
+        process can read — the sibling ``.env.bak*`` at ``/app`` carry live secrets. The
+        edge (uvicorn/httptools) rejects ``../`` in the public path with 400, but that is
+        an accident of the fronting stack, not a control; a direct caller on the bound
+        port is unprotected. Resolve the candidate and confirm it stays under the web
+        root before serving; anything else falls through to index.html (the SPA router).
+        """
+        if full_path:
+            candidate = os.path.realpath(os.path.join(_static_dir, full_path))
+            # `+ os.sep` so `/app/web-secret` can't pass a `/app/web` prefix check.
+            within_root = candidate == _static_root or candidate.startswith(
+                _static_root + os.sep
+            )
+            if within_root and os.path.isfile(candidate):
+                return FileResponse(candidate)
         return FileResponse(_index_file)
 
 else:
