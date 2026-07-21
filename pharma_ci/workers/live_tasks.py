@@ -706,7 +706,18 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
     parts = [(int(w["w0_ms"]), w["structured"]) for w in wins]
 
     duration_s = transcription._audio_duration_s(audio_path) if audio_path else 0.0
-    next_start = (max(int(w["w0_ms"]) for w in wins) / 1000.0) + step
+    # Tail-window start = one step PAST the last window that fits a full window in the
+    # audio. It must be derived from the audio duration, NOT from max(in-call w0) — the
+    # backfill below covers everything up to the last full window, so anchoring the tail
+    # to the in-call max (which stops wherever the live loop died) made the "tail" a
+    # giant 40-min redundant window that normalization compressed, silently dropping the
+    # true last few minutes of the call (2026-07-21: content past ~4080s of a 4340s call
+    # went missing). Computed with the SAME 0/step/2step tiling the backfill uses.
+    next_start = 0.0
+    _w = 0.0
+    while _w + window_s <= duration_s:
+        next_start = _w + step
+        _w += step
     if duration_s > 0 and transcription._ffmpeg_available():
         _resolved = transcription.resolve_transcription_engine("primary")
         api_key = transcription._effective_transcription_key("gemini", _resolved.get("api_key"))
