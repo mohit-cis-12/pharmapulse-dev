@@ -272,34 +272,39 @@ def reconcile_speakers(structured: dict) -> dict:
     qa = structured.get("qa_pairs") or []
     roster = structured.get("speakers") or []
 
-    labels: list[str] = []
-    seen: set[str] = set()
+    def _fkey(v) -> str:
+        return " ".join((v or "").split()).lower()
 
-    def _collect(v) -> None:
-        v = (v or "").strip()
-        if v and v.lower() not in seen:
-            seen.add(v.lower())
-            labels.append(v)
+    # Step 1 — case/whitespace fold over EVERY occurrence. Keyed by the normalised
+    # lowercase form so lookup later is case-insensitive; the value is the best display
+    # form (longer wins; on a tie the capitalised one, so "Exec" beats "exec" and
+    # "Operator" beats "operator"). NOTE: collecting only the FIRST-seen variant here was
+    # a real bug — the map then had no entry for "exec"/"Operator" and _final returned
+    # them unchanged, so the case-fold silently did nothing.
+    fold: dict[str, str] = {}
+
+    def _fold(v) -> None:
+        n = " ".join((v or "").split())
+        if not n:
+            return
+        k = n.lower()
+        cur = fold.get(k)
+        if (cur is None or len(n) > len(cur)
+                or (len(n) == len(cur) and n[:1].isupper() and not cur[:1].isupper())):
+            fold[k] = n
 
     for s in transcript:
-        _collect(s.get("speaker"))
+        _fold(s.get("speaker"))
     for q in qa:
-        _collect(q.get("asker"))
-        _collect(q.get("answerer"))
-    if not labels:
+        _fold(q.get("asker"))
+        _fold(q.get("answerer"))
+    for r in roster:
+        _fold(r.get("name"))
+    if not fold:
         return structured
 
-    # Step 1 — case/whitespace fold. lowercased-normalised key → chosen display (longest).
-    fold: dict[str, str] = {}
-    for lab in labels:
-        norm = " ".join(lab.split())
-        k = norm.lower()
-        if k not in fold or len(norm) > len(fold[k]):
-            fold[k] = norm
-    cmap = {lab: fold[" ".join(lab.split()).lower()] for lab in labels}   # raw → folded
-
     # Step 2 — LLM alias unification over the folded set.
-    folded = sorted(set(cmap.values()))
+    folded = sorted(set(fold.values()))
     roster_txt = "; ".join(
         f"{r.get('name')} ({r.get('role') or 'exec'}{', ' + r['org'] if r.get('org') else ''})"
         for r in roster if (r.get("name") or "").strip()
@@ -323,9 +328,14 @@ def reconcile_speakers(structured: dict) -> dict:
         if isinstance(raw_map, dict):
             llm_map = {str(k): str(v).strip() for k, v in raw_map.items() if str(v).strip()}
 
+    # Case-insensitive view of the LLM map — the model echoes labels back with its own
+    # casing ("Operator" for an input "operator"), which a literal lookup would miss.
+    llm_ci = {k.strip().lower(): v for k, v in llm_map.items() if k.strip()}
+
     def _final(raw: str) -> str:
-        folded_name = cmap.get(raw, " ".join((raw or "").split()))
-        return llm_map.get(folded_name) or llm_map.get(raw) or folded_name
+        k = _fkey(raw)
+        display = fold.get(k) or " ".join((raw or "").split())
+        return llm_ci.get(_fkey(display)) or llm_ci.get(k) or display
 
     for s in transcript:
         if (s.get("speaker") or "").strip():
