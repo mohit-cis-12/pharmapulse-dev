@@ -130,4 +130,55 @@ ROUTING: dict[str, dict] = {
             "cash position", "operating results", "q1 ", "q2 ", "q3 ", "q4 ",
         ],
     },
+    "stemline-clinical-data-readouts": {
+        "event_types": {"clinical_readout", "trial_update", "pipeline_update"},
+        "keywords": [
+            "phase 1", "phase 2", "phase 3", "phase i", "phase ii", "phase iii",
+            "topline", "top-line", "primary endpoint", "met the primary",
+            "met its primary", "secondary endpoint", "interim analysis",
+            "readout", "clinicaltrials.gov", "cohort", "enrollment", "enrolled",
+            "first patient", "dosed", "dosing", "statistical significance",
+            "progression-free survival", " pfs", " os ", " orr", "hazard ratio",
+            "objective response", "median pfs", "data cut", "trial initiation",
+            "asco", "esmo", "sabcs", "aacr", "discontinu",
+        ],
+    },
+    # Conference & Congress owns the congress PROGRAM (what will be presented), not
+    # the data itself. It deliberately does NOT claim the bare congress names —
+    # "asco"/"esmo"/"sabcs"/"aacr" stay with Clinical Data above, so a readout that
+    # merely happens to be presented AT a congress still routes to the readout skill
+    # (which also carries a +3 event_type prior). What lands here is the program:
+    # abstract titles, session schedules, "data to watch" previews.
+    # There is no conference event_type in enrichment, so this one is keyword-only.
+    "stemline-conference-congress": {
+        "event_types": set(),
+        "keywords": [
+            "abstract title", "abstract titles", "abstract number", "poster session",
+            "oral presentation", "late-breaking", "late breaking", "lba",
+            "annual meeting", "congress", "presentations at", "will present",
+            "to be presented", "data to watch", "abstracts to watch",
+            "session schedule", "presentation schedule", "titles released",
+            "encore presentation", "plenary",
+        ],
+    },
+    "stemline-partnerships-deals": {
+        "event_types": {"ma_licensing"},
+        "keywords": [
+            "acquire", "acquisition", "acquires", "merger", "to acquire",
+            "licensing", "license agreement", "out-licens", "in-licens",
+            "collaboration", "partnership", "co-develop", "co-promot",
+            "distribution agreement", "commercialization agreement",
+            "asset purchase", "upfront payment", "milestone payment",
+            "definitive agreement", "strategic alliance", "joint venture",
+            "option to", "royalty", "equity stake",
+        ],
+    },
+    # Social Media is a CHANNEL, not a category: a KOL thread about a readout is still
+    # a readout. Broad keywords ("kol", "linkedin", "video") would let it hijack whatever
+    # it touched, so — like News Flash above — it stays MANUAL-ONLY (scores 0, never
+    # auto-routes) while remaining fully available from the "Run CI Skill" dropdown.
+    "stemline-social-media-alert": {
+        "event_types": set(),
+        "keywords": [],
+    },
 }

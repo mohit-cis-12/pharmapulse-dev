@@ -1,0 +1,14 @@
+; /etc/systemd/system/ci-watchdog.timer
+; Every 5 minutes — matches the Windows watchdog cadence.
+
+[Unit]
+Description=CI Scientists health watchdog (every 5 min)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=ci-watchdog.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,25 @@
+; /etc/systemd/system/ci-alert@.service
+;
+; OnFailure= handler for every ci-* unit. One handler for all of them.
+; The instance name (%i) is the unit that failed, so the alert names it.
+;
+; Wire it up in the failing unit's [Unit] section:
+;     OnFailure=ci-alert@%n.service
+;
+; The logic lives in alert.sh rather than inline: systemd's ExecStart escaping
+; (%% for literal %, plus shell quoting, plus JSON quoting) is a well-known way
+; to ship an alerting path that silently never fires.
+;
+; Configure ALERT_EMAIL and/or SLACK_WEBHOOK in /etc/ci/ci.conf.
+;
+; TEST IT BEFORE YOU RELY ON IT:
+;     sudo systemctl start ci-alert@test.service
+; An alert path you have never watched deliver is not an alert path.
+
+[Unit]
+Description=Send an alert that %i failed
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/ci/ci.conf
+ExecStart=/usr/bin/bash /opt/ci-scientists/DOCS/vm-migration/artifacts/scripts/alert.sh %i

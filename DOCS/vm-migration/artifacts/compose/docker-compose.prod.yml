@@ -1,0 +1,131 @@
+# docker-compose.prod.yml — production OVERRIDE for the Linux VM.
+#
+# ADDITIVE. It does not replace pharma_ci/docker-compose.yml; it layers on top:
+#
+#     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Make that permanent so you cannot forget the flag:
+#     echo 'COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml' >> .env
+#
+# What it adds, and why:
+#   1. mem_limit on every currently-uncapped service (BC-9). Only the two live
+#      workers have limits today. celery_worker is uncapped with a documented
+#      2,964 MB peak — an uncapped worker next to Postgres is how you lose a
+#      database to the OOM killer.
+#   2. no-new-privileges on every service — one line, blocks setuid escalation.
+#   3. Explicit per-service log caps. daemon.json sets a global default; these
+#      make the intent visible at the service level and let the chatty ones be
+#      tuned independently.
+#
+# Sizing assumes the 32 GB host from 03-vm-sizing-and-cost.md. The limits below
+# sum to ~24 GB, deliberately under 32 GB so the OS keeps page cache — which is
+# most of Postgres's performance.
+
+services:
+
+  postgres:
+    mem_limit: 8g
+    shm_size: "1gb"          # parallel query workers; the pg default 64MB is small
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "3" }
+    # Uncomment once you have measured on the real box. shared_buffers ~25% of
+    # the CONTAINER limit, effective_cache_size ~75% of what the host can give it.
+    # command: >
+    #   postgres -c shared_buffers=2GB -c effective_cache_size=6GB
+    #            -c maintenance_work_mem=512MB -c work_mem=32MB
+    #            -c max_wal_size=4GB -c checkpoint_completion_target=0.9
+
+  redis:
+    mem_limit: 2g
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+    # BC-4: uncomment BEFORE Redis is ever reachable off-loopback. Redis is the
+    # broker AND the pacing store AND the live lock manager — an open Redis on a
+    # routable network is how machines get cryptomined.
+    # command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
+
+  minio:
+    mem_limit: 2g
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  ollama:
+    mem_limit: 3g            # bge-m3 resident ~1.5GB + inference headroom
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  api:
+    mem_limit: 3g
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "3" }
+    # --workers 2 in the base file. Raise toward 2x cores once you have measured
+    # concurrency; each worker is a full process with its own memory.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  celery_worker:
+    # THE IMPORTANT ONE. Uncapped today; 2,964 MB observed peak. 6g gives the
+    # documented peak 2x headroom while still bounding a runaway.
+    mem_limit: 6g
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "3" }
+
+  celery_beat:
+    # Tiny. But BC-6: EXACTLY ONE of these may run fleet-wide. Two beats means
+    # every periodic task fires twice — doubled crawl load, duplicate alerts.
+    mem_limit: 512m
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  flower:
+    mem_limit: 512m
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  freshrss:
+    mem_limit: 1g
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  # The two live workers already carry mem_limits in the base file (2g / 2500m).
+  # Repeated here only to add the log caps and the security option.
+  live_worker_interim:
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "3" }
+
+  live_worker_final:
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "3" }
+
+  init:
+    mem_limit: 2g
+    security_opt: [ "no-new-privileges:true" ]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "3" }

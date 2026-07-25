@@ -1,0 +1,32 @@
+{
+  "banner": true,
+  "program": "ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf|0070C0]] ER+, HER2- ESR1-mutated mBC; Phase 2 ER+, HER2- mBC",
+  "category": "Clinical Data & Trial Readouts",
+  "headline": {
+    "red": "Gedatolisib (pan-PI3K/mTOR inhibitor) / Celcuity:",
+    "rest": "Phase 3 VIKTORIA-1 meets primary endpoint with a clinically meaningful PFS benefit in the PIK3CA-mutant cohort",
+    "click": true
+  },
+  "cis_label": "CIS Commentary:",
+  "cis": [
+    {"color": "0070C0", "italic": true, "text": "**Clinical efficacy:** a positive PIK3CA-mutant readout, on top of the earlier wild-type win, lets Gedatolisib pursue a **mutation-agnostic 2L label** — a differentiated, broad PAM-pathway option in HR+, HER2- mBC."},
+    {"color": "0070C0", "italic": true, "text": "**Competitive positioning:** by beating **Alpelisib + Fulvestrant** head-to-head, Gedatolisib could **reset the PI3K/AKT standard of care** and pressure biomarker-restricted agents (alpelisib, capivasertib) on both breadth and tolerability."},
+    {"color": "0070C0", "italic": true, "text": "**Indirect ORSERDU read-through:** this is a **PAM-pathway (not SERD) event**, so it does not directly alter the oral-SERD landscape — but it strengthens the **2L combination backbone** ORSERDU must sequence around, and raises the bar for endocrine-plus-targeted regimens."},
+    {"color": "0070C0", "italic": true, "text": "**Maturity/caveats:** PFS is positive but **OS remains immature**; magnitude, safety/discontinuation and the July 17, 2026 PDUFA (wild-type) will determine how quickly practice shifts."}
+  ],
+  "detailed": [
+    {"marker": false, "color": "C00000", "bold": true, "text": "Gedatolisib (pan-PI3K/mTOR [PAM-pathway] inhibitor) / Celcuity: 2L+ HR+, HER2- advanced Breast cancer, PIK3CA-mutant cohort"},
+    {"marker": false, "label": "Q2 2026:", "text": "Celcuity reported positive topline results from the PIK3CA-mutant cohort of the Phase 3 VIKTORIA-1 study."},
+    {"marker": true, "text": "The primary analysis showed a ==**statistically significant and clinically meaningful improvement in PFS vs Alpelisib + Fulvestrant**== in 2L+ PIK3CA-mutant HR+, HER2- aBC."},
+    {"marker": true, "lvl": 1, "text": "Trial design: [[VIKTORIA-1|https://clinicaltrials.gov/study/NCT05501886]] — randomized Phase 3 of Gedatolisib + Fulvestrant ± Palbociclib vs comparator; primary endpoint PFS; cohorts by PIK3CA status."},
+    {"marker": true, "lvl": 1, "text": "Safety consistent with the prior cohort — Gedatolisib's ==**low discontinuation rate (~4–8%)**== compares favorably with the 24–26% seen with other PI3K/mTOR inhibitors."},
+    {"marker": false, "bold": true, "text": "Background:"},
+    {"marker": true, "label": "Jul 2025:", "text": "VIKTORIA-1 PIK3CA **wild-type** cohort: triplet HR 0.24 (mPFS 9.3 mo) and doublet HR 0.33 (mPFS 7.4 mo) vs Fulvestrant (~2 mo) — [[topline results|https://ir.celcuity.com/wp-content/uploads/2025/07/Celcuity-Phase-3-VIKTORIA-1-Topline-Results.pdf#page=12]]."},
+    {"marker": true, "label": "H1 2026:", "text": "FDA **Priority Review** for the wild-type cohort with a **PDUFA of July 17, 2026**; a Q3 2026 sNDA planned for the PIK3CA-mutant population ([[Menarini Stemline newsletter|https://menarinistemlineoncology.eazeeview.com/newsletter-detail.php?newsid=649]])."},
+    {"marker": true, "label": "Prior:", "text": "Gedatolisib holds FDA **Breakthrough Therapy** and **Fast Track** designations in HR+, HER2- mBC ([[BTD|https://www.biospace.com/celcuity-announces-fda-breakthrough-therapy-designation-for-gedatolisib-for-treatment-of-hr-her2-metastatic-breast-cancer]])."},
+    {"marker": false, "color": "0070C0", "italic": true, "text": "“VIKTORIA-1 is the first Phase 3 study to show that comprehensively blocking the PAM pathway can significantly improve outcomes in HR+/HER2- advanced breast cancer.”"},
+    {"marker": false, "text": "– Sara Hurvitz, MD (VIKTORIA-1 investigator)"},
+    {"marker": false, "bold": true, "text": "Source: [[Celcuity — VIKTORIA-1 topline|https://ir.celcuity.com/wp-content/uploads/2025/07/Celcuity-Phase-3-VIKTORIA-1-Topline-Results.pdf#page=12]] · [[ClinicalTrials.gov NCT05501886|https://clinicaltrials.gov/study/NCT05501886]] (2026)"},
+    {"marker": false, "text": "[[(↑ Back to top)|#top]]"}
+  ]
+}

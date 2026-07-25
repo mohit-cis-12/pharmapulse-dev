@@ -1,0 +1,48 @@
+; /etc/systemd/system/ci-scientists.service
+;
+; Replaces Setup-AutoStart.ps1 (Windows Task Scheduler, trigger: At logon).
+;
+; SEMANTIC UPGRADE: the Windows version triggered AT LOGON, so a reboot with
+; nobody logging in left production down. multi-user.target has no such
+; dependency — the stack returns on boot, headless, unattended.
+;
+; Type=oneshot + RemainAfterExit: Docker Compose already supervises the
+; containers via `restart: unless-stopped`. This unit's job is ORDERING (after
+; docker.service) and giving you one `systemctl restart ci-scientists` handle.
+; A unit that tried to BE the supervisor would fight Compose.
+;
+; It deliberately does NOT run the init chain (112 scripts, ~10 min) — see BC-7
+; in 02-target-topology.md. Migrations belong in deploy.sh, run by a human who
+; is watching, not in a boot path.
+;
+;   sudo cp ci-scientists.service /etc/systemd/system/
+;   sudo systemctl daemon-reload && sudo systemctl enable --now ci-scientists
+
+[Unit]
+Description=CI Scientists production stack (docker compose)
+Documentation=file:///opt/ci-scientists/DOCS/vm-migration/04-host-provisioning-runbook.md
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=ci
+Group=docker
+WorkingDirectory=/opt/ci-scientists/pharma_ci
+
+; --no-deps so nothing re-evaluates the `init` completion gate at boot.
+; The infra tier is listed first so postgres/redis/minio are up before the app tier.
+ExecStart=/usr/bin/docker compose up -d postgres redis minio ollama
+ExecStart=/usr/bin/docker compose up -d --no-deps api celery_worker celery_beat flower freshrss live_worker_interim live_worker_final
+
+; Plain `stop`, never `down`, and NEVER `down -v` — -v deletes the named volumes,
+; which is the database.
+ExecStop=/usr/bin/docker compose stop
+
+TimeoutStartSec=600
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

@@ -1085,16 +1085,66 @@ _BOXED_SCHEMA = (
     "No markdown headings, no leading '- ', no backticks."
 )
 
+# The Clinical Data & Trial Readouts skill ships its OWN build_boxed_alert.py — same
+# family, forked builder. The differences that MATTER to the spec:
+#   * `category` is OPTIONAL here (the gold house format for a readout has NO teal
+#     banner). The regulatory fork RAISES without one. So requiring it is per-engine.
+#   * it renders data tables ({"rows": [...]}) — the regulatory fork does not.
+#   * the CIS label is "CIS Commentary:", not "CIS Summary:".
+#   * it DROPPED the Background reverse-chron auto-sort, so the model must order the
+#     Background itself (the regulatory fork sorts it for you).
+_READOUT_SCHEMA_EXTRA = (
+    "\n\nTHIS SKILL IS THE CLINICAL-READOUT VARIANT — four changes to the contract above:\n"
+    '1. Do NOT emit "category" — a readout alert has no teal category banner.\n'
+    '2. The CIS label is "CIS Commentary:" (not "CIS Summary:").\n'
+    "3. Nothing sorts the Background for you here — emit the milestones already in "
+    "reverse-chronological order (newest first), each still carrying its date in \"label\".\n"
+    '4. You MAY emit a data table as a block in "detailed":\n'
+    '   {"rows":[["Endpoint","Arm A","Arm B","HR (95% CI)"],["mPFS","16.0 mo","9.2 mo","0.53 (0.42-0.66)"]]}\n'
+    "   Row 0 is the header row. Give every row the same number of cells. Do NOT send column "
+    "widths. Use a table for the efficacy/endpoint results grid — it is the readout's centrepiece.\n"
+    "Lead the Detailed News with the trial's topline result and ==highlight== the load-bearing "
+    "efficacy claim, the statistical significance, and the safety verdict."
+)
+
 # Exactly what build_boxed_alert.block() reads. Anything else is ignored silently.
 _BOXED_FIELDS = ("lvl", "marker", "label", "text", "color", "bold", "italic")
 _HEX_RE = re.compile(r"^[0-9A-F]{6}$")
+# The readout fork's table default is a 4-column grid; the builder rescales to the text
+# column, so only the COLUMN COUNT has to be right.
+_READOUT_TABLE_DXA = 10737
 
 
-def _norm_boxed_blk(blk) -> dict | None:
+def _norm_boxed_table(blk: dict) -> dict | None:
+    """A readout data table: ``rows`` (row 0 = header). ``colw`` defines the column count."""
+    rows_in = blk.get("rows")
+    if not isinstance(rows_in, list) or not rows_in:
+        return None
+    rows = [
+        [str(c) if c is not None else "" for c in row]
+        for row in rows_in
+        if isinstance(row, (list, tuple)) and row
+    ]
+    if not rows:
+        return None
+    ncol = max(len(r) for r in rows)
+    rows = [r + [""] * (ncol - len(r)) for r in rows]
+    out: dict = {"type": "table", "rows": rows, "colw": [_READOUT_TABLE_DXA // ncol] * ncol}
+    fill = str(blk.get("header_fill") or "").strip().lstrip("#").upper()
+    if _HEX_RE.match(fill):
+        out["header_fill"] = fill
+    return out
+
+
+def _norm_boxed_blk(blk, tables: bool = False) -> dict | None:
     if isinstance(blk, str):
         blk = {"text": blk}
     if not isinstance(blk, dict):
         return None
+    if blk.get("type") == "table" or blk.get("rows"):
+        # The readout builder dispatches on `rows` BEFORE reading anything else; the
+        # regulatory one has no table path at all and would render this as an empty bullet.
+        return _norm_boxed_table(blk) if tables else None
     out: dict = {}
     for field in _BOXED_FIELDS:
         val = blk.get(field)
@@ -1119,17 +1169,22 @@ def _norm_boxed_blk(blk) -> dict | None:
     return out
 
 
-def normalize_boxed_spec(spec, *, category: str = "") -> dict | None:
+def normalize_boxed_spec(
+    spec, *, category: str = "", require_category: bool = True,
+    tables: bool = False, cis_label: str = "CIS Summary:",
+) -> dict | None:
     """Coerce an LLM spec into one ``build_boxed_alert.py`` renders with content in it.
 
-    Guards the two ways this engine fails silently: a News-Flash-shaped spec (which
-    renders an empty alert, exit 0), and a missing ``category`` (which is the only
-    thing the builder actually raises on).
+    Guards the ways this engine family fails silently: a News-Flash-shaped spec (which
+    renders a content-empty alert, exit 0), and — on the regulatory fork — a missing
+    ``category``, the one thing that builder actually raises on. The readout fork instead
+    wants NO category (its gold format has no teal banner), so that is a per-engine flag
+    rather than something the model is trusted to get right.
     """
     if not isinstance(spec, dict):
         return None
-    cis = [b for b in (_norm_boxed_blk(x) for x in (spec.get("cis") or [])) if b]
-    detailed = [b for b in (_norm_boxed_blk(x) for x in (spec.get("detailed") or [])) if b]
+    cis = [b for b in (_norm_boxed_blk(x, tables) for x in (spec.get("cis") or [])) if b]
+    detailed = [b for b in (_norm_boxed_blk(x, tables) for x in (spec.get("detailed") or [])) if b]
     if not cis and not detailed:
         return None                       # incl. the blocks-shaped spec → refuse, don't ship an empty one
 
@@ -1146,15 +1201,20 @@ def normalize_boxed_spec(spec, *, category: str = "") -> dict | None:
         head["click"] = bool(headline.get("click", True))
 
     out: dict = {
-        # MANDATORY — the builder raises without it. Comes from the skill's frontmatter
-        # (`alert_category`), so the LLM cannot lose the teal banner.
-        "category": _clean_markup(spec.get("category") or category) or "CI Alert",
         "banner": bool(spec.get("banner", True)),
         "program": _clean_markup(spec.get("program") or ""),
-        "cis_label": _clean_markup(spec.get("cis_label") or "") or "CIS Summary:",
+        "cis_label": _clean_markup(spec.get("cis_label") or "") or cis_label,
         "cis": cis,
         "detailed": detailed,
     }
+    if require_category:
+        # MANDATORY on this fork — the builder RAISES without it. Taken from the skill's
+        # frontmatter (`alert_category`), so the LLM cannot lose the teal banner.
+        out["category"] = _clean_markup(spec.get("category") or category) or "CI Alert"
+    elif category:
+        # Optional here: the readout gold format has NO teal banner, so it is only set
+        # when the skill explicitly asks for one.
+        out["category"] = _clean_markup(category)
     if head:
         out["headline"] = head
     return out
@@ -1173,6 +1233,10 @@ def boxed_to_text(spec: dict) -> str:
             continue
         lines.append(f"\n{label}")
         for blk in blocks:
+            if blk.get("rows"):
+                for row in blk["rows"]:
+                    lines.append(" | ".join(map(str, row)))
+                continue
             text = " ".join(p for p in (blk.get("label"), blk.get("text")) if p)
             if text.strip():
                 lines.append(("• " + text) if blk.get("marker", True) else text)
@@ -1226,7 +1290,24 @@ _ENGINES: dict[str, dict] = {
         "build_script": "scripts/build_boxed_alert.py",
         "corpus_dir": "references/corpus",
         "schema": _BOXED_SCHEMA,
-        "normalize": lambda spec, skill: normalize_boxed_spec(spec, category=skill.alert_category),
+        "normalize": lambda spec, skill: normalize_boxed_spec(
+            spec, category=skill.alert_category, require_category=True,
+        ),
+        "to_text": boxed_to_text,
+        "headline": boxed_headline,
+        "out_arg": "base",
+        "verify": "house",
+    },
+    "boxed_readout": {                              # Stemline Clinical Data & Trial Readouts
+        # Same family, forked builder: category OPTIONAL (its gold format has no teal
+        # banner), data tables supported, and no Background auto-sort.
+        "build_script": "scripts/build_boxed_alert.py",
+        "corpus_dir": "references/corpus",
+        "schema": _BOXED_SCHEMA + _READOUT_SCHEMA_EXTRA,
+        "normalize": lambda spec, skill: normalize_boxed_spec(
+            spec, category=skill.alert_category, require_category=False,
+            tables=True, cis_label="CIS Commentary:",
+        ),
         "to_text": boxed_to_text,
         "headline": boxed_headline,
         "out_arg": "base",
@@ -1243,6 +1324,11 @@ class SkillResult:
     text: str = ""
     spec: dict | None = None
     docx_bytes: bytes | None = None
+    # The Stemline deliverable is a .docx AND a .pdf. The PDF is a best-effort
+    # second output: the builders render it via LibreOffice, so it is None when
+    # the binary is missing or the conversion fails. Never fatal — a skill that
+    # produced a valid .docx has still produced an alert.
+    pdf_bytes: bytes | None = None
     company: str | None = None
     error: str | None = None
     # P5-A8: True when the live-graph context was thin (few verified facts) → the alert is flagged
@@ -1366,7 +1452,7 @@ def run_skill(
                 error=f"LLM did not return a valid {skill.spec_format} spec for this skill",
             )
 
-        docx_bytes = _render_docx(skill, spec)
+        docx_bytes, pdf_bytes = _render_docx(skill, spec)
         return SkillResult(
             ok=docx_bytes is not None,
             skill_id=skill.id,
@@ -1374,6 +1460,7 @@ def run_skill(
             text=engine["to_text"](spec),
             spec=spec,
             docx_bytes=docx_bytes,
+            pdf_bytes=pdf_bytes,
             company=company_name,
             error=None if docx_bytes is not None else "docx render failed",
             preliminary=preliminary,
@@ -1383,23 +1470,30 @@ def run_skill(
         return SkillResult(False, skill.id, error=str(exc))
 
 
-def _render_docx(skill: Skill, spec: dict) -> bytes | None:
-    """Run the skill's own builder on the spec → branded .docx bytes.
+def _render_docx(skill: Skill, spec: dict) -> tuple[bytes | None, bytes | None]:
+    """Run the skill's own builder on the spec → ``(docx_bytes, pdf_bytes)``.
 
     Each engine has its own argv convention: the MASH ``build_alert.py`` takes
     ``(spec, out.docx, template)`` and writes exactly that file, while the
     Stemline ``build_newsflash.py`` takes ``(spec, out_base)`` and appends the
-    extension itself (it also tries a .pdf via LibreOffice — absent from the
-    image, which it tolerates and still writes the .docx).
+    extension itself.
+
+    The Stemline builders also convert the .docx to a .pdf via LibreOffice in
+    their ``__main__`` block — which is exactly how we invoke them — so the PDF
+    simply appears beside the .docx once ``libreoffice-writer`` is installed (see
+    the Dockerfile). They tolerate its absence and still write the .docx, so the
+    PDF is best-effort: ``None`` here is normal (every MASH ``path`` engine) and
+    never fails the run. Only the .docx is held to the house-format gate.
     """
     engine = _ENGINES.get(skill.spec_format, _ENGINES["sections"])
     script = skill.build_script
     if not script.is_file():
         logger.warning("skill %s has no builder at %s", skill.id, skill.build_script_rel)
-        return None
+        return None, None
     with tempfile.TemporaryDirectory() as tmp:
         spec_path = Path(tmp) / "spec.json"
         out_path = Path(tmp) / "alert.docx"
+        pdf_path = Path(tmp) / "alert.pdf"
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
         if engine["out_arg"] == "base":
             argv = [str(script), str(spec_path), str(Path(tmp) / "alert")]
@@ -1408,21 +1502,24 @@ def _render_docx(skill: Skill, spec: dict) -> bytes | None:
         try:
             proc = subprocess.run(
                 [sys.executable, *argv],
-                capture_output=True, text=True, timeout=120,
+                capture_output=True, text=True, timeout=180,
             )
         except Exception as exc:  # noqa: BLE001
             logger.warning("%s failed to launch: %s", script.name, exc)
-            return None
+            return None, None
         if proc.returncode != 0 or not out_path.is_file():
             logger.warning("%s error (%s): %s", script.name, proc.returncode, proc.stderr[:500])
-            return None
+            return None, None
         data = out_path.read_bytes()
+        pdf = pdf_path.read_bytes() if pdf_path.is_file() else None
     if engine.get("verify") == "house":
         problem = _house_format_problem(data)
         if problem:
             logger.warning("skill %s: %s", skill.id, problem)
-            return None
-    return data
+            return None, None
+    if pdf is None:
+        logger.info("skill %s: no .pdf produced (LibreOffice missing?)", skill.id)
+    return data, pdf
 
 
 # The Stemline deliverable must be the branded house alert — never flat prose, never

@@ -140,6 +140,11 @@ class ArticleAlertOutput(Base):
     skill_id = Column(String(64), nullable=True)
     docx_object_key = Column(String(512), nullable=True)
     docx_filename = Column(String(256), nullable=True)
+    # The .pdf half of the same deliverable (LibreOffice-rendered from the .docx by
+    # the skill's own builder). Nullable and independent of the .docx columns: a
+    # skill whose PDF conversion failed still has a perfectly good .docx.
+    pdf_object_key = Column(String(512), nullable=True)
+    pdf_filename = Column(String(256), nullable=True)
     # The humanization template id applied on top of the base body, if any.
     humanization_id = Column(String(64), nullable=True)
     humanization_label = Column(String(128), nullable=True)

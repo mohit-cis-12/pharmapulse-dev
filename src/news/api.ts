@@ -43,6 +43,58 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+/** Fetch a branded alert deliverable WITH auth and save it to disk.
+ *
+ *  These routes are Bearer-protected like the rest of the API, so they cannot be
+ *  linked to directly: a plain <a href> navigation sends no Authorization header
+ *  and the browser lands on a 401 JSON body instead of a file. The filename comes
+ *  from the server's Content-Disposition; `fallbackName` only covers the case
+ *  where the header is missing.
+ */
+async function downloadArticleAlertFile(
+  articleId: string,
+  kind: 'docx' | 'pdf',
+  fallbackName?: string | null,
+): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${getApiBase()}/articles/${articleId}/alert/${kind}`, {
+      headers: authHeaders(),
+    });
+  } catch {
+    throw new NewsApiError(
+      'Cannot reach the backend. Is the pharma_ci stack running?',
+      0,
+    );
+  }
+  if (!res.ok) {
+    if (res.status === 401) notifyAuthExpired();
+    let detail = `${res.status} ${res.statusText}`;
+    try {
+      const body = await res.json();
+      if (typeof body?.detail === 'string') detail = body.detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new NewsApiError(detail, res.status);
+  }
+
+  // Prefer the server's filename — it is the one the skill actually stamped.
+  const disp = res.headers.get('Content-Disposition') ?? '';
+  const match = /filename="?([^"';]+)"?/i.exec(disp);
+  const name = match?.[1] || fallbackName || `alert.${kind}`;
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 function qs(params: Record<string, string | number | undefined | null>): string {
   const parts = Object.entries(params)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
@@ -658,9 +710,15 @@ export const newsApi = {
       method: 'POST', body: JSON.stringify({ skill_id: skillId }),
     }),
 
-  // Direct download URL for the branded .docx (opened in a new tab / anchor).
-  articleAlertDocxUrl: (articleId: string) =>
-    `${getApiBase()}/articles/${articleId}/alert/docx`,
+  // Download the branded deliverable. These endpoints sit behind the same Bearer
+  // auth as every other route, so they CANNOT be a plain <a href> — an anchor
+  // navigation carries no Authorization header and the request comes back 401.
+  // Fetch with auth and save the blob instead (same shape as downloadCatalystIcs).
+  downloadArticleAlertDocx: (articleId: string, filename?: string | null) =>
+    downloadArticleAlertFile(articleId, 'docx', filename),
+
+  downloadArticleAlertPdf: (articleId: string, filename?: string | null) =>
+    downloadArticleAlertFile(articleId, 'pdf', filename),
 
   humanizeArticleAlert: (articleId: string, humanizationId: string) =>
     request<ArticleAlert>(`/articles/${articleId}/alert/humanize`, {
@@ -823,6 +881,8 @@ export interface ArticleAlert {
   skill_id: string | null;
   has_docx: boolean;
   docx_filename: string | null;
+  has_pdf: boolean;
+  pdf_filename: string | null;
   humanization_id: string | null;
   humanization_label: string | null;
   content: string;

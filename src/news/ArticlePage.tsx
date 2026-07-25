@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronsLeft, ChevronsRight, Sparkles, ThumbsUp, ThumbsDown,
-  ExternalLink, EyeOff, FileDown, Wand2, X, BookOpen,
+  ExternalLink, EyeOff, FileDown, BookOpen,
   Copy, Layers, ArrowLeft,
 } from 'lucide-react';
 import {
   newsApi,
-  type AlertTemplatesList, type AlertSkill, type ArticleAlert,
+  type AlertSkill, type ArticleAlert,
   type ArticleDetail, type FeedNewsItem, type FeedNewsList, type ArticleCommentItem,
 } from './api';
 import {
@@ -15,7 +15,6 @@ import {
   prettyEvent, fmtDate, fmtDateLong, toStringList,
 } from './components';
 import { useScrollToTop, ScrollToTopButton } from './ScrollToTop';
-import { exportToDocx } from '../services/docxExport';
 import { TrialChangeFieldRow, ChangeProvenance } from './TrialChangeDiff';
 
 export function ArticlePage({
@@ -578,18 +577,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function AlertControls({
   articleId,
 }: { articleId: string }) {
-  // Templates are still loaded for the output modal's "Humanize as" options.
-  const [templates, setTemplates] = useState<AlertTemplatesList | null>(null);
   // The skills this ARTICLE may run — scoped by the server (see below), not here.
   const [offered, setOffered] = useState<AlertSkill[]>([]);
   const [alert, setAlert] = useState<ArticleAlert | null>(null);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  // The skill chosen for the "Run Skill" (branded .docx pipeline).
+  // The skill chosen for the "Run Skill" (branded .docx + .pdf pipeline).
   const [chosenSkill, setChosenSkill] = useState<string>('');
 
-  // Load the template catalogue + this article's skills + any saved alert.
+  // Load this article's skills + any saved alert.
   //
   // The skill list is fetched PER ARTICLE and already scoped: an indication with its
   // own house alert family (breast cancer → the Stemline alerts) is served only by
@@ -599,9 +595,6 @@ function AlertControls({
   // resolves the indication from the feed membership too, so it always knows.
   useEffect(() => {
     let active = true;
-    newsApi.alertTemplates()
-      .then((t) => active && setTemplates(t))
-      .catch(() => { /* leave templates null; the output modal's humanize list just stays empty */ });
     newsApi.articleAlertSkills(articleId)
       .then((s) => active && setOffered(s))
       .catch(() => { /* no skills for this article — the skill row stays hidden */ });
@@ -619,6 +612,9 @@ function AlertControls({
     }
   }, [offered, chosenSkill]);
 
+  // Running a skill produces the branded deliverable, nothing to read on screen:
+  // the skill's whole point is the .docx/.pdf, so success just lights up the
+  // download buttons rather than interrupting with a preview of the flattened text.
   const runSkill = useCallback(async () => {
     if (!chosenSkill) return;
     setError(null);
@@ -626,7 +622,6 @@ function AlertControls({
     try {
       const next = await newsApi.triggerArticleAlertSkill(articleId, chosenSkill);
       setAlert(next);
-      setModalOpen(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -634,16 +629,29 @@ function AlertControls({
     }
   }, [articleId, chosenSkill]);
 
+  const download = useCallback(async (kind: 'docx' | 'pdf') => {
+    setError(null);
+    try {
+      if (kind === 'docx') {
+        await newsApi.downloadArticleAlertDocx(articleId, alert?.docx_filename);
+      } else {
+        await newsApi.downloadArticleAlertPdf(articleId, alert?.pdf_filename);
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [articleId, alert?.docx_filename, alert?.pdf_filename]);
+
   return (
     <div className="mt-6 p-4 rounded-xl border border-brand-100 bg-white">
-      {/* Skill row — runs a Claude-style skill to render the branded .docx. */}
+      {/* Skill row — runs a Claude-style skill to render the branded .docx + .pdf. */}
       {offered.length > 0 && (
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-brand" />
             <span className="text-[13px] font-bold text-brand-dark">Run CI Skill</span>
             <span className="text-[12px] text-slate-500">
-              closed-corpus, branded .docx —
+              closed-corpus, branded .docx + .pdf —
             </span>
             <select
               value={chosenSkill}
@@ -657,13 +665,22 @@ function AlertControls({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {alert?.has_docx && (
-              <a
-                href={newsApi.articleAlertDocxUrl(articleId)}
+              <button
+                onClick={() => download('docx')}
                 className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-lg border border-brand-200 text-brand hover:bg-brand-50"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 Download .docx
-              </a>
+              </button>
+            )}
+            {alert?.has_pdf && (
+              <button
+                onClick={() => download('pdf')}
+                className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-lg border border-brand-200 text-brand hover:bg-brand-50"
+              >
+                <FileDown className="w-3.5 h-3.5" />
+                Download .pdf
+              </button>
             )}
             <button
               onClick={runSkill}
@@ -683,9 +700,6 @@ function AlertControls({
       {alert && (
         <p className="mt-2 text-[12px] text-slate-500">
           Last generated with <span className="font-semibold text-slate-700">{alert.template_label ?? alert.template_id}</span>
-          {alert.humanization_label && (
-            <> · humanized as <span className="font-semibold text-slate-700">{alert.humanization_label}</span></>
-          )}
           {alert.updated_at && <> · {fmtDate(alert.updated_at)}</>}
         </p>
       )}
@@ -696,133 +710,6 @@ function AlertControls({
           <span className="font-semibold">{alert.matched_company}</span>
         </div>
       )}
-      {modalOpen && alert && (
-        <AlertOutputModal
-          articleId={articleId}
-          alert={alert}
-          templates={templates}
-          onUpdate={setAlert}
-          onClose={() => setModalOpen(false)}
-        />
-      )}
-    </div>
-  );
-}
-
-function AlertOutputModal({
-  articleId, alert, templates, onUpdate, onClose,
-}: {
-  articleId: string;
-  alert: ArticleAlert;
-  templates: AlertTemplatesList | null;
-  onUpdate: (a: ArticleAlert) => void;
-  onClose: () => void;
-}) {
-  const [humanizing, setHumanizing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const firstHumanId = templates?.humanizations[0]?.id ?? '';
-  const [chosen, setChosen] = useState<string>(
-    alert.humanization_id ?? firstHumanId,
-  );
-  // Keep the dropdown in sync when the templates list arrives async.
-  useEffect(() => {
-    if (!chosen && firstHumanId) setChosen(firstHumanId);
-  }, [chosen, firstHumanId]);
-
-  const runHumanize = useCallback(async () => {
-    if (!chosen) return;
-    setError(null);
-    setHumanizing(true);
-    try {
-      const next = await newsApi.humanizeArticleAlert(articleId, chosen);
-      onUpdate(next);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setHumanizing(false);
-    }
-  }, [articleId, chosen, onUpdate]);
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-brand" />
-            <h3 className="text-[14px] font-bold text-brand-dark">
-              Generated Alert
-            </h3>
-            <span className="text-[12px] text-slate-500">·</span>
-            <span className="text-[12px] font-semibold text-slate-600">
-              {alert.template_label ?? alert.template_id}
-            </span>
-            {alert.humanization_label && (
-              <>
-                <span className="text-[12px] text-slate-500">·</span>
-                <span className="text-[12px] font-semibold text-brand">
-                  {alert.humanization_label}
-                </span>
-              </>
-            )}
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-slate-600"
-            aria-label="Close"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          <pre className="text-[13px] text-slate-700 leading-relaxed whitespace-pre-wrap font-sans">
-            {alert.content}
-          </pre>
-        </div>
-        <div className="border-t border-slate-200 px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 flex-wrap">
-            {/* Export to Docs — uses the same MASH CI Alert Word layout the
-                Analysis side already ships (src/services/docxExport.ts). */}
-            <button
-              onClick={() => exportToDocx(
-                alert.content,
-                alert.humanization_label
-                  ?? alert.template_label
-                  ?? alert.template_id,
-              )}
-              disabled={!alert.content}
-              className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <FileDown className="w-3.5 h-3.5" />
-              Export to Docs
-            </button>
-            <div className="flex items-center gap-2 text-[12px] text-slate-500">
-              <Wand2 className="w-3.5 h-3.5 text-brand" />
-              Humanize as
-              <select
-                value={chosen}
-                onChange={(e) => setChosen(e.target.value)}
-                className="text-[12px] font-semibold border border-slate-200 rounded-md px-2 py-1 bg-white outline-none focus:border-brand"
-              >
-                {(templates?.humanizations ?? []).map((t) => (
-                  <option key={t.id} value={t.id}>{t.label}</option>
-                ))}
-                {!templates && <option value="">Loading…</option>}
-              </select>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {error && <span className="text-[12px] text-red-600">{error}</span>}
-            <button
-              onClick={runHumanize}
-              disabled={humanizing || !chosen}
-              className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-bold rounded-lg bg-brand text-white hover:bg-brand-hover disabled:opacity-50"
-            >
-              <Wand2 className="w-3.5 h-3.5" />
-              {humanizing ? 'Humanizing…' : 'Humanize'}
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

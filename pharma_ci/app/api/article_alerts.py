@@ -93,6 +93,8 @@ class ArticleAlertRead(BaseModel):
     skill_id: Optional[str] = None
     has_docx: bool = False
     docx_filename: Optional[str] = None
+    has_pdf: bool = False
+    pdf_filename: Optional[str] = None
     humanization_id: Optional[str] = None
     humanization_label: Optional[str] = None
     content: str
@@ -158,6 +160,8 @@ def _to_read(row: ArticleAlertOutput) -> ArticleAlertRead:
         skill_id=row.skill_id,
         has_docx=bool(row.docx_object_key),
         docx_filename=row.docx_filename,
+        has_pdf=bool(row.pdf_object_key),
+        pdf_filename=row.pdf_filename,
         humanization_id=row.humanization_id,
         humanization_label=row.humanization_label,
         content=row.content or "",
@@ -419,6 +423,48 @@ def trigger_article_alert_skill(
     return _to_read(row)
 
 
+_DOCX_MEDIA_TYPE = (
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+)
+
+
+def _stream_alert_file(
+    db: Session, article_id: uuid.UUID, visible, kind: str,
+) -> Response:
+    """Stream one half of an article's branded deliverable (``docx`` or ``pdf``).
+
+    Both formats are stored the same way — an ``s3://`` key on the alert row — so
+    they differ only in which column to read and which media type to send.
+    """
+    _require_article_visible(db, article_id, visible)
+    row = db.execute(
+        select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
+    ).scalar_one_or_none()
+    key = getattr(row, f"{kind}_object_key", None) if row is not None else None
+    if not key:
+        raise HTTPException(
+            status_code=404, detail=f"No branded .{kind} for this article yet."
+        )
+    try:
+        from storage.s3_client import S3Client
+
+        data = S3Client().download_bytes(key)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=502, detail=f"Could not fetch .{kind}: {exc}"
+        ) from exc
+
+    filename = (
+        getattr(row, f"{kind}_filename", None)
+        or f"{row.skill_id or 'alert'}.{kind}"
+    )
+    return Response(
+        content=data,
+        media_type=_DOCX_MEDIA_TYPE if kind == "docx" else "application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @router.get("/articles/{article_id}/alert/docx")
 def download_article_alert_docx(
     article_id: uuid.UUID,
@@ -426,31 +472,17 @@ def download_article_alert_docx(
     visible=Depends(get_visible_indications),
 ) -> Response:
     """Stream the branded ``.docx`` for an article's current skill alert."""
-    _require_article_visible(db, article_id, visible)
-    row = db.execute(
-        select(ArticleAlertOutput).where(ArticleAlertOutput.article_id == article_id)
-    ).scalar_one_or_none()
-    if row is None or not row.docx_object_key:
-        raise HTTPException(
-            status_code=404, detail="No branded .docx for this article yet."
-        )
-    try:
-        from storage.s3_client import S3Client
+    return _stream_alert_file(db, article_id, visible, "docx")
 
-        data = S3Client().download_bytes(row.docx_object_key)
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(
-            status_code=502, detail=f"Could not fetch .docx: {exc}"
-        ) from exc
 
-    filename = row.docx_filename or f"{row.skill_id or 'alert'}.docx"
-    return Response(
-        content=data,
-        media_type=(
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        ),
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-    )
+@router.get("/articles/{article_id}/alert/pdf")
+def download_article_alert_pdf(
+    article_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> Response:
+    """Stream the branded ``.pdf`` for an article's current skill alert."""
+    return _stream_alert_file(db, article_id, visible, "pdf")
 
 
 @router.post("/articles/{article_id}/alert", response_model=ArticleAlertRead)

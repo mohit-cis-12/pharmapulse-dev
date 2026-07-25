@@ -379,6 +379,15 @@ class Settings(BaseSettings):
     # 'preliminary'. Read at RUNTIME; needs a db passed to run_skill (callers do when on).
     live_graph_context: bool = False
 
+    # Auto-fire a CI skill on an enriched article. OFF: a skill runs ONLY when a human presses
+    # "Run Skill" on the article (or the Summarize tab) — nothing is generated in the background,
+    # so no LLM spend and no branded .docx is produced or attached to an alert without a person
+    # asking for it. The plain auto-alert still lands in the review queue (subject + summary from
+    # the AI analysis); it just carries no skill document. ON = the previous behaviour: a
+    # confidently-routed skill generates its .docx and its house-voice text replaces the alert body.
+    # Read at RUNTIME via feature_flags, so the admin toggle takes effect without a restart.
+    auto_skill_alerts: bool = False
+
     # P3-C1 recipients-from-assignments. OFF by default = today's behavior EXACTLY (alert recipients
     # come only from the email-keyed feed_recipients rows). ON = ADDITIVELY union in the
     # user_indication_assignment rows (role='recipient', channel to|bcc) joined to users — so

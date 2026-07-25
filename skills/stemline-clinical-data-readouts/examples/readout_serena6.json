@@ -1,0 +1,32 @@
+{
+  "banner": true,
+  "program": "ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf]] ER+/HER2- ESR1-mutated mBC; [[Phase 2|https://classic.clinicaltrials.gov/ct2/show/NCT05596409]] ER+/HER2- mBC",
+  "headline": {
+    "red": "Camizestrant (next-generation oral SERD) / AstraZeneca:",
+    "rest": "[[SERENA-6|https://classic.clinicaltrials.gov/ct2/show/study/NCT04964934]] Phase III trial demonstrates statistically significant and clinically meaningful improvement in progression-free survival in 1st-line HR-positive breast cancer with an emergent ESR1 tumour mutation",
+    "click": true, "click_target": "#drug"
+  },
+  "cis_label": "CIS Commentary:",
+  "cis": [
+    {"color": "0070C0", "italic": true, "text": "AstraZeneca is building the narrative for a paradigm shift in HR+/HER2- BC treatment, leveraging the combination flexibility of Camizestrant with all approved CDK4/6i (IBRANCE, KISQALI and VERZENIO) in the 1L setting for ESR1-mutated patients"},
+    {"color": "0070C0", "italic": true, "text": "The statistically significant and clinically meaningful improvement in PFS, together with a positive trend in PFS2, strengthens Camizestrant’s clinical value proposition – positioning it as the first oral SERD to demonstrate CDK4/6i combination benefit in 1L treatment"},
+    {"color": "0070C0", "italic": true, "text": "The ctDNA-guided switch design is the differentiator: intervening on an emergent ESR1 mutation before radiological progression could reset how endocrine therapy is sequenced in 1L"},
+    {"color": "0070C0", "italic": true, "text": "Future readouts and regulatory submissions will determine whether Camizestrant can establish itself as the new endocrine therapy backbone; immature OS data still warrants further evaluation"}
+  ],
+  "detailed": [
+    {"marker": false, "color": "C00000", "bold": true, "text": "Camizestrant (next-generation oral SERD) / AstraZeneca: HR+, HER2- advanced Breast Cancer"},
+    {"marker": false, "label": "Feb 26, 2025:", "label_color": "0070C0", "bold": true, "text": "SERENA-6 Phase III trial demonstrates statistically significant and clinically meaningful improvement in progression-free survival in 1st-line HR-positive breast cancer with an emergent ESR1 tumour mutation"},
+    {"marker": true, "sq": true, "text": "SERENA-6 evaluated switching from an aromatase inhibitor to Camizestrant, in combination with a CDK4/6 inhibitor (IBRANCE, KISQALI or VERZENIO), upon ctDNA-detected emergence of an ESR1 mutation and before radiological progression"},
+    {"marker": true, "sq": true, "label": "Trial details:", "text": "Phase 3; [[SERENA-6|https://classic.clinicaltrials.gov/ct2/show/study/NCT04964934]]; n=315; Active, not recruiting; Camizestrant + palbociclib, abemaciclib or ribociclib vs anastrozole or letrozole + palbociclib, abemaciclib or ribociclib; HR+/HER2-, ESR1m (1L); Primary outcome: PFS; PCD: Apr 2025; Locations: Global"},
+    {"marker": true, "sq": true, "bold": true, "text": "Interim results from SERENA-6:"},
+    {"marker": true, "lvl": 1, "text": "The interim analysis ==reported positive high-level results==, with Camizestrant plus a CDK4/6 inhibitor ==achieving a highly statistically significant and clinically meaningful improvement in PFS== versus continuing an aromatase inhibitor"},
+    {"marker": true, "lvl": 1, "text": "Key secondary endpoints — time to second disease progression (PFS2) and overall survival (OS) — were immature at the interim analysis; however, the ==Camizestrant combination showed a trend toward improved PFS2=="},
+    {"marker": true, "lvl": 1, "text": "The trial will continue as planned to further evaluate these endpoints"},
+    {"marker": true, "lvl": 1, "text": "The safety profile of Camizestrant with IBRANCE, KISQALI or VERZENIO was consistent with the known profile of each agent; ==no new safety concerns were identified, and discontinuation rates were low and comparable between arms=="},
+    {"marker": true, "lvl": 1, "text": "The data will be presented at an upcoming medical meeting and submitted to global regulatory authorities"},
+    {"marker": false, "color": "0070C0", "italic": true, "text": "“==These impressive results demonstrate the versatility of Camizestrant in combination with all the widely approved CDK4/6 inhibitors to provide a well-tolerated new potential treatment option in the first-line setting for the one in three patients with HR-positive, HER2-negative advanced breast cancer whose tumours develop ESR1 mutations during treatment with an aromatase inhibitor in combination with a CDK4/6 inhibitor==. This critical read-out moves us one step closer to realising the potential of Camizestrant to become a new standard-of-care as we look to shift the treatment paradigm and establish this new endocrine therapy backbone in HR-positive breast cancer.” - said Susan Galbraith, Executive Vice President, Oncology Haematology R&D, AstraZeneca"},
+    {"marker": false, "color": "0070C0", "italic": true, "text": "“Patients have an urgent need for new treatments that delay disease progression on 1st-line endocrine-based therapies. The results from SERENA-6 show that switching from an aromatase inhibitor to Camizestrant in combination with any of the three CDK4/6 inhibitors after emergence of an ESR1 mutation delays the progression of the disease and extends the benefit of 1st-line treatment, representing an important step forward for patients, and a potential shift in clinical practice.” - said François-Clément Bidard, MD, PhD, Professor of Medical Oncology at Institut Curie & UVSQ/Université Paris-Saclay, France, and co-principal investigator for the trial"},
+    {"marker": false, "label": "Source(s):", "label_bold": false, "text": "[[Press release|https://www.astrazeneca.com/media-centre/press-releases/2025/camizestrant-improved-pfs-in-1l-hr-breast-cancer.html]]"},
+    {"marker": false, "text": "[[(↑Back to top)|#_top]]"}
+  ]
+}

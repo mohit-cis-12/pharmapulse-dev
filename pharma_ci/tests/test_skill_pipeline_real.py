@@ -105,7 +105,7 @@ def main() -> int:
     # _SPEC is the sections-engine spec, so this drives the sections skills only (each engine's
     # renderer is proven against its OWN spec shape — the blocks engine in test_stemline_newsflash).
     for sid, sk in sorted(skills.items()):
-        data = SR._render_docx(sk, _SPEC)
+        data, _pdf = SR._render_docx(sk, _SPEC)
         check(f"{sid}: real build_alert.py renders a valid branded .docx",
               _valid_docx(data), f"{len(data) if data else 0} bytes")
 

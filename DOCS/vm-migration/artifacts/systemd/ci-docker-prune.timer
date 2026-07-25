@@ -1,0 +1,14 @@
+; /etc/systemd/system/ci-docker-prune.timer
+; Sunday 04:00 UTC — after the nightly backup, before Monday's traffic.
+
+[Unit]
+Description=Weekly Docker prune
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=ci-docker-prune.service
+
+[Install]
+WantedBy=timers.target

@@ -53,6 +53,11 @@ FLAG_REGISTRY: list[dict] = [
      "restart_required": False,
      "description": "run_skill builds company background LIVE from the entity graph instead of the "
                     "frozen corpus (review alert quality before enabling globally)."},
+    {"key": "auto_skill_alerts", "label": "Auto-run CI skills", "group": "Content",
+     "restart_required": False,
+     "description": "OFF (default): a CI skill runs only when someone presses Run Skill — no branded "
+                    ".docx is generated in the background. ON: an auto-alert also auto-routes to a "
+                    "skill, generates its .docx and uses its house voice as the alert body."},
 ]
 _KEYS = {f["key"] for f in FLAG_REGISTRY}
 

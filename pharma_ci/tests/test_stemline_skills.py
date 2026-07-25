@@ -1,19 +1,35 @@
-"""The Stemline (breast-cancer) skill family: three engines load, scope, repair and render.
+"""The Stemline (breast-cancer) skill family: seven skills load, scope, repair and render.
 
-Supersedes test_stemline_newsflash.py (it covered only News Flash). The family ships THREE
-different renderers and three different spec shapes, and each fails in its own silent way:
+The four ORIGINAL skills each ship their OWN builder — four forks, four spec shapes, no two alike:
 
-  stemline-news-flash            build_newsflash.py     {"blocks":[typed blocks]}
-  stemline-earnings-call-summary build_newsflash.py     {"framed":true,"blocks":[...]}  (its OWN fork:
-                                                        `priority` deleted, `table`/`spacer` added)
-  stemline-regulatory-approvals  build_boxed_alert.py   {"category","program","headline","cis":[],
-                                                        "detailed":[]} — NO "blocks", NO "type" key
+  stemline-news-flash            build_newsflash.py    {"blocks":[typed blocks]}
+  stemline-earnings-call-summary build_newsflash.py    {"framed":true,"blocks":[...]}  (fork: `priority`
+                                                       DELETED, `table`/`spacer` ADDED, own masthead)
+  stemline-regulatory-approvals  build_boxed_alert.py  {"category","program","headline","cis":[],
+                                                       "detailed":[]} — no "blocks", no "type" key;
+                                                       `category` MANDATORY (it raises without one)
+  stemline-clinical-data-readouts build_boxed_alert.py same shape, DIFFERENT fork: `category` optional
+                                                       (its gold format has NO teal banner), data
+                                                       TABLES supported, no Background auto-sort
 
-Two of the three exit 0 on a document with no content in it: the earnings fork dropped News Flash's
-house-format gate, and the boxed builder renders a banner + bars + NOTHING when handed the wrong spec
-shape. So this proves, per skill: the SKILL.md parses onto the right engine, the corpus resolves, a
-malformed LLM spec is repaired rather than shipped, the REAL builder renders, and the bytes are a
-branded alert with actual content — plus the scoping rule that keeps the MASH alerts off a BC article.
+The three LATER arrivals add NO engine — they are siblings of the two shapes above, so onboarding
+them was frontmatter-only:
+
+  stemline-conference-congress   `boxed`   (+ category "Conference & Congress")
+  stemline-partnerships-deals    `boxed`   (+ category "Partnerships & Deals")
+  stemline-social-media-alert    `blocks`  (a channel, not a category — no banner, manual-only)
+
+Each of those three ALSO shipped a builder, but an older fork of its sibling's — and the social-media
+one predates the bordered-box layout entirely, emitting no <w:tbl>, which the house gate rejects (it
+in fact crashes outright on a current spec). They therefore run the newer sibling builder; these tests
+pin that, so a future re-copy of the stale script fails loudly here rather than silently shipping a
+malformed alert to a client.
+
+Most of these builders exit 0 on a document with no content in it — hand the boxed builder a News-Flash
+spec and it renders a banner, two bars and nothing else. So this proves, per skill: the SKILL.md
+parses onto the right engine, the corpus resolves, a malformed LLM spec is repaired rather than
+shipped, the REAL builder renders, and the bytes are a branded alert with actual content in it —
+plus the scoping rule that keeps the MASH alerts off a breast-cancer article entirely.
 
     docker compose run --rm --no-deps api python tests/test_stemline_skills.py
 """
@@ -22,11 +38,20 @@ from __future__ import annotations
 import io
 import sys
 import zipfile
+from xml.sax.saxutils import escape
 
 from app import skills_runtime as SR
 
 FAILURES: list[str] = []
-FAMILY = ("stemline-news-flash", "stemline-regulatory-approvals", "stemline-earnings-call-summary")
+FAMILY = ("stemline-news-flash", "stemline-regulatory-approvals", "stemline-earnings-call-summary",
+          "stemline-clinical-data-readouts",
+          # Onboarded later, and REUSING the engines above rather than adding new ones:
+          # conference/partnerships are the `boxed` shape, social-media the `blocks` shape.
+          # Their own shipped builders were older forks (the social one predated the bordered
+          # -box layout entirely and renders no <w:tbl>, so it fails the house gate) — each
+          # therefore runs the newer sibling builder, which is what these tests pin.
+          "stemline-conference-congress", "stemline-partnerships-deals",
+          "stemline-social-media-alert")
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -117,10 +142,47 @@ _MESSY_BOXED = {  # boxed: string headline, bogus colour, empty block, a stray "
     ],
 }
 
+_MESSY_READOUT = {  # boxed_readout: NO category (gold has no teal banner), plus a data table
+    "category": "Clinical Data & Trial Readouts",   # model volunteered one → must be DROPPED
+    "program": "ORSERDU (Elacestrant) (SERD) - [[Approved|https://example.org/label]] ER+/HER2- ESR1m mBC",
+    "headline": {"red": "Camizestrant (oral SERD) / AstraZeneca:",
+                 "rest": "SERENA-6 meets its primary PFS endpoint on ctDNA-guided switching", "click": True},
+    "cis": [
+        {"color": "0070C0", "italic": True,
+         "text": "**Practice-changing design:** ctDNA-guided switching at molecular progression could "
+                 "reset the 1L endocrine paradigm before radiographic progression."},
+        {"color": "0070C0", "italic": True,
+         "text": "**Direct read-through:** camizestrant is an oral SERD landing in ORSERDU's ESR1-mutated "
+                 "lane — a direct competitive threat."},
+    ],
+    "detailed": [
+        {"marker": False, "color": "C00000", "bold": True,
+         "text": "Camizestrant (AZD9833; oral SERD) / AstraZeneca: HR+, HER2- mBC"},
+        {"marker": False, "label": "1 Jun 2026:", "text": "SERENA-6 topline reported"},
+        {"text": "SERENA-6 met its primary endpoint, with a ==**statistically significant and clinically "
+                 "meaningful PFS benefit**== for switching to camizestrant on ctDNA-detected ESR1 mutation.",
+         "lvl": 0},
+        {"rows": [["Endpoint", "Camizestrant + CDK4/6i", "AI + CDK4/6i", "HR (95% CI)"],
+                  ["Median PFS", "16.0 mo", "9.2 mo"],                       # ragged → padded
+                  ["ORR", "56%", "41%", "-"]]},
+        {"marker": False, "bold": True, "text": "Background:"},
+        {"label": "12 Mar 2025:", "text": "SERENA-6 fully enrolled [[source|https://example.org/s6]]"},
+        {"marker": False, "text": "Source: [[AstraZeneca press release|https://example.org/pr]] (1 Jun 2026)"},
+    ],
+}
+
 _SPECS = {
     "stemline-news-flash": _MESSY_BLOCKS,
     "stemline-earnings-call-summary": _MESSY_EARNINGS,
     "stemline-regulatory-approvals": _MESSY_BOXED,
+    "stemline-clinical-data-readouts": _MESSY_READOUT,
+    # The three later arrivals share their sibling's ENGINE, so they share its messy
+    # spec too — which is the point: the same repair path has to carry them. Each
+    # skill's own `alert_category` is injected by normalize_boxed_spec from the
+    # SKILL.md, so the boxed fixture is not regulatory-specific.
+    "stemline-conference-congress": _MESSY_BOXED,
+    "stemline-partnerships-deals": _MESSY_BOXED,
+    "stemline-social-media-alert": _MESSY_BLOCKS,
 }
 
 
@@ -140,9 +202,27 @@ def main() -> int:
           skills["stemline-earnings-call-summary"].spec_format == "blocks_framed")
     check("regulatory → boxed engine",
           skills["stemline-regulatory-approvals"].spec_format == "boxed")
+    check("clinical readouts → boxed_readout engine",
+          skills["stemline-clinical-data-readouts"].spec_format == "boxed_readout")
+    check("clinical readouts declares NO category (its gold format has no teal banner)",
+          skills["stemline-clinical-data-readouts"].alert_category == "",
+          repr(skills["stemline-clinical-data-readouts"].alert_category))
     check("regulatory declares its mandatory teal category (the builder RAISES without it)",
           skills["stemline-regulatory-approvals"].alert_category == "Regulatory Approvals & Designations",
           skills["stemline-regulatory-approvals"].alert_category)
+    # The three later arrivals add NO engine — they are siblings of the two above.
+    check("conference-congress → boxed engine (reuses regulatory's, no new engine)",
+          skills["stemline-conference-congress"].spec_format == "boxed")
+    check("partnerships-deals → boxed engine (reuses regulatory's, no new engine)",
+          skills["stemline-partnerships-deals"].spec_format == "boxed")
+    check("social-media → blocks engine (reuses news-flash's, no new engine)",
+          skills["stemline-social-media-alert"].spec_format == "blocks")
+    check("conference-congress declares its mandatory teal category",
+          skills["stemline-conference-congress"].alert_category == "Conference & Congress",
+          skills["stemline-conference-congress"].alert_category)
+    check("partnerships-deals declares its mandatory teal category",
+          skills["stemline-partnerships-deals"].alert_category == "Partnerships & Deals",
+          skills["stemline-partnerships-deals"].alert_category)
     for sid in FAMILY:
         sk = skills[sid]
         check(f"{sid}: builder + corpus on disk",
@@ -155,7 +235,12 @@ def main() -> int:
     print("\nSCOPING — breast cancer is a Stemline-only lane")
     bc = SR.skills_for(["BC_HRP"])
     bc_ids = sorted(s.id for s in bc)
-    check("BC offers exactly the three Stemline skills", bc_ids == sorted(FAMILY), ", ".join(bc_ids))
+    check(f"BC offers exactly the {len(FAMILY)} Stemline skills", bc_ids == sorted(FAMILY), ", ".join(bc_ids))
+    # The digest skill is deliberately NOT onboarded: its spec is a date-range roundup
+    # (sections[].rows[]) across MANY articles, so on a single article it would render a
+    # one-row table. It needs its own multi-article entry point, not this dropdown.
+    check("BC does NOT offer the multi-article digest skill",
+          "stemline-medium-priority-updates" not in bc_ids)
     check("BC offers NO MASH skill", not any(s.id.startswith("mash-") for s in bc),
           ", ".join(s.id for s in bc if s.id.startswith("mash-")) or "none")
     mash = sorted(s.id for s in SR.skills_for(["MASH"]))
@@ -188,8 +273,11 @@ def main() -> int:
     readout = SR.route_skill(
         "Celcuity reports positive topline phase 3 results, met the primary endpoint in HR+, HER2- breast cancer",
         event_type="clinical_readout", indications=["BC_HRP"])
-    check("a BC readout (no Stemline readout skill yet) fires nothing rather than a MASH alert",
-          readout is None or readout.id.startswith("stemline-"), readout.id if readout else "None")
+    check("BC clinical readout → stemline-clinical-data-readouts",
+          readout is not None and readout.id == "stemline-clinical-data-readouts",
+          readout.id if readout else "None")
+    check("  …and never a MASH skill", readout is None or not readout.id.startswith("mash-"),
+          readout.id if readout else "None")
     check("News Flash stays manual-only (the catch-all never auto-fires)",
           all((SR.route_skill(h, event_type=e, indications=["BC_HRP"]) or SR.get_skill("mash-earnings-alert")).id
               != "stemline-news-flash" for _, e, h in cases))
@@ -231,9 +319,28 @@ def main() -> int:
             check("pads the ragged table row", all(len(r) == 4 for r in tbl["rows"]),
                   str([len(r) for r in tbl["rows"]]))
             check("normalises header_fill (strips the '#')", tbl.get("header_fill") == "224870")
+        if sk.spec_format == "boxed_readout":
+            check("DROPS the category (this fork's gold format has NO teal banner)",
+                  "category" not in spec, repr(spec.get("category")))
+            check("uses the readout CIS label", spec.get("cis_label") == "CIS Commentary:",
+                  str(spec.get("cis_label")))
+            tbl = next((b for b in spec["detailed"] if b.get("rows")), None)
+            check("keeps the data table (this fork renders one; the regulatory one cannot)",
+                  tbl is not None)
+            if tbl:
+                check("pads the ragged table row", all(len(r) == 4 for r in tbl["rows"]),
+                      str([len(r) for r in tbl["rows"]]))
+                check("synthesises the column widths", len(tbl["colw"]) == 4, str(tbl["colw"]))
+            check("REFUSES a blocks-shaped spec", SR.normalize_boxed_spec(
+                _MESSY_BLOCKS, require_category=False, tables=True) is None)
         if sk.spec_format == "boxed":
+            check("a table block is DROPPED (this fork has no table path — it would render empty)",
+                  not any(b.get("rows") for b in spec["detailed"]))
+            # Each boxed skill injects ITS OWN declared category, not a shared constant —
+            # that is what makes one engine serve three different teal banners.
             check("injects the MANDATORY teal category from frontmatter",
-                  spec.get("category") == "Regulatory Approvals & Designations", str(spec.get("category")))
+                  spec.get("category") == sk.alert_category,
+                  f"{spec.get('category')!r} vs frontmatter {sk.alert_category!r}")
             check("keeps cis + detailed (the only two content lists)",
                   len(spec["cis"]) == 2 and len(spec["detailed"]) == 7,
                   f"cis={len(spec['cis'])} detailed={len(spec['detailed'])}")
@@ -246,7 +353,7 @@ def main() -> int:
             check("REFUSES a blocks-shaped spec (it would render a content-empty alert, exit 0)",
                   SR.normalize_boxed_spec(_MESSY_BLOCKS, category="X") is None)
 
-        data = SR._render_docx(sk, spec)
+        data, _pdf = SR._render_docx(sk, spec)
         check("the REAL builder renders a .docx", bool(data) and data[:2] == b"PK",
               f"{len(data) if data else 0} bytes")
         if not data:
@@ -260,8 +367,11 @@ def main() -> int:
         if sk.spec_format != "blocks_framed":
             check("renders the yellow key-data highlight", f["highlight"])
         if sk.spec_format == "boxed":
+            # f["body"] is the raw word/document.xml, so "&" is there as "&amp;" —
+            # escape the category the same way rather than truncating it before the
+            # ampersand, which would stop the check ever seeing the full banner text.
             check("renders the teal category banner text",
-                  "Regulatory Approvals" in f["body"])
+                  escape(sk.alert_category) in f["body"], sk.alert_category)
             check("reverse-chron sorts Background (2026 milestone before the 2024 one)",
                   f["body"].index("12 Mar 2025") < f["body"].index("5 Jan 2024"))
         if sk.spec_format == "blocks_framed":
@@ -284,7 +394,7 @@ def main() -> int:
     reg = skills["stemline-regulatory-approvals"]
     empty = {"category": "Regulatory Approvals & Designations", "banner": True,
              "program": "", "cis": [], "detailed": []}
-    data = SR._render_docx(reg, empty)
+    data, _ = SR._render_docx(reg, empty)
     check("an empty-frame render is REJECTED, not stored (the builder itself exits 0 on it)",
           data is None, "rendered anyway" if data else "rejected")
 

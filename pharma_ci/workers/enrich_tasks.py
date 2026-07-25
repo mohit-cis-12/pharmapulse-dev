@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
+from app import feature_flags
 from app.config import settings
 from app.database import SessionLocal
 from app.entities import persist_article_entities
@@ -94,6 +95,53 @@ def _indication_vocabulary(db) -> set[str]:
     return {"MASH", "AUD", "ALD"}
 
 
+def _auto_skill_alert(db, article, analysis) -> tuple[str, str, str] | None:
+    """Auto-route this article to a CI skill and generate its branded alert.
+
+    Returns ``(skill_id, headline, text)`` when a skill confidently matched AND produced
+    an alert, else ``None`` (the caller then queues the plain AI-summary alert).
+
+    OFF by default (``auto_skill_alerts``, Admin → Feature flags). A skill costs an LLM
+    call and produces a CLIENT-BRANDED document, so it runs only when a human asks for
+    one — the article's "Run Skill" button, or the Summarize tab. With the flag off no
+    .docx is ever generated in the background, and nothing reaches the review queue (and
+    from there a client's inbox) that a person did not deliberately create.
+
+    Best-effort even when on: a skill problem must never block the plain alert or cause
+    enrichment to retry.
+    """
+    if not feature_flags.flag("auto_skill_alerts"):
+        return None
+    try:
+        from app.skill_alerts import run_and_store
+        from app.skills_runtime import route_skill
+
+        # Route on the clean category signal — AI headline + summary + title + the lead
+        # paragraph (category-rich, low cross-talk); the full body drags in off-category
+        # words. Indication-scoped, so a breast-cancer article can only reach a Stemline
+        # skill (skills_runtime.skills_for).
+        route_text = " ".join(
+            p for p in (
+                analysis.headline, analysis.summary, article.title,
+                (article.cleaned_text or "")[:800],
+            ) if p
+        )
+        skill = route_skill(
+            route_text,
+            event_type=analysis.event_type,
+            indications=list(analysis.indications or []),
+        )
+        if skill is None:
+            return None
+        row, result = run_and_store(db, article, skill)
+        if row is None or not result.ok:
+            return None
+        return skill.id, result.headline, result.text
+    except Exception:  # noqa: BLE001
+        logger.exception("auto-alert skill routing failed for %s", article.id)
+        return None
+
+
 def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
     """Auto-raise a pending-review real-time alert when the feed's criteria match.
 
@@ -125,37 +173,15 @@ def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
         body_bits.append(f"Recommended action: {analysis.recommended_action}")
     body_text = "\n\n".join(b for b in body_bits if b)
 
-    # Route to a category skill when one confidently matches: generate the
-    # branded .docx (stored in MinIO, downloadable from the review queue) and
-    # use the skill's house-voice text as the alert body. Best-effort — a skill
-    # problem must never block the plain alert or retry enrichment.
+    # A matching CI skill can write the alert instead: its branded .docx (stored in
+    # MinIO, downloadable from the review queue) plus its house-voice text as the body.
+    # OFF by default — see _auto_skill_alert.
+    skill = _auto_skill_alert(db, article, analysis)
     skill_id = None
-    try:
-        from app.skill_alerts import run_and_store
-        from app.skills_runtime import route_skill
-
-        # Route on the clean category signal — AI headline + summary + title +
-        # the lead paragraph (category-rich, low cross-talk); the full body
-        # drags in off-category words.
-        route_text = " ".join(
-            p for p in (
-                analysis.headline, analysis.summary, article.title,
-                (article.cleaned_text or "")[:800],
-            ) if p
-        )
-        skill = route_skill(
-            route_text,
-            event_type=analysis.event_type,
-            indications=list(analysis.indications or []),
-        )
-        if skill is not None:
-            row, result = run_and_store(db, article, skill)
-            if row is not None and result.ok:
-                skill_id = skill.id
-                subject = (result.headline or subject)[:512]
-                body_text = result.text or body_text
-    except Exception:  # noqa: BLE001
-        logger.exception("auto-alert skill routing failed for %s", article.id)
+    if skill is not None:
+        skill_id, skill_headline, skill_text = skill
+        subject = (skill_headline or subject)[:512]
+        body_text = skill_text or body_text
 
     db.add(Alert(
         article_id=article.id,

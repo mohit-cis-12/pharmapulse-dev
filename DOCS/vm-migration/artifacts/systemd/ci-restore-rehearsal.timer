@@ -1,0 +1,15 @@
+; /etc/systemd/system/ci-restore-rehearsal.timer
+; First Sunday of each month, 05:00 UTC — after the weekly prune, well clear of
+; the nightly backup window.
+
+[Unit]
+Description=Monthly restore rehearsal
+
+[Timer]
+OnCalendar=Sun *-*-01..07 05:00:00
+RandomizedDelaySec=900
+Persistent=true
+Unit=ci-restore-rehearsal.service
+
+[Install]
+WantedBy=timers.target

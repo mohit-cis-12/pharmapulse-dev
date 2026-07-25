@@ -1,0 +1,28 @@
+; /etc/systemd/system/ci-restore-rehearsal.service
+;
+; Monthly proof that the backups actually restore. No Windows equivalent — the
+; current posture is nightly pg_dump with no verified restore, which makes the
+; RTO number a guess.
+;
+; A failure here is effectively a RED alert: it means the recovery path is
+; unproven, not that a nightly job hiccuped.
+
+[Unit]
+Description=Monthly restore rehearsal (restore latest backup into a scratch DB and verify)
+Documentation=file:///opt/ci-scientists/DOCS/vm-migration/06-data-migration-and-cutover.md
+After=docker.service
+Requires=docker.service
+OnFailure=ci-alert@%n.service
+
+[Service]
+Type=oneshot
+User=ci
+Group=docker
+WorkingDirectory=/opt/ci-scientists/pharma_ci
+EnvironmentFile=-/etc/ci/ci.conf
+ExecStart=/usr/bin/bash /opt/ci-scientists/DOCS/vm-migration/artifacts/scripts/restore-rehearsal.sh
+TimeoutStartSec=7200
+Nice=15
+IOSchedulingClass=idle
+StandardOutput=append:/var/log/ci/restore-rehearsal.log
+StandardError=append:/var/log/ci/restore-rehearsal.log

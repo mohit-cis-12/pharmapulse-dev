@@ -1,0 +1,39 @@
+{
+  "banner": true,
+  "program": "ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf|0070C0]] ER+, HER2- ESR1-mutated mBC; Phase 2 ER+, HER2- mBC",
+  "category": "Conference & Congress",
+  "headline": {
+    "rest": "ASCO 2026: HR+/HER2- Breast-cancer readouts to watch",
+    "click": true
+  },
+  "cis_label": "CIS Commentary:",
+  "cis": [
+    {"color": "0070C0", "italic": true, "text": "**Field-defining themes at ASCO 2026:** the ER+/HER2- agenda centers on **PAM-pathway combinations, next-gen oral SERDs and CDK-inhibitor sequencing** — collectively reshaping the 2L landscape ORSERDU competes in."},
+    {"color": "0070C0", "italic": true, "text": "**Most ORSERDU-relevant (direct):** oral-SERD readouts — **Giredestrant** (Roche) 1L/combination data — bear directly on the SERD competitive set; watch for magnitude and setting (1L vs 2L)."},
+    {"color": "0070C0", "italic": true, "text": "**Indirect but consequential:** **Gedatolisib** (Celcuity, PAM pathway) and early KAT6 (**OP-3136**, Olema) data pressure the combination backbones ORSERDU must sequence around, even though neither is a SERD."},
+    {"color": "0070C0", "italic": true, "text": "**Why it matters for Stemline:** the readouts that could shift 2L practice — and thus ORSERDU positioning — are the oral-SERD and PAM-pathway datasets; prioritize monitoring these sessions and any late-breaking status."}
+  ],
+  "detailed": [
+    {"marker": false, "color": "C00000", "bold": true, "text": "Giredestrant (oral SERD) / Roche"},
+    {"marker": false, "label": "ASCO 2026:", "text": "Oral-SERD program updates in ER+, HER2- mBC/eBC."},
+    {"marker": true, "text": "Watch for ==**1L and combination data**== that would position Giredestrant against the approved oral SERDs."},
+    {"marker": true, "lvl": 1, "text": "Program trials (evERA / pionERA / lidERA) — [[Giredestrant trials|https://clinicaltrials.gov/search?term=giredestrant]]."},
+    {"marker": true, "lvl": 2, "text": "[[ASCO 2026 abstracts & sessions|https://meetings.asco.org/abstracts-presentations]]"},
+    {"marker": false, "bold": true, "text": "Background:"},
+    {"marker": true, "label": "Prior:", "text": "Giredestrant is Filed/late-stage in ER+, HER2- disease; ASCO/ESMO readouts have progressively defined its 1L ambitions."},
+    {"marker": false, "color": "C00000", "bold": true, "text": "Gedatolisib (pan-PI3K/mTOR) / Celcuity"},
+    {"marker": false, "label": "ASCO 2026:", "text": "VIKTORIA-1 Phase 3 data in 2L HR+, HER2- aBC."},
+    {"marker": true, "text": "==**Practice-relevant PFS data**== vs Alpelisib + Fulvestrant, supporting a potential mutation-agnostic 2L option."},
+    {"marker": true, "lvl": 1, "text": "[[VIKTORIA-1 (NCT05501886)|https://clinicaltrials.gov/study/NCT05501886]]."},
+    {"marker": false, "bold": true, "text": "Background:"},
+    {"marker": true, "label": "Jul 2025:", "text": "VIKTORIA-1 wild-type cohort was strongly positive (triplet HR 0.24) — [[topline|https://ir.celcuity.com/wp-content/uploads/2025/07/Celcuity-Phase-3-VIKTORIA-1-Topline-Results.pdf#page=12]]."},
+    {"marker": false, "color": "C00000", "bold": true, "text": "OP-3136 (KAT6 inhibitor) / Olema Oncology"},
+    {"marker": false, "label": "ASCO 2026:", "text": "Encouraging initial Phase 1 data."},
+    {"marker": true, "text": "Early-phase KAT6 signal to watch as a **new mechanism** entering the HR+ space — [[OP-3136 trials|https://clinicaltrials.gov/search?term=OP-3136]]."},
+    {"marker": false, "color": "C00000", "bold": true, "text": "Endoxifen / Atossa Therapeutics"},
+    {"marker": false, "label": "ASCO 2026:", "text": "Endoxifen readout."},
+    {"marker": true, "text": "Monitor for positioning in early/endocrine-sensitive settings — [[endoxifen trials|https://clinicaltrials.gov/search?term=endoxifen]]."},
+    {"marker": false, "bold": true, "text": "Source: [[ASCO 2026 — abstracts & presentations|https://meetings.asco.org/abstracts-presentations]] (2026)"},
+    {"marker": false, "text": "[[(↑ Back to top)|#top]]"}
+  ]
+}

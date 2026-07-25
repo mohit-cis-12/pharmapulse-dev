@@ -1,0 +1,78 @@
+# Dockerfile.web-baked — BC-3: bake the SPA and the host-mounted directories
+# into the image instead of bind-mounting them from the host.
+#
+# WHY:
+#   The base pharma_ci/Dockerfile expects four host directories to be mounted at
+#   runtime (docker-compose.yml:203-207):
+#       ../TEMPLATES   -> /app/templates   (alert templates)
+#       ../skills      -> /app/skills      (13 skill packs, ~16 MB)
+#       ../DOCS/files  -> /app/docs        (37 company background-intel profiles)
+#       ${WEB_DIST}    -> /app/web         (the built SPA)
+#
+#   On ONE box that is fine and gives a fast edit loop. Across N VMs it means N
+#   synchronized copies, and a drift produces alerts that render correctly on
+#   some workers and wrong on others — a failure that is very hard to see.
+#
+#   It also removes the "live-mounted dist" gotcha this project has already hit,
+#   and the Linux trap where a MISSING bind-mount source is silently created as
+#   an empty directory rather than erroring.
+#
+# TRADE-OFF, stated plainly: template and skill edits now require an image
+# rebuild instead of taking effect live. Keep the bind mounts on the STAGING
+# LAPTOP so the fast edit loop survives where it is actually used. This is the
+# one place the two environments should deliberately differ.
+#
+# USAGE — from the repo root (build context must be the root, not pharma_ci/):
+#     docker build -f DOCS/vm-migration/artifacts/compose/Dockerfile.web-baked \
+#                  -t ci-scientists:baked .
+#
+# Then in docker-compose.prod.yml, for api / celery_worker / live_worker_*:
+#     image: ci-scientists:baked
+#     build: !reset null
+#     volumes: [ live_media:/app/live_media ]      # keep ONLY this one
+
+# ── Stage 1: build the SPA ───────────────────────────────────────────────────
+# Node 22 to match the version the base Dockerfile installs (engine-strict).
+# The laptop currently runs Node 26; pinning here prevents a build-environment
+# skew between "dist built on the laptop" and "dist built in the image".
+FROM node:22-slim AS web
+
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci --no-fund --no-audit
+
+COPY tsconfig.json vite.config.ts index.html ./
+COPY src/ ./src/
+COPY public/ ./public/
+COPY assets/ ./assets/
+COPY metadata.json ./
+RUN npm run build      # -> /build/dist
+
+# ── Stage 2: the application image ───────────────────────────────────────────
+# Inherit every heavy layer from the existing build (scrapling browser, torch,
+# LibreOffice, Tesseract, ffmpeg, Node + Claude CLI). Build it first:
+#     docker build -t pharma_ci-base ./pharma_ci
+FROM pharma_ci-base AS app
+
+# The four previously-bind-mounted directories, now baked in.
+# Container paths are the env-overridable defaults the code already reads:
+#   app/alert_templates.py:23  ALERT_TEMPLATES_DIR -> /app/templates
+#   app/skills_runtime.py:44   SKILLS_DIR          -> /app/skills
+#   app/background_intel.py:23                     -> /app/docs
+#   .env                       STATIC_DIR          -> /app/web
+COPY TEMPLATES/  /app/templates/
+COPY skills/     /app/skills/
+COPY DOCS/files/ /app/docs/
+COPY --from=web /build/dist/ /app/web/
+
+# Fail the BUILD, not the first client alert, if a directory arrived empty —
+# which is exactly what a case-mismatch or a missing untracked skill pack looks
+# like on Linux.
+RUN set -eu; \
+    for d in /app/templates /app/skills /app/docs /app/web; do \
+      [ -d "$d" ] && [ -n "$(ls -A "$d")" ] || { echo "FATAL: $d is empty"; exit 1; }; \
+    done; \
+    echo "baked: templates=$(ls /app/templates | wc -l) skills=$(ls /app/skills | wc -l) docs=$(ls /app/docs | wc -l)"
+
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

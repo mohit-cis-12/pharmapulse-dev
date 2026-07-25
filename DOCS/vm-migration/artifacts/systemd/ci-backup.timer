@@ -1,0 +1,17 @@
+; /etc/systemd/system/ci-backup.timer
+; Daily 02:30 UTC — matches Setup-Backups.ps1's default -At 02:30.
+;
+; Persistent=true is the upgrade over Task Scheduler: if the host was off at
+; 02:30, the backup runs on next boot instead of being silently skipped.
+
+[Unit]
+Description=Daily CI Scientists backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=300
+Persistent=true
+Unit=ci-backup.service
+
+[Install]
+WantedBy=timers.target

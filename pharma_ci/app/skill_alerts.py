@@ -34,6 +34,17 @@ def _store_docx(article_id: uuid.UUID, skill: Skill, docx_bytes: bytes) -> str |
         return None
 
 
+def _store_pdf(article_id: uuid.UUID, skill: Skill, pdf_bytes: bytes) -> str | None:
+    """Upload the branded ``.pdf`` to MinIO; return its ``s3://`` key or None."""
+    try:
+        from storage.s3_client import S3Client
+
+        return S3Client().upload_alert_pdf(str(article_id), skill.id, pdf_bytes)
+    except Exception:  # noqa: BLE001 — storage must never break alert generation
+        logger.exception("skill_alerts: failed to store .pdf for %s", skill.id)
+        return None
+
+
 def run_and_store(
     db: Session,
     article: Article,
@@ -65,6 +76,8 @@ def run_and_store(
 
     docx_key = _store_docx(article.id, skill, result.docx_bytes) if result.docx_bytes else None
     docx_name = f"{skill.id}-{date.today():%Y%m%d}.docx" if docx_key else None
+    pdf_key = _store_pdf(article.id, skill, result.pdf_bytes) if result.pdf_bytes else None
+    pdf_name = f"{skill.id}-{date.today():%Y%m%d}.pdf" if pdf_key else None
 
     row = db.execute(
         select(ArticleAlertOutput).where(
@@ -87,4 +100,9 @@ def run_and_store(
     row.matched_company = result.company
     row.docx_object_key = docx_key
     row.docx_filename = docx_name
+    # Always reassign, never merge: a re-run (or a different skill on the same
+    # article) must not leave the PREVIOUS run's .pdf hanging off the row. If this
+    # run produced no PDF, these go back to NULL and the UI stops offering it.
+    row.pdf_object_key = pdf_key
+    row.pdf_filename = pdf_name
     return row, result

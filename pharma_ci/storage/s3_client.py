@@ -134,6 +134,23 @@ class S3Client:
         )
         return f"s3://{self.bucket_alerts}/{key}"
 
+    def upload_alert_pdf(
+        self, article_id: str, skill_id: str, pdf_bytes: bytes
+    ) -> str:
+        """Upload the branded CI-alert ``.pdf`` and return ``s3://bucket/key``.
+
+        The PDF is the second half of the Stemline deliverable (the builders render
+        it from the same .docx via LibreOffice). Same key convention as the .docx.
+        """
+        key = f"{article_id}/{skill_id}.pdf"
+        self._client.put_object(
+            Bucket=self.bucket_alerts,
+            Key=key,
+            Body=pdf_bytes,
+            ContentType="application/pdf",
+        )
+        return f"s3://{self.bucket_alerts}/{key}"
+
     # ------------------------------------------------------------------
     # CI Scientists Live — generic bucket-live object put/get (slides, thumbs,
     # final audio, artifact snapshots). Keys are plain paths (no s3:// prefix).

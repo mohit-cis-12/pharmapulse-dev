@@ -1,0 +1,25 @@
+; /etc/systemd/system/ci-watchdog.service
+; Replaces Setup-Watchdog.ps1 / Watch-Production.ps1.
+; Triggered by ci-watchdog.timer every 5 minutes.
+;
+; No OnFailure= here: watchdog.sh sends its own de-duped alerts and exits 1 when
+; it finds a problem. Wiring OnFailure would double every notification.
+
+[Unit]
+Description=CI Scientists health watchdog (check + self-heal + alert)
+Documentation=file:///opt/ci-scientists/DOCS/vm-migration/10-observability-and-runbooks.md
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=ci
+Group=docker
+WorkingDirectory=/opt/ci-scientists/pharma_ci
+EnvironmentFile=-/etc/ci/ci.conf
+ExecStart=/usr/bin/bash /opt/ci-scientists/DOCS/vm-migration/artifacts/scripts/watchdog.sh
+TimeoutStartSec=180
+; Health problems are the expected output, not a unit failure.
+SuccessExitStatus=0 1
+StandardOutput=append:/var/log/ci/watchdog.log
+StandardError=append:/var/log/ci/watchdog.log

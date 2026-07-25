@@ -1,0 +1,410 @@
+"""Centralised application configuration.
+
+All settings are loaded from environment variables (or a local .env file).
+No connection strings are ever hardcoded — see .env.example for the contract.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Typed view over the process environment."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Database
+    database_url: str = "postgresql://postgres:password@localhost:5432/pharma_ci"
+    postgres_db: str = "pharma_ci"
+    postgres_user: str = "postgres"
+    postgres_password: str = "password"
+
+    # Redis / Celery
+    redis_url: str = "redis://localhost:6379/0"
+    celery_broker_url: str = "redis://localhost:6379/1"
+    celery_result_backend: str = "redis://localhost:6379/2"
+
+    # S3 / MinIO
+    s3_endpoint_url: str = "http://localhost:9000"
+    s3_access_key: str = "minioadmin"
+    s3_secret_key: str = "minioadmin"
+    s3_bucket_raw: str = "pharma-ci-raw"
+    s3_bucket_pdfs: str = "pharma-ci-pdfs"
+    s3_bucket_screenshots: str = "pharma-ci-screenshots"
+    # Branded CI-alert .docx files produced by the skills runtime.
+    s3_bucket_alerts: str = "pharma-ci-alerts"
+
+    # LLM APIs
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    deepseek_api_key: str = ""
+    voyage_api_key: str = ""
+
+    # Master encryption key used for encrypting secrets stored in DB.
+    encryption_key: str = ""
+
+    # Claude SUBSCRIPTION backend (app.claude_subscription) — bills a Pro/Max plan
+    # instead of API credits, by shelling out to the Claude Code CLI. Optional; the
+    # token is normally pasted into AI Settings → Document Generation instead (this
+    # env var is the fallback, so a rebuild isn't needed to set it).
+    #   Mint with: claude setup-token
+    # NOTE: anthropic_api_key above is deliberately STRIPPED from the CLI's child
+    # environment (see claude_subscription._SCRUB) — with it present, the CLI would
+    # always bill API credits and ignore the subscription.
+    claude_code_oauth_token: str = ""
+    claude_cli_bin: str = ""          # override the `claude` lookup on PATH
+    claude_cli_timeout_s: int = 240   # node cold start + an agent turn, not an SDK call
+    # OpenAI model used for the relevance gate and article enrichment.
+    # Override in .env (OPENAI_MODEL) — never hardcoded in the workers.
+    openai_model: str = "gpt-4o-mini"
+    # Embedding model for semantic search + semantic dedup. Must be able to
+    # output 1024-dim vectors (text-embedding-3-small supports `dimensions`).
+    embedding_model: str = "text-embedding-3-small"
+    # Embeddings provider: "ollama" (default — LOCAL, keyless), "openai", or
+    # "voyage". Ollama serves bge-m3 (1024-dim) from the in-stack service, so a
+    # fresh clone gets working semantic dedup/search with no API key. Override
+    # with EMBEDDING_PROVIDER=openai (+OPENAI_API_KEY) / =voyage (+VOYAGE_API_KEY).
+    embedding_provider: str = "ollama"
+    voyage_model: str = "voyage-3"
+    # Ollama (local, keyless) embedding model. bge-m3 (BAAI) is 1024-dim and
+    # multilingual (EN + ZH) — it matches the vector(1024) column AND our mixed
+    # English/Chinese pharma sources (Innovent, Simcere, Alphamab, Fosun, …), so a
+    # Chinese-language PR and its English re-report embed into the same space.
+    ollama_embedding_model: str = "bge-m3"
+
+    # Per-process AI defaults. These seed the ai_model_configs table on first
+    # run; afterwards the in-app AI Settings page is the source of truth.
+    # News collation is high-volume → defaults to the free local model.
+    # Alert generation is low-volume → defaults to OpenAI for quality.
+    # In-stack Ollama service (docker-compose `ollama`), OpenAI-compatible API.
+    # Was host.docker.internal for a host-run Ollama; now points at the container
+    # so chat-ollama AND embeddings-ollama both reach the bundled server.
+    ollama_base_url: str = "http://ollama:11434/v1"
+    # DeepSeek is OpenAI-SDK-compatible — same SDK, different base URL.
+    deepseek_base_url: str = "https://api.deepseek.com"
+    collation_provider: str = "ollama"
+    collation_model: str = "gemma3:4b"
+    alert_provider: str = "openai"
+    alert_model: str = "gpt-4o-mini"
+    # CI Scientists Live — text-role model defaults (DOCS 17 §11). These seed the
+    # ai_model_configs `event_structuring` / `event_exec_summary` profiles on first
+    # PUT; the in-app AI Settings page is the source of truth afterwards.
+    # event_structuring: bulk JSON structuring stages (S1/S3/S4/S5/S6) on the local-
+    # Whisper transcription path → DeepSeek (cheap, schema-shaped).
+    live_structuring_provider: str = "deepseek"
+    live_structuring_model: str = "deepseek-chat"
+    # event_exec_summary: analyst-ready exec summary + so-what (always run for tone)
+    # → Gemini flash by default (cost-conscious), switchable to Anthropic in the UI.
+    live_exec_summary_provider: str = "gemini"
+    live_exec_summary_model: str = "gemini-2.5-flash"
+
+    # ── CI Scientists Live — storage, transcription engine + retention ──────────
+    # (DOCS 04 §5, 17 §11). Media bucket + shared volume for in-call audio chunks.
+    s3_bucket_live: str = "pharma-ci-live"
+    live_media_dir: str = "/app/live_media"
+    # PRIMARY transcription engine (17 §12.1). Gemini whole-file does transcription
+    # + structuring in ONE multimodal call; faster_whisper is the TERMINAL local
+    # fallback — NEVER the default (a faster_whisper default would silently skip the
+    # cloud deliverable, the most dangerous silent failure for a hands-off loop; 18 §8).
+    live_asr_engine: str = "gemini"
+    live_asr_model_final: str = "distil-large-v3"   # local fallback final-pass model
+    live_asr_model_live: str = "small.en"           # local live-pane model
+    live_asr_compute_type: str = "int8"
+    live_asr_device: str = "cpu"
+    # Groq (OpenAI-SDK-compatible) — optional fast-cloud whisper. NEW env keys.
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    # Disk budget + retention (12 §5). live_keep_raw_audio keeps audio.webm for reprocessing.
+    live_max_disk_gb: int = 40
+    live_retention_days: int = 120
+    live_keep_raw_audio: bool = True
+
+    # ── CI Scientists Live — CONCURRENCY / SCALE (4-5 simultaneous live calls) ──
+    # The box (i5-1235U, 12 threads, 15.7 GB, co-resident Docker stack) is the
+    # binding constraint. Every knob here is env-overridable so capacity can be
+    # dialed in after a load test WITHOUT a rebuild. The interim live pane runs on
+    # a THREADS-pool worker sharing ONE resident model (not one-per-process); the
+    # decode gate + model num_workers are pinned EQUAL so the decode ceiling is a
+    # single honest number.
+    live_interim_asr_model: str = "base.en"          # revisable pane; the FINAL restores quality
+    live_interim_cpu_threads: int = 2                # CT2 cpu_threads per decode
+    live_interim_beam_size: int = 1                  # greedy — 2.5-4x faster than beam5 for the pane
+    live_max_concurrent_decodes: int = 3             # == interim model num_workers == decode-gate size
+    live_final_cpu_threads: int = 6                  # local (embargoed) final pass gets more threads
+    live_overlap_chunks: int = 1                     # prior-chunk overlap for cross-boundary context
+    live_guard_ms: int = 1500                        # trailing window kept "unstable" (revised next cycle)
+    live_loop_renew_s: int = 540                     # self-renew the transcriber loop every ~9 min
+    live_lock_ttl_s: int = 900                       # SETNX loop-lock TTL, refreshed each cycle as a heartbeat
+    # ── FUTURE-PROOF horizontal scale (10+ concurrent calls) ───────────────────
+    # The laptop's LOCAL CPU tops out at ~4-5 concurrent decodes, so scale beyond
+    # that comes from OFFLOADING the interim pane to fast cloud STT for events
+    # whose audio may egress (i.e. NOT embargoed/medical_congress). Local stays a
+    # small bounded RESERVE for embargoed/congress + the offline/no-key fallback;
+    # cloud-routed sessions consume NO local slot, so concurrency is bound by cheap
+    # cloud rate limits (Groq turbo ≈ $0.04/audio-hr), not this box.
+    live_interim_prefer_cloud: bool = True           # non-embargoed interim → cloud STT when a key exists
+    live_interim_cloud_engine: str = "groq"          # groq(whisper-large-v3-turbo) | openai | gemini
+    live_max_local_sessions: int = 4                 # admission cap on LOCAL (embargoed/no-key) live loops
+    live_max_sessions: int = 16                      # overall soft cap (cloud-routed) — headroom for 10+
+    # Beyond one box: add more live_worker_interim replicas (this queue is Celery/
+    # Redis-distributed) on additional machines — no code change needed.
+    # Incremental (delta-only) transcription kills the O(n^2) whole-call recat, but
+    # depends on WebM continuation-chunk decode behaviour — GATED OFF until the
+    # empirical capture test proves timestamps are correct (then flip via .env).
+    live_incremental_transcription: bool = False
+
+    # Proxy pool
+    proxy_pool_enabled: bool = False
+    proxy_pool_url: str = ""
+    proxy_username: str = ""
+    proxy_password: str = ""
+
+    # Crawling
+    default_crawl_concurrency: int = 16
+    default_request_timeout: int = 15
+    default_retry_attempts: int = 3
+    respect_robots_txt: bool = True
+
+    # FreshRSS (publisher-feed aggregator)
+    freshrss_base_url: str = "http://freshrss/api/greader.php"
+    freshrss_api_user: str = ""
+    freshrss_api_password: str = ""
+
+    # Email (SMTP) — outbound alert + newsletter delivery. Defaults target
+    # Gmail; smtp_password must be a Gmail App Password, not the account
+    # password. Leave smtp_user/password blank to disable sending.
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+
+    # Slack delivery — an Incoming Webhook URL. When set, approved alerts are
+    # posted to that Slack channel in addition to email. Leave blank to disable.
+    slack_webhook_url: str = ""
+
+    # Auto-alert: when enabled, a High-priority alert-worthy event auto-creates a
+    # review-queue alert (still NEVER auto-sent — a reviewer must approve it).
+    auto_alert_enabled: bool = True
+
+    # P2-B1 fetch convergence. OFF by default = today's behavior EXACTLY (the 3 per-feed
+    # FreshRSS Beat tasks run). ON = a single fetch_all_feeds() pulls the global stream
+    # once and the 3 per-feed tasks self-gate to no-ops. Read at task RUNTIME, so toggling
+    # only takes effect after a worker+beat restart (settings is @lru_cache'd per process).
+    ingest_nm_enabled: bool = False
+
+    # P2 membership EXPANSION. OFF by default = today's behavior EXACTLY (no keyword_rule /
+    # source_crawl rows written at crawl; feed readers filter the scalar Article.feed_key). ON =
+    # each ingest path attaches ALL its surfacing feed(s) as article_feeds rows AND the feed
+    # readers JOIN article_feeds — so one article becomes a member of every feed it matches
+    # (content ∪ surfacing). INDEPENDENT of ingest_nm_enabled. Read at request/task RUNTIME.
+    # Flipping this is the deliberate behavior change where content_indications expands and the
+    # zero-diff (A)≡(B) probe legitimately goes >0 (the hard gate stays green).
+    ingest_nm_expand: bool = False
+
+    # Content-qualified routing (cross-feed leak fix). With ingest_nm_expand ON, a shared source
+    # would otherwise surface EVERY crawled article into EVERY feed it supplies, regardless of
+    # content (source_crawl rows). source_crawl_surface_all=False stops that content-blind fan-out
+    # (the article still routes via its scalar feed_key + the content-scan PROMOTE). Set True only
+    # to restore the legacy "firehose" surfacing behavior.
+    source_crawl_surface_all: bool = False
+    # strict_topic_match: a keyword rule's company/other column ALONE cannot qualify an article —
+    # a topical column (asset short-circuit, or indication/trial_acronym) must also hit. Stops a
+    # shared big-pharma name (e.g. "Roche") from routing an off-topic article into a feed.
+    strict_topic_match: bool = True
+    # strings_route_content: the per-feed keyword RULES (analyst "strings") are a content-routing
+    # signal for ALL ingestion (scraped + RSS), UNIONED with the keyword_terms/ontology classifier
+    # in tag_indications — so a scraped article qualifying a feed's string is collated under that
+    # feed. Off = strings drive discovery/RSS-matching only (legacy).
+    strings_route_content: bool = True
+
+    # Trusted KOL / expert-interview publishers (oncology trade press — the MJH Life Sciences
+    # family + peers). Their KOL-interview / expert-discussion content is editorially valuable
+    # ("Dr X on the FDA approval of ...") but the generic relevance prompt is written to reject
+    # "podcasts, opinion / blog pieces", so these get dropped. For a trusted publisher we DO NOT
+    # hard-drop on the single-feed LLM relevance verdict, and we exempt it from the aggressive
+    # recency purge (KOL analysis is evergreen). Visibility is still gated by content routing
+    # (article_feeds.is_content), so this never force-shows off-topic content in a feed. Matched
+    # against the article URL host and the publisher name (substring, case-insensitive).
+    trusted_kol_publishers: list[str] = [
+        "onclive.com", "cancernetwork.com", "targetedonc.com",
+        "hcplive.com", "oncnursingnews.com", "urologytimes.com",
+    ]
+    # Recency window (hours) applied to trusted-KOL-publisher articles at the stale gate, instead
+    # of the source's short news window — so evergreen KOL interviews aren't purged after ~24h.
+    trusted_kol_recency_hours: int = 2160  # ~90 days
+
+    # Oncology therapy-area keys — the feeds a trusted ONCOLOGY publisher's content may route into.
+    # Kept as config (not a schema column) so it's reversible; extend when onboarding a new oncology
+    # indication. Content routing still decides the exact feed(s) an item lands in by keyword match,
+    # so this is only a guardrail set, never a force-attach-to-all list.
+    oncology_feed_keys: list[str] = ["BC_HRP"]
+
+    # Trusted REGULATORY / agency domains (FDA / EMA / MHRA / PMDA / …). An official agency
+    # document — an approval letter, a PRAC / CHMP agenda, a safety communication — is
+    # authoritative even when, taken as a whole, it is not "genuinely about" one indication (a
+    # PRAC agenda lists dozens of drugs across every therapy area), so the generic single-feed
+    # relevance prompt would hard-drop it. Exactly like ``trusted_kol_publishers`` we skip that
+    # relevance drop for these hosts; visibility is STILL gated by content routing
+    # (``article_feeds.is_content``), so an agency doc only surfaces in a feed whose drug/topic
+    # its own text actually names — this never force-shows off-topic content.
+    trusted_regulatory_domains: list[str] = [
+        "fda.gov", "accessdata.fda.gov", "ema.europa.eu", "mhra.gov.uk",
+        "gov.uk", "pmda.go.jp", "hc-sc.gc.ca", "canada.ca", "tga.gov.au",
+        "swissmedic.ch", "nmpa.gov.cn", "ec.europa.eu", "nice.org.uk",
+    ]
+
+    # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads
+    # its raw per-feed rows). ON = consumers that have been wired read their effective config through
+    # config_resolver.resolve (the feed's class template ⊕ its stored overrides) instead — proven
+    # byte-identical to the raw-row read by the per-consumer zero-diff gates before this is flipped.
+    # A feed with no class template always keeps its legacy raw-row path (resolve returns None).
+    # Read at request/task RUNTIME (settings is @lru_cache'd per process → restart to pick up).
+    config_template_enabled: bool = False
+
+    # P3-A5 resolver merged-payload cache. OFF by default = recompute the class merge on every resolve.
+    # ON = cache the merged class payload keyed on the chain's (class_key, version) signature, so a
+    # template write (which bumps version, P3-A7/migration) auto-invalidates it on next read. Avoids
+    # re-folding the inheritance chain for a class shared by many feeds. Read at RUNTIME.
+    config_resolver_cache: bool = False
+
+    # P5-A1/A2 live-graph skill context. OFF by default = today's behavior (skills read their frozen
+    # references/companies/*.md corpus). ON = run_skill assembles company background LIVE from the
+    # entity graph + accumulated intel + the indication's landscape competitors (skills_runtime
+    # .live_background) and swaps the closed-corpus prompt rule for a grounded-context one — so a skill
+    # works for ANY indication with no per-indication corpus. A8: thin context flags the alert
+    # 'preliminary'. Read at RUNTIME; needs a db passed to run_skill (callers do when on).
+    live_graph_context: bool = False
+
+    # Auto-fire a CI skill on an enriched article. OFF: a skill runs ONLY when a human presses
+    # "Run Skill" on the article (or the Summarize tab) — nothing is generated in the background,
+    # so no LLM spend and no branded .docx is produced or attached to an alert without a person
+    # asking for it. The plain auto-alert still lands in the review queue (subject + summary from
+    # the AI analysis); it just carries no skill document. ON = the previous behaviour: a
+    # confidently-routed skill generates its .docx and its house-voice text replaces the alert body.
+    # Read at RUNTIME via feature_flags, so the admin toggle takes effect without a restart.
+    auto_skill_alerts: bool = False
+
+    # P3-C1 recipients-from-assignments. OFF by default = today's behavior EXACTLY (alert recipients
+    # come only from the email-keyed feed_recipients rows). ON = ADDITIVELY union in the
+    # user_indication_assignment rows (role='recipient', channel to|bcc) joined to users — so
+    # registered-user recipients are added WITHOUT ever dropping external (non-user) feed_recipients
+    # emails. With the assignment table empty this is a no-op (zero-diff). Read at RUNTIME.
+    recipients_from_assignments: bool = False
+
+    # P4-A7 scheduling cutover. OFF by default = today's behavior EXACTLY (the 6 hardcoded
+    # publisher/google MASH/AUD/ALD per-feed beats fire on their fixed crontabs). ON = those 6 beats
+    # are replaced by two registry-driven dispatcher beats (publisher-dispatch every 5 min, google-
+    # dispatch every 15 min) that fan out fetch_publisher_feed/fetch_feed only to the indications whose
+    # tier cadence is due (app/scheduling.select_due_indications) — so onboarding #3,001 adds a row,
+    # never a beat. Read at BEAT STARTUP (beat_schedule is built at import); restart beat to switch.
+    # Rollback = flip the flag + restart (no schema change). The per-feed tasks are unchanged.
+    use_feed_dispatchers: bool = False
+
+    # P4-B1 parallel landscape sync. OFF by default = today's behavior EXACTLY (sync_landscape runs
+    # the serial sync_all in-process). ON = sync_landscape builds a Celery chord — group(
+    # sync_one_indication per DUE indication, tier-capped) | finalize_sync (the 4 global-once passes,
+    # run once on fan-in) — on the dedicated rate-limited ctgov queue, with per-task session isolation
+    # so one bad indication never fails the batch. Read at task RUNTIME; the chord needs a worker on
+    # the ctgov queue. Rollback = flip flag (no schema change).
+    use_sync_chord: bool = False
+
+    # P4-C1 tier-aware alert-rule sweep. OFF by default = today's behavior EXACTLY (every enabled rule
+    # is evaluated on every hourly sweep). ON = a rule is skipped on a sweep unless its tier cadence
+    # (hot every sweep / standard ~3h / longtail ~12h, by the fastest tier among its
+    # conditions.indications; a global rule = hot, never throttled) has elapsed since its last_swept_at
+    # — bounding the hourly sweep at 3,000-indication scale. Read at task RUNTIME.
+    tier_sweep_cadence: bool = False
+
+    # P4-C7 per-indication alert-volume cap. OFF by default = today's behavior (no ceiling on immediate
+    # fires). ON = beyond a tier ceiling per (indication, sweep) — hot 50 / standard 20 / longtail 5 —
+    # further matches for that indication route to the DIGEST instead of firing immediate (nothing is
+    # lost, just rolled up), so one noisy indication can't flood reviewers. Read at task RUNTIME.
+    tier_alert_cap: bool = False
+
+    # P4-C9 cross-indication alert dedup. OFF by default = today's behavior (the same underlying event
+    # matched by several indications' rules fires several immediate alerts). ON = within one sweep, an
+    # event whose cluster key already fired an immediate alert is not fired again — so one deal/readout
+    # touching 5 indications produces ONE alert, not five. Uses the candidate's indication-independent
+    # dedup key (e.g. trial_change:NCT:field:version), so distinct events never over-collapse.
+    cross_indication_dedup: bool = False
+
+    # P4-C8 digest rollup by indication. OFF by default = today's behavior (one digest Alert per RULE).
+    # ON = the daily flush groups unflushed items by their INDICATION instead, so a user owning many
+    # indications gets one rolled-up digest per indication (covering all rules), not one per rule.
+    # Read at task RUNTIME.
+    digest_rollup_by_indication: bool = False
+
+    # P4-D3 tier-weighted catalyst budget. OFF by default = today's behavior (the global catalyst LLM
+    # budget of `limit` articles/day is filled purely by recency). ON = a wider candidate pool is
+    # fetched then re-ranked so HOT-indication articles fill the SAME fixed `limit` budget first
+    # (spend the flat budget where it matters). LLM call count stays = `limit` (cost flat, D2 holds).
+    tier_weighted_catalysts: bool = False
+
+    # P4-C2 tier-aware monitor cadence. OFF by default = today's behavior (a monitor is due by its own
+    # hourly/6h/daily cadence). ON = a minimum re-run FLOOR is added by the monitor's indication tier
+    # (standard ≥6h, longtail ≥24h; hot none), derived from the indication predicate(s) in the
+    # monitor's filter (no indication → hot, no floor) — so longtail monitors don't all run on the
+    # hourly floor at scale. Read at task RUNTIME.
+    tier_monitor_cadence: bool = False
+
+    # ── Team login / RBAC ───────────────────────────────────────────────────
+    # Secret used to sign JWT session tokens. MUST be set to a long random
+    # string in production (e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`).
+    # If left blank the API refuses to start, so tokens can never be forged with
+    # an empty key.
+    auth_secret_key: str = ""
+    # How long a login stays valid before the user must sign in again.
+    auth_token_ttl_hours: int = 720  # 30 days — convenient for a small trusted team
+
+    # First-run admin seed. The init container creates this account (role=admin)
+    # if it does not already exist. Change the password after first login.
+    admin_email: str = ""
+    admin_password: str = ""
+    admin_name: str = "Admin"
+
+    # Comma-separated list of browser origins allowed by CORS. For the team
+    # deployment set this to your Tailscale URL, e.g.
+    # "https://pharma-pc.tailNNNN.ts.net". Localhost dev origins are always
+    # allowed. Leaving it blank keeps CORS open ("*") for single-machine use.
+    web_origins: str = ""
+
+    # Absolute path to the built React SPA (the Vite `dist/` folder) mounted
+    # into the container. When set and present, the API also serves the web app
+    # so the whole product is reachable from one origin/URL. Blank = API only.
+    static_dir: str = ""
+
+    # ── Source-health alerting ──────────────────────────────────────────────
+    # Notify when monitored sources break (failed / repeatedly failing / stale).
+    # The hourly monitor alerts only on transitions (new breakages + recoveries).
+    health_alert_enabled: bool = True
+    health_alert_recipients: str = ""  # comma-separated; falls back to SMTP_FROM
+    health_stale_hours: int = 72  # active source with no success in this long = stale
+    health_failure_threshold: int = 3  # consecutive failures → degraded → alert
+
+    # ── Automated source-URL repair (weekly self-heal for failed/degraded sources) ──
+    # A company restructuring its site (mostly HTTP 404s) is the dominant failure mode
+    # once a source has been live a while — this searches for a replacement URL, checks
+    # it, and either auto-applies (high confidence) or flags it via the same health-alert
+    # channel above. See app/source_repair.py.
+    source_repair_enabled: bool = True
+    brave_search_api_key: str = ""  # blank = task no-ops (logs + skips, no error)
+    source_repair_min_confidence: float = 0.75  # LLM verify score to auto-apply vs flag
+    source_repair_retry_days: int = 7  # don't re-search the same still-broken source more often
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a process-wide cached Settings instance."""
+    return Settings()
+
+
+settings = get_settings()

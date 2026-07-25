@@ -140,6 +140,24 @@ ENV TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
 # ffmpeg (above) is a pure codec/cutting tool — NOT a model — used to slice the
 # finalized call audio into 20-min windows for Gemini (app/live/transcription.py).
 
+# PDF renderer for the branded CI alerts. Every Stemline builder already ends with
+# `to_pdf()` -> `libreoffice --headless --convert-to pdf`, and the runtime invokes
+# those builders through their __main__ block — so the ONLY thing standing between
+# us and the .pdf half of the deliverable is the binary being absent. Installing it
+# needs no builder change.
+#
+# fonts-liberation is NOT optional: the builders set FONT="Arial", which does not
+# exist on python:3.11-slim. With no metric-compatible face, LibreOffice substitutes
+# a differently-proportioned font, the text reflows, and the branded layout (boxes,
+# banner, highlight runs) drifts off its grid. Liberation Sans is metric-compatible
+# with Arial, so the PDF matches the .docx.
+#
+# libreoffice-writer only (not the full suite), and no JRE — a plain docx->pdf
+# conversion needs neither, and skipping them keeps this layer far smaller.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libreoffice-writer fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+
 # Claude Code CLI — the SUBSCRIPTION backend for the `document` profile
 # (app/claude_subscription.py). The Anthropic SDK can only bill API credits; a
 # Pro/Max plan's usage limits are reachable ONLY through this CLI, so the

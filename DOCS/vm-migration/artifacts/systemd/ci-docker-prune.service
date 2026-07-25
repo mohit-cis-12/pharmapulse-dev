@@ -1,0 +1,30 @@
+; /etc/systemd/system/ci-docker-prune.service
+;
+; THE DISK-FILL GUARD. This project has had three disk-fill outages:
+;   * 2026-07-14 — 20GB of trivy/docker-scout Temp scratch + a 20GB builder GC policy
+;   * WSL crash dumps, 81GB
+;   * Docker Desktop backend leaking 42GB of private commit
+; Postgres PANICs on a full disk. Prevention is far cheaper than that recovery.
+;
+; SAFETY: `prune -af` removes unused IMAGES, stopped containers, and unused
+; networks. It does NOT touch volumes — there is deliberately no --volumes flag
+; here, because that would delete the database. Never add it.
+;
+; `until=168h` keeps anything from the last week so a rollback to last week's
+; image is still possible without a rebuild.
+
+[Unit]
+Description=Weekly Docker prune (images + build cache; NEVER volumes)
+After=docker.service
+Requires=docker.service
+OnFailure=ci-alert@%n.service
+
+[Service]
+Type=oneshot
+User=ci
+Group=docker
+ExecStart=/usr/bin/docker system prune -af --filter until=168h
+ExecStart=/usr/bin/docker builder prune -af --filter until=168h
+ExecStart=/usr/bin/journalctl --vacuum-size=1G
+StandardOutput=append:/var/log/ci/prune.log
+StandardError=append:/var/log/ci/prune.log

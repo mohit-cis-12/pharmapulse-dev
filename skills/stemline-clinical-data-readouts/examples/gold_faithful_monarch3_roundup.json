@@ -1,0 +1,170 @@
+{
+ "banner": true,
+ "program": "ORSERDU (Elacestrant) (SERD) – [[Approved|https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217639s000lbl.pdf]] ER+/HER2- ESR1-mutated mBC; [[Phase 2|https://classic.clinicaltrials.gov/ct2/show/NCT05596409]] ER+/HER2- mBC",
+ "headline": {
+  "red": "Verzenio/Abemaciclib (CDK4/6i) / Eli Lilly:",
+  "rest": "Final Overall Survival analysis from the [[MONARCH 3|https://clinicaltrials.gov/study/NCT02246621]] study of Verzenio and Additional results from its Breast Cancer portfolio at the SABCS 2023",
+  "click": true,
+  "click_target": "#drug"
+ },
+ "cis_label": "CIS Commentary:",
+ "cis": [
+  {
+   "color": "0070C0",
+   "italic": true,
+   "text": "Lilly provides a positive glimpse of the final OS analysis of MONARCH 3, reinforcing Verzenio’s established role in 1L HR+, HER2- advanced breast cancer"
+  },
+  {
+   "color": "0070C0",
+   "italic": true,
+   "text": "Although the OS benefit did not reach statistical significance, the 13.1-month difference in median OS in the ITT population is clinically meaningful"
+  },
+  {
+   "color": "0070C0",
+   "italic": true,
+   "text": "The 14.9-month increase in median OS in patients with visceral disease is reassuring Verzenio as a standard treatment option for post-menopausal BC patients"
+  },
+  {
+   "color": "0070C0",
+   "italic": true,
+   "text": "Along with MONARCH 3, Lilly will present 5 more abstracts on Verzenio and 1 for Imlunestrant"
+  }
+ ],
+ "detailed": [
+  {
+   "marker": false,
+   "color": "C00000",
+   "bold": true,
+   "text": "Verzenio/Abemaciclib (CDK4/6i) / Eli Lilly: HR+, HER2- advanced or metastatic Breast Cancer"
+  },
+  {
+   "marker": false,
+   "label": "Dec 05, 2023:",
+   "text": "Final Overall Survival analysis from the MONARCH 3 study of Verzenio and Additional results from its Breast Cancer portfolio at the SABCS 2023",
+   "label_color": "0070C0",
+   "bold": true
+  },
+  {
+   "marker": true,
+   "text": "MONARCH 3 evaluated Verzenio in combination with an aromatase inhibitor (AI) compared to an AI alone as initial endocrine-based therapy for post-menopausal patients with HR+, HER2- advanced or metastatic breast cancer",
+   "sq": true
+  },
+  {
+   "marker": true,
+   "bold": true,
+   "text": "Upcoming data of MONARCH 3:",
+   "sq": true
+  },
+  {
+   "marker": true,
+   "lvl": 1,
+   "text": "In the ITT population, Verzenio + AI showed a median OS of more than 5.5 years – ==an increase of 13.1 months compared to the control arm (66.8 vs 53.7 months)==, although statistical significance for the OS endpoint was not reached (HR, 0.804; 95% CI, 0.637-1.015; p=0.0664)"
+  },
+  {
+   "marker": true,
+   "lvl": 1,
+   "text": "In patients with visceral disease, Verzenio + AI demonstrated an increase in median OS of 14.9 months compared to the control arm"
+  },
+  {
+   "marker": true,
+   "lvl": 2,
+   "text": "HR, 0.758; 95% CI, 0.578-0.994"
+  },
+  {
+   "marker": true,
+   "lvl": 1,
+   "text": "Improvements in PFS were maintained, consistent with prior analyses"
+  },
+  {
+   "marker": true,
+   "lvl": 1,
+   "text": "The 2017 interim analysis supported the 2018 FDA approval of Verzenio + AI in this setting"
+  },
+  {
+   "marker": false,
+   "color": "0070C0",
+   "italic": true,
+   "text": "“==Despite missing statistical significance, the final overall survival results from MONARCH 3 are clinically meaningful for patients and further support the use of abemaciclib in advanced or metastatic breast cancer==.” - said Stephen Johnston, Professor at The Royal Marsden NHS Foundation Trust, and investigator on the MONARCH 3 trial"
+  },
+  {
+   "marker": false,
+   "color": "0070C0",
+   "italic": true,
+   "text": "“These data reinforce our confidence in Verzenio and in the breadth of our breast cancer portfolio.” - said David Hyman, chief medical officer, Lilly"
+  },
+  {
+   "marker": false,
+   "bold": true,
+   "text": "Abstracts to be presented at SABCS 2023:"
+  },
+  {
+   "type": "table",
+   "colw": [
+    794,
+    1560,
+    6512,
+    1871
+   ],
+   "rows": [
+    [
+     "S. No",
+     "Molecule",
+     "Abstract title",
+     "NCT / Acronym"
+    ],
+    [
+     "1",
+     "Verzenio",
+     "Final overall survival results from MONARCH 3: abemaciclib plus a nonsteroidal aromatase inhibitor in patients with HR+, HER2- advanced breast cancer",
+     "[[MONARCH 3|https://clinicaltrials.gov/study/NCT02246621]]"
+    ],
+    [
+     null,
+     null,
+     "Genomic and transcriptomic analyses of tumours from monarchE",
+     "[[monarchE|https://clinicaltrials.gov/study/NCT03155997]]"
+    ],
+    [
+     null,
+     null,
+     "ctDNA pilot analysis in monarchE",
+     "[[monarchE|https://clinicaltrials.gov/study/NCT03155997]]"
+    ],
+    [
+     null,
+     null,
+     "Safety and efficacy of abemaciclib in Chinese patients",
+     "[[MONARCH plus|https://clinicaltrials.gov/study/NCT02763566]]"
+    ],
+    [
+     null,
+     null,
+     "Real-world evidence in patients with brain metastases",
+     "RWE"
+    ],
+    [
+     null,
+     null,
+     "Biomarker analyses from the MONSTAR-SCREEN project",
+     "MONSTAR-SCREEN"
+    ],
+    [
+     "2",
+     "Imlunestrant",
+     "Imlunestrant, an oral SERD, as monotherapy and combined with targeted therapy in ER+ advanced breast cancer: Phase 1a/b EMBER study",
+     "[[EMBER|https://clinicaltrials.gov/study/NCT04188548]]"
+    ]
+   ]
+  },
+  {
+   "marker": false,
+   "label": "Source(s):",
+   "text": "[[Press release|https://investor.lilly.com/node/49971/pdf]]",
+   "label_bold": false
+  },
+  {
+   "marker": false,
+   "text": "[[(↑Back to top)|#_top]]"
+  }
+ ]
+}

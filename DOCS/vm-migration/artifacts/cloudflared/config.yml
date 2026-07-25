@@ -1,0 +1,76 @@
+# /etc/cloudflared/config.yml — named tunnel for ci-prod-01.
+#
+# Replaces the tunnel section of Start-Public-Server.ps1. `cloudflared service
+# install` writes a systemd unit on Linux exactly as it writes a Windows service
+# on Windows — this is the one piece of the Windows setup that ports with zero
+# effort.
+#
+# Install:
+#   sudo cp config.yml /etc/cloudflared/config.yml
+#   sudo cp ~/.cloudflared/<UUID>.json /etc/cloudflared/
+#   sudo cloudflared service install
+#   sudo systemctl enable --now cloudflared
+#
+# Token form (dashboard-managed) is the alternative — ingress rules then live in
+# the Zero Trust dashboard instead of this file:
+#   sudo cloudflared service install <TOKEN>
+
+tunnel: REPLACE_ME_TUNNEL_UUID
+credentials-file: /etc/cloudflared/REPLACE_ME_TUNNEL_UUID.json
+
+# QUIC is default and faster. If your host blocks outbound UDP/7844, set http2.
+protocol: quic
+
+# Rotate with the journal; cloudflared is chatty at debug level.
+loglevel: info
+transport-loglevel: warn
+
+metrics: 127.0.0.1:2000     # scrape target for Prometheus at Stage C+
+
+originRequest:
+  connectTimeout: 30s
+  # Origin is plain HTTP on loopback — there is no cert to verify and nothing
+  # on the wire to intercept.
+  noTLSVerify: true
+  # MUST stay false. Live audio chunk upload and streaming responses depend on
+  # chunked transfer encoding.
+  disableChunkedEncoding: false
+  httpHostHeader: ""
+
+ingress:
+  # ── The product. The API also serves the SPA from STATIC_DIR=/app/web, so
+  #    frontend and API share one origin: no CORS, and only one thing to route.
+  - hostname: app.ci-scientists.com
+    service: http://localhost:8000
+
+  # ── Admin surfaces. Commented out ON PURPOSE.
+  #
+  #    Recommendation: publish ONLY `app`. Every extra hostname is another
+  #    authentication surface. For Flower / FreshRSS / MinIO use an SSH tunnel:
+  #        ssh -L 5555:localhost:5555 ci@ci-prod-01
+  #    which needs no Cloudflare config, exposes nothing, and still works when
+  #    the tunnel itself is the broken thing.
+  #
+  #    If you do publish them, put a Cloudflare Access policy on each FIRST.
+  #
+  # - hostname: flower.ci-scientists.com
+  #   service: http://localhost:5555
+  # - hostname: rss.ci-scientists.com
+  #   service: http://localhost:8081
+
+  # ── SSH over the tunnel, so port 22 can be closed entirely.
+  #    DO NOT enable this on migration day — if the tunnel breaks you have no
+  #    way in except the provider console. Add it after a week of stability,
+  #    and confirm you have working console access first.
+  #
+  #    Client side:
+  #      Host ci-prod
+  #        HostName ssh.ci-scientists.com
+  #        User ci
+  #        ProxyCommand cloudflared access ssh --hostname %h
+  #
+  # - hostname: ssh.ci-scientists.com
+  #   service: ssh://localhost:22
+
+  # Required catch-all.
+  - service: http_status:404

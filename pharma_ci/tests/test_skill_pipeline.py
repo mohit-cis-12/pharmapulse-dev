@@ -125,10 +125,10 @@ def main() -> int:
                   weak.id if weak else "None")
 
             # ── (3) renderer: build_alert.py subprocess (spec, out, template) → valid .docx bytes ──
-            data = SR._render_docx(skill, {"headline": "Q3 earnings beat", "segments": []})
+            data, _pdf = SR._render_docx(skill, {"headline": "Q3 earnings beat", "segments": []})
             check("renderer runs build_alert.py and returns a valid branded .docx", _is_valid_docx(data),
                   f"{len(data) if data else 0} bytes")
-            bad = SR._render_docx(skill, {})   # no headline → build script exits non-zero
+            bad, _ = SR._render_docx(skill, {})   # no headline → build script exits non-zero
             check("renderer returns None when the build script fails (contract enforced)", bad is None, "")
         finally:
             SR._SKILLS.clear()

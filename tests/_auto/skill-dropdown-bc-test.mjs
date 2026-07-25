@@ -96,10 +96,25 @@ check('opened an article from the BC feed', Boolean(bcId), bcId || 'none');
 const bcMash = bc.filter((o) => /MASH/i.test(o));
 check('BC article offers skills at all', bc.length > 0, `${bc.length} options`);
 check('BC article offers NO MASH skill', bcMash.length === 0, bcMash.join(', ') || 'none');
-for (const want of ['Stemline News Flash', 'Stemline Regulatory Approvals', 'Stemline Earnings Call Summary']) {
+// All SEVEN dedicated Stemline category skills, not just the four originally onboarded.
+// (stemline-medium-priority-updates is deliberately NOT here: it is a multi-article
+// date-range digest, so it has no meaning on a single article — see the plan.)
+const WANT_BC = [
+  'Stemline News Flash',
+  'Stemline Regulatory Approvals',
+  'Stemline Earnings Call Summary',
+  'Stemline Clinical Data Readouts',
+  'Stemline Conference Congress',
+  'Stemline Partnerships Deals',
+  'Stemline Social Media Alert',
+];
+for (const want of WANT_BC) {
   check(`BC dropdown contains "${want}"`, bc.includes(want));
 }
-check('BC dropdown is EXACTLY the 3 Stemline skills', bc.length === 3, `${bc.length}`);
+check(`BC dropdown is EXACTLY the ${WANT_BC.length} Stemline skills`,
+  bc.length === WANT_BC.length, `${bc.length}`);
+check('BC dropdown offers no digest skill (wrong shape for one article)',
+  !bc.some((o) => /Medium Priority/i.test(o)), bc.filter((o) => /Medium Priority/i.test(o)).join(', ') || 'none');
 
 // ── MASH must be unchanged ───────────────────────────────────────────────────
 console.log('\nMASH article — "Run CI Skill" dropdown (must be unchanged)');
