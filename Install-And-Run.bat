@@ -61,12 +61,33 @@ if not exist "dist\index.html" (
     echo   dist\ not found - building the web app...
     where npm >nul 2>&1
     if errorlevel 1 (
+        echo   npm not found - attempting to install Node.js LTS via winget...
+        where winget >nul 2>&1
+        if errorlevel 1 (
+            echo.
+            echo ERROR: npm not found and winget is not available either.
+            echo   Install Node.js 20 LTS or newer yourself from
+            echo   https://nodejs.org/  then re-run this file.
+            echo.
+            pause
+            exit /b 1
+        )
+        winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements --silent
+        if errorlevel 1 (
+            echo.
+            echo ERROR: automatic Node.js install failed. Install it yourself from
+            echo   https://nodejs.org/  then re-run this file.
+            echo.
+            pause
+            exit /b 1
+        )
         echo.
-        echo ERROR: npm not found. Install Node.js 20 LTS or newer from
-        echo   https://nodejs.org/  then re-run this file.
+        echo Node.js was just installed. This window's PATH won't see it until a
+        echo fresh window is opened, so close this one and run Install-And-Run.bat
+        echo again - it will pick up npm and continue automatically.
         echo.
         pause
-        exit /b 1
+        exit /b 0
     )
     if not exist "node_modules" (
         call npm install
