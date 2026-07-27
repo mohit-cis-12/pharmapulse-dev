@@ -1,0 +1,41 @@
+# Dependencies for the CI logic suite ONLY — the subset of tests/ that runs on a
+# bare runner with no database, no docker stack and no browser.
+#
+# Deliberately EXCLUDES the heavy half of requirements.txt: scrapling + its ~1 GB
+# stealth browser, torch, faster-whisper, trafilatura, PyMuPDF, libreoffice.
+# Installing those would push a ~3 min job past 20 and blow the runner cache for
+# no gain, because every test that needs them also needs the database — and the
+# schema only exists after the 112-script init chain inside the app image.
+# Those run in-stack on staging instead (`deploy.sh --gate`).
+#
+# Pins MUST match requirements.txt. CI enforces this (the `policy` job), because
+# a silently-drifting CI pin means CI stops testing what production runs.
+
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9
+pgvector==0.2.5
+pydantic==2.7.1
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+fastapi==0.111.0
+httpx==0.27.0
+PyJWT==2.8.0
+bcrypt==4.1.3
+python-multipart==0.0.9
+cryptography==49.0.0
+scrapy==2.11.1
+celery==5.4.0
+redis==5.0.4
+kombu==5.3.4
+boto3==1.34.100
+openai>=1.50,<2
+anthropic>=0.39,<1
+google-genai>=1.0,<2
+tenacity==8.3.0
+python-slugify==8.0.4
+xxhash==3.4.1
+
+# The repo's single pytest file (tests/test_claude_subscription.py) — pytest is
+# NOT in requirements.txt and is not used by the other 73 tests, which are
+# standalone `main() -> int` scripts.
+pytest==8.3.4

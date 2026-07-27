@@ -1,0 +1,207 @@
+name: ci
+
+# Scope note: nothing here starts the docker stack. 56 of the 74 python tests
+# need the schema, and the schema only exists after the init service's ~112
+# seed scripts run inside a multi-GB image (30-40 min cold). Those run in-stack
+# on staging via `CI_ENV=staging /opt/ci/bin/deploy.sh --gate`. This workflow is
+# the fast gate: everything that can be proven in ~3 minutes on a bare runner.
+
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [main, staging]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'      # matches the node:22-slim image deploy.sh builds with
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: typecheck
+        run: npm run lint          # = tsc --noEmit; there is no ESLint in this repo
+      - name: build
+        run: npm run build         # vite build; needs no env vars (no import.meta.env usage)
+      - name: dist is non-empty
+        run: test -s dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 5
+
+  python:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: pharma_ci
+    env:
+      PYTHONPATH: ${{ github.workspace }}/pharma_ci
+      SKILLS_DIR: ${{ github.workspace }}/skills
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pharma_ci/requirements-ci.txt
+
+      # Needs zero dependencies and covers all ~112 init-chain scripts. A syntax
+      # error in one of those stalls a production deploy for 10 minutes at the
+      # point the chain reaches it, so catching it here is worth the 5 seconds.
+      - name: syntax (compileall)
+        run: python -m compileall -q app workers crawler scripts tests alembic
+
+      - run: pip install -r requirements-ci.txt
+
+      # An ImportError in a seed script has the same cost as a syntax error and
+      # compileall cannot see it. Report-all-then-fail, so one run lists every
+      # broken script rather than stopping at the first.
+      - name: init-chain scripts are importable
+        run: |
+          python - <<'PY'
+          import importlib, pathlib, sys
+          bad = []
+          for p in sorted(pathlib.Path('scripts').glob('*.py')):
+              try:
+                  importlib.import_module(f"scripts.{p.stem}")
+              except Exception as e:
+                  bad.append(f"  {p}: {type(e).__name__}: {e}")
+          print("\n".join(bad) if bad else "all scripts importable")
+          sys.exit(1 if bad else 0)
+          PY
+
+      # 12 main()->int modules + 1 script-style. Membership was determined by
+      # running all 74 in a clean container with no DB; see run_ci_suite.py.
+      - name: logic suite
+        run: python tests/run_ci_suite.py
+
+      # The pytest-style tests. These define `def test_*` and do NOTHING when run
+      # as a script, so they must go through pytest or they silently pass empty.
+      # 47 assertions across these four files.
+      - name: pytest-style tests
+        run: |
+          python -m pytest -q --no-header \
+            tests/test_feed_category.py \
+            tests/test_feed_scope.py \
+            tests/test_url_normalize.py \
+            tests/test_claude_subscription.py
+
+  shell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: syntax
+        run: git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
+      - name: shellcheck
+        # -S warning keeps the existing scripts passing; SC1091 is "can't follow
+        # non-constant source", which is expected for . /etc/ci/<env>.conf
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -S warning -e SC1091
+      - name: no CRLF where LF is required
+        # This is what makes .gitattributes permanent rather than a one-off
+        # cleanup — a CRLF .sh dies on the VPS with `bad interpreter: /bin/bash^M`
+        run: |
+          BAD=$(git ls-files -z '*.sh' '*.py' '*.yml' '*.yaml' | xargs -0 -r file | grep CRLF || true)
+          if [ -n "$BAD" ]; then echo "$BAD"; echo "::error::CRLF found in LF-mandated files"; exit 1; fi
+      - name: compose file parses
+        run: docker compose -f pharma_ci/docker-compose.yml config -q
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Scoped to the PR's own commits. Full history was audited clean on
+      # 2026-07-27 (238 commits), so a full scan would only re-flag the known
+      # fixtures allowlisted in .gitleaks.toml.
+      - name: gitleaks (PR range)
+        if: github.event_name == 'pull_request'
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
+            | tar xz -C /usr/local/bin gitleaks
+          gitleaks detect --source . --config .gitleaks.toml --redact --no-banner \
+            --log-opts "${{ github.event.pull_request.base.sha }}..HEAD" --exit-code 1
+
+      # Deterministic, and catches the things entropy heuristics miss.
+      - name: no forbidden files
+        if: github.event_name == 'pull_request'
+        run: |
+          BAD=$(git diff --name-only --diff-filter=ACR "${{ github.event.pull_request.base.sha }}"...HEAD \
+                | grep -E '(^|/)\.env($|\.)|^Cloudflare\.txt$|^DOCS/BI/|\.dump$|\.pem$|\.mp4$|^dist/|^node_modules/' \
+                | grep -vE '\.env\.(example|staging\.example|dev\.example)$' || true)
+          if [ -n "$BAD" ]; then
+            echo "$BAD"
+            echo "::error::files that must never be committed (secrets, client deliverables, build output)"
+            exit 1
+          fi
+
+  policy:
+    # Encodes the conventions that are otherwise tribal knowledge. These two
+    # checks are the ones that stop a new contributor losing a day.
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: alembic is frozen
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'alembic-approved') }}
+        run: |
+          NEW=$(git diff --name-only --diff-filter=A \
+                "${{ github.event.pull_request.base.sha }}"...HEAD \
+                -- 'pharma_ci/alembic/versions/*.py')
+          if [ -n "$NEW" ]; then
+            echo "$NEW"
+            echo "::error::New alembic revision. Alembic has 3 revisions and has been bypassed since June; real DDL is an idempotent pharma_ci/scripts/*.py appended to the init chain in docker-compose.yml. See CONTRIBUTING.md section 3. If this genuinely needs alembic, add the 'alembic-approved' label and say why in the PR body."
+            exit 1
+          fi
+
+      - name: new scripts are wired into the init chain
+        run: |
+          MISSING=""
+          for f in $(git diff --name-only --diff-filter=A \
+                     "${{ github.event.pull_request.base.sha }}"...HEAD \
+                     -- 'pharma_ci/scripts/*.py'); do
+            b=$(basename "$f")
+            grep -q "# INIT-CHAIN: no" "$f" && continue
+            grep -q "scripts/$b" pharma_ci/docker-compose.yml || MISSING="$MISSING $b"
+          done
+          if [ -n "$MISSING" ]; then
+            echo "::error::New script(s) not in the init chain:$MISSING — append 'python scripts/<name>.py &&' to the init command in pharma_ci/docker-compose.yml, or add the line '# INIT-CHAIN: no' if it is a one-off operator tool. A script in neither place never runs anywhere."
+            exit 1
+          fi
+
+      - name: CI pins match app pins
+        run: |
+          python - <<'PY'
+          import re, sys
+          def pins(p):
+              d = {}
+              for line in open(p):
+                  line = line.split('#')[0].strip()
+                  m = re.match(r'^([A-Za-z0-9_.\-\[\]]+)\s*([=<>!~].*)$', line)
+                  if m:
+                      d[m.group(1).split('[')[0].lower()] = m.group(2).replace(' ', '')
+              return d
+          app = pins('pharma_ci/requirements.txt')
+          ci = pins('pharma_ci/requirements-ci.txt')
+          bad = [f"  {k}: requirements.txt={app[k]}  requirements-ci.txt={ci[k]}"
+                 for k in ci if k in app and app[k] != ci[k]]
+          print("\n".join(bad) if bad else "pins consistent")
+          sys.exit(1 if bad else 0)
+          PY

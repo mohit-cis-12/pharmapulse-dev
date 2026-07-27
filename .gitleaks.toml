@@ -1,0 +1,33 @@
+# gitleaks config for pharmapulse-ci-platform.
+#
+# The full history was audited clean on 2026-07-27 (238 commits; every hit was a
+# test fixture, a placeholder, or this repo's own outbound-scanner regex), so CI
+# scans only the commit range a PR introduces. That keeps the gate fast and stops
+# it re-flagging the known-safe fixtures below on every run.
+
+title = "pharmapulse-ci"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "ci-scientists-test-password"
+description = "The staging login literal baked into the legacy tests/*.mjs suite. Present in ~121 tracked files pending a rotation+sweep; this rule stops NEW occurrences."
+regex = '''bhatia@770B2'''
+keywords = ["bhatia"]
+
+[allowlist]
+description = "Deliberate fixtures and templates — not live credentials."
+paths = [
+  # "sk-ant-api03-NOT-A-REAL-KEY-just-for-this-test-0000000000"
+  '''pharma_ci/tests/test_source_config_crypto\.py''',
+  # monkeypatched fixture values, never a real key
+  '''pharma_ci/tests/test_claude_subscription\.py''',
+  # This file IS a secret scanner — it necessarily contains the patterns it hunts.
+  '''Publish-ToSharedDrive\.ps1''',
+  # Templates ship placeholder values on purpose.
+  '''.*\.env\.example$''',
+  '''.*\.env\.staging\.example$''',
+  '''.*\.env\.dev\.example$''',
+  '''DOCS/vm-migration/artifacts/compose/env\.prod\.template$''',
+]

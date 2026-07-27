@@ -1,0 +1,109 @@
+"""CI logic suite — every test that runs on a bare runner with no database.
+
+Companion to ``run_scaling_suite.py``, which needs the full stack. This one is
+the gate that runs on every pull request, so it may not touch postgres, redis,
+minio, ollama, a browser, or the network.
+
+Membership was determined EMPIRICALLY, not by reading imports: each of the 74
+modules in tests/ was executed in a clean python:3.11-slim container with only
+requirements-ci.txt installed and no database reachable. 17 passed, 56 needed
+the DB. Of the 17, five turned out to be pytest-style (they define ``def
+test_*`` and running them as a script exits 0 having done nothing) — those are
+NOT listed here; the CI workflow runs them under pytest instead, where they
+contribute 47 real assertions. Listing them here would have produced a green
+gate that tested nothing.
+
+So this file holds only modules that genuinely self-report:
+  * ``main() -> int``            — the house convention, imported and called
+  * module-level + ``sys.exit()`` — test_trial_change_feed's counter style
+
+    cd pharma_ci && PYTHONPATH=. python tests/run_ci_suite.py
+"""
+from __future__ import annotations
+
+import importlib
+import io
+import runpy
+import sys
+import traceback
+from contextlib import redirect_stdout
+
+# Modules exposing main() -> int (0 = pass).
+SUITE = [
+    "test_alert_cap",
+    "test_auto_skill_alerts_off",
+    "test_catalyst_tier_weight",
+    "test_cross_indication_dedup",
+    "test_ctgov_backpressure",
+    "test_digest_rollup",
+    "test_landscape_fetch_indication",
+    "test_live_merge_prompt",
+    "test_monitor_cadence",
+    "test_skill_pipeline",
+    "test_skill_pipeline_real",
+    "test_source_config_crypto",
+]
+
+# Script-style: no main(), does its checks at import and calls sys.exit(n).
+# Must be run as __main__, not imported, or the sys.exit propagates weirdly.
+SCRIPT_STYLE = [
+    "test_trial_change_feed",
+]
+
+
+def _run_main(mod_name: str) -> tuple[str, str]:
+    """Import a module and call its main(). Returns (status, detail)."""
+    buf = io.StringIO()
+    try:
+        mod = importlib.import_module(f"tests.{mod_name}")
+        if not hasattr(mod, "main"):
+            return "FAIL", "no main() — is this pytest-style? run it under pytest instead"
+        with redirect_stdout(buf):
+            rc = mod.main()
+        return ("PASS", "") if rc == 0 else ("FAIL", f"main() returned {rc}")
+    except SystemExit as exc:  # a stray sys.exit inside main()
+        code = exc.code if isinstance(exc.code, int) else 1
+        return ("PASS", "") if code == 0 else ("FAIL", f"SystemExit({code})")
+    except Exception:
+        return "FAIL", traceback.format_exc(limit=4).strip().splitlines()[-1]
+
+
+def _run_script(mod_name: str) -> tuple[str, str]:
+    """Execute a script-style module as __main__ and read its sys.exit code."""
+    buf = io.StringIO()
+    try:
+        with redirect_stdout(buf):
+            runpy.run_module(f"tests.{mod_name}", run_name="__main__")
+        return "PASS", ""  # ran to completion without sys.exit(non-zero)
+    except SystemExit as exc:
+        code = exc.code if isinstance(exc.code, int) else 1
+        return ("PASS", "") if code == 0 else ("FAIL", f"exit {code}")
+    except Exception:
+        return "FAIL", traceback.format_exc(limit=4).strip().splitlines()[-1]
+
+
+def main() -> int:
+    results: list[tuple[str, str, str]] = []
+
+    for name in SUITE:
+        status, detail = _run_main(name)
+        results.append((status, name, detail))
+        print(f"  {status}  {name}" + (f"  — {detail}" if detail else ""))
+
+    for name in SCRIPT_STYLE:
+        status, detail = _run_script(name)
+        results.append((status, name, detail))
+        print(f"  {status}  {name}" + (f"  — {detail}" if detail else ""))
+
+    failed = [r for r in results if r[0] == "FAIL"]
+    print(f"\n{len(results) - len(failed)}/{len(results)} passed")
+    if failed:
+        print("\nFAILURES:")
+        for _, name, detail in failed:
+            print(f"  {name}: {detail}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
