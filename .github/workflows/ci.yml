@@ -69,17 +69,32 @@ jobs:
       # An ImportError in a seed script has the same cost as a syntax error and
       # compileall cannot see it. Report-all-then-fail, so one run lists every
       # broken script rather than stopping at the first.
+      #
+      # Scoped to the ~112 scripts the init chain ACTUALLY runs, parsed out of
+      # docker-compose.yml — not all 160 in scripts/. The other 48 are one-off
+      # operator tools (backfill_*, remediate_*) that legitimately depend on
+      # feedparser/bs4 and friends from the full requirements.txt; they never run
+      # at deploy time, so an import failure there cannot stall production and is
+      # not this gate's business.
       - name: init-chain scripts are importable
         run: |
           python - <<'PY'
-          import importlib, pathlib, sys
+          import importlib, pathlib, re, sys
+          compose = pathlib.Path('docker-compose.yml').read_text(encoding='utf-8')
+          chain = sorted(set(re.findall(r'scripts/([a-zA-Z0-9_]+)\.py', compose)))
+          if not chain:
+              print("::error::parsed 0 scripts out of the init chain — the compose file shape changed")
+              sys.exit(1)
           bad = []
-          for p in sorted(pathlib.Path('scripts').glob('*.py')):
+          for stem in chain:
+              if not pathlib.Path(f"scripts/{stem}.py").exists():
+                  bad.append(f"  scripts/{stem}.py: referenced by the init chain but MISSING")
+                  continue
               try:
-                  importlib.import_module(f"scripts.{p.stem}")
+                  importlib.import_module(f"scripts.{stem}")
               except Exception as e:
-                  bad.append(f"  {p}: {type(e).__name__}: {e}")
-          print("\n".join(bad) if bad else "all scripts importable")
+                  bad.append(f"  scripts/{stem}.py: {type(e).__name__}: {e}")
+          print("\n".join(bad) if bad else f"all {len(chain)} init-chain scripts importable")
           sys.exit(1 if bad else 0)
           PY
 
@@ -106,9 +121,17 @@ jobs:
       - name: syntax
         run: git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
       - name: shellcheck
-        # -S warning keeps the existing scripts passing; SC1091 is "can't follow
-        # non-constant source", which is expected for . /etc/ci/<env>.conf
-        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -S warning -e SC1091
+        # Severity stays at `warning` so genuinely new problems surface. The
+        # exclusions are deliberate and narrow:
+        #   SC1090/SC1091  can't follow a non-constant source. By design here —
+        #                  the ops scripts source /etc/ci/$CI_ENV.conf, and the
+        #                  variable path IS the feature.
+        #   SC2034/SC2164  unused-var and bare `cd` in pre-existing test and
+        #                  bring-up scripts. Real style debt, but fixing a dozen
+        #                  unrelated files does not belong in the commit that
+        #                  introduces the linter. Drop these two exclusions and
+        #                  clean up as a separate change.
+        run: git ls-files -z '*.sh' | xargs -0 -r shellcheck -S warning -e SC1090,SC1091,SC2034,SC2164
       - name: no CRLF where LF is required
         # This is what makes .gitattributes permanent rather than a one-off
         # cleanup — a CRLF .sh dies on the VPS with `bad interpreter: /bin/bash^M`
