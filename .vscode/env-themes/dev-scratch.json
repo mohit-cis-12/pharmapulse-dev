@@ -1,0 +1,16 @@
+{
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "window.title": "🟩 DEV scratch · ${rootName}${separator}${dirty}${activeEditorShort}",
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#0f766e",
+        "titleBar.activeForeground": "#ffffff",
+        "titleBar.inactiveBackground": "#0b544e",
+        "titleBar.inactiveForeground": "#a7e3dd",
+        "activityBar.background": "#0f766e",
+        "activityBar.foreground": "#ffffff",
+        "statusBar.background": "#0f766e",
+        "statusBar.foreground": "#ffffff",
+        "statusBarItem.remoteBackground": "#0f766e",
+        "statusBarItem.remoteForeground": "#ffffff"
+    }
+}

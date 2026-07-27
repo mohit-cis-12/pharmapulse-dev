@@ -8,11 +8,14 @@ likely to cost you a day.
 
 ## 0. The 60-second version
 
+**Step-by-step commands live in [`DOCS/SOP-BUILD-AND-SHIP.md`](DOCS/SOP-BUILD-AND-SHIP.md).**
+This document is the *why*; that one is the *what to type*.
+
 | You want to… | Branch from | Test on | Who merges |
 |---|---|---|---|
-| build a feature | `staging` | your local stack | either of us, 1 review |
+| build a feature | `staging` | frontend+logic locally, **stack tests on VPS staging** | either of us, 1 review |
 | fix something broken in prod | `main` | staging, fast | Dikshant only |
-| change the DB schema | `staging` | fresh volume, then staging | either — **read §3 first** |
+| change the DB schema | `staging` | **VPS staging** (fresh volume there), never locally | either — **read §3 first** |
 
 **The three things that will bite you:**
 
@@ -163,13 +166,22 @@ There is **no pytest** (one file excepted) and no `conftest.py`. Every test in
 `pharma_ci/tests/` is a standalone script with `main() -> int` and a hand-rolled
 `check()`. Write new ones in that style.
 
-| Tier | Command | Needs | When |
+| Tier | Command | Runs where | When |
 |---|---|---|---|
-| logic | `cd pharma_ci && PYTHONPATH=. python tests/run_ci_suite.py` | pip only | every PR |
-| web | `npm run lint && npm run build` | node 22 | every PR |
-| in-stack | `docker compose run --rm --no-deps api python tests/run_scaling_suite.py` | full stack | before promoting to `main` |
-| live gates | `cd tests/_auto/live_ext && bash run_all.sh` (`SKIP_UI=1`) | stack + browser | Live Events changes |
-| fresh schema | `bash ci/phase0_clean_bringup.sh` | docker, ~15 min | any init-chain change |
+| logic | `cd pharma_ci && PYTHONPATH=. python tests/run_ci_suite.py` | **laptop** (pip only, Python 3.11) | every PR |
+| web | `npm run lint && npm run build` | **laptop** (node) | every PR |
+| in-stack | `CI_ENV=staging /opt/ci/bin/deploy.sh --yes --gate` | **VPS staging** | before promoting to `main` |
+| live gates | `cd tests/_auto/live_ext && SKIP_UI=1 bash run_all.sh` | **VPS staging** | Live Events changes |
+| fresh schema | `bash ci/phase0_clean_bringup.sh` | **VPS staging** (~15 min) | any init-chain change |
+
+> **Anything needing the running stack happens on VPS staging, not your laptop** — unless
+> your machine runs Docker properly. On Dikshant's laptop it does not: the fallback Docker
+> engine cannot create the `api`/`celery_worker` containers at all (Windows bind-mount
+> paths aren't translated), `docker compose up` hangs on exec-based healthchecks, container
+> stdout is swallowed, and **`docker exec` into postgres returns exit 0 for anything** — so
+> `docker exec … pg_dump > backup.sql` writes an empty file and reports success. Never take
+> a backup from that laptop. Full detail and the claim protocol for sharing one staging box:
+> [`DOCS/SOP-BUILD-AND-SHIP.md`](DOCS/SOP-BUILD-AND-SHIP.md) §0 and §4.
 
 A single test: `docker compose run --rm --no-deps api python tests/test_<x>.py`
 
