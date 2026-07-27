@@ -1,0 +1,16 @@
+{
+    "claudeCode.allowDangerouslySkipPermissions": false,
+    "window.title": "🟠 STAGING · VPS · ${rootName}${separator}${dirty}${activeEditorShort}",
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#b45309",
+        "titleBar.activeForeground": "#ffffff",
+        "titleBar.inactiveBackground": "#8a3f07",
+        "titleBar.inactiveForeground": "#f0d2ab",
+        "activityBar.background": "#b45309",
+        "activityBar.foreground": "#ffffff",
+        "statusBar.background": "#b45309",
+        "statusBar.foreground": "#ffffff",
+        "statusBarItem.remoteBackground": "#b45309",
+        "statusBarItem.remoteForeground": "#ffffff"
+    }
+}
