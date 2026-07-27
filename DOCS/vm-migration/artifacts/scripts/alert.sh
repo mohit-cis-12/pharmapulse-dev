@@ -13,7 +13,10 @@
 # loudly inside an OnFailure handler produces a failure loop.
 
 set -uo pipefail
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
+CI_ENV="${CI_ENV:-prod}"
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; break; fi
+done
 
 ALERT_EMAIL="${ALERT_EMAIL:-}"
 SLACK_WEBHOOK="${SLACK_WEBHOOK:-}"

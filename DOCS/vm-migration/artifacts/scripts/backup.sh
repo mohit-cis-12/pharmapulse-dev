@@ -16,21 +16,29 @@
 
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/ci-scientists}"
-COMPOSE_DIR="$APP_ROOT/pharma_ci"
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/ci}"
-RETENTION_DAYS="${RETENTION_DAYS:-14}"
-PG_CONTAINER="${PG_CONTAINER:-postgres}"
+# Config FIRST (see deploy.sh): COMPOSE_DIR must be derived from the APP_ROOT the
+# conf actually sets, and `: "${VAR:=...}"` keeps explicit env vars winning.
+# BACKUP_DIR in particular MUST differ per environment — staging writing into
+# production's backup dir makes health.sh's RPO check report on the wrong DB.
+CI_ENV="${CI_ENV:-prod}"
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; break; fi
+done
 
-# Set these in /etc/ci/ci.conf:
+: "${APP_ROOT:=/opt/ci-scientists}"
+: "${BACKUP_DIR:=/var/backups/ci}"
+: "${RETENTION_DAYS:=14}"
+: "${PG_CONTAINER:=postgres}"
+COMPOSE_DIR="${COMPOSE_DIR:-$APP_ROOT/pharma_ci}"
+
+# Set these in /etc/ci/<env>.conf:
 #   REMOTE_ALIAS=b2            # an `mc alias` or `rclone remote` you configured
 #   REMOTE_BUCKET=ci-backups
 #   MINIO_BUCKETS="pharma-raw pharma-pdfs pharma-shots"
-REMOTE_ALIAS="${REMOTE_ALIAS:-}"
-REMOTE_BUCKET="${REMOTE_BUCKET:-}"
-MINIO_BUCKETS="${MINIO_BUCKETS:-}"
-
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
+# Staging deliberately leaves these blank: no off-box copy, no object mirror.
+: "${REMOTE_ALIAS:=}"
+: "${REMOTE_BUCKET:=}"
+: "${MINIO_BUCKETS:=}"
 
 TAG="nightly"; DB_ONLY=0
 while [[ $# -gt 0 ]]; do case "$1" in
@@ -67,9 +75,14 @@ docker compose exec -T "$PG_CONTAINER" \
 [[ -s "$DUMP" ]] || die "dump is empty"
 
 # VERIFY: a custom-format dump that pg_restore cannot list is not a backup.
+# Copy in rather than streaming to /dev/stdin: pg_restore needs a seekable file
+# and fails with "did not find magic string in file header" otherwise, which
+# would have condemned every good backup as unrestorable. Proven 2026-07-27.
 log "verifying dump is readable"
-docker compose exec -T "$PG_CONTAINER" pg_restore --list /dev/stdin < "$DUMP" > "$SET_DIR/toc.txt" \
+docker compose cp "$DUMP" "$PG_CONTAINER:/tmp/verify_in.dump"
+docker compose exec -T "$PG_CONTAINER" pg_restore --list /tmp/verify_in.dump > "$SET_DIR/toc.txt" \
   || die "pg_restore --list failed — THE DUMP IS NOT RESTORABLE"
+docker compose exec -T "$PG_CONTAINER" rm -f /tmp/verify_in.dump 2>/dev/null || true
 OBJECTS=$(wc -l < "$SET_DIR/toc.txt")
 [[ "$OBJECTS" -gt 50 ]] || die "dump TOC has only $OBJECTS entries — suspiciously small"
 echo "  ok: $(du -h "$DUMP" | cut -f1), $OBJECTS objects in TOC"

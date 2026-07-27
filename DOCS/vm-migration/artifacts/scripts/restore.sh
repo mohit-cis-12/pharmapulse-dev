@@ -21,12 +21,26 @@
 
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/ci-scientists}"
-COMPOSE_DIR="$APP_ROOT/pharma_ci"
-PG_CONTAINER="${PG_CONTAINER:-postgres}"
-JOBS="${JOBS:-4}"
+# Config FIRST. This script DROPS AND REWRITES A DATABASE, so getting the target
+# wrong is the worst possible outcome: COMPOSE_DIR used to be computed from
+# APP_ROOT *before* the conf was sourced, and the conf clobbered command-line
+# vars — so `APP_ROOT=/opt/ci-scientists-staging restore.sh` could have restored
+# a dump straight into PRODUCTION. See the note in deploy.sh.
+CI_ENV="${CI_ENV:-prod}"
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; break; fi
+done
 
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
+: "${APP_ROOT:=/opt/ci-scientists}"
+: "${PG_CONTAINER:=postgres}"
+# JOBS=1, NOT 4. A parallel pg_restore races TimescaleDB's own catalog tables:
+# `chunk` is COPY'd before the `hypertable` rows it references are committed, so
+# the restore reports only FK errors on _timescaledb_catalog and otherwise looks
+# fine — while articles lands EMPTY. Observed for real on 2026-07-27: -j4 gave
+# 0 articles and 0 hypertable chunks; the identical dump at -j1 gave 19,422 rows
+# and 4 populated hypertables. Serial is slower and correct.
+: "${JOBS:=1}"
+COMPOSE_DIR="${COMPOSE_DIR:-$APP_ROOT/pharma_ci}"
 
 DUMP=""; TARGET_DB=""; CONFIRMED=0
 while [[ $# -gt 0 ]]; do case "$1" in
@@ -64,7 +78,13 @@ fi
 
 # ── 0. Verify the dump before touching anything ─────────────────────────────
 log "verifying dump"
-docker compose exec -T "$PG_CONTAINER" pg_restore --list /dev/stdin < "$DUMP" > /tmp/toc.txt \
+# Copy the dump INTO the container rather than streaming it to /dev/stdin.
+# pg_restore cannot read a custom-format archive from /dev/stdin here — it needs
+# a seekable file and fails with "did not find magic string in file header",
+# even though the pipe itself is byte-perfect (verified by checksumming a
+# round-trip through the same exec). Observed 2026-07-27.
+docker compose cp "$DUMP" "$PG_CONTAINER:/tmp/restore_in.dump"
+docker compose exec -T "$PG_CONTAINER" pg_restore --list /tmp/restore_in.dump > /tmp/toc.txt \
   || die "dump is not readable by pg_restore — do not proceed"
 echo "  $(wc -l < /tmp/toc.txt) objects in TOC"
 
@@ -100,7 +120,7 @@ log "pg_restore -> $TARGET_DB"
 LOG="/var/log/ci/restore-$(date -u +%Y%m%dT%H%M%SZ).log"
 set +e
 docker compose exec -T "$PG_CONTAINER" pg_restore -U "$PGUSER" -d "$TARGET_DB" \
-  --clean --if-exists --no-owner --no-privileges -j "$JOBS" /dev/stdin < "$DUMP" \
+  --clean --if-exists --no-owner --no-privileges -j "$JOBS" /tmp/restore_in.dump \
   > "$LOG" 2>&1
 RC=$?
 set -e

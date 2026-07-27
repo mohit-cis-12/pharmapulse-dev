@@ -4,10 +4,26 @@
 # Replaces the deploy half of Start-Public-Server.ps1 and
 # Promote-StagingToProduction.ps1.
 #
-#   bash deploy.sh                 # pull main, back up, build, migrate, restart
-#   bash deploy.sh --no-pull       # deploy the working tree as-is
-#   bash deploy.sh --no-build      # skip the image build (config-only change)
-#   bash deploy.sh --skip-backup   # DANGEROUS. Only for a first deploy on an empty DB.
+#   CI_ENV=prod    bash deploy.sh --yes          # production  (/opt/ci-scientists, main, :8000)
+#   CI_ENV=staging bash deploy.sh --yes --gate   # staging (/opt/ci-scientists-staging, staging, :8001)
+#   CI_ENV=prod    bash deploy.sh                # same, but prompt before schema changes
+#
+#   Flags:
+#     --no-pull       deploy the working tree as-is (no git fetch/checkout/pull)
+#     --no-build      skip the image build (config-only change)
+#     --no-web        skip the vite build; keep the current dist/ (backend-only change)
+#     --skip-backup   DANGEROUS. Only for a first deploy on an empty DB.
+#     --gate          run tests/run_scaling_suite.py in-stack before declaring success
+#     --no-tag        do not tag this production deploy
+#     -y, --yes       accept schema-affecting changes without prompting (CI=1 implies this)
+#
+#   Rollback is a re-deploy of a known-good tag:
+#     BRANCH=prod-20260726T1400Z CI_ENV=prod bash deploy.sh --yes
+#
+# ENVIRONMENT SELECTION: CI_ENV (prod|staging) chooses /etc/ci/<env>.conf, which
+# sets APP_ROOT / BRANCH / HEALTH_URL / EXPECT_PROJECT / BACKUP_DIR / LOG_DIR.
+# Both stacks live on ONE host, so the script refuses to run unless the target
+# .env's COMPOSE_PROJECT_NAME matches the environment it was asked for.
 #
 # WHY THIS EXISTS RATHER THAN `docker compose up -d --build`:
 #
@@ -23,27 +39,73 @@
 
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/ci-scientists}"
-COMPOSE_DIR="$APP_ROOT/pharma_ci"
-BRANCH="${BRANCH:-main}"
-HEALTH_URL="${HEALTH_URL:-http://localhost:8000/health}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
-
-DO_PULL=1; DO_BUILD=1; DO_BACKUP=1
-for a in "$@"; do case "$a" in
-  --no-pull)     DO_PULL=0 ;;
-  --no-build)    DO_BUILD=0 ;;
-  --skip-backup) DO_BACKUP=0 ;;
-  *) echo "unknown flag: $a" >&2; exit 2 ;;
-esac; done
 
 log()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 die()  { printf '\033[1;31m[fail] %s\033[0m\n' "$*" >&2; exit 1; }
 
+# ── environment selection ────────────────────────────────────────────────────
+# ONE host now runs BOTH stacks, so which one we are acting on has to be
+# explicit and impossible to get wrong. CI_ENV picks /etc/ci/<env>.conf.
+#
+# THE BUG THIS REPLACES — it could have deployed staging into production:
+#   COMPOSE_DIR was computed from APP_ROOT *before* /etc/ci/ci.conf was sourced,
+#   and that source used plain assignment, so it clobbered command-line vars.
+#   `APP_ROOT=/opt/ci-scientists-staging BRANCH=staging bash deploy.sh` therefore
+#   reset APP_ROOT/BRANCH to prod's values at source time while COMPOSE_DIR still
+#   pointed at production — i.e. `git checkout staging` + pull + init + up, all
+#   inside /opt/ci-scientists. Config is now read FIRST and every default is
+#   `: "${VAR:=...}"`, so an explicit env var always wins.
+CI_ENV="${CI_ENV:-prod}"
+CONF_USED=""
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; CONF_USED="$f"; break; fi
+done
+
+: "${APP_ROOT:=/opt/ci-scientists}"
+: "${BRANCH:=main}"
+: "${HEALTH_URL:=http://localhost:8000/health}"
+: "${EXPECT_PROJECT:=pharma_ci}"
+: "${LOG_DIR:=/var/log/ci}"
+: "${NODE_IMG:=node:22-slim}"
+COMPOSE_DIR="${COMPOSE_DIR:-$APP_ROOT/pharma_ci}"   # AFTER the conf, never before
+
+DO_PULL=1; DO_BUILD=1; DO_BACKUP=1; DO_WEB=1; DO_GATE=0; DO_TAG=1
+# GitHub Actions and most CI runners export CI=true.
+ASSUME_YES=0; [[ -n "${CI:-}" ]] && ASSUME_YES=1
+for a in "$@"; do case "$a" in
+  --no-pull)     DO_PULL=0 ;;
+  --no-build)    DO_BUILD=0 ;;
+  --skip-backup) DO_BACKUP=0 ;;
+  --no-web)      DO_WEB=0 ;;   # backend-only change; keep the current dist/
+  --gate)        DO_GATE=1 ;;  # run the in-stack regression suite before success
+  --no-tag)      DO_TAG=0 ;;
+  -y|--yes)      ASSUME_YES=1 ;;
+  *) echo "unknown flag: $a" >&2; exit 2 ;;
+esac; done
+
+# Both stacks share one docker daemon and 8 vCPU; two concurrent `compose build`
+# runs starve each other. Coarse lock, same pattern as
+# tests/_auto/live_ext/run_all.sh.
+LOCK=/tmp/ci-deploy.lock.d
+mkdir "$LOCK" 2>/dev/null || die "another deploy is in progress (pid $(cat "$LOCK/pid" 2>/dev/null || echo '?'))"
+echo $$ > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT
+
 cd "$COMPOSE_DIR" || die "no compose dir at $COMPOSE_DIR"
 [[ -f .env ]] || die "no .env in $COMPOSE_DIR"
+
+# Belt AND braces on top of the conf-ordering fix: prove the directory we are
+# standing in really is the environment we were asked for, by reading the one
+# value that actually decides which volumes get touched. Mirrors the guard in
+# clone-prod-to-local.sh. This is also the mechanism that keeps a staging-only
+# operator from reaching production.
+PROJ="$(grep -m1 -E '^COMPOSE_PROJECT_NAME=' .env | cut -d= -f2- | tr -d '\r')"
+[[ "$PROJ" == "$EXPECT_PROJECT" ]] || die \
+  "COMPOSE_PROJECT_NAME in $COMPOSE_DIR/.env is '$PROJ' but CI_ENV=$CI_ENV expects '$EXPECT_PROJECT'. Refusing."
+
+printf '  env=%s  root=%s  branch=%s  project=%s  conf=%s\n' \
+  "$CI_ENV" "$APP_ROOT" "$BRANCH" "$PROJ" "${CONF_USED:-<none>}"
 
 # ── 1. Backup FIRST. A deploy that cannot be undone is not a deploy. ─────────
 if [[ $DO_BACKUP -eq 1 ]]; then
@@ -74,8 +136,17 @@ if [[ $DO_PULL -eq 1 ]]; then
       echo "  !! schema-affecting changes in this deploy:"
       git diff --name-only "$BEFORE..$AFTER" | grep -E 'alembic/versions/|scripts/' | sed 's/^/     /'
       echo "     Review for DROP / ALTER ... DROP COLUMN before continuing."
-      read -r -p "     Continue? [y/N] " ok
-      [[ "$ok" == "y" || "$ok" == "Y" ]] || die "aborted by operator"
+      # A bare `read` here hangs forever under cron/systemd/CI with no TTY, which
+      # looks identical to a slow deploy. Keep the human gate when someone is
+      # actually watching; fail loudly rather than silently hanging when not.
+      if [[ $ASSUME_YES -eq 1 ]]; then
+        echo "     [--yes / CI=1] schema-affecting changes ACCEPTED without prompting."
+      elif [[ -t 0 ]]; then
+        read -r -p "     Continue? [y/N] " ok
+        [[ "$ok" == "y" || "$ok" == "Y" ]] || die "aborted by operator"
+      else
+        die "schema-affecting changes and no TTY. Re-run with --yes once you have read the diff above."
+      fi
     fi
   fi
   cd "$COMPOSE_DIR"
@@ -88,6 +159,35 @@ for d in TEMPLATES skills DOCS/files; do
   [[ -d "$APP_ROOT/$d" ]] || die "missing $APP_ROOT/$d (case-sensitive on Linux)"
   printf '  ok  %-14s %s\n' "$d" "$(du -sh "$APP_ROOT/$d" | cut -f1)"
 done
+
+# ── 2b. Frontend ─────────────────────────────────────────────────────────────
+# docker-compose.yml mounts ${WEB_DIST:-../dist} at /app/web, and there is no
+# Node on this host and no baked-SPA image — so without this step a deploy ships
+# new backend code behind the PREVIOUS release's UI, silently.
+#
+# Build into dist.new and rsync the CONTENTS into the live dist/:
+#   * `mv dist.new dist` swaps the inode; a running container's bind mount stays
+#     attached to the orphaned old directory forever.
+#   * `vite build` straight into dist/ empties it (emptyOutDir) under live traffic.
+# rsync --delete over the same inode is sub-second and needs no api restart,
+# because StaticFiles reads from disk per request.
+if [[ $DO_WEB -eq 1 ]]; then
+  log "frontend build (vite -> dist/)"
+  command -v rsync >/dev/null || die "rsync not installed (apt install rsync)"
+  mkdir -p "$APP_ROOT/.npm-cache" "$APP_ROOT/dist"
+  # -u so npm ci does not leave root-owned node_modules/dist that the NEXT
+  # deploy (running as a normal user) then fails on with EACCES.
+  docker run --rm \
+    -u "$(id -u):$(id -g)" \
+    -e HOME=/tmp -e npm_config_cache=/build/.npm-cache \
+    -v "$APP_ROOT":/build -w /build \
+    "$NODE_IMG" sh -c 'npm ci --no-audit --no-fund && npx vite build --outDir dist.new --emptyOutDir' \
+    || die "frontend build FAILED — refusing to ship a backend the UI does not match"
+  [[ -s "$APP_ROOT/dist.new/index.html" ]] || die "dist.new/index.html missing after build"
+  rsync -a --delete "$APP_ROOT/dist.new/" "$APP_ROOT/dist/"
+  rm -rf "$APP_ROOT/dist.new"
+  echo "  dist/ updated ($(du -sh "$APP_ROOT/dist" | cut -f1))"
+fi
 
 # ── 3. Build ─────────────────────────────────────────────────────────────────
 if [[ $DO_BUILD -eq 1 ]]; then
@@ -111,7 +211,8 @@ docker compose exec -T postgres pg_isready -U "${POSTGRES_USER:-postgres}" >/dev
 
 # ── 5. Schema + seed, EXPLICITLY (see the header comment) ────────────────────
 log "init chain (alembic + 112 seed scripts, ~10 min)"
-docker compose run --rm init 2>&1 | tee "/var/log/ci/init-$(date -u +%Y%m%dT%H%M%SZ).log"
+mkdir -p "$LOG_DIR"
+docker compose run --rm init 2>&1 | tee "$LOG_DIR/init-$(date -u +%Y%m%dT%H%M%SZ).log"
 # tee hides init's exit status behind the pipe; PIPESTATUS is the real one.
 [[ "${PIPESTATUS[0]}" -eq 0 ]] || die "init chain FAILED — app tier not started. Read the log above."
 
@@ -139,5 +240,25 @@ if docker compose ps --format '{{.Service}} {{.State}}' | grep -qi restarting; t
   die "one or more services are restarting — investigate before declaring success"
 fi
 
-log "deployed: $(cd "$APP_ROOT" && git rev-parse --short HEAD) on $(hostname)"
-echo "  full verification:  bash $SCRIPT_DIR/health.sh"
+# ── 8. Optional regression gate. Use on STAGING before promoting to prod. ────
+if [[ $DO_GATE -eq 1 ]]; then
+  log "regression gate — tests/run_scaling_suite.py, in-stack"
+  docker compose run --rm --no-deps api python tests/run_scaling_suite.py \
+    || die "scaling suite FAILED on $CI_ENV — do not promote"
+fi
+
+# ── 9. Provenance. A rollback needs a name, not a scroll through git log. ────
+SHA="$(cd "$APP_ROOT" && git rev-parse HEAD)"
+mkdir -p "$LOG_DIR"; echo "$SHA" > "$LOG_DIR/deployed.sha"
+if [[ $DO_TAG -eq 1 && "$CI_ENV" == "prod" ]]; then
+  TAG="prod-$(date -u +%Y%m%dT%H%MZ)"
+  # Non-fatal: a tag we could not push is not a reason to fail a good deploy.
+  if (cd "$APP_ROOT" && git tag -f "$TAG" "$SHA" >/dev/null 2>&1 && git push -q --force origin "$TAG" 2>/dev/null); then
+    echo "  tagged $TAG   (rollback: BRANCH=$TAG CI_ENV=prod $0 --yes)"
+  else
+    echo "  [warn] could not push deploy tag (non-fatal)"
+  fi
+fi
+
+log "deployed: $(cd "$APP_ROOT" && git rev-parse --short HEAD) on $(hostname) [$CI_ENV]"
+echo "  full verification:  CI_ENV=$CI_ENV bash $SCRIPT_DIR/health.sh"

@@ -15,16 +15,22 @@
 
 set -uo pipefail   # NOT -e: a failing check must be handled, not abort the script
 
-APP_ROOT="${APP_ROOT:-/opt/ci-scientists}"
-COMPOSE_DIR="$APP_ROOT/pharma_ci"
-HEALTH_URL="${HEALTH_URL:-http://localhost:8000/health}"
-STATE="${STATE:-/var/lib/ci-watchdog.state}"
-DISK_WARN_PCT="${DISK_WARN_PCT:-85}"
-FRESHNESS_HOURS="${FRESHNESS_HOURS:-24}"
-ALERT_EMAIL="${ALERT_EMAIL:-}"
-SLACK_WEBHOOK="${SLACK_WEBHOOK:-}"
+# Config FIRST (see deploy.sh). STATE must be per-environment or a staging
+# watchdog run would overwrite production's alert-dedup state and suppress a
+# real production alert.
+CI_ENV="${CI_ENV:-prod}"
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; break; fi
+done
 
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
+: "${APP_ROOT:=/opt/ci-scientists}"
+: "${HEALTH_URL:=http://localhost:8000/health}"
+: "${STATE:=/var/lib/ci-watchdog-${CI_ENV}.state}"
+: "${DISK_WARN_PCT:=85}"
+: "${FRESHNESS_HOURS:=24}"
+: "${ALERT_EMAIL:=}"
+: "${SLACK_WEBHOOK:=}"
+COMPOSE_DIR="${COMPOSE_DIR:-$APP_ROOT/pharma_ci}"
 
 HOST="$(hostname)"
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"

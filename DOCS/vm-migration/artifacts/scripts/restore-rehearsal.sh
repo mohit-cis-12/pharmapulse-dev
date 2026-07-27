@@ -18,14 +18,20 @@
 
 set -euo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/ci-scientists}"
-COMPOSE_DIR="$APP_ROOT/pharma_ci"
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/ci}"
+# Config FIRST — see deploy.sh. Rehearsing against the wrong environment's
+# backups proves nothing about the one you care about.
+CI_ENV="${CI_ENV:-prod}"
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; break; fi
+done
+
+: "${APP_ROOT:=/opt/ci-scientists}"
+: "${BACKUP_DIR:=/var/backups/ci}"
+COMPOSE_DIR="${COMPOSE_DIR:-$APP_ROOT/pharma_ci}"
 SCRATCH_DB="${SCRATCH_DB:-pharma_ci_rehearsal}"
-REPORT="/var/log/ci/restore-rehearsal.log"
+REPORT="${LOG_DIR:-/var/log/ci}/restore-rehearsal.log"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
 
 KEEP=0
 for a in "$@"; do [[ "$a" == "--keep" ]] && KEEP=1; done
@@ -65,9 +71,16 @@ docker compose exec -T postgres psql -U "$PGUSER" -d "$SCRATCH_DB" \
   -c "CREATE EXTENSION IF NOT EXISTS timescaledb; CREATE EXTENSION IF NOT EXISTS vector;" >/dev/null
 
 RESTORE_START=$(date +%s)
+# -j 1 and a real file path, not -j 4 and /dev/stdin. Both were proven wrong on
+# 2026-07-27: pg_restore cannot read a custom-format archive from /dev/stdin
+# ("did not find magic string in file header"), and a parallel restore races
+# TimescaleDB's catalog so `articles` and the chunk count both come back 0 —
+# which this script's own check at "timescale_chunks=0" would then misreport as
+# a broken pre/post_restore sequence. Identical dump: -j4 => 0 rows, -j1 => 19,422.
+docker compose cp "$DUMP" "postgres:/tmp/rehearsal_in.dump"
 docker compose exec -T postgres psql -U "$PGUSER" -d "$SCRATCH_DB" -c "SELECT timescaledb_pre_restore();" >/dev/null
 docker compose exec -T postgres pg_restore -U "$PGUSER" -d "$SCRATCH_DB" \
-  --clean --if-exists --no-owner --no-privileges -j 4 /dev/stdin < "$DUMP" \
+  --clean --if-exists --no-owner --no-privileges -j "${JOBS:-1}" /tmp/rehearsal_in.dump \
   > /tmp/rehearsal-restore.log 2>&1 || true
 docker compose exec -T postgres psql -U "$PGUSER" -d "$SCRATCH_DB" -c "SELECT timescaledb_post_restore();" >/dev/null
 RESTORE_SECS=$(( $(date +%s) - RESTORE_START ))

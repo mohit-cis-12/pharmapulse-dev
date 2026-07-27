@@ -7,12 +7,20 @@
 
 set -uo pipefail
 
-APP_ROOT="${APP_ROOT:-/opt/ci-scientists}"
-COMPOSE_DIR="$APP_ROOT/pharma_ci"
-HEALTH_URL="${HEALTH_URL:-http://localhost:8000/health}"
-PUBLIC_URL="${PUBLIC_URL:-}"
+# Config FIRST, then `: "${VAR:=...}"` defaults — otherwise COMPOSE_DIR is
+# computed from the wrong APP_ROOT and the conf silently overrides explicit
+# command-line vars. See the long note in deploy.sh; both stacks share this host.
+CI_ENV="${CI_ENV:-prod}"
+for f in "/etc/ci/${CI_ENV}.conf" /etc/ci/ci.conf; do
+  if [[ -f "$f" ]]; then . "$f"; break; fi
+done
 
-[[ -f /etc/ci/ci.conf ]] && . /etc/ci/ci.conf
+: "${APP_ROOT:=/opt/ci-scientists}"
+: "${HEALTH_URL:=http://localhost:8000/health}"
+: "${PUBLIC_URL:=}"
+: "${BACKUP_DIR:=/var/backups/ci}"
+: "${MIN_SERVICES:=9}"
+COMPOSE_DIR="${COMPOSE_DIR:-$APP_ROOT/pharma_ci}"
 
 FAILED=0
 pass() { printf '  \033[1;32mPASS\033[0m  %s\n' "$*"; }
@@ -28,7 +36,7 @@ sect "Containers"
 docker compose ps --format '{{.Service}}\t{{.State}}\t{{.Status}}' | sed 's/^/  /'
 UP=$(docker compose ps --format '{{.State}}' | grep -ci running)
 RESTARTING=$(docker compose ps --format '{{.State}}' | grep -ci restarting)
-[[ "$UP" -ge 9 ]] && pass "$UP services running" || fail "only $UP services running (expect >=9)"
+[[ "$UP" -ge "$MIN_SERVICES" ]] && pass "$UP services running" || fail "only $UP services running (expect >=$MIN_SERVICES)"
 [[ "$RESTARTING" -eq 0 ]] && pass "none restarting" || fail "$RESTARTING restarting"
 
 sect "API"
@@ -114,13 +122,17 @@ sect "Timers"
 systemctl list-timers 'ci-*' --no-pager 2>/dev/null | head -8 | sed 's/^/  /'
 
 sect "Backups"
-LAST=$(find /var/backups/ci -maxdepth 1 -type d -name '2*' 2>/dev/null | sort | tail -1)
+# MUST be $BACKUP_DIR, not a hardcoded path. Staging and production run on the
+# same host; when this read /var/backups/ci unconditionally, a staging
+# pre-deploy backup would satisfy PRODUCTION's RPO check and the monitoring
+# would report "last backup 2h ago — PASS" about the wrong database.
+LAST=$(find "$BACKUP_DIR" -maxdepth 1 -type d -name '2*' 2>/dev/null | sort | tail -1)
 if [[ -n "$LAST" ]]; then
   AGE_H=$(( ( $(date +%s) - $(stat -c %Y "$LAST") ) / 3600 ))
-  [[ "$AGE_H" -lt 30 ]] && pass "last backup ${AGE_H}h ago ($(basename "$LAST"))" \
+  [[ "$AGE_H" -lt 30 ]] && pass "last backup ${AGE_H}h ago ($(basename "$LAST")) in $BACKUP_DIR" \
                         || fail "last backup ${AGE_H}h ago — RPO breached"
 else
-  fail "no backups found in /var/backups/ci"
+  fail "no backups found in $BACKUP_DIR"
 fi
 
 echo
