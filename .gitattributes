@@ -1,0 +1,79 @@
+# Copy to the REPO ROOT as `.gitattributes`, then renormalize once:
+#
+#     cp DOCS/vm-migration/artifacts/gitattributes.template .gitattributes
+#     git add .gitattributes
+#     git add --renormalize .
+#     git commit -m "chore: normalize line endings to LF"
+#
+# WHY THIS IS NEEDED (01-linux-compatibility-audit.md §5a):
+#
+#   `git config core.autocrlf` is `true` on the Windows box and there is no
+#   .gitattributes. Git stores LF and checks out CRLF, so the working tree has
+#   CRLF everywhere. Verified:
+#
+#       $ file ci/phase0_clean_bringup.sh
+#       ... Bourne-Again shell script, ... with CRLF line terminators
+#
+#   A `git clone` on Linux is safe (git checks out LF). But any rsync / scp /
+#   zip / OneDrive copy from the Windows tree delivers CRLF, and every shell
+#   script then fails with:  bad interpreter: /bin/bash^M
+#
+#   This file removes the class permanently, on every machine, regardless of
+#   each developer's core.autocrlf setting.
+
+# Default: normalize everything to LF in the repo and on checkout.
+* text=auto eol=lf
+
+# Explicitly LF — these are executed by a Linux interpreter or a container.
+*.sh        text eol=lf
+*.bash      text eol=lf
+*.py        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.mjs       text eol=lf
+*.cjs       text eol=lf
+*.js        text eol=lf
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.sql       text eol=lf
+*.md        text eol=lf
+*.toml      text eol=lf
+*.ini       text eol=lf
+*.cfg       text eol=lf
+*.service   text eol=lf
+*.timer     text eol=lf
+Dockerfile* text eol=lf
+Makefile    text eol=lf
+.env.example text eol=lf
+
+# CRLF carve-out: these run on the Windows staging laptop and PowerShell/cmd
+# are happier with CRLF. Keeping them CRLF means the staging scripts keep
+# working after the renormalize.
+*.ps1       text eol=crlf
+*.psm1      text eol=crlf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+
+# Binary — never touch these, and never diff them as text.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.pdf    binary
+*.zip    binary
+*.gz     binary
+*.dump   binary
+*.xlsx   binary
+*.docx   binary
+*.pptx   binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.webm   binary
+*.mp3    binary
+*.wav    binary
+
+# Generated / vendored — keep them out of diffs and language stats.
+package-lock.json  -diff linguist-generated
+dist/**            linguist-generated

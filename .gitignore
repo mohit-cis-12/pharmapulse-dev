@@ -12,6 +12,7 @@ __pycache__/
 .env*
 !.env.example
 !.env.staging.example
+!.env.dev.example
 
 # Regenerated test artifacts
 test-results/
@@ -42,7 +43,12 @@ tests/shots-staging/*
 Cloudflare.txt
 DOCS/anthropic api key.txt
 DOCS/Deepseek api.txt
+# `DOCS/*.txt` only covered the TOP level, so a key pasted into any DOCS
+# subfolder was committable. `**` closes that. Already-tracked corpora
+# (the 25 skill-training .render/.gold .txt files) are unaffected — gitignore
+# never untracks; a genuinely-wanted new one needs `git add -f`.
 DOCS/*.txt
+DOCS/**/*.txt
 
 # --- large third-party repos pasted for reference only ---
 DOCS/meetily-main/
