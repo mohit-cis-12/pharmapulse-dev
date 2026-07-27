@@ -139,7 +139,14 @@ jobs:
           BAD=$(git ls-files -z '*.sh' '*.py' '*.yml' '*.yaml' | xargs -0 -r file | grep CRLF || true)
           if [ -n "$BAD" ]; then echo "$BAD"; echo "::error::CRLF found in LF-mandated files"; exit 1; fi
       - name: compose file parses
-        run: docker compose -f pharma_ci/docker-compose.yml config -q
+        # `env_file: .env` makes compose refuse to parse without that file, and
+        # .env is (correctly) gitignored. Seed a throwaway one from the committed
+        # template purely so the YAML/interpolation can be validated — the runner
+        # is destroyed afterwards and no real value is ever present.
+        run: |
+          cp pharma_ci/.env.example pharma_ci/.env
+          docker compose -f pharma_ci/docker-compose.yml config -q
+          echo "compose file is valid"
 
   secrets:
     runs-on: ubuntu-24.04
