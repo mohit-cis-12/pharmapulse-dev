@@ -85,11 +85,43 @@ for a in "$@"; do case "$a" in
 esac; done
 
 # Both stacks share one docker daemon and 8 vCPU; two concurrent `compose build`
-# runs starve each other. Coarse lock, same pattern as
-# tests/_auto/live_ext/run_all.sh.
-LOCK=/tmp/ci-deploy.lock.d
-mkdir "$LOCK" 2>/dev/null || die "another deploy is in progress (pid $(cat "$LOCK/pid" 2>/dev/null || echo '?'))"
+# runs starve each other. The lock is therefore deliberately COARSE — one deploy
+# at a time across prod AND staging, not one per environment.
+#
+# It is no longer in /tmp. /tmp is sticky (drwxrwxrwt), so a lock directory left
+# behind by one operator's killed deploy CANNOT be removed by the other one:
+# deploys would wedge for everybody until root intervened. /var/lib/ci/locks is
+# setgid staging-ops and group-writable, so either operator can clear a stale lock.
+LOCK_DIR="${DEPLOY_LOCK_DIR:-/var/lib/ci/locks}"
+LOCK="$LOCK_DIR/ci-deploy.lock.d"
+mkdir -p "$LOCK_DIR" 2>/dev/null || die "cannot create lock dir $LOCK_DIR"
+
+# Queue instead of failing: a production hotfix should wait behind a staging
+# build, not abort and make the operator retry by hand. Capped so it can never
+# hang a terminal forever.
+lock_wait="${DEPLOY_LOCK_WAIT:-900}"
+lock_waited=0
+lock_holder() { cat "$LOCK/who" 2>/dev/null || echo '?'; }
+while ! mkdir "$LOCK" 2>/dev/null; do
+  holder_pid="$(cat "$LOCK/pid" 2>/dev/null || true)"
+  # Reclaim a lock whose owner is gone — kill -9, dropped SSH, reboot.
+  if [[ -n "$holder_pid" ]] && ! kill -0 "$holder_pid" 2>/dev/null; then
+    log "clearing stale deploy lock (pid $holder_pid, $(lock_holder), no longer running)"
+    rm -rf "$LOCK" 2>/dev/null \
+      || die "stale lock $LOCK is not removable by $(id -un) — have the other operator or root remove it"
+    continue
+  fi
+  if (( lock_waited == 0 )); then
+    log "waiting for deploy lock held by $(lock_holder) — up to ${lock_wait}s"
+  fi
+  (( lock_waited >= lock_wait )) \
+    && die "another deploy is in progress ($(lock_holder), pid ${holder_pid:-?}) — waited ${lock_wait}s"
+  sleep 5
+  lock_waited=$(( lock_waited + 5 ))
+done
 echo $$ > "$LOCK/pid"
+echo "$(id -un) [$CI_ENV] since $(date -u +%FT%TZ)" > "$LOCK/who"
+chmod g+w "$LOCK" "$LOCK"/* 2>/dev/null || true
 trap 'rm -rf "$LOCK"' EXIT
 
 cd "$COMPOSE_DIR" || die "no compose dir at $COMPOSE_DIR"

@@ -1,0 +1,17 @@
+{
+    "claudeCode.allowDangerouslySkipPermissions": false,
+    "files.readonlyInclude": { "**": true },
+    "window.title": "🔴 PRODUCTION — READ ONLY · ${rootName}${separator}${activeEditorShort}",
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#7f1d1d",
+        "titleBar.activeForeground": "#ffffff",
+        "titleBar.inactiveBackground": "#601414",
+        "titleBar.inactiveForeground": "#e5b4b4",
+        "activityBar.background": "#7f1d1d",
+        "activityBar.foreground": "#ffffff",
+        "statusBar.background": "#7f1d1d",
+        "statusBar.foreground": "#ffffff",
+        "statusBarItem.remoteBackground": "#7f1d1d",
+        "statusBarItem.remoteForeground": "#ffffff"
+    }
+}

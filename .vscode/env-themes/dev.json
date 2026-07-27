@@ -1,0 +1,16 @@
+{
+    "claudeCode.allowDangerouslySkipPermissions": true,
+    "window.title": "🔵 DEV (laptop) · ${rootName}${separator}${dirty}${activeEditorShort}",
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#1e40af",
+        "titleBar.activeForeground": "#ffffff",
+        "titleBar.inactiveBackground": "#16307a",
+        "titleBar.inactiveForeground": "#c7d2fe",
+        "activityBar.background": "#1e40af",
+        "activityBar.foreground": "#ffffff",
+        "statusBar.background": "#1e40af",
+        "statusBar.foreground": "#ffffff",
+        "statusBarItem.remoteBackground": "#1e40af",
+        "statusBarItem.remoteForeground": "#ffffff"
+    }
+}
