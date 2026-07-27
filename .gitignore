@@ -19,8 +19,11 @@ test-results/
 playwright-report/
 
 # Regenerable test screenshots/logs — keep the dirs (via .gitkeep), ignore the churn
+# `tests/shots/*` is anchored to this file's directory, so it did NOT cover
+# pharma_ci/tests/shots/ — hence the unanchored rule below it.
 tests/shots/*
 !tests/shots/.gitkeep
+**/tests/shots/
 tests/shots-review/*
 !tests/shots-review/.gitkeep
 tests/shots-staging/*
@@ -65,6 +68,22 @@ DOCS/**/*.docx
 DOCS/**/*.xlsx
 DOCS/**/*.pptx
 DOCS/**/*.pdf
+DOCS/**/*.xlsm
+DOCS/**/*.csv
+# Media: a 459 MB recording of a client call was found staged under DOCS/BI and
+# a blob that size is already sitting unreachable in .git from a previous cleanup.
+# Extension rules alone kept missing these.
+DOCS/**/*.mp4
+DOCS/**/*.mov
+DOCS/**/*.webm
+DOCS/**/*.mp3
+DOCS/**/*.wav
+
+# Whole client-deliverable folders. Chasing extensions kept letting things
+# through (the .mp4 and .csv above were both un-ignored until now), and this
+# folder is client work product and licensed third-party research (AlphaSense,
+# broker reports) — redistributable to nobody. Ignore the directory outright.
+DOCS/BI/
 
 # --- built/packaged skill bundles (rebuildable from the source dirs) ---
 DOCS/**/*.zip
