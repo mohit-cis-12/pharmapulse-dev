@@ -1,0 +1,26 @@
+# Auto-requests a review from the listed owner when a PR touches these paths.
+#
+# NOTE: without protected branches (a paid feature on private repos) this
+# REQUESTS review, it does not require it. The merge button still works with no
+# approval. It is here so nobody has to remember to add a reviewer, and so the
+# high-blast-radius paths below are visibly somebody's responsibility.
+
+# Everything, by default.
+*                                           @dikshantb-ciscientists
+
+# ── Higher blast radius: touch production, data, or the security posture ─────
+# Deploy/backup/restore tooling — a mistake here can drop a database.
+/DOCS/vm-migration/artifacts/scripts/        @dikshantb-ciscientists
+# The init chain: this file IS the schema, and it runs against client data.
+/pharma_ci/docker-compose.yml                @dikshantb-ciscientists
+# Schema changes. Alembic is frozen; see CONTRIBUTING.md section 3.
+/pharma_ci/alembic/                          @dikshantb-ciscientists
+/pharma_ci/scripts/                          @dikshantb-ciscientists
+# Auth, crypto, and the secrets surface.
+/pharma_ci/app/security.py                   @dikshantb-ciscientists
+/pharma_ci/app/crypto.py                     @dikshantb-ciscientists
+# The gates themselves, and what may never be committed.
+/.github/                                    @dikshantb-ciscientists
+/.gitignore                                  @dikshantb-ciscientists
+/.gitleaks.toml                              @dikshantb-ciscientists
+/.gitattributes                              @dikshantb-ciscientists

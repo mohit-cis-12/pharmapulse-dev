@@ -96,6 +96,23 @@ environment, whose branch is currently deployed there needs to be obvious.
 a second PR `main → staging` immediately, in the same sitting. Skipping this is the
 single most common way the two branches fork.
 
+### None of this is enforced by GitHub — it is enforced by us
+
+Be aware of what the platform is and isn't doing for you. Protected branches require
+a paid plan on a private repository, and we are deliberately not paying for it yet.
+So, concretely:
+
+- **Nothing stops a direct `git push` to `main`.** No prompt, no rejection. If you do
+  it by accident, say so rather than quietly hoping.
+- **CI cannot block a merge.** It runs on every PR and push and goes red when
+  something is wrong, but the merge button still works. A red check means *stop*,
+  even though GitHub won't stop you.
+- **Approvals are not required**, only requested (see `.github/CODEOWNERS`).
+
+This works fine at two people who talk to each other. It stops working the moment it
+is treated as a formality — so treat a red check exactly as you would if it were a
+hard gate. If the team grows, buy the plan and turn on the real rules.
+
 ---
 
 ## 3. Database changes — read this before writing any DDL
