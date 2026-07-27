@@ -46,9 +46,8 @@ def run() -> None:
                 SET scrapegraph_config = COALESCE(scrapegraph_config, '{}'::jsonb)
                                          || '{"force_browser": true}'::jsonb,
                     crawl_frequency_minutes = :cadence
-                WHERE s.scraping_method::text = 'scrapy'
-                  AND s.status = 'active'
-                  AND s.source_type::text IN ('company', 'investor')
+                WHERE s.scraping_method::text IN ('scrapy', 'playwright')
+                  AND s.status IN ('active', 'degraded', 'failed')
                   AND s.id IN (SELECT source_id FROM broken)
                   AND COALESCE(s.scrapegraph_config->>'force_browser', 'false') <> 'true'
                 """

@@ -106,7 +106,7 @@ class Settings(BaseSettings):
     # event_structuring: bulk JSON structuring stages (S1/S3/S4/S5/S6) on the local-
     # Whisper transcription path → DeepSeek (cheap, schema-shaped).
     live_structuring_provider: str = "deepseek"
-    live_structuring_model: str = "deepseek-chat"
+    live_structuring_model: str = "deepseek-v4-flash"
     # event_exec_summary: analyst-ready exec summary + so-what (always run for tone)
     # → Gemini flash by default (cost-conscious), switchable to Anthropic in the UI.
     live_exec_summary_provider: str = "gemini"

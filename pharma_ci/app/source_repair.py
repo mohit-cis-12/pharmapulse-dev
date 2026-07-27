@@ -23,12 +23,13 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 import httpx
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.email_sender import send_email, wrap_html
 from app.llm import PROFILE_COLLATION, classify_json
-from app.models.source import Source, SourceStatus
+from app.models.source import Source, SourceCrawlRun, SourceStatus
 from app.slack_sender import send_slack
 from crawler.stealth_fetcher import stealth_fetch
 
@@ -47,10 +48,22 @@ def _root_domain(url: str) -> str:
     return ".".join(parts[-2:]) if len(parts) >= 2 else host
 
 
-def _is_access_blocked(source: Source) -> bool:
+def _is_access_blocked(db: Session, source: Source) -> bool:
     """A 401/403/429/5xx last time: the page most likely still exists at this
-    exact URL — a different URL for the same site won't fix an IP/bot block."""
-    note = (source.notes or "").lower()
+    exact URL — a different URL for the same site won't fix an IP/bot block.
+
+    Reads the most recent `source_crawl_runs.error` (populated by
+    `crawl_source`'s except-block, e.g. "...status=403...blocked=True...") —
+    `Source.notes` is never written with these markers by any code path, so
+    checking it here always returned False and let bot-blocked sources through
+    to a wasted (and potentially wrong) URL search."""
+    row = db.execute(
+        select(SourceCrawlRun.error)
+        .where(SourceCrawlRun.source_id == source.id, SourceCrawlRun.error.isnot(None))
+        .order_by(SourceCrawlRun.started_at.desc())
+        .limit(1)
+    ).scalar()
+    note = (row or "").lower()
     return "blocked=true" in note or any(
         f"status={code}" in note for code in (401, 403, 429, 500, 502, 503)
     )
@@ -158,7 +171,7 @@ def attempt_repair(db: Session, source: Source) -> dict:
     regardless of outcome."""
     source.last_repair_attempted_at = _now()
 
-    if _is_access_blocked(source):
+    if _is_access_blocked(db, source):
         db.commit()
         return {
             "source_id": str(source.id),
