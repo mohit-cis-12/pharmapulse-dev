@@ -23,6 +23,12 @@ param(
   # Print one decrypted secret to stdout, undecorated, so it can be piped
   # (e.g. into `sudo -S`). Nothing else prints, so it is safe in a pipeline.
   [ValidateSet('PASSWORD', 'SUDO_PASSWORD')][string]$Secret,
+  # Run a command on the box with CI_ENV and COMPOSE_DIR already exported for
+  # the chosen -Env, so ops commands are one line and cannot target the wrong stack.
+  [string]$Run,
+  [string]$Env,
+  # Required before -Run touches a production environment.
+  [switch]$Yes,
   [switch]$InstallSshConfig,
   [string]$Root = $(if ($env:VPS_PROFILE_ROOT) { $env:VPS_PROFILE_ROOT } else { 'C:\Dikshant\Platform\vps' })
 )
@@ -173,8 +179,80 @@ if (-not $folder) {
   Write-Host ""
   exit 2
 }
-if (-not (Test-Path $folder)) { Write-Bad "no such profile folder: $folder"; exit 2 }
+
+# Be forgiving about the name: the point is to POINT at a box, not to spell it
+# exactly. Exact match wins; otherwise case-insensitive, then unique substring.
+if ($Name -and -not (Test-Path $folder)) {
+  $all = Get-Profiles $Root
+  $hit = @($all | Where-Object { $_.Name -ieq $Name })
+  if (-not $hit) { $hit = @($all | Where-Object { $_.Name -ilike "*$Name*" }) }
+  if ($hit.Count -eq 1) {
+    $folder = $hit[0].FullName
+    Write-Host "  (matched '$Name' -> $($hit[0].Name))" -ForegroundColor DarkGray
+  } elseif ($hit.Count -gt 1) {
+    Write-Bad "'$Name' is ambiguous: $(($hit | ForEach-Object { $_.Name }) -join ', ')"
+    exit 2
+  }
+}
+if (-not (Test-Path $folder)) {
+  Write-Bad "no such profile: $Name"
+  $known = (Get-Profiles $Root | ForEach-Object { $_.Name }) -join ', '
+  if ($known) { Write-Host "  known: $known" } else { Write-Host "  no profiles yet in $Root" }
+  exit 2
+}
 $p = Read-Profile $folder
+
+# -- -Run : execute on the box, scoped to one environment ---------------------
+if ($Run) {
+  $envs = Get-EnvList $p
+  if ($Env) {
+    if ($envs -notcontains $Env) {
+      Write-Bad "'$Env' is not an environment on $($p['_name']). Known: $($envs -join ', ')"
+      exit 2
+    }
+  } elseif ($envs.Count -eq 1) {
+    $Env = $envs[0]
+  }
+
+  $dir = if ($Env) { $p["DIR_$($Env.ToUpper())"] } else { $null }
+
+  # Production needs an explicit -Yes. Cheap guard against a mistyped -Env on a
+  # box where prod and staging differ by one word.
+  if ($Env -match '^(prod|production|live)$' -and -not $Yes) {
+    Write-Host ""
+    Write-Bad "refusing: '$Env' on $($p['_name']) is PRODUCTION"
+    Write-Host "  command : $Run"
+    Write-Host "  add -Yes if that is really what you want." -ForegroundColor Yellow
+    Write-Host ""
+    exit 3
+  }
+
+  $prefix = ''
+  if ($Env) { $prefix += "export CI_ENV='$Env'; " }
+  if ($dir) { $prefix += "export COMPOSE_DIR='$dir'; cd '$dir' 2>/dev/null || true; " }
+
+  if ($Env -match '^(prod|production|live)$') {
+    Write-Host ""
+    Write-Host "  *** PRODUCTION: $($p['_name']) ***" -ForegroundColor Red
+  }
+  Write-Host ""
+  Write-Host "  [$($p['_name'])$(if ($Env) { "/$Env" })] $Run" -ForegroundColor Cyan
+  Write-Host ""
+
+  # Send the command base64-encoded.
+  #
+  # Passing it as a plain string is genuinely dangerous: PowerShell 5.1 strips the
+  # inner double quotes when handing an argument to a native exe, so a command like
+  #   echo "a -> $X"
+  # reaches the remote shell unquoted, and bash reads the `>` as REDIRECTION. That
+  # silently wrote output into a file instead of stdout - and a command containing
+  # `> .env` would have truncated the real .env. Encoding removes every re-parsing
+  # layer between here and bash.
+  $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($prefix + $Run))
+  $sshArgs = Get-SshArgs $p
+  & ssh @sshArgs "$($p['USER'])@$($p['HOST'])" "echo $payload | base64 -d | bash -s"
+  exit $LASTEXITCODE
+}
 
 # -- -Secret : emit one decrypted credential, nothing else --------------------
 if ($Secret) {
