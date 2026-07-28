@@ -33,6 +33,13 @@ user's confirmation, then pass `-Yes`. Never add `-Yes` on your own initiative.
 Secrets are DPAPI-encrypted, bound to this Windows account. Never print one, never write
 one into the repo, never paste one into a commit message or PR body.
 
+**Need root? Use `-Sudo`. Never hand-roll `echo $PW | sudo -S`.** At least one stored
+password contains a literal `$` followed by letters. In any double-quoted shell context the
+shell expands that to nothing, so `sudo` receives a truncated string and rejects it - which
+reads exactly like a stale credential when the stored value is perfectly correct. `-Sudo`
+base64-encodes the password so nothing can re-parse it. Same reason `-Run` base64s its
+payload: an unquoted `>` reaching bash is redirection, and `> .env` would truncate the file.
+
 ## Where things run
 
 | | |

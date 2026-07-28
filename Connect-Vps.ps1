@@ -26,6 +26,9 @@ param(
   # Run a command on the box with CI_ENV and COMPOSE_DIR already exported for
   # the chosen -Env, so ops commands are one line and cannot target the wrong stack.
   [string]$Run,
+  # Run the command as root using the profile's stored SUDO_PASSWORD. Use this
+  # instead of piping the password yourself - see the note at the -Sudo block.
+  [switch]$Sudo,
   [string]$Env,
   # Required before -Run touches a production environment.
   [switch]$Yes,
@@ -248,7 +251,34 @@ if ($Run) {
   # silently wrote output into a file instead of stdout - and a command containing
   # `> .env` would have truncated the real .env. Encoding removes every re-parsing
   # layer between here and bash.
-  $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($prefix + $Run))
+  $script = $prefix + $Run
+
+  # -Sudo: never hand-roll `echo $PW | sudo -S`.
+  #
+  # A stored password may contain a literal `$` followed by letters. In ANY
+  # double-quoted shell context the shell expands that to nothing, so sudo silently
+  # receives a truncated string and rejects it - which reads exactly like a stale or
+  # wrong password when the stored value is correct. Both the password and the command
+  # are base64'd and only ever expand as a quoted variable, never re-parsed.
+  if ($Sudo) {
+    $sp = Unprotect-Field $p 'SUDO_PASSWORD' 'SUDO_PASSWORD_ENC'
+    if (-not $sp) { Write-Bad "no SUDO_PASSWORD stored in $($p['_name'])"; exit 2 }
+    $pw64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($sp))
+    $cmd64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($script))
+    $script = @"
+__p=`$(echo $pw64 | base64 -d)
+__c=`$(echo $cmd64 | base64 -d)
+printf '%s\n' "`$__p" | sudo -S -p '' bash -c "`$__c"
+"@
+  }
+
+  # Strip CR before encoding. PowerShell here-strings and multi-line strings use
+  # CRLF; bash does not treat a trailing \r as whitespace, so it gets glued onto
+  # the LAST token of the line - turning `ls /var/lib/ci/locks` into a lookup for
+  # a path ending in a carriage return. Silent and baffling.
+  $script = $script -replace "`r`n", "`n" -replace "`r", "`n"
+
+  $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($script))
   $sshArgs = Get-SshArgs $p
   & ssh @sshArgs "$($p['USER'])@$($p['HOST'])" "echo $payload | base64 -d | bash -s"
   exit $LASTEXITCODE
