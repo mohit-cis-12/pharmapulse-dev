@@ -385,6 +385,35 @@ def _record_window(session_id: str, w0_ms: int, w1_ms: int, structured: dict) ->
         db.commit()
 
 
+def _windows_on_current_grid(wins: list, step_ms: int, window_ms: int) -> list:
+    """Keep only the in-call windows that were recorded on the CURRENT window/step grid.
+
+    Windows recorded under a different `live_gemini_window_s` sit on a different grid.
+    Merging them with backfill windows tiled on the current grid double-covers the call,
+    and `_merge_windows` then normalises every part to the CURRENT window length — so a
+    retained 300s window's segments get squeezed into 60s (5 minutes of speech stacked
+    into the opening minute of each block) while the backfill re-transcribes the same
+    audio in the right place. The seam dedup cannot repair that: the two copies land far
+    more than its 4s tolerance apart, so the shipped artifact carries every passage twice.
+
+    Testing `w0_ms % step_ms` ALONE is not sufficient — it silently passes whenever the
+    new step DIVIDES the old one. 300s -> 60s is exactly that case: the old starts
+    0/300000/600000 are all multiples of 60000, so every stale window would be kept and
+    the guard's warning would never fire. The recorded LENGTH is the reliable test:
+    `_record_window` always stores the full `w1_ms = w0_ms + window_s` (there is no
+    partial tail window), so an exact length match is safe. A row with no usable `w1_ms`
+    is treated as unknown-grid and dropped — re-transcribing a span is cheap and correct,
+    merging a mismatched one corrupts the client-facing transcript.
+    """
+    out = []
+    for w in wins:
+        w0 = int(w.get("w0_ms", 0) or 0)
+        w1 = int(w.get("w1_ms", 0) or 0)
+        if w0 % step_ms == 0 and (w1 - w0) == window_ms:
+            out.append(w)
+    return out
+
+
 def _write_live_segments(session_id: str, offset_ms: int, structured: dict, *,
                          window_ms: int | None = None) -> int:
     """Append a window's transcript to live_transcript_segments (source='live'), offset
@@ -533,7 +562,14 @@ def _gemini_progressive_loop(session_id: str) -> dict:
             from app import indications as _indications
             vocab = _indications.live_glossary(
                 db, list(ev.feed_keys or []), ev.company, (ev.config or {}).get("vocabulary"))
-            done = {int(w["w0_ms"]) for w in (sess.stats or {}).get("gemini_windows", [])}
+            # Length-aware: a loop RESUMED across a window-size change (celery restart or
+            # live_calendar_sweep re-arming the task) must not treat windows recorded on
+            # the old grid as done — it would skip their starts and re-transcribe the rest
+            # of the span on the new grid, duplicating the live pane. See
+            # _windows_on_current_grid.
+            done = {int(w["w0_ms"]) for w in _windows_on_current_grid(
+                list((sess.stats or {}).get("gemini_windows", [])),
+                int(step * 1000), int(window_s * 1000))}
 
         # Resolve through the normal resolver so a key saved in Transcription Settings is
         # honoured (it decrypts the DB row and falls back to the env key). This used to
@@ -714,7 +750,7 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
     # the misaligned ones and let the backfill re-transcribe those spans on the current
     # grid. Matters for any session captured before the change and finalized after it.
     step_ms = int(step * 1000)
-    aligned = [w for w in wins if int(w.get("w0_ms", 0)) % step_ms == 0]
+    aligned = _windows_on_current_grid(wins, step_ms, int(window_s * 1000))
     if len(aligned) != len(wins):
         logger.warning("finalize(%s): dropping %d/%d in-call window(s) tiled on a stale "
                        "grid (step is now %ds) — re-transcribing those spans",

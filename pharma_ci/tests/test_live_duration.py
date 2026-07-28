@@ -132,6 +132,41 @@ def main() -> int:
     check("the failed 36-min call (438 chunks) would now yield 36 one-minute windows",
           len(ready) == 36, f"{len(ready)} windows: first={ready[0]}, last={ready[-1]}")
 
+    # ── 5. STALE-GRID GUARD: a window-size change must not merge two grids ──
+    # Regression guard for the 300s->60s change. The guard used to test only
+    # `w0_ms % step_ms == 0`, which silently passes whenever the NEW step divides the
+    # OLD one — and 300s->60s is exactly that (0/300000/600000 are all multiples of
+    # 60000). Every stale 300s window would then be kept AND its span re-transcribed by
+    # the backfill, while _merge_windows squeezed the 300s window's segments into 60s.
+    # Net effect on a client-facing transcript: every passage twice, one copy stacked
+    # into the opening minute of each 5-minute block. Length is the reliable test.
+    from workers.live_tasks import _windows_on_current_grid
+
+    old_300s = [{"w0_ms": w0, "w1_ms": w0 + 300_000, "structured": {}}
+                for w0 in (0, 300_000, 600_000, 900_000)]
+    kept = _windows_on_current_grid(old_300s, 60_000, 60_000)
+    check("300s-grid windows are ALL dropped once the window is 60s "
+          "(w0 % step alone would have kept every one)",
+          kept == [], f"{len(kept)} of {len(old_300s)} wrongly kept")
+
+    cur_60s = [{"w0_ms": w0, "w1_ms": w0 + 60_000, "structured": {}}
+               for w0 in (0, 60_000, 120_000, 180_000)]
+    check("windows already on the current 60s grid are all kept",
+          len(_windows_on_current_grid(cur_60s, 60_000, 60_000)) == 4)
+
+    check("a mixed set keeps only the current-grid windows",
+          [w["w0_ms"] for w in _windows_on_current_grid(old_300s + cur_60s, 60_000, 60_000)]
+          == [0, 60_000, 120_000, 180_000])
+
+    check("a row with no usable w1_ms is dropped (unknown grid → re-transcribe, never merge)",
+          _windows_on_current_grid([{"w0_ms": 0, "structured": {}}], 60_000, 60_000) == [])
+
+    # The guard must stay a no-op in the normal steady state (no setting change).
+    check("no window is dropped when the recorded grid matches the current one",
+          len(_windows_on_current_grid(
+              [{"w0_ms": w0, "w1_ms": w0 + 300_000, "structured": {}}
+               for w0 in (0, 300_000, 600_000)], 300_000, 300_000)) == 3)
+
     print()
     if FAILURES:
         print(f"RESULT: FAIL ({len(FAILURES)} failing): {', '.join(FAILURES)}")
