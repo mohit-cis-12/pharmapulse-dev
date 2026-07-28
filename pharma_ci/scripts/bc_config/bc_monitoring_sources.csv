@@ -21,11 +21,10 @@ https://www.verzenio.com/,"HR+, HER2- Early and Metastatic Breast Cancer Treatme
 https://www.verzenio.com/hcp,Verzenio® (abemaciclib) for Health Care Professionals,BC_HRP,company,8,bc_monitor,72
 https://www.hcp.novartis.com/products/kisqali/metastatic-breast-cancer/,KISQALI® (ribociclib) Treatment: 1L HR+/HER2- mBC | HCP,BC_HRP,company,8,bc_monitor,72
 https://www.us.kisqali.com/metastatic-breast-cancer/,"KISQALI® (ribociclib) for HR+, HER2- Metastatic Breast Cancer",BC_HRP,company,8,bc_monitor,72
-https://www.hcp.novartis.com/products/afinitor/,"AFINITOR® for TSC seizures, SEGA, and Renal Angiomyolipoma",BC_HRP,company,8,bc_monitor,72
+https://www.afinitor-hcp.com/,"AFINITOR® for TSC seizures, SEGA, and Renal Angiomyolipoma",BC_HRP,company,8,bc_monitor,72
 https://www.ibrance.com/about-ibrance,About IBRANCE® (palbociclib) For mBC | Safety Info,BC_HRP,company,8,bc_monitor,72
 https://ibrance.pfizerpro.com/,Home Page | IBRANCE® (palbociclib) HCP | Safety Info,BC_HRP,company,8,bc_monitor,72
-https://www.hcp.novartis.com/products/piqray/metastatic-breast-cancer/,PIQRAY® (alpelisib) tablets HR+/HER2- Advanced Breast Cancer Treatment,BC_HRP,company,8,bc_monitor,72
-https://www.us.piqray.com/,Treatment with PIQRAY® (alpelisib) tablets,BC_HRP,company,8,bc_monitor,72
+https://www.novartis.com/us-en/content/piqray-alpelisib,PIQRAY® (alpelisib) tablets HR+/HER2- Advanced Breast Cancer Treatment,BC_HRP,company,8,bc_monitor,72
 https://www.lynparza.com/,LYNPARZA® (olaparib) - Official Patient Website,BC_HRP,company,8,bc_monitor,72
 https://www.lynparzahcp.com/,"PARP Inhibitor for Certain Ovarian, Breast, Prostate and Pancreatic Cancers – LYNPARZA® (olaparib)",BC_HRP,company,8,bc_monitor,72
 https://www.avastin.com/patient/mcrc.html,How Avastin® (bevacizumab) works for the treatment of metastatic colorectal cancer (mCRC),BC_HRP,company,8,bc_monitor,72
@@ -83,7 +82,7 @@ https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/,Drug Safety-r
 https://www.accessdata.fda.gov/scripts/cder/rems/index.cfm,Approved Risk Evaluation and Mitigation Strategies (REMS),BC_HRP,regulator,9,bc_monitor,72
 https://www.ema.europa.eu/en/human-regulatory-overview/marketing-authorisation,Marketing authorisation | European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
 https://www.ema.europa.eu/en/news-events/whats-new?f%5B0%5D=ema_whats_new_categories%3A83&f%5B1%5D=ema_whats_new_categories%3A86,What's new | European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
-https://www.ema.europa.eu/en/search,Search | European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
+https://www.ema.europa.eu/en/news.xml,Search | European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
 https://www.ema.europa.eu/en/events/upcoming-events,Events | European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
 https://www.ema.europa.eu/en/news-and-events/publications/newsletters,Newsletters | European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
 https://www.ema.europa.eu/en/homepage,European Medicines Agency (EMA),BC_HRP,regulator,9,bc_monitor,72
@@ -123,7 +122,6 @@ https://en.dualitybiologics.com/research/index.html,Duality Biologics-Duality Bi
 https://www.celcuity.com/our-pipeline/,Our Pipeline - Celcuity,BC_HRP,company,8,bc_monitor,72
 https://en.kelun-biotech.com/product.aspx?mid=165#165,"Technology & Product Pipeline - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://cytomx.com/pipeline/,Pipeline - CytomX,BC_HRP,company,8,bc_monitor,72
-https://ambrx.com/pipeline/#pipeline_nav,Pipeline | Ambrx,BC_HRP,company,8,bc_monitor,72
 https://www.astellas.com/en/innovation/pipeline,Major Pipeline | Astellas Pharma Inc.,BC_HRP,company,8,bc_monitor,72
 https://atossatherapeutics.com/product-pipeline/,Atossa Therapeutics | A Clinical-Stage Biopharmaceutical Company,BC_HRP,company,8,bc_monitor,72
 https://www.zentalis.com/pipeline/pipeline,Pipeline - Zentalis Pharmaceuticals,BC_HRP,company,8,bc_monitor,72
@@ -151,16 +149,14 @@ http://en.dualitybiologics.com/research/index.html,Science and Technology,BC_HRP
 https://www.novartis.com/investors,Investors | Novartis,BC_HRP,investor,8,bc_monitor,72
 https://www.astrazeneca.com/investor-relations.html,Investor relations,BC_HRP,investor,8,bc_monitor,72
 https://investors.pfizer.com/Investors/Overview/default.aspx,Pfizer Inc. - Investor Relations,BC_HRP,investor,8,bc_monitor,72
-http://investor.g1therapeutics.com/events-and-presentations,"Events & Presentations - G1 Therapeutics, Inc.",BC_HRP,investor,8,bc_monitor,72
 https://www.roche.com/investors,Roche | Investors,BC_HRP,investor,8,bc_monitor,72
 https://en.kelun-biotech.com/news.aspx?mid=159,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
-https://ir.ambrx.com/events-and-presentations/presentations/default.aspx,Ambrx - Events & Presentations - Presentations,BC_HRP,investor,8,bc_monitor,72
 https://investor.seagen.com/events-and-presentations/default.aspx,Seagen - Events and presentations,BC_HRP,investor,8,bc_monitor,72
 https://investors.atossatherapeutics.com/financials-filings/sec-filings,SEC Filings - Atossa Therapeutics,BC_HRP,investor,8,bc_monitor,72
 https://investors.atossatherapeutics.com/financials-filings/quarterly-results,Quarterly Results - Atossa Therapeutics,BC_HRP,investor,8,bc_monitor,72
 https://investors.atossatherapeutics.com/financials-filings/annual-reports,Annual Reports - Atossa Therapeutics,BC_HRP,investor,8,bc_monitor,72
 https://medilinkthera.com/,Medilink Therapeutics,BC_HRP,investor,8,bc_monitor,72
-https://www.eisai.com/ir/calendar/index.html,"IR Events | Investors | Eisai Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
+https://www.eisai.com/update/index.rdf,"IR Events | Investors | Eisai Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
 https://www.astellas.com/en/investors/financial-results-library#section-accordion-5db21cf877-0,"Financial Results, Earnings and Annual Reports | Astellas",BC_HRP,investor,8,bc_monitor,72
 https://ir.arvinas.com/events-and-presentations,Events and Presentations | Arvinas,BC_HRP,investor,8,bc_monitor,72
 https://ir.olema.com/news-and-events/events-and-presentations,Events and Presentations | Olema Oncology,BC_HRP,investor,8,bc_monitor,72
@@ -187,9 +183,7 @@ https://www.astrazeneca.com/investor-relations/results-and-presentations.html,Re
 https://www.daiichisankyo.com/investors/library/materials/index.html,IR Presentation Material - IR Library - Investors - Daiichi Sankyo,BC_HRP,investor,8,bc_monitor,72
 https://www.daiichisankyo.com/investors/library/reference_information/,Reference Information - IR Library - Investors - Daiichi Sankyo,BC_HRP,investor,8,bc_monitor,72
 https://www.eddingpharm.com/invest.html?type=3,Genor Biopharma Co. Ltd | Financial Reports,BC_HRP,investor,8,bc_monitor,72
-https://genorbio.com/cn/investor-relations/presentations/,Genor bio,BC_HRP,investor,8,bc_monitor,72
-https://genorbio.com/cn/investor-relations/financial-report/,Genor bio,BC_HRP,investor,8,bc_monitor,72
-https://genorbio.com/cn/investor-relations/investor-events/,Genor bio,BC_HRP,investor,8,bc_monitor,72
+https://www.eddingpharm.com/invest.html?type=2,Genor bio,BC_HRP,investor,8,bc_monitor,72
 https://ir.arvinas.com/events-and-presentations/,Events and Presentations | Arvinas,BC_HRP,investor,8,bc_monitor,72
 https://www.arvinas.com/patients/clinical-trials/#1721115854318-666dc3ef-9f29,Clinical Trials | Arvinas,BC_HRP,investor,8,bc_monitor,72
 https://ir.arvinas.com/financials-and-sec-filings,Financials and SEC Filings | Arvinas,BC_HRP,investor,8,bc_monitor,72
@@ -232,14 +226,14 @@ https://www.fosunpharma.com/investor/finance.html,财务报告_投资者关系-�
 https://www.daiichisankyo.com/investors/ir_news/,IR News - Investors - Daiichi Sankyo,BC_HRP,investor,8,bc_monitor,72
 https://investors.guardanthealth.com/financials/quarterly-results/default.aspx,Quarterly Results | Guardant Health Investor Relations,BC_HRP,investor,8,bc_monitor,72
 https://investors.guardanthealth.com/events-and-presentations/default.aspx,Events & Presentations | Guardant Health Investor Relations,BC_HRP,investor,8,bc_monitor,72
-https://www.laekna.com/InvestorRelations/AnnouncementsandCirculars,2026 - Announcements and Circulars - INVESTORS - Laekna,BC_HRP,investor,8,bc_monitor,72
-https://www.genorbio.com/invest.html?type=3,Investor Relations,BC_HRP,investor,8,bc_monitor,72
+https://www.laekna.com/InvestorRelations/AnnouncementsCirculars,2026 - Announcements and Circulars - INVESTORS - Laekna,BC_HRP,investor,8,bc_monitor,72
+https://www.eddingpharm.com/en/invest.html?type=3,Investor Relations,BC_HRP,investor,8,bc_monitor,72
 https://www.dualitybiologics.com/investor/index.html,Investor Relations,BC_HRP,investor,8,bc_monitor,72
 https://www.fosunpharma.com/investor/materials.html,Investor Presentation Materials - Investor Relations - Fosun Pharma,BC_HRP,investor,8,bc_monitor,72
 https://www.kelun-biotech.com/news.aspx?mid=159#159,"Investor Relations - Sichuan Kelun Biotech Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
 https://www.kelun-biotech.com/news.aspx?mid=204#204,"Investor Relations - Sichuan Kelun Biotech Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
 https://www.alphamabonc.com/investors/notice.html,Announcement and Circular - Corning Jerry,BC_HRP,investor,8,bc_monitor,72
-https://www.eisai.co.jp/ir/calendar/index.html,"IR Calendar | To Our Shareholders and Investors | Eisai Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
+https://www.eisai.co.jp/irupdate/index.rdf,"IR Calendar | To Our Shareholders and Investors | Eisai Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
 https://www.remegen.cn/index.php?v=listing&cid=174,"Rongchang Biopharmaceutical (Yantai) Co., Ltd. _ Rongchang Bio",BC_HRP,investor,8,bc_monitor,72
 https://www.simcere.com/tzzfan/tzz4.aspx,Simcere Pharmaceutical official website,BC_HRP,investor,8,bc_monitor,72
 https://www.simcere.com/tzzfan/tzz2.aspx,Simcere Pharmaceutical official website,BC_HRP,investor,8,bc_monitor,72
@@ -249,7 +243,6 @@ https://hkexir.beonemedicines.com/zh-hant/filings-financials/hkex-announcements,
 https://ir.baili-pharm.com/cn/investor-relations/announcements-and-circulars/,BIOKIN | Investor relations,BC_HRP,investor,8,bc_monitor,72
 https://ir.baili-pharm.com/cn/investor-relations/financial-reports/,BIOKIN,BC_HRP,investor,8,bc_monitor,72
 https://ir.baili-pharm.com/cn/investor-relations/company-presentations/,推介材料 | 百利天恒,BC_HRP,investor,8,bc_monitor,72
-https://www.eisai.co.jp/ir/library/settlement/index.html,"Financial Results Announcement Related Materials | IR Materials Room | Eisai Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
 http://www.fd-zj.com/DesktopModules/HT/chinese/InvestorRelationship/AnnouncementsA.aspx,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,investor,8,bc_monitor,72
 https://investors.pfizer.com/Investors/Overview/,Pfizer Inc. - Investor Relations,BC_HRP,investor,8,bc_monitor,72
 https://ir.celcuity.com/press-releases/,Press Releases – Celcuity – Investor Relations,BC_HRP,investor,8,bc_monitor,72
@@ -273,13 +266,13 @@ https://www.jnj.com/media-center/press-releases,Johnson & Johnson Press Releases
 https://medilinkthera.com/news/4#ny-nav,Medilink Therapeutics,BC_HRP,company,8,bc_monitor,72
 https://www.alphamabonc.com/en/news/press_release.html,Press Release-Alphamab Oncology,BC_HRP,company,8,bc_monitor,72
 https://news.abbvie.com/?_ga=2.255134095.68451204.1698767081-1242436818.1698767081,News Center | AbbVie News Center,BC_HRP,company,8,bc_monitor,72
-https://www.profoundbio.com/News1,ProfoundBio,BC_HRP,company,8,bc_monitor,72
+https://www.us.genmab.com/company/news/press-releases,ProfoundBio,BC_HRP,company,8,bc_monitor,72
 http://www.kindpharmaceuticals.com/index.php/news.html,安道药业,BC_HRP,company,8,bc_monitor,72
 http://www.luoxin.cn/list.aspx?node=76&f=en,Luoxin Group,BC_HRP,company,8,bc_monitor,72
 https://www.biotheryx.com/#news,Biotheryx,BC_HRP,company,8,bc_monitor,72
 https://en.simcere.com/news/news.aspx,Simcere,BC_HRP,company,8,bc_monitor,72
 https://www.biontech.com/int/en/home/newsroom.html,Newsroom,BC_HRP,company,8,bc_monitor,72
-https://www.eisai.com/news/index.html,"News Release：2023 | Eisai Co., Ltd.",BC_HRP,company,8,bc_monitor,72
+https://www.eisai.com/news/index.rdf,"News Release：2023 | Eisai Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://www.cttq.com/news/xin-wen-zi-xun-list-0.htm,"News_Chia Tai Tianqing Pharmaceutical Group Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://cn.medilinkthera.com/news/1#ny-nav,Yilian Bio,BC_HRP,company,8,bc_monitor,72
 http://www.kindpharmaceutical.com/,Andor Pharmaceuticals,BC_HRP,company,8,bc_monitor,72
@@ -302,7 +295,7 @@ https://www.eddingpharm.com/news.html,News,BC_HRP,company,8,bc_monitor,72
 https://www.kindpharmaceutical.com/index.php/news.html,Andao Pharmaceutical,BC_HRP,company,8,bc_monitor,72
 https://www.menarini.com/en-us/news.html,News - Menarini Group,BC_HRP,company,8,bc_monitor,72
 https://sermonixpharma.com/news/,News | Sermonix Pharmaceuticals,BC_HRP,company,8,bc_monitor,72
-https://www.laekna.com/news/PressReleases#PressReleases,Press Releases - NEWS - Laekna,BC_HRP,company,8,bc_monitor,72
+https://www.laekna.com/newsroom/PressReleases,Press Releases - NEWS - Laekna,BC_HRP,company,8,bc_monitor,72
 https://investors.atossatherapeutics.com/events-presentations,"Atossa Therapeutics, Inc. | Events & Presentations",BC_HRP,investor,8,bc_monitor,72
 https://www.inventisbio.com/en/news-information/,News Information – 益方生物科技（上海）股份有限公司,BC_HRP,company,8,bc_monitor,72
 https://en.kelun-biotech.com/,"Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,company,8,bc_monitor,72
@@ -337,7 +330,7 @@ https://ir.baili-pharm.com/en/investor-relations/announcements-and-circulars/,An
 https://www.hengrui.com/en/investor/announcements.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://www.laekna.com/,Laekna,BC_HRP,company,8,bc_monitor,72
 https://ir.arvinas.com/press-releases/,Press Releases | Arvinas,BC_HRP,investor,8,bc_monitor,72
-https://www.laekna.com/news/MediaCoverage,Media Coverage - NEWS - Laekna,BC_HRP,company,8,bc_monitor,72
+https://www.laekna.com/newsroom/MediaCoverage,Media Coverage - NEWS - Laekna,BC_HRP,company,8,bc_monitor,72
 https://www.roche.com/media,Roche | Media,BC_HRP,company,8,bc_monitor,72
 https://www.astrazeneca-us.com/media/press-releases.html,Press Releases,BC_HRP,company,8,bc_monitor,72
 http://www.luoxin.cn/list.aspx?node=53,Corporate Information-Luoxin Group,BC_HRP,company,8,bc_monitor,72
@@ -361,7 +354,7 @@ https://www.alphamabonc.com/news/press_release.html,公司新闻-康宁杰瑞,BC
 https://www.alphamabonc.com/investors/presentation.html,Company Presentation - Corning Jerry,BC_HRP,company,8,bc_monitor,72
 http://www.baili-pharm.com/news.aspx?mid=18,BIOKIN,BC_HRP,company,8,bc_monitor,72
 http://en.baili-pharm.com/newsshow.aspx?mid=18&id=2137,"Sichuan Biokin Pharmaceutical Co.,Ltd",BC_HRP,company,8,bc_monitor,72
-https://www.eisai.co.jp/news/index.html,"News Release: 2026 | Eisai Co., Ltd.",BC_HRP,company,8,bc_monitor,72
+https://www.eisai.co.jp/news/index.rdf,"News Release: 2026 | Eisai Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 http://www.fd-zj.com/DesktopModules/HT/Big5/News/Index.aspx?LS=1,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 http://www.fd-zj.com/DesktopModules/HT/Big5/InvestorRelationship/AnnouncementsA.aspx,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://www.forward-pharm.com/news/,News-Forward Pharmaceuticals,BC_HRP,company,8,bc_monitor,72
@@ -383,7 +376,6 @@ http://www.fd-zj.com/DesktopModules/HT/chinese/News/Index.aspx?LS=1,上海复旦
 https://cn.medilinkthera.com/news/2#ny-nav,Yilian Bio,BC_HRP,company,8,bc_monitor,72
 https://www.sbpgroup.com/,"Sino Biopharmaceutical: Health Technology, Warming More Lives",BC_HRP,company,8,bc_monitor,72
 https://www.daiichisankyo.com/media/,Media - Daiichi Sankyo,BC_HRP,company,8,bc_monitor,72
-https://www.eisai.com/index.html,"Eisai Co., Ltd.｜A human health care company",BC_HRP,company,8,bc_monitor,72
 https://sermonixpharma.com/media/,Media | Sermonix Pharmaceuticals,BC_HRP,company,8,bc_monitor,72
 https://sermonixpharma.com/medical-meetings/,Posters & Presentations | Scroll to bottom,BC_HRP,company,8,bc_monitor,72
 https://www.pfizer.com/newsroom/updates-and-statements,Updates and Statements | Pfizer,BC_HRP,company,8,bc_monitor,72
@@ -545,7 +537,7 @@ https://www.immutep.com/investors-media/whats-new/,Immutep | LAG-3 Immunotherapy
 https://ir.verupharma.com/news-events/ir-calendar,IR Calendar :: Veru Inc. (VERU),BC_HRP,investor,8,bc_monitor,72
 https://investors.abbvie.com/events-and-presentations/upcoming-events?_ga=2.214383383.1814796909.1697457622-381177938.1697457621,Events | AbbVie,BC_HRP,investor,8,bc_monitor,72
 https://ir.adlainortye.com/events-and-presentations/events,Events | Adlai Nortye Limited,BC_HRP,investor,8,bc_monitor,72
-https://ir.adlainortye.com/events/event-details/esmo-2023-utilizing-he-images-and-digital-pathology-predict-response,ESMO 2023 - Utilizing H&E Images and Digital Pathology to Predict Response to Buparlisib in SCCHN | Adlai Nortye Limited,BC_HRP,investor,8,bc_monitor,72
+https://ir.adlainortye.com/events-and-presentations,ESMO 2023 - Utilizing H&E Images and Digital Pathology to Predict Response to Buparlisib in SCCHN | Adlai Nortye Limited,BC_HRP,investor,8,bc_monitor,72
 https://ir.celcuity.com/events-presentations/,Events & Presentations – Celcuity – Investor Relations,BC_HRP,investor,8,bc_monitor,72
 https://www.gsk.com/en-gb/investors/quarterly-results/,Quarterly results | GSK,BC_HRP,company,8,bc_monitor,72
 http://betapharma.com/events/wclc/,WCLC - Beta Pharma,BC_HRP,company,8,bc_monitor,72
@@ -560,7 +552,6 @@ https://arixbioscience.com/investor-relations/events-presentations,Events & Pres
 https://www.carricktherapeutics.com/news-media/ir-calendar,IR Calendar :: Carrick Therapeutics Limited,BC_HRP,company,8,bc_monitor,72
 https://www.astellas.com/en/investors/ir-library,IR Calendar | Astellas Pharma Inc.,BC_HRP,company,8,bc_monitor,72
 https://trpma.org.tw/eng/events,TRPMA,BC_HRP,company,8,bc_monitor,72
-https://investors.effector.com/events-and-presentations,Events & Presentations | eFFECTOR Therapeutics,BC_HRP,investor,8,bc_monitor,72
 https://syndevrx.com/category/news-events/,"SynDevRx News & Events Archives - SynDevRx, Inc.",BC_HRP,company,8,bc_monitor,72
 https://www.otsuka.com/en/ir/calendar/,"IR Calendar | Investor Relations | Otsuka Holdings Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://investors.atossatherapeutics.com/news-events/events-presentations,Events & Presentations - Atossa Therapeutics,BC_HRP,investor,8,bc_monitor,72
@@ -571,18 +562,15 @@ https://sunpharma.com/investors-annual-reports-of-subsidiary-companies/,Investor
 https://sunpharma.com/investors/investor-presentations/,Investors – Investor Presentations - Sun Pharmaceutical Industries Ltd.,BC_HRP,company,8,bc_monitor,72
 https://www.jacobiopharma.com/en/investor-relations/investor-calendar,Investor Calendar | Jacobio Pharma,BC_HRP,company,8,bc_monitor,72
 https://www.philogen.com/investors/investor-relations/,Investor Relations - Philogen Spa,BC_HRP,company,8,bc_monitor,72
-https://www.tvm-lifescience.com/events/,Events - TVM Capital Life Science Venture Capital,BC_HRP,company,8,bc_monitor,72
+https://tvm-capital.com/eventsarchive/,Events - TVM Capital Life Science Venture Capital,BC_HRP,company,8,bc_monitor,72
 https://www.orion.fi/en/investors/ir-calendar/,IR Calendar,BC_HRP,company,8,bc_monitor,72
 https://ir.ascentage.com/news-events/presentations,Presentation & Webcasts - Ascentage Pharma,BC_HRP,company,8,bc_monitor,72
 https://www.chugai-pharm.co.jp/english/ir/event/index.html,"Events & Presentations | Investor Relations | CHUGAI PHARMACEUTICAL CO., LTD.",BC_HRP,company,8,bc_monitor,72
 https://investor.incyte.com/events-presentations,Events & Presentations | Incyte,BC_HRP,investor,8,bc_monitor,72
 http://ir.macrogenics.com/events-and-presentations/events,"Events & Presentations | MacroGenics, Inc.",BC_HRP,investor,8,bc_monitor,72
 https://sapiencetherapeutics.com/news-events/events/,Events - Sapience Therapeutics,BC_HRP,company,8,bc_monitor,72
-https://www.genorbio.com/en/investor-relations/investor-events/,Genor Biopharma Co. Ltd | Investor Events,BC_HRP,company,8,bc_monitor,72
-http://investor.g1therapeutics.com/events/event-details/g1-therapeutics-3q-2023-financial-results,"G1 Therapeutics 3Q 2023 Financial Results - G1 Therapeutics, Inc.",BC_HRP,investor,8,bc_monitor,72
 https://oncolyticsbiotech.com/investor-overview/events/,Events | Oncolytics Biotech,BC_HRP,company,8,bc_monitor,72
 https://investor.pumabiotechnology.com/news-events/events-presentations,Puma Biotechnology,BC_HRP,company,8,bc_monitor,72
-https://ir.ambrx.com/events-and-presentations/events/default.aspx,Ambrx - Events & Presentations - Events Calendar,BC_HRP,investor,8,bc_monitor,72
 http://www.luoxin.cn/page.aspx?node=123&f=en,Luoxin Group,BC_HRP,company,8,bc_monitor,72
 https://www.ascentage.com/news/press-releases/,Press Releases - Ascentage Pharma,BC_HRP,company,8,bc_monitor,72
 https://www.bayer.com/en/calendar,Calendar | Bayer Global,BC_HRP,company,8,bc_monitor,72
@@ -590,18 +578,13 @@ https://rhizen.com/news/#latest_news,News and Events / Media – Rhizen,BC_HRP,c
 https://ir.tvarditherapeutics.com/press-releases,Current News | Tvardi Therapeutics,BC_HRP,company,8,bc_monitor,72
 https://www.philogen.com/investors/webinars/,Webinars - Philogen Spa,BC_HRP,company,8,bc_monitor,72
 https://ir.relaytx.com/news-events/events-presentations,Events & Presentations | Relay Therapeutics,BC_HRP,investor,8,bc_monitor,72
-https://www.iconictherapeutics.com/in-the-media,In The Media | Iconic Therapeutics,BC_HRP,company,8,bc_monitor,72
-https://ir.bellicum.com/news-and-events/events-and-presentations,Events & Presentations - Bellicum,BC_HRP,investor,8,bc_monitor,72
 https://www.ono-pharma.com/en/ir/calendar.html,"IR Calendar | Investors | ONO PHARMACEUTICAL CO., LTD.",BC_HRP,company,8,bc_monitor,72
 https://www.totusmedicines.com/news,Totus | News,BC_HRP,company,8,bc_monitor,72
 https://www.gsk.com/en-gb/investors/events-calendar/,Events calendar | GSK,BC_HRP,company,8,bc_monitor,72
 https://discoverelaine.com/,discoverelaine.com,BC_HRP,company,8,bc_monitor,72
-https://ir.fusionpharma.com/events-webcasts,Investors | Fusion Pharmaceuticals - Events & Presentations,BC_HRP,investor,8,bc_monitor,72
-https://ir.ambrx.com/events-and-presentations/default.aspx,Ambrx - Events & Presentations,BC_HRP,investor,8,bc_monitor,72
 https://investors.onkuretherapeutics.com/news-events/events,Events - OnKure Therapeutics,BC_HRP,investor,8,bc_monitor,72
 https://investor.pumabiotechnology.com/,"Overview | Puma Biotechnology, Inc.",BC_HRP,investor,8,bc_monitor,72
 https://www.novartis.com/investors/event-calendar,Event calendar | Novartis,BC_HRP,company,8,bc_monitor,72
-https://investors.pfizer.com/Investors/Events--Presentations/default.aspx,Pfizer Inc. - Investor Relations - Events & Presentations,BC_HRP,investor,8,bc_monitor,72
 https://www.astrazeneca.com/investor-relations/events.html,Events,BC_HRP,company,8,bc_monitor,72
 https://www.daiichisankyo.com/investors/,Shareholders & Investors - Daiichi Sankyo,BC_HRP,company,8,bc_monitor,72
 https://www.hengrui.com/en/investor.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",BC_HRP,company,8,bc_monitor,72
@@ -614,7 +597,6 @@ https://ir.beigene.com/news-events/events-presentations/,Events & Presentations 
 https://investors.abbvie.com/events-and-presentations/upcoming-events?_gl=1*u3edx3*_ga*MzgxMTc3OTM4LjE2OTc0NTc2MjE.*_ga_5LEXD56YGK*MTcxMTczMDQxNy4yMDcuMC4xNzExNzMwNDE3LjAuMC4w&_ga=2.148956597.2009751432.1711348903-381177938.1697457621,Events | AbbVie,BC_HRP,investor,8,bc_monitor,72
 https://www.eisai.com/ir/event/calendar/index.html,"IR Calendar | IR Events & Calendar | Eisai Co., Ltd.",BC_HRP,company,8,bc_monitor,72
 https://www.remegen.com/index.php?v=listing&cid=107,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8,bc_monitor,72
-https://ir.ambrx.com/events-and-presentations/,Ambrx - Events & Presentations,BC_HRP,investor,8,bc_monitor,72
 https://www.diamedica.com/investors/events-presentations,"Events & Presentations :: DiaMedica Therapeutics, Inc. (DMAC)",BC_HRP,company,8,bc_monitor,72
 https://www.fosunpharma.com/en/investor/h_notice.html,H-Shares_Announcements_Investor Relations_Fosun Pharma,BC_HRP,company,8,bc_monitor,72
 https://investors.biontech.de/events-presentations/,Events & Presentations | BioNTech,BC_HRP,investor,8,bc_monitor,72
