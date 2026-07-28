@@ -106,11 +106,11 @@ def main() -> int:
         os.unlink(bad)
 
     # ── 4. Window scheduling comes from CHUNK COUNT, never a header ──
-    window_s = max(120, settings.live_gemini_window_s)
+    window_s = max(60, settings.live_gemini_window_s)
     overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
     step = max(60, window_s - overlap_s)
     chunk_s = max(1, settings.live_chunk_seconds)
-    check("configured for 5-minute windows", window_s == 300, f"window_s={window_s}")
+    check("configured for 1-minute windows", window_s == 60, f"window_s={window_s}")
     check("chunk seconds matches the recorder timeslice (5s)", chunk_s == 5, f"chunk_s={chunk_s}")
 
     def windows_ready(n_chunks: int) -> list[float]:
@@ -121,16 +121,16 @@ def main() -> int:
             w0 += step
         return out
 
-    # 60 chunks * 5s = 300s = exactly one full window.
-    check("no window before a full window of audio exists", windows_ready(59) == [], str(windows_ready(59)))
-    check("first window fires at exactly 5:00 of audio", windows_ready(60) == [0.0], str(windows_ready(60)))
-    # step = 270s → second window at 270s needs 270+300=570s = 114 chunks.
-    check("second window fires one step later", windows_ready(114) == [0.0, 270.0], str(windows_ready(114)))
-    # The 36-minute call that showed nothing: 438 chunks ≈ 2190s → should have produced
-    # 7 windows. It produced zero.
+    # 12 chunks * 5s = 60s = exactly one full window.
+    check("no window before a full window of audio exists", windows_ready(11) == [], str(windows_ready(11)))
+    check("first window fires at exactly 1:00 of audio", windows_ready(12) == [0.0], str(windows_ready(12)))
+    # step = 60s → second window at 60s needs 60+60=120s = 24 chunks.
+    check("second window fires one step later", windows_ready(24) == [0.0, 60.0], str(windows_ready(24)))
+    # The 36-minute call that showed nothing: 438 chunks ≈ 2190s → should now produce
+    # 36 one-minute windows (was 7 five-minute windows before this change). It produced zero.
     ready = windows_ready(438)
-    check("the failed 36-min call (438 chunks) would now yield multiple windows",
-          len(ready) >= 6, f"{len(ready)} windows: {ready}")
+    check("the failed 36-min call (438 chunks) would now yield 36 one-minute windows",
+          len(ready) == 36, f"{len(ready)} windows: first={ready[0]}, last={ready[-1]}")
 
     print()
     if FAILURES:

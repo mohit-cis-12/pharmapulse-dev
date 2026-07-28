@@ -60,11 +60,14 @@ ck(hasattr(asr,'_BUILD_LOCK') and hasattr(asr,'_DECODE_GATE'), "thread-safe buil
 ck(asr._key('base.en','cpu','int8',2,3) != asr._key('distil-large-v3','cpu','int8',6,1), "interim vs final model keys distinct")
 
 # 3. engine routing / compliance / lanes
+# Gemini-only mode (user directive, config.py:181) intentionally overrides the
+# congress/embargo force-local carve-out below it in resolve_transcription_engine —
+# every role routes to Gemini regardless of event_type/embargo_at. Confirmed 2026-07-28.
 r_cong = transcription.resolve_transcription_engine('live', event_type='medical_congress', embargo_at=None)
-ck(r_cong['engine']=='faster_whisper' and r_cong.get('forced_local') is True, "congress interim FORCED LOCAL (no egress)")
+ck(r_cong['engine']=='gemini' and r_cong.get('forced_local') is False, "congress interim routes to Gemini (gemini-only overrides force-local)")
 import datetime as dt
 r_emb = transcription.resolve_transcription_engine('primary', event_type='earnings_call', embargo_at=dt.datetime(2030,1,1))
-ck(r_emb.get('forced_local') is True, "embargoed final FORCED LOCAL (no egress)")
+ck(r_emb['engine']=='gemini' and r_emb.get('forced_local') is False, "embargoed final routes to Gemini (gemini-only overrides force-local)")
 ck('groq' in engines.ENGINE_MATRIX['live'], "live role opened to cloud STT (scale-out)")
 routes = celery_app.celery_app.conf.task_routes
 ck(routes['workers.live_tasks.session_transcriber']['queue']=='live_interim', "interim → live_interim lane")

@@ -30,6 +30,10 @@ from app.models.transcription_config import TranscriptionConfig
 from app.config import settings
 from app.live import media
 settings.live_media_dir = tempfile.mkdtemp()
+# This gate tests the LOCAL decode loop specifically (session_transcriber, non-Gemini
+# branch); the process-wide default is live_gemini_only=True, which would short-circuit
+# straight to _gemini_progressive_loop and skip everything below.
+settings.live_gemini_only = False
 # transcription_configs is needed by session_transcriber -> resolve_transcription_engine
 # (reads the per-role DB row before falling back to the env default).
 Base.metadata.create_all(engine, tables=[t.__table__ for t in [LiveEvent, LiveSession, LiveAudioChunk, LiveTranscriptSegment, TranscriptionConfig]], checkfirst=True)

@@ -26,13 +26,13 @@ check('event_structuring' in S.VALID_PROFILES, "event_structuring in VALID_PROFI
 check('event_exec_summary' in S.VALID_PROFILES, "event_exec_summary in VALID_PROFILES")
 # 2. cost-conscious defaults (18 §7 / 17 §3.1)
 d = L._profile_defaults('event_structuring')
-check((d['provider'], d['model']) == ('deepseek', 'deepseek-chat'), f"event_structuring default = deepseek/deepseek-chat (got {d['provider']}/{d['model']})")
+check((d['provider'], d['model']) == ('deepseek', 'deepseek-v4-flash'), f"event_structuring default = deepseek/deepseek-v4-flash (got {d['provider']}/{d['model']})")
 e = L._profile_defaults('event_exec_summary')
-check((e['provider'], e['model']) == ('gemini', 'gemini-2.5-flash'), f"event_exec_summary default = gemini/gemini-2.5-flash (got {e['provider']}/{e['model']})")
+check((e['provider'], e['model']) == ('gemini', 'gemini-flash-latest'), f"event_exec_summary default = gemini/gemini-flash-latest (got {e['provider']}/{e['model']})")
 # 3. GET /ai-settings exposes both, existing profiles intact (regression)
 out = get_ai_settings()
-check(out.event_structuring.model == 'deepseek-chat', "GET /ai-settings returns event_structuring")
-check(out.event_exec_summary.model == 'gemini-2.5-flash', "GET /ai-settings returns event_exec_summary")
+check(out.event_structuring.model == 'deepseek-v4-flash', "GET /ai-settings returns event_structuring")
+check(out.event_exec_summary.model == 'gemini-flash-latest', "GET /ai-settings returns event_exec_summary")
 check(all(hasattr(out, p) for p in ['collation','alert','scrape','embeddings']), "existing 4 profiles still present")
 # 4. validator: bogus -> 404, valid new profile passes the profile gate
 try:

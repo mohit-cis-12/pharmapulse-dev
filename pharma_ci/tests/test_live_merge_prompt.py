@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import sys
 
+from app.config import settings
 from app.live import structuring, transcription
 
 FAILURES: list[str] = []
@@ -37,6 +38,23 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 def _win(segs):
     return {"transcript": segs, "sections": [], "qa_pairs": [], "metrics": [],
             "highlights": [], "speakers": [], "exec_summary": ""}
+
+
+def _merge(parts, window_ms: int):
+    """``_merge_windows`` reads ``settings.live_gemini_window_s`` internally, while the
+    fixtures below hand ``_normalize_window_ts`` an explicit ``WIN``. Pin the setting to
+    the same value so these assembly assertions test DEDUP SEMANTICS rather than the
+    production window size — otherwise changing that setting silently rewrites what the
+    fixtures mean. (Concretely: a fixture stamped at 100s is in-window for a 300s window
+    but >1.3x past a 60s one, so _normalize_window_ts correctly discards the raw numbers
+    and redistributes by order, destroying the sub-second proximity the dedup backstop
+    keys on.) The production window value is asserted by test_live_duration.py."""
+    prev = settings.live_gemini_window_s
+    settings.live_gemini_window_s = window_ms // 1000
+    try:
+        return transcription._merge_windows(parts)
+    finally:
+        settings.live_gemini_window_s = prev
 
 
 def main() -> int:
@@ -90,7 +108,7 @@ def main() -> int:
         {"t0_ms": 100_000, "t1_ms": 105_000, "text": "In the US we saw 21% TRx growth."},
         {"t0_ms": 100_500, "t1_ms": 105_500, "text": "In the US we saw 21% TRx growth."},
     ])
-    md = transcription._merge_windows([(0, dup)])
+    md = _merge([(0, dup)], WIN)
     check("consecutive exact duplicate (within 4s) is dropped by the backstop",
           len(md["transcript"]) == 2, f"{len(md['transcript'])} segments")
 
@@ -100,7 +118,7 @@ def main() -> int:
         {"t0_ms": 30_000, "t1_ms": 34_000, "text": "Thank you. Next question from Sachin at BofA."},
     ])
     check("distinct segments sharing a long prefix are both kept",
-          len(transcription._merge_windows([(0, keep)])["transcript"]) == 2)
+          len(_merge([(0, keep)], WIN)["transcript"]) == 2)
 
     # ── 6. Far-apart identical phrasing is kept (real repetition, not a duplicate) ──
     far = _win([
@@ -108,7 +126,24 @@ def main() -> int:
         {"t0_ms": 250_000, "t1_ms": 252_000, "text": "Thank you."},
     ])
     check("identical phrasing far apart in time is NOT deduped",
-          len(transcription._merge_windows([(0, far)])["transcript"]) == 2)
+          len(_merge([(0, far)], WIN)["transcript"]) == 2)
+
+    # ── 6b. The backstop must also hold at the CONFIGURED PRODUCTION window ──
+    # The checks above pin WIN so they test dedup semantics in isolation. This one
+    # deliberately does NOT: it rebuilds the same scenario scaled to whatever
+    # live_gemini_window_s currently is, so shrinking/growing the production window
+    # can never silently disable the backstop. (Missing this is exactly how a 300s-era
+    # fixture went unnoticed when the window moved to 60s.)
+    prod_ms = max(1, int(settings.live_gemini_window_s) * 1000)
+    third = prod_ms // 3
+    prod_dup = _win([
+        {"t0_ms": 0, "t1_ms": min(2_000, third), "text": "Kisqali delivered strong growth."},
+        {"t0_ms": third, "t1_ms": third + 1_000, "text": "In the US we saw 21% TRx growth."},
+        {"t0_ms": third + 500, "t1_ms": third + 1_500, "text": "In the US we saw 21% TRx growth."},
+    ])
+    pd = transcription._merge_windows([(0, prod_dup)])
+    check(f"backstop still drops a true duplicate at the PRODUCTION window ({settings.live_gemini_window_s}s)",
+          len(pd["transcript"]) == 2, f"{len(pd['transcript'])} segments")
 
     # ── 7. Speaker reconciliation: LLM map unifies aliases; roster deduped ──
     art = {

@@ -518,7 +518,7 @@ def _gemini_progressive_loop(session_id: str) -> dict:
         except Exception:  # noqa: BLE001
             return True
 
-    window_s = max(120, settings.live_gemini_window_s)
+    window_s = max(60, settings.live_gemini_window_s)
     overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
     step = max(60, window_s - overlap_s)
     try:
@@ -704,7 +704,7 @@ def _finalize_progressive(session_id: str, audio_path, cfg_json: dict, model: st
     if not wins:
         return None
 
-    window_s = max(120, settings.live_gemini_window_s)
+    window_s = max(60, settings.live_gemini_window_s)
     overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
     step = max(60, window_s - overlap_s)
     # In-call windows recorded under a DIFFERENT window/overlap setting sit on a different
