@@ -60,9 +60,9 @@ Four files carry live secrets in cleartext in a directory that has already been 
 
 | File | Contains | Action |
 |---|---|---|
-| `Cloudflare.txt` | Cloudflare account email, **account password**, live tunnel token | **Rotate password, enable 2FA, delete the tunnel, delete the file.** |
-| `DOCS/anthropic api key.txt` | Anthropic API key | Already the subject of the July incident. Delete the file; confirm the key is the rotated one and not a stale live key. |
-| `DOCS/Deepseek api.txt` | DeepSeek API key | Rotate and delete. |
+| `Cloudflare.txt` | Cloudflare account email, **account password**, live tunnel token | File **deleted 2026-07-28** (copy in the ACL-locked profile). ⚠️ **Password still NOT rotated — this is the top outstanding risk.** Rotate it, enable 2FA, roll the tunnel token. |
+| `DOCS/anthropic api key.txt` | Anthropic API key | ✅ **Resolved 2026-07-28.** File deleted. The key in it was **KEY-A, already revoked** — verified live against `/v1/models`, returns `401 authentication_error`. Production runs a **different** key (KEY-B, HTTP 200), which is the one preserved in the profile. The open question in this row is now answered: it was the stale key, not a live one. |
+| `DOCS/Deepseek api.txt` | DeepSeek API key | File **deleted 2026-07-28**. Still worth rotating — the key itself is unchanged. |
 | `pharma_ci/.env` | Every runtime secret | Correctly gitignored. Never copy it to the VM — recreate it there ([04](04-host-provisioning-runbook.md) §7). |
 
 **Check git history before pushing `main`** — pushing publishes whatever is committed:

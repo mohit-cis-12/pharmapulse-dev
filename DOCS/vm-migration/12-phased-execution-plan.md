@@ -15,7 +15,7 @@ Nothing else can start until these four are done. All are on the laptop.
 | Task | Detail | Ref |
 |---|---|---|
 | 0.1 | **Rotate every exposed credential.** Cloudflare account password + 2FA, delete the tunnel, rotate Anthropic + DeepSeek keys. | [09](09-security-hardening.md) §2 |
-| 0.2 | **Delete the secret files** — `Cloudflare.txt`, `DOCS/anthropic api key.txt`, `DOCS/Deepseek api.txt` — and add the patterns to `.gitignore`. Check git history for them. | [09](09-security-hardening.md) §2 |
+| 0.2 | ✅ **DONE 2026-07-28.** Secret files deleted from the working tree; patterns are in `.gitignore`; `git log --all` confirms **0 commits** ever touched them, so no history rewrite is needed. Copies live only in the ACL-locked profile at `C:\Dikshant\Platform\vps\hostinger-ci\secrets\`. | [09](09-security-hardening.md) §2 |
 | 0.3 | **Delete `Publish-ToSharedDrive.ps1`** from every machine. This is the mechanism behind the July exposure. | [08](08-powershell-to-linux-port-matrix.md) #15 |
 | 0.4 | **Merge and push `main`.** `git checkout main && git merge feat/onclive-kol-capture && git push origin main`. Fast-forward — main is a strict ancestor. This is what puts the 3 security fixes into the deployed tree. | [09](09-security-hardening.md) §1 |
 | 0.5 | **Commit the 4 untracked `stemline-*` skill packs.** | [11](11-risk-register.md) R6 |
