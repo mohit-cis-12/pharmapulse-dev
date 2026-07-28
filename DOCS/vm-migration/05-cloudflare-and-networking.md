@@ -8,7 +8,12 @@
 
 ## 0. Before anything: rotate
 
-`Cloudflare.txt` at the repo root currently contains, in plaintext:
+> **Status 2026-07-28 — partly done.** `Cloudflare.txt` has been **removed from the repo**.
+> The only copy now lives in `C:\Dikshant\Platform\vps\hostinger-ci\secrets\cloudflare-account.txt`
+> (outside git, outside OneDrive, ACL-locked). **The account password itself is still
+> NOT rotated** — the section below still applies to the credential, just not to the file.
+
+`Cloudflare.txt` contained, in plaintext:
 
 - the Cloudflare account email and password,
 - a live tunnel token.
