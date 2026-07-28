@@ -749,7 +749,7 @@ class GeminiEngine:
     def _transcribe_windowed(self, client, audio_path: str, duration_s: float, *, prompt: str) -> dict | None:
         """Long call → overlapping ~20-min windows, each its own Gemini call, merged.
         A single window failure is logged and skipped (the rest still land)."""
-        window_s = max(120, settings.live_gemini_window_s)
+        window_s = max(60, settings.live_gemini_window_s)
         overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
         step = max(60, window_s - overlap_s)
         bounds: list = []

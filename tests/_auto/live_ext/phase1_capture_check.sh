@@ -49,7 +49,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 c = TestClient(app); H={"Authorization": f"Bearer {create_access_token(admin_id)}"}
 r = c.post(f"/live/events/{eid}/sessions", headers=H); assert r.status_code==201, r.text
-sid = r.json()["session_id"]; assert r.json()["next_seq"]==0 and r.json()["asr"]["engine"]=="faster_whisper"
+sid = r.json()["session_id"]; assert r.json()["next_seq"]==0 and r.json()["asr"]["engine"]=="gemini"
 assert c.post(f"/live/events/{eid}/sessions", headers=H).json()["resume"] is True
 assert c.post(f"/live/sessions/{sid}/chunks", headers={**H,"X-Seq":"0","X-Client-Ts":"0"}, content=b"\x00"*100).json()=={"accepted":True,"next_seq":1}
 assert c.post(f"/live/sessions/{sid}/chunks", headers={**H,"X-Seq":"0"}, content=b"x").json().get("dup") is True

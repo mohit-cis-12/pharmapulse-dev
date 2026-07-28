@@ -213,14 +213,14 @@ export function StudioPage({ event, onExit }: { event: LiveEvent; onExit: () => 
 /** Proof-of-life for a windowed transcriber.
  *
  *  The in-call loop only emits COMPLETE windows, so the pane is legitimately empty for
- *  the first window (5 min) of every call. Previously that was indistinguishable from a
+ *  the first window (1 min) of every call. Previously that was indistinguishable from a
  *  dead loop — an analyst watched "Waiting for the first words…" for 36 minutes with no
  *  way to know transcription had never started. This strip always answers three
  *  questions: is audio arriving, how many blocks are done, and when is the next one.
  */
 function ProgressStrip({ health, pollErrors }: { health: SessionHealth | null; pollErrors: number }) {
   const st = health?.interim_state ?? 'starting';
-  const windowS = health?.window_s ?? 300;
+  const windowS = health?.window_s ?? 60;
   const captured = health?.captured_s ?? 0;
   const done = health?.windows_done ?? 0;
   const nextIn = health?.next_window_in_s ?? null;
@@ -271,7 +271,7 @@ function TranscriptPane({ segments, health, pollErrors }: {
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
     if (atBottom) el.scrollTop = el.scrollHeight;
   }, [segments.length, segments[segments.length - 1]?.text]);
-  const windowS = health?.window_s ?? 300;
+  const windowS = health?.window_s ?? 60;
   return (
     <div className="min-h-0 flex flex-col border-r border-border-subtle">
       <div className="px-4 py-2 border-b border-border-subtle bg-surface text-meta font-bold text-text-muted uppercase tracking-wide">Live transcript</div>

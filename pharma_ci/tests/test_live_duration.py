@@ -106,11 +106,11 @@ def main() -> int:
         os.unlink(bad)
 
     # ── 4. Window scheduling comes from CHUNK COUNT, never a header ──
-    window_s = max(120, settings.live_gemini_window_s)
+    window_s = max(60, settings.live_gemini_window_s)
     overlap_s = max(0, min(settings.live_gemini_overlap_s, window_s // 2))
     step = max(60, window_s - overlap_s)
     chunk_s = max(1, settings.live_chunk_seconds)
-    check("configured for 5-minute windows", window_s == 300, f"window_s={window_s}")
+    check("configured for 1-minute windows", window_s == 60, f"window_s={window_s}")
     check("chunk seconds matches the recorder timeslice (5s)", chunk_s == 5, f"chunk_s={chunk_s}")
 
     def windows_ready(n_chunks: int) -> list[float]:
@@ -121,16 +121,51 @@ def main() -> int:
             w0 += step
         return out
 
-    # 60 chunks * 5s = 300s = exactly one full window.
-    check("no window before a full window of audio exists", windows_ready(59) == [], str(windows_ready(59)))
-    check("first window fires at exactly 5:00 of audio", windows_ready(60) == [0.0], str(windows_ready(60)))
-    # step = 270s → second window at 270s needs 270+300=570s = 114 chunks.
-    check("second window fires one step later", windows_ready(114) == [0.0, 270.0], str(windows_ready(114)))
-    # The 36-minute call that showed nothing: 438 chunks ≈ 2190s → should have produced
-    # 7 windows. It produced zero.
+    # 12 chunks * 5s = 60s = exactly one full window.
+    check("no window before a full window of audio exists", windows_ready(11) == [], str(windows_ready(11)))
+    check("first window fires at exactly 1:00 of audio", windows_ready(12) == [0.0], str(windows_ready(12)))
+    # step = 60s → second window at 60s needs 60+60=120s = 24 chunks.
+    check("second window fires one step later", windows_ready(24) == [0.0, 60.0], str(windows_ready(24)))
+    # The 36-minute call that showed nothing: 438 chunks ≈ 2190s → should now produce
+    # 36 one-minute windows (was 7 five-minute windows before this change). It produced zero.
     ready = windows_ready(438)
-    check("the failed 36-min call (438 chunks) would now yield multiple windows",
-          len(ready) >= 6, f"{len(ready)} windows: {ready}")
+    check("the failed 36-min call (438 chunks) would now yield 36 one-minute windows",
+          len(ready) == 36, f"{len(ready)} windows: first={ready[0]}, last={ready[-1]}")
+
+    # ── 5. STALE-GRID GUARD: a window-size change must not merge two grids ──
+    # Regression guard for the 300s->60s change. The guard used to test only
+    # `w0_ms % step_ms == 0`, which silently passes whenever the NEW step divides the
+    # OLD one — and 300s->60s is exactly that (0/300000/600000 are all multiples of
+    # 60000). Every stale 300s window would then be kept AND its span re-transcribed by
+    # the backfill, while _merge_windows squeezed the 300s window's segments into 60s.
+    # Net effect on a client-facing transcript: every passage twice, one copy stacked
+    # into the opening minute of each 5-minute block. Length is the reliable test.
+    from workers.live_tasks import _windows_on_current_grid
+
+    old_300s = [{"w0_ms": w0, "w1_ms": w0 + 300_000, "structured": {}}
+                for w0 in (0, 300_000, 600_000, 900_000)]
+    kept = _windows_on_current_grid(old_300s, 60_000, 60_000)
+    check("300s-grid windows are ALL dropped once the window is 60s "
+          "(w0 % step alone would have kept every one)",
+          kept == [], f"{len(kept)} of {len(old_300s)} wrongly kept")
+
+    cur_60s = [{"w0_ms": w0, "w1_ms": w0 + 60_000, "structured": {}}
+               for w0 in (0, 60_000, 120_000, 180_000)]
+    check("windows already on the current 60s grid are all kept",
+          len(_windows_on_current_grid(cur_60s, 60_000, 60_000)) == 4)
+
+    check("a mixed set keeps only the current-grid windows",
+          [w["w0_ms"] for w in _windows_on_current_grid(old_300s + cur_60s, 60_000, 60_000)]
+          == [0, 60_000, 120_000, 180_000])
+
+    check("a row with no usable w1_ms is dropped (unknown grid → re-transcribe, never merge)",
+          _windows_on_current_grid([{"w0_ms": 0, "structured": {}}], 60_000, 60_000) == [])
+
+    # The guard must stay a no-op in the normal steady state (no setting change).
+    check("no window is dropped when the recorded grid matches the current one",
+          len(_windows_on_current_grid(
+              [{"w0_ms": w0, "w1_ms": w0 + 300_000, "structured": {}}
+               for w0 in (0, 300_000, 600_000)], 300_000, 300_000)) == 3)
 
     print()
     if FAILURES:

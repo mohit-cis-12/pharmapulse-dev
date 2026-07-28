@@ -185,10 +185,14 @@ class Settings(BaseSettings):
     # 64k-token ceiling (a 2h whole-file call would truncate) AND sharpens extraction
     # (full attention on a short span, no "lost in the middle"). Below the threshold
     # a single whole-file call is used.
-    # 5-MINUTE windows (was 10): the in-call pane only emits COMPLETE windows, so the
-    # window length IS the analyst's worst-case wait for the first text. 5 min halves
-    # that wait and gives a visible block roughly every 4.5 min (step = window - overlap).
-    live_gemini_window_s: int = 300             # 5-minute windows
+    # 1-MINUTE windows (was 5 min, before that 10): the in-call pane only emits COMPLETE
+    # windows, so the window length IS the analyst's worst-case wait for the first text.
+    # 60s minimises that wait and gives a visible block every 60s (step = window -
+    # overlap = 60 - 0, overlap unchanged at 0 below). Tradeoff accepted 2026-07-28:
+    # ~5x more Gemini calls per live session than the old 300s window (retry/backoff on
+    # 429 is the only safety net, same mechanism behind the 2026-07-21 Novartis quota
+    # incident) — deliberate, not an oversight.
+    live_gemini_window_s: int = 60              # 1-minute windows
     # 2026-07-21 (assembly-quality review): overlap was 30. Every seam therefore
     # DOUBLE-COVERED 30s of audio, transcribed independently by two windows (in-call vs
     # backfill, or two adjacent in-call windows). The two passes word the seam slightly
