@@ -1,0 +1,104 @@
+# ============================================================================
+#  VPS PROFILE  --  copy this file to  C:\Dikshant\Platform\vps\<name>\vps.conf
+# ============================================================================
+#
+#  WHAT THIS IS
+#    One file that holds everything needed to reach and operate one server.
+#    Make a folder named after the VPS, drop this file in, fill it out, and then
+#    just point at the folder:
+#
+#        "connect to the VPS in C:\Dikshant\Platform\vps\hostinger-ci"
+#        "deploy staging on hostinger-ci"
+#        "check health on all my VPS profiles"
+#
+#  WHERE IT LIVES  --  and why not in the git repo
+#    Real profiles go in   C:\Dikshant\Platform\vps\<name>\
+#    NOT inside the repo. In July an API key sitting in DOCS/ rode a folder copy
+#    into a shared OneDrive library. Keeping credentials outside the repo means
+#    `git add -A` cannot reach them and a repo clone cannot carry them.
+#    C:\Dikshant\Platform is not OneDrive-synced -- verified. Keep it that way.
+#
+#  FOLDER LAYOUT
+#    <name>\
+#      vps.conf          <- this file (required)
+#      keys\             <- private SSH keys
+#      secrets\          <- .env copies, tunnel tokens, anything else sensitive
+#      notes.md          <- freeform: what broke, what you tried
+#
+#  PASSWORDS
+#    Prefer a key and leave the password fields empty.
+#    If you must store one, use the ENCRYPTED field, not the plaintext one:
+#        powershell -File .\Connect-Vps.ps1 -Name <name> -SetPassword
+#    That uses Windows DPAPI -- the value is bound to your Windows account on
+#    this machine, so a copied folder is useless to anyone else. A plaintext
+#    PASSWORD= works but is exactly what went wrong in July.
+#
+#  FORMAT
+#    KEY=value, one per line. `#` starts a comment. No quotes needed.
+#    Paths may be relative to this folder (keys\id_ed25519) or absolute.
+# ============================================================================
+
+
+# -- Identity ----------------------------------------------------------------
+# NAME should match the folder name.
+NAME=
+DESCRIPTION=
+PROVIDER=
+# Free-form. Used only so you can tell profiles apart at a glance.
+LOCATION=
+
+
+# -- How to connect ----------------------------------------------------------
+HOST=
+PORT=22
+USER=
+
+# Path to the private key. Relative paths resolve against this folder.
+SSH_KEY=keys\id_ed25519
+
+# Leave BOTH empty when the key works. See PASSWORDS above.
+PASSWORD=
+PASSWORD_ENC=
+
+# Only if sudo needs a password (many boxes are NOPASSWD).
+SUDO_PASSWORD=
+SUDO_PASSWORD_ENC=
+
+# Written into ~/.ssh/config by:  Connect-Vps.ps1 -InstallSshConfig
+# Comma-separated. Leave empty for none.
+#   local:host:remote   e.g.  8001:localhost:8001
+LOCAL_FORWARDS=
+
+
+# -- What is running on it ---------------------------------------------------
+# Comma-separated list of environment names this box hosts.
+ENVIRONMENTS=
+
+# One DIR_<ENV> line per environment above -- the compose directory.
+#   DIR_PROD=/opt/myapp/app
+#   DIR_STAGING=/opt/myapp-staging/app
+
+# One HEALTH_<ENV> line per environment -- a URL that must return 200.
+# These are usually loopback-only, so they are checked over SSH, not locally.
+#   HEALTH_PROD=http://localhost:8000/health
+
+# Directory holding deploy.sh / health.sh / backup.sh / claim.sh, if any.
+OPS_BIN=
+
+# The URL a customer actually visits, if any.
+PUBLIC_URL=
+
+
+# -- Traps on this specific box ----------------------------------------------
+# Write down anything that cost you more than ten minutes. This section is the
+# reason the file is worth keeping -- it is read back to you before every
+# connection, so you do not rediscover the same trap in six months.
+# Use \n for line breaks.
+NOTES=
+
+
+# -- Optional ----------------------------------------------------------------
+# Anything else you want carried with the profile. Referenced by name only;
+# the files themselves live in secrets\.
+#   TUNNEL_TOKEN_FILE=secrets\cloudflared-token.txt
+#   ENV_BACKUP=secrets\prod.env

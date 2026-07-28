@@ -99,3 +99,12 @@ tests_autoshots/
 
 # --- local agent/session state ---
 .claude/
+
+# VPS credential profiles. These belong in C:\Dikshant\Platformps (OUTSIDE this
+# repo) so `git add -A` cannot reach them. These rules are a second line of defence
+# in case a profile folder is ever created inside the repo by mistake.
+vps.conf
+!DOCS/vps-profiles/vps.conf.template
+vps/
+**/keys/
+**/secrets/
