@@ -69,7 +69,20 @@ Full runbook: [DOCS/SOP-BUILD-AND-SHIP.md](DOCS/SOP-BUILD-AND-SHIP.md). Rules: [
 - Deploy with `deploy.sh`, never `docker compose up` - compose blocks on the ~10 min init
   container and can leave the app tier `Created`, which is an outage.
 
+## Adding a new indication
+
+Full runbook: [DOCS/SOP-ADD-A-NEW-INDICATION.md](DOCS/SOP-ADD-A-NEW-INDICATION.md). Today's four
+live indications are `BC_HRP`, `MASH`, `AUD`, `ALD`. The registry-driven wizard makes a bare
+indication live in under a day with no code change; production-grade (curated vocab/sources,
+optional sub-scope precision, optional client branding) is real curation cost measured in weeks,
+not minutes - read the SOP before promising a timeline.
+
 ## Two standing constraints
 
 - **Never delete anything from this laptop** without asking.
-- Dev #2 (Mohit) is a **staging-only** operator. No production access.
+- **Both developers now have full production access** (as of 2026-07-29 — Mohit was
+  staging-only before this). `mohit` is in `sudo`, `docker`, `staging-ops`, and `prod-ops`
+  on the VPS, and can read `/opt/ci-scientists/pharma_ci/.env` and deploy production
+  himself. This does not change the confirm-before-deploying rule above — still get the
+  user's explicit go-ahead before running a production deploy, regardless of who
+  technically could run it.

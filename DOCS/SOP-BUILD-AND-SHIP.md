@@ -270,7 +270,10 @@ git push origin staging
 Zero-conflict fast-forward that leaves the two branches byte-identical, so drift becomes a
 one-line check.
 
-### 7d. Deploy production — `[PRD]`, Dikshant only
+### 7d. Deploy production — `[PRD]`
+
+Either of us — both have full production access (as of 2026-07-29). Still confirm with
+each other before running it; "who can" isn't the same as "deploy without a heads-up."
 
 ```bash
 ssh ci-prod
