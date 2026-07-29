@@ -14,7 +14,7 @@ This document is the *why*; that one is the *what to type*.
 | You want to… | Branch from | Test on | Who merges |
 |---|---|---|---|
 | build a feature | `staging` | frontend+logic locally, **stack tests on VPS staging** | either of us, 1 review |
-| fix something broken in prod | `main` | staging, fast | Dikshant only |
+| fix something broken in prod | `main` | staging, fast | either of us |
 | change the DB schema | `staging` | **VPS staging** (fresh volume there), never locally | either — **read §3 first** |
 
 **The three things that will bite you:**
@@ -38,7 +38,7 @@ This document is the *why*; that one is the *what to type*.
 | API | `localhost:8000` | `localhost:8001` (SSH tunnel) | `https://app.ci-scientists.com` |
 | email / Slack | **blank** | **blank** | live |
 | `celery_beat` | your choice | **off by default** | running |
-| who deploys | you | either of us | Dikshant only |
+| who deploys | you | either of us | either of us (both full production access as of 2026-07-29) |
 
 Ports — staging offsets everything by design so both stacks coexist on one host:
 
@@ -201,7 +201,7 @@ legacy; don't add more.
 CI_ENV=staging /opt/ci/bin/deploy.sh --yes --gate
 CI_ENV=staging /opt/ci/bin/health.sh
 
-# production — Dikshant only
+# production — either of us (both have full production access as of 2026-07-29)
 CI_ENV=prod /opt/ci/bin/deploy.sh --yes
 CI_ENV=prod /opt/ci/bin/health.sh
 
@@ -211,8 +211,9 @@ BRANCH=prod-20260727T1400Z CI_ENV=prod /opt/ci/bin/deploy.sh --yes
 
 `CI_ENV` selects `/etc/ci/<env>.conf`. The script prints exactly what it is about to
 touch and **refuses to run if the target `.env`'s `COMPOSE_PROJECT_NAME` doesn't
-match the environment you asked for** — that guard is what makes a staging-only
-operator genuinely unable to reach production.
+match the environment you asked for** — that guard still matters even with two full-access
+operators: it's what stops either of us from deploying the wrong branch to the wrong
+environment by a typo, not just a role boundary.
 
 **What a deploy rebuilds:**
 
