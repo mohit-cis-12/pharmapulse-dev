@@ -422,3 +422,6 @@ Three things people get wrong:
 | check health | either | `CI_ENV=<env> /opt/ci/bin/health.sh` |
 | roll back | `[PRD]` | `BRANCH=<prod-tag> CI_ENV=prod /opt/ci/bin/deploy.sh --yes` |
 | who has staging | `[STG]` | `/opt/ci/bin/claim.sh status` |
+| **investigate a problem** | either | `CI_ENV=<env> /opt/ci/bin/diag.sh` — read-only, changes nothing |
+| investigate, deeper logs | either | `CI_ENV=<env> /opt/ci/bin/diag.sh --logs 500 --service api` |
+| capture a report to share | either | `CI_ENV=<env> /opt/ci/bin/diag.sh --save` (writes `600` to `/tmp`) |

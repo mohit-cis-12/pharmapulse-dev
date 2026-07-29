@@ -1165,6 +1165,33 @@ things* (fine, expected, that's what staging access is for) versus *hand-editing
 file directly on the server* (never — see §2, because it silently gets overwritten and
 never reaches git).
 
+**"Something's broken and I want to investigate — where do I start?"**
+Run the diagnostic collector. It is **read-only by construction** — it starts, stops,
+restarts and deletes nothing — so it is safe to run on production during an outage, by
+anyone, without thinking twice:
+
+```bash
+CI_ENV=prod /opt/ci/bin/diag.sh                      # everything, one pass
+CI_ENV=prod /opt/ci/bin/diag.sh --service api        # one service's full log
+CI_ENV=prod /opt/ci/bin/diag.sh --logs 500           # deeper history
+CI_ENV=prod /opt/ci/bin/diag.sh --save               # write a report to share
+```
+
+It gathers, in order: which environment and commit you're actually looking at, container
+states (including exited/restarting ones and restart counts), whether the app answers,
+disk/memory/Docker usage, error-shaped log lines across every service, database health and
+long-running queries, queue depths and ingestion rate, tunnel status, and whether a deploy
+is currently in progress. It ends by pointing at the runbooks rather than doing anything.
+
+**Why a separate tool rather than just following the runbooks:** the runbooks
+(`DOCS/vm-migration/10-observability-and-runbooks.md`) interleave *inspection* with
+*remediation* — `docker system prune -af`, `systemctl restart`, `docker compose up -d` —
+and that file even has to warn "Never `docker system prune --volumes`. That deletes the
+database." During an incident, at exactly the moment judgement is worst, working down a
+runbook puts a database-destroying command one flag away from a diagnostic one. `diag.sh`
+lets you gather all the evidence first, with zero risk, and reach for a remediation step
+afterwards deliberately, knowing why.
+
 **"What do I do if staging seems down and I don't know why?"**
 Check `health.sh` first and read the specific failures (remembering the staging-specific
 expected reds), check `claim.sh` in case someone else's deploy or test is mid-flight, and if
