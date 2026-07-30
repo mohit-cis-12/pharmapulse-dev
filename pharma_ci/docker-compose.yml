@@ -166,7 +166,8 @@ services:
              python scripts/create_ctgov_contract_status_view.py &&
              python scripts/create_feature_flags_table.py &&
              python scripts/add_phase0_indexes.py &&
-             python scripts/encrypt_existing_api_keys.py"
+             python scripts/encrypt_existing_api_keys.py &&
+             python scripts/add_source_crawl_runs_retention.py"
     depends_on:
       postgres:
         condition: service_healthy
