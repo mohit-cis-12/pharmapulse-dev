@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_permission, require_section
 from app.entitlements import ALL, get_visible_indications
 from app.live import media
 from app.live.engines import ENGINE_DEFAULT_MODEL
@@ -29,7 +29,7 @@ from app.models.live_event import (
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/live", tags=["live"])
+router = APIRouter(prefix="/live", tags=["live"], dependencies=[Depends(require_section("liveevents"))])
 
 _OPEN_SESSION_STATUSES = ("recording", "stalled")
 _MAX_CHUNK_BYTES = 1_000_000       # 1 MB (05 §2)
@@ -124,7 +124,7 @@ def _resolved_live_asr(engine: str = "faster_whisper", mode: str = "live") -> di
 
 
 # ── Go Live ─────────────────────────────────────────────────────────────────
-@router.post("/events/{event_id}/sessions", status_code=201)
+@router.post("/events/{event_id}/sessions", status_code=201, dependencies=[Depends(require_permission("live.manage"))])
 def go_live(
     event_id: str,
     request: Request,
@@ -179,7 +179,7 @@ def go_live(
 
 
 # ── chunk upload (idempotent) ───────────────────────────────────────────────
-@router.post("/sessions/{sid}/chunks")
+@router.post("/sessions/{sid}/chunks", dependencies=[Depends(require_permission("live.manage"))])
 async def upload_chunk(
     sid: str,
     request: Request,
@@ -213,7 +213,7 @@ async def upload_chunk(
 
 
 # ── slide capture (server near-dup guard) ───────────────────────────────────
-@router.post("/sessions/{sid}/slides", status_code=201)
+@router.post("/sessions/{sid}/slides", status_code=201, dependencies=[Depends(require_permission("live.manage"))])
 async def upload_slide(
     sid: str,
     image: UploadFile = File(...),
@@ -262,7 +262,7 @@ async def upload_slide(
 
 
 # ── markers ─────────────────────────────────────────────────────────────────
-@router.post("/sessions/{sid}/markers", status_code=201)
+@router.post("/sessions/{sid}/markers", status_code=201, dependencies=[Depends(require_permission("live.manage"))])
 def add_marker(
     sid: str,
     payload: dict,
@@ -402,7 +402,7 @@ def poll_segments(
 
 
 # ── end ─────────────────────────────────────────────────────────────────────
-@router.post("/sessions/{sid}/end", status_code=202)
+@router.post("/sessions/{sid}/end", status_code=202, dependencies=[Depends(require_permission("live.manage"))])
 def end_session(
     sid: str,
     payload: dict | None = None,

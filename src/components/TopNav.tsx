@@ -95,12 +95,18 @@ export function TopNav({
             onClick={() => onSwitchMode('liveevents')}
           />
         )}
-        <NavDivider />
-        <NavTab
-          label="Console"
-          active={appMode === 'pipeline'}
-          onClick={() => onSwitchMode('pipeline')}
-        />
+        {/* Console is gated by view.pipeline like every other tab. It used to render
+            unconditionally and simply do nothing when a restricted member clicked it. */}
+        {canViewSection('pipeline') && (
+          <>
+            <NavDivider />
+            <NavTab
+              label="Console"
+              active={appMode === 'pipeline'}
+              onClick={() => onSwitchMode('pipeline')}
+            />
+          </>
+        )}
       </nav>
 
       <div className="flex-1" />
@@ -178,11 +184,13 @@ export function TopNav({
               <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-slate-400 font-bold">
                 Operations
               </p>
-              <MenuItem
-                icon={LayoutDashboard}
-                label="Pipeline Console"
-                onClick={() => { setMenuOpen(false); onSwitchMode('pipeline'); }}
-              />
+              {canViewSection('pipeline') && (
+                <MenuItem
+                  icon={LayoutDashboard}
+                  label="Pipeline Console"
+                  onClick={() => { setMenuOpen(false); onSwitchMode('pipeline'); }}
+                />
+              )}
               {canViewSection('summarize') && (
                 <MenuItem
                   icon={FlaskConical}

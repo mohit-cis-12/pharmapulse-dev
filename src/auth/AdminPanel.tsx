@@ -25,8 +25,10 @@ import {
   createUser,
   deleteUser,
   getAuditLog,
+  listFeeds,
   listPermissions,
   listUsers,
+  setUserIndications,
   updateUser,
 } from './adminApi';
 
@@ -35,6 +37,7 @@ export function AdminPanel() {
   const [tab, setTab] = useState<'team' | 'indications' | 'flags' | 'ai' | 'live' | 'resolution' | 'alerts'>('team');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [permissions, setPermissions] = useState<PermissionInfo[]>([]);
+  const [feeds, setFeeds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -43,9 +46,16 @@ export function AdminPanel() {
   const load = async () => {
     setError(null);
     try {
-      const [u, p] = await Promise.all([listUsers(), listPermissions()]);
+      // listFeeds only powers the feed picker; if it fails the Team tab must still render
+      // its users. Same best-effort treatment the audit log already gets below.
+      const [u, p, f] = await Promise.all([
+        listUsers(),
+        listPermissions(),
+        listFeeds().catch(() => [] as string[]),
+      ]);
       setUsers(u);
       setPermissions(p);
+      setFeeds(f);
       getAuditLog(50).then(setAudit).catch(() => { /* audit best-effort */ });
     } catch (e) {
       setError((e as Error).message);
@@ -186,6 +196,7 @@ export function AdminPanel() {
                   key={u.id}
                   user={u}
                   permissions={permissions}
+                  feeds={feeds}
                   isSelf={u.id === me?.id}
                   onChanged={async () => {
                     await load();
@@ -342,11 +353,13 @@ function CreateUserForm({
 function UserCard({
   user,
   permissions,
+  feeds,
   isSelf,
   onChanged,
 }: {
   user: AdminUser;
   permissions: PermissionInfo[];
+  feeds: string[];
   isSelf: boolean;
   onChanged: () => void | Promise<void>;
 }) {
@@ -354,14 +367,17 @@ function UserCard({
     user.role === 'admin' ? 'admin' : 'member',
   );
   const [granted, setGranted] = useState<string[]>(user.permissions);
+  const [feedKeys, setFeedKeys] = useState<string[]>(user.indications ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resetPw, setResetPw] = useState('');
 
+  const savedFeeds = user.indications ?? [];
   const dirty =
     role !== (user.role === 'admin' ? 'admin' : 'member') ||
     JSON.stringify([...granted].sort()) !==
-      JSON.stringify([...user.permissions].sort());
+      JSON.stringify([...user.permissions].sort()) ||
+    JSON.stringify([...feedKeys].sort()) !== JSON.stringify([...savedFeeds].sort());
 
   const toggle = (key: string) =>
     setGranted((g) => (g.includes(key) ? g.filter((k) => k !== key) : [...g, key]));
@@ -440,6 +456,9 @@ function UserCard({
         granted={granted}
         onToggle={toggle}
         onGranted={setGranted}
+        feeds={feeds}
+        feedKeys={feedKeys}
+        onFeedKeys={setFeedKeys}
         disabled={isSelf && user.role === 'admin'}
         disabledNote={
           isSelf && user.role === 'admin'
@@ -473,12 +492,22 @@ function UserCard({
 
         <button
           onClick={() =>
-            void run(() =>
-              updateUser(user.id, {
+            void run(async () => {
+              await updateUser(user.id, {
                 role,
                 permissions: role === 'admin' ? [] : granted,
-              }),
-            )
+              });
+              // Feed grants live in their own sub-resource. Skip for an admin: they see
+              // every feed and the endpoint refuses grants on an admin account.
+              if (role === 'admin') {
+                // Promotion clears grants server-side. Mirror that locally or the card
+                // stays permanently "dirty" — the card is not remounted on reload, so
+                // useState would otherwise keep the pre-promotion selection forever.
+                setFeedKeys([]);
+              } else {
+                await setUserIndications(user.id, feedKeys);
+              }
+            })
           }
           disabled={busy || !dirty}
           className="flex items-center gap-1.5 bg-brand text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-brand-dark transition-colors disabled:opacity-40"
@@ -535,6 +564,9 @@ function RoleAndPermissions({
   granted,
   onToggle,
   onGranted,
+  feeds = [],
+  feedKeys = [],
+  onFeedKeys,
   disabled,
   disabledNote,
 }: {
@@ -544,6 +576,9 @@ function RoleAndPermissions({
   granted: string[];
   onToggle: (key: string) => void;
   onGranted: (next: string[]) => void;
+  feeds?: string[];
+  feedKeys?: string[];
+  onFeedKeys?: (next: string[]) => void;
   disabled?: boolean;
   disabledNote?: string;
 }) {
@@ -583,6 +618,95 @@ function RoleAndPermissions({
 
       {role === 'member' ? (
         <div className="space-y-3">
+          {/* Feed access — which indications this member can read. Empty = every feed. */}
+          {onFeedKeys && feeds.length > 0 && (
+            <div className="bg-slate-50 border border-slate-100 rounded-lg p-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Feed access
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {feedKeys.length === 0
+                    ? 'All feeds'
+                    : `${feedKeys.length} of ${feeds.length} feeds`}
+                </span>
+              </div>
+              <div className="flex items-center gap-4 mb-2">
+                <label className="flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="radio"
+                    checked={feedKeys.length === 0}
+                    onChange={() => onFeedKeys([])}
+                    disabled={disabled}
+                    className="accent-brand"
+                  />
+                  All feeds
+                </label>
+                <label className="flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="radio"
+                    checked={feedKeys.length > 0}
+                    // Selecting "only these" with nothing ticked would mean "no feeds",
+                    // which is never what an admin means — seed it with the first feed.
+                    onChange={() => onFeedKeys(feedKeys.length ? feedKeys : [feeds[0]])}
+                    disabled={disabled}
+                    className="accent-brand"
+                  />
+                  Only selected feeds
+                </label>
+              </div>
+              {feedKeys.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1.5 pt-1 border-t border-slate-200">
+                  {/* Show the union of live feeds and whatever is actually granted. A feed
+                      that was later disabled or deprecated drops out of `feeds` but the
+                      grant survives in the DB — rendering only `feeds` made that grant
+                      invisible AND unremovable, and left the card permanently dirty. */}
+                  {[...feeds, ...feedKeys.filter((k) => !feeds.includes(k))].map((key) => {
+                    const on = feedKeys.includes(key);
+                    const retired = !feeds.includes(key);
+                    // A restricted member must keep at least one feed, so the last ticked
+                    // box cannot be unticked — use "All feeds" to clear. A retired feed is
+                    // always removable, or a grant on a deleted indication would be a trap.
+                    const isLast = on && feedKeys.length === 1 && !retired;
+                    return (
+                      <label
+                        key={key}
+                        className={`flex items-center gap-2 text-sm cursor-pointer ${
+                          isLast || retired ? 'text-slate-400' : 'text-slate-700'
+                        }`}
+                        title={
+                          retired
+                            ? 'This feed is no longer active — untick to remove the grant'
+                            : isLast
+                              ? 'Pick "All feeds" to remove the last one'
+                              : undefined
+                        }
+                      >
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() =>
+                            onFeedKeys(
+                              on ? feedKeys.filter((k) => k !== key) : [...feedKeys, key],
+                            )
+                          }
+                          disabled={disabled || isLast}
+                          className="accent-brand"
+                        />
+                        {key}
+                        {retired && <span className="text-[10px] text-slate-400">(retired)</span>}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-[11px] text-slate-400 mt-2">
+                Controls which indications this member can open — feeds, articles, trials
+                and catalysts. Everything else stays hidden.
+              </p>
+            </div>
+          )}
+
           {/* Section access — which top-nav tabs this member can see. */}
           {sectionDefs.length > 0 && (
             <div className="bg-slate-50 border border-slate-100 rounded-lg p-3">

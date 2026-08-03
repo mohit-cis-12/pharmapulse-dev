@@ -11,7 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_permission
+from app.dependencies import get_current_user, require_permission, require_section
+from app.entitlements import require_entitled_feed_path
 from app.filtering import load_filter_config
 from app.indications import is_valid_feed
 from app.models.feed_filter import FeedFilterConfig
@@ -24,10 +25,11 @@ from app.schemas.filter_config import FilterConfigRead, FilterConfigUpdate
 # these is called by the authed frontend (request() sends the bearer), and the
 # sibling /trials/{nct} page already requires auth, so gating the whole router is
 # correct and non-breaking.
+# Router-level feed entitlement -- see feed_config.py for the rationale.
 router = APIRouter(
     prefix="/feeds",
     tags=["filter"],
-    dependencies=[Depends(get_current_user)],
+    dependencies=[Depends(require_section("news")), Depends(get_current_user), Depends(require_entitled_feed_path("feed_key"))],
 )
 
 def _feed(db: Session, feed_key: str) -> str:

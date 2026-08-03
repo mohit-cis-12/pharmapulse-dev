@@ -154,6 +154,9 @@ app.include_router(predict.router)
 app.include_router(foresight.router)
 app.include_router(events.router)
 app.include_router(catalysts.router)
+# Token-authenticated .ics feed — registered separately BECAUSE it must stay session-free
+# (calendar clients send no Authorization header). See catalysts.public_router.
+app.include_router(catalysts.public_router)
 app.include_router(signals.router)
 app.include_router(position_watch.router)
 app.include_router(registries.router)
@@ -169,6 +172,8 @@ app.include_router(onboarding_api.router)
 app.include_router(feature_flags.router)
 app.include_router(dedup_review.router)
 app.include_router(collections.router)
+# Public share-link view — session-free by design. See collections.public_router.
+app.include_router(collections.public_router)
 app.include_router(audit.router)
 app.include_router(intel_analytics.router)
 app.include_router(notifications.router)

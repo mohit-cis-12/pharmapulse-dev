@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from app.alert_rules import SOURCES, flush_digest, preview, sweep
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import ALL, get_visible_indications
 from app.models.alert_rules import AlertDigestItem, AlertRule
 from app.models.user import User, UserRole
 
@@ -229,13 +230,28 @@ def preview_alert_rule(
     body: AlertRulePreviewBody,
     db: Session = Depends(get_db),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Backtest a rule definition (saved or not) against the last N days —
-    'this rule would have fired {count} times'. No side effects."""
+    'this rule would have fired {count} times'. No side effects.
+
+    The response includes real `sample` summaries drawn from TrialChange/Catalyst rows, and
+    the caller chooses the indications to match — with an empty list meaning "match any".
+    That made this a read oracle for feeds the caller is not entitled to, bypassing the
+    row-level scoping applied everywhere else. The requested set is therefore intersected
+    with the entitlement, and an unspecified set defaults to the entitlement rather than to
+    everything.
+    """
     _validate_source(body.source)
     _validate_conditions(body.conditions)
+    conditions = dict(body.conditions)
+    if visible is not ALL:
+        requested = {str(i).upper() for i in (conditions.get("indications") or [])}
+        conditions["indications"] = sorted(
+            (requested & set(visible)) if requested else set(visible)
+        )
     return preview(
-        db, {"source": body.source, "conditions": body.conditions}, days=body.days
+        db, {"source": body.source, "conditions": conditions}, days=body.days
     )
 
 

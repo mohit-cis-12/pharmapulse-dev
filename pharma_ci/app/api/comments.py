@@ -18,11 +18,11 @@ from sqlalchemy.orm import Session
 _MENTION_RE = re.compile(r"@([\w.+-]+@[\w.-]+\.\w+)")
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.models.collab import ArticleComment
 from app.models.user import User
 
-router = APIRouter(prefix="/articles", tags=["comments"], dependencies=[Depends(get_current_user)])
+router = APIRouter(prefix="/articles", tags=["comments"], dependencies=[Depends(require_section("news")), Depends(get_current_user)])
 
 
 class CommentItem(BaseModel):

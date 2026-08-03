@@ -21,11 +21,21 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.models.collab import Collection, CollectionItem
 from app.models.user import User
 
-router = APIRouter(prefix="/collections", tags=["collections"])
+router = APIRouter(
+    prefix="/collections",
+    tags=["collections"],
+    dependencies=[Depends(require_section("competitors"))],
+)
+
+# Deliberately UNGATED, and deliberately a separate router — see catalysts.py for the full
+# rationale. `/shared/{token}` is the public share-link feature: the opaque share_token IS
+# the access control, and recipients open it with no session at all. A router-level
+# dependency would 401 every shared deck before the token was ever looked up.
+public_router = APIRouter(prefix="/collections", tags=["collections"])
 
 
 class CollectionItemOut(BaseModel):
@@ -98,7 +108,7 @@ def create_collection(payload: CollectionCreate, db: Session = Depends(get_db), 
     return CollectionOut(id=str(c.id), name=c.name, share_token=c.share_token, item_count=0, created_at=c.created_at)
 
 
-@router.get("/shared/{token}", response_model=CollectionDetail)
+@public_router.get("/shared/{token}", response_model=CollectionDetail)
 def shared_collection(token: str, db: Session = Depends(get_db)) -> CollectionDetail:
     """Public read-only view of a shared deck (no auth)."""
     c = db.execute(select(Collection).where(Collection.share_token == token)).scalar_one_or_none()

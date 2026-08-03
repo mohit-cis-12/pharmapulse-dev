@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import ALL, visible_indications
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse, UserMe
 from app.security import create_access_token, verify_password
@@ -137,6 +138,12 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
 
 
 @router.get("/me", response_model=UserMe)
-def me(user: User = Depends(get_current_user)) -> UserMe:
-    """Return the authenticated user's identity + effective permissions."""
-    return UserMe.from_user(user)
+def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserMe:
+    """Return the authenticated user's identity, permissions and feed entitlement.
+
+    ``visible_indications`` is resolved here rather than in ``UserMe.from_user`` because
+    it needs a session. Called once per app load, so the extra indexed read is free."""
+    visible = visible_indications(db, user)
+    return UserMe.from_user(
+        user, None if visible is ALL else sorted(visible)
+    )

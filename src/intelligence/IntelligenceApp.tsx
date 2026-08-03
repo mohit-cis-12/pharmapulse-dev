@@ -35,7 +35,9 @@ import { MonitorsView } from './MonitorsView';
 import { StatusPill } from '../components/ui';
 import { trialStatusTone } from '../components/ui/status';
 
-const DEFAULT_INDICATIONS = ['MASH', 'AUD', 'ALD'];
+// No hardcoded indication list: /therapy-areas is entitlement-scoped, so whatever it
+// returns IS this user's set. A static fallback would render feed names to a member
+// granted none of them (and the old one never gained BC_HRP).
 type SubView = 'landscape' | 'trials' | 'monitors' | 'kols' | 'catalysts' | 'signals' | 'synthesis' | 'deals' | 'graph' | 'forecast' | 'foresight' | 'events';
 
 // The 12 views organized into 4 meaning groups. Every view button stays
@@ -164,7 +166,17 @@ export function IntelligenceApp({ deepLink }: { deepLink?: IntelDeepLink | null 
   };
   useEffect(() => { void loadAreas(); }, []);
   const enabledKeys = areas.filter((a) => a.enabled).map((a) => a.key);
-  const indications = [...(enabledKeys.length ? enabledKeys : DEFAULT_INDICATIONS), 'ALL'];
+  const indications = [...enabledKeys, 'ALL'];
+
+  // Land on a feed this user actually holds. The old default was a literal 'MASH', so a
+  // member granted only BC_HRP opened Intelligence on an empty MASH view and had to
+  // notice the pill strip to escape it.
+  useEffect(() => {
+    if (!enabledKeys.length) return;
+    if (indication !== 'ALL' && !enabledKeys.includes(indication)) {
+      setIndication(enabledKeys[0]);
+    }
+  }, [enabledKeys, indication]);
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50">

@@ -38,7 +38,14 @@ SUITE = [
     "test_digest_rollup",
     "test_landscape_fetch_indication",
     "test_live_merge_prompt",
+    # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
+    # half auto-skips unless a database is reachable.
+    "test_member_feed_access",
     "test_monitor_cadence",
+    # The scope + section COVERAGE invariant. It was written as the forcing function for
+    # unscoped reads but was never registered in any suite, so it had never actually run
+    # in CI — the gate existed and guarded nothing. Pure AST + one import, no DB.
+    "test_scope_coverage",
     "test_skill_pipeline",
     "test_skill_pipeline_real",
     "test_source_config_crypto",

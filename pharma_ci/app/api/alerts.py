@@ -8,13 +8,14 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import require_section
 from app.entitlements import ALL, get_visible_indications
 from app.models.alert import Alert, AlertStatus, AlertType
 from app.models.enrichment import ArticleAIAnalysis
 from app.schemas.alert import AlertList, AlertRead
 from app.scope_gateway import scope_clause
 
-router = APIRouter(prefix="/alerts", tags=["alerts"])
+router = APIRouter(prefix="/alerts", tags=["alerts"], dependencies=[Depends(require_section("pipeline"))])
 
 
 @router.get("", response_model=AlertList)

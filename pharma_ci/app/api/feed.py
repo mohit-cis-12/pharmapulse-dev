@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app import membership
 from app.database import get_db
+from app.dependencies import require_section
 from app.entitlements import ALL, get_visible_indications, require_indication_visible
 from app.indications import all_areas, is_valid_feed
 from app.models.alert import Alert
@@ -32,7 +33,7 @@ from app.schemas.feed import (
     RelatedArticle,
 )
 
-router = APIRouter(prefix="/feed", tags=["feed"])
+router = APIRouter(prefix="/feed", tags=["feed"], dependencies=[Depends(require_section("news"))])
 
 # The feed sorts and dates on this: the true development date, falling back to
 # publish then scrape time. Sort key == display key, which is what kills the

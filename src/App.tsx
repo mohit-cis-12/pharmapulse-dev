@@ -45,7 +45,7 @@ export default function App() {
   // so a later manual visit doesn't replay the jump.
   const [intelLink, setIntelLink] = useState<IntelDeepLink | null>(null);
   useEffect(() => { if (appMode !== 'intelligence') setIntelLink(null); }, [appMode]);
-  const openIntelLink = (link: IntelDeepLink) => { setIntelLink({ ...link }); setAppMode('intelligence'); };
+  const openIntelLink = (link: IntelDeepLink) => { setIntelLink({ ...link }); switchMode('intelligence'); };
   const [summary, setSummary] = useState<string | null>(null);
   const [currentOriginalText, setCurrentOriginalText] = useState<string>('');
   const [currentHistoryId, setCurrentHistoryId] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export default function App() {
   // RBAC: the Analysis-Hub config views are gated per permission. A member who
   // lacks a permission can't navigate there (Sidebar hides it) and is bounced
   // to the dashboard if they somehow land on it.
-  const { user, can, isAdmin, isRestricted, canViewSection } = useAuth();
+  const { user, can, isAdmin, canViewSection } = useAuth();
 
   // Section-access gating: each top-nav mode maps to a visibility section. A
   // restricted member can only enter modes their section list allows; every
@@ -94,17 +94,21 @@ export default function App() {
     agent: 'agent',
     workflow: 'workflow',
     liveevents: 'liveevents',
+    // Console now has a key like every other section, so it follows the same rule.
+    // It used to be `isAdmin || !isRestricted` — an inverted test that made
+    // "News plus Console" impossible to express and handed the Console to anyone
+    // nobody had restricted yet.
+    pipeline: 'pipeline',
   };
   const canAccessMode = useCallback(
     (mode: AppMode): boolean => {
       if (mode === 'admin') return isAdmin;
-      if (mode === 'pipeline') return isAdmin || !isRestricted;
       const section = MODE_SECTION[mode];
       return section ? canViewSection(section) : true;
     },
     // MODE_SECTION is a stable literal; deps are the auth-derived gates.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAdmin, isRestricted, canViewSection],
+    [isAdmin, canViewSection],
   );
   const switchMode = useCallback(
     (mode: AppMode) => {
@@ -123,10 +127,18 @@ export default function App() {
   useEffect(() => {
     if (!user) return;
     if (canAccessMode(appMode)) return;
+    // Must list EVERY gated mode. 'pipeline' was missing, so a member granted only
+    // view.pipeline matched nothing and fell through to the `?? 'news'` default — a
+    // section they cannot access — and got bounced again on the next render.
     const ordered: AppMode[] = [
-      'brief', 'news', 'analysis', 'competitors', 'intelligence', 'agent', 'workflow', 'liveevents',
+      'brief', 'news', 'analysis', 'competitors', 'intelligence', 'agent', 'workflow',
+      'liveevents', 'pipeline',
     ];
-    setAppMode(ordered.find(canAccessMode) ?? 'news');
+    const target = ordered.find(canAccessMode);
+    // No section at all is a real state (an admin can untick everything). Staying put
+    // beats bouncing to a mode we already know is forbidden — the screen renders empty
+    // rather than flickering between two disallowed modes.
+    if (target) setAppMode(target);
   }, [user, appMode, canAccessMode]);
   const viewPermission: Record<string, string | null> = {
     dashboard: null,
@@ -466,7 +478,7 @@ export default function App() {
 
       {appMode === 'brief' && (
         <div className="flex flex-1 min-h-0 overflow-hidden">
-          <MorningBriefApp onSwitchMode={setAppMode} />
+          <MorningBriefApp onSwitchMode={switchMode} />
         </div>
       )}
 
@@ -490,7 +502,7 @@ export default function App() {
 
       {appMode === 'pipeline' && (
         <div className="flex-1 min-h-0 overflow-hidden">
-          <PipelineApp onExitToAnalysis={() => setAppMode('news')} />
+          <PipelineApp onExitToAnalysis={() => switchMode('news')} />
         </div>
       )}
 
@@ -499,7 +511,7 @@ export default function App() {
           <Sidebar
             currentView={effectiveView}
             onViewChange={setView}
-            onSwitchToPipeline={() => setAppMode('pipeline')}
+            onSwitchToPipeline={() => switchMode('pipeline')}
             history={history}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}

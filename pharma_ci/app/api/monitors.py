@@ -22,14 +22,14 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.models.monitors import Monitor, MonitorEvent, MonitorState, SavedScreen
 from app.models.user import User
 from app.monitors import evaluate
 from app.screening.compile import ScreenValidationError, compile_filter
 from app.screening.model import SCHEMAS, FilterGroup, SortSpec
 
-router = APIRouter(tags=["monitors"])
+router = APIRouter(tags=["monitors"], dependencies=[Depends(require_section("intelligence"))])
 
 _CADENCES = {"hourly", "6h", "daily"}
 

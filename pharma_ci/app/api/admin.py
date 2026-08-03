@@ -12,22 +12,45 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app import audit
 from app.database import get_db
 from app.dependencies import require_admin
+from app.entitlements import ACCESS_ROLES, user_granted_indications
+from app.indications import get_enabled_keys
 from app.models.email_suppression import EmailSuppression
 from app.models.user import User, UserRole
+from app.models.user_indication_assignment import UserIndicationAssignment
 from app.permissions import PERMISSION_LABELS, SECTION_LABELS, sanitize
 from app.schemas.admin import (
     AdminUser,
     CreateUserRequest,
     PermissionInfo,
+    SetUserIndicationsRequest,
     UpdateUserRequest,
+    UserIndications,
 )
 from app.security import hash_password
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
 _MIN_PASSWORD_LEN = 8
+
+# The role written for a read-access grant. The table also carries `owner` and `analyst`
+# (both entitle reads today); v1 grants read access only, so every row we write is a
+# viewer. Widening to per-feed capabilities means writing the other two here.
+_GRANT_ROLE = "viewer"
+
+
+def _clear_grants(db: Session, user_id: uuid.UUID) -> None:
+    """Drop a user's ACCESS grants, leaving alert-delivery rows untouched.
+
+    ``user_indication_assignment`` is shared with recipient delivery (role='recipient',
+    channel='to'|'bcc'). Filtering on the access roles is what keeps a feed-access edit
+    from silently unsubscribing someone from their alert emails."""
+    db.query(UserIndicationAssignment).filter(
+        UserIndicationAssignment.user_id == user_id,
+        UserIndicationAssignment.role.in_(ACCESS_ROLES),
+    ).delete(synchronize_session=False)
 
 
 def _parse_role(value: str) -> UserRole:
@@ -76,14 +99,87 @@ def list_permissions() -> list[PermissionInfo]:
     return perms + sections
 
 
+@router.get("/feeds", response_model=list[str])
+def list_feeds(db: Session = Depends(get_db)) -> list[str]:
+    """Every enabled feed key — the options in the Team tab's feed-access picker.
+
+    Straight from the live registry, so onboarding a new indication makes it grantable
+    with no frontend change."""
+    return sorted(get_enabled_keys(db))
+
+
 @router.get("/users", response_model=list[AdminUser])
 def list_users(db: Session = Depends(get_db)) -> list[AdminUser]:
     users = db.query(User).order_by(User.created_at.asc()).all()
-    return [AdminUser.from_user(u) for u in users]
+    # One grouped read for every user's grants rather than a lookup per row.
+    grants: dict[uuid.UUID, list[str]] = {}
+    for uid, ind in db.query(
+        UserIndicationAssignment.user_id, UserIndicationAssignment.indication
+    ).filter(UserIndicationAssignment.role.in_(ACCESS_ROLES)).all():
+        grants.setdefault(uid, []).append(ind)
+    return [AdminUser.from_user(u, grants.get(u.id, [])) for u in users]
+
+
+@router.get("/users/{user_id}/indications", response_model=UserIndications)
+def get_user_indications(user_id: str, db: Session = Depends(get_db)) -> UserIndications:
+    """Which feeds this account may read. Empty grants = every feed (see `visible_indications`)."""
+    user = _get_user_or_404(db, user_id)
+    available = sorted(get_enabled_keys(db))
+    if user.role == UserRole.admin:
+        return UserIndications(unrestricted=True, indications=[], available=available)
+    granted = sorted(user_granted_indications(db, user))
+    return UserIndications(
+        unrestricted=not granted, indications=granted, available=available
+    )
+
+
+@router.put("/users/{user_id}/indications", response_model=UserIndications)
+def set_user_indications(
+    user_id: str,
+    payload: SetUserIndicationsRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+) -> UserIndications:
+    """Replace a member's feed grants. An EMPTY list restores unrestricted access.
+
+    Refuses on an admin target: admins are ``ALL`` unconditionally, so storing grants that
+    ``visible_indications`` will never consult would render a lie in the admin panel."""
+    user = _get_user_or_404(db, user_id)
+    if user.role == UserRole.admin:
+        raise HTTPException(status_code=409, detail="Admins always see every feed.")
+
+    available = set(get_enabled_keys(db))
+    requested = {k.strip().upper() for k in payload.indications if k and k.strip()}
+    unknown = sorted(requested - available)
+    if unknown:
+        # Validate before writing: `indication` is a live FK to therapy_areas.key, so an
+        # unknown key would fail at the DB with an opaque IntegrityError.
+        raise HTTPException(
+            status_code=422, detail=f"Unknown feed(s): {', '.join(unknown)}"
+        )
+
+    _clear_grants(db, user.id)
+    for key in sorted(requested):
+        db.add(UserIndicationAssignment(user_id=user.id, indication=key, role=_GRANT_ROLE))
+    db.commit()
+
+    audit.record(
+        db, admin, "user.indications.set", target=user.email,
+        detail=(", ".join(sorted(requested)) or "(unrestricted)"),
+    )
+    return UserIndications(
+        unrestricted=not requested,
+        indications=sorted(requested),
+        available=sorted(available),
+    )
 
 
 @router.post("/users", response_model=AdminUser, status_code=status.HTTP_201_CREATED)
-def create_user(payload: CreateUserRequest, db: Session = Depends(get_db)) -> AdminUser:
+def create_user(
+    payload: CreateUserRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+) -> AdminUser:
     email = payload.email.strip().lower()
     if not email:
         raise HTTPException(status_code=422, detail="Email is required.")
@@ -106,6 +202,9 @@ def create_user(payload: CreateUserRequest, db: Session = Depends(get_db)) -> Ad
     db.add(user)
     db.commit()
     db.refresh(user)
+    audit.record(db, admin, "user.create", target=user.email, detail=f"role={role.value}")
+    # A brand-new account holds no grants, so it starts unrestricted -- grants are set
+    # afterwards via PUT /admin/users/{id}/indications.
     return AdminUser.from_user(user)
 
 
@@ -133,6 +232,9 @@ def update_user(
         user.role = new_role
         if new_role == UserRole.admin:
             user.permissions = []  # admins hold every permission implicitly
+            # ...and see every feed, so leave no stale grants behind to reappear if they
+            # are ever demoted back to member.
+            _clear_grants(db, user.id)
 
     if payload.permissions is not None and user.role != UserRole.admin:
         user.permissions = sanitize(payload.permissions)
@@ -156,7 +258,8 @@ def update_user(
 
     db.commit()
     db.refresh(user)
-    return AdminUser.from_user(user)
+    audit.record(db, admin, "user.update", target=user.email)
+    return AdminUser.from_user(user, sorted(user_granted_indications(db, user)))
 
 
 class SuppressionItem(BaseModel):
@@ -202,6 +305,8 @@ def delete_user(
         raise HTTPException(status_code=409, detail="You can't delete yourself.")
     if user.role == UserRole.admin and _admin_count(db, exclude_id=user.id) == 0:
         raise HTTPException(status_code=409, detail="Can't delete the last admin.")
-    db.delete(user)
+    email = user.email
+    db.delete(user)  # grants cascade via user_indication_assignment.user_id FK
     db.commit()
+    audit.record(db, admin, "user.delete", target=email)
     return {"ok": True}

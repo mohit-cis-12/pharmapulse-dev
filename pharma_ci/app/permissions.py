@@ -11,6 +11,8 @@ are intentionally NOT listed here — every authenticated user gets those.
 """
 from __future__ import annotations
 
+from app.models.user import UserRole
+
 # key -> human-readable label shown in the Admin panel's permission matrix.
 PERMISSION_LABELS: dict[str, str] = {
     "config.ai_models": "Change AI provider / model / API keys",
@@ -24,6 +26,10 @@ PERMISSION_LABELS: dict[str, str] = {
     "content.backgrounds": "Create/edit drug backgrounds & doc overrides",
     "config.workflows": "Create & manage automated workflows (digests)",
     "config.entity_resolution": "Decide entity-resolution queue items (merge / new / skip)",
+    # Approving an alert EDITS its subject/body and then SENDS it to the feed's
+    # recipient list -- the only member-reachable action whose effect leaves the firm.
+    # It was gated by nothing at all.
+    "content.review": "Approve, edit or reject alerts in the review queue (sends email)",
     # CI Scientists Live — action permissions (DOCS 18 §4 gate 3).
     "live.manage": "Schedule & manage live event captures",
     "live.ship": "Ship a captured live event into the news feed",
@@ -47,6 +53,10 @@ SECTION_LABELS: dict[str, str] = {
     "view.agent": "Agent",
     "view.workflow": "Workflow",
     "view.liveevents": "Live Events",
+    # Console had no key of its own. Access was decided by an inverted rule -- "admin, or
+    # a member nobody has restricted" -- so "News plus Console" was not expressible, and
+    # restricting a member to News silently handed them the Console tab.
+    "view.pipeline": "Console",
 }
 
 # Stable ordered list of section keys.
@@ -64,3 +74,22 @@ def sanitize(keys: list[str] | None) -> list[str]:
     """Drop unknown keys and de-duplicate while preserving catalogue order."""
     incoming = set(keys or [])
     return [k for k in ALL_PERMISSIONS if k in incoming]
+
+
+def can_view_section(user, section: str) -> bool:
+    """Whether ``user`` may see ``section`` (the bare name, e.g. ``news``).
+
+    The single definition of the rule, so the backend cannot drift from the frontend's
+    ``canViewSection``. Order matters:
+
+      1. admin            -> always
+      2. NO ``view.*`` keys at all -> always (the back-compat full-access default; this is
+         every account that predates section restrictions, so it must stay first)
+      3. otherwise        -> only the listed sections
+    """
+    if getattr(user, "role", None) == UserRole.admin:
+        return True
+    keys = [k for k in (getattr(user, "permissions", None) or []) if k.startswith("view.")]
+    if not keys:
+        return True
+    return f"view.{section}" in keys

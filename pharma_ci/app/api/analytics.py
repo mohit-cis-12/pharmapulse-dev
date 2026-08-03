@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.entitlements import ALL, get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
@@ -27,6 +27,9 @@ from app.schemas.analytics import AnalyticsOverview, EntityCount, TrendPoint
 from app.scope_gateway import scope_clause
 from app.sponsor_class import is_noncommercial
 
+# NO router-level section gate: the three routes here belong to DIFFERENT sections.
+# /overview and /costs are the Console; /competitive is the Competitors Insights tab
+# (src/entities/api.ts competitiveAnalytics). A single router gate 403s one of them.
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
 
@@ -79,7 +82,11 @@ def _top_entities(
     return out[:limit]
 
 
-@router.get("/overview", response_model=AnalyticsOverview)
+@router.get(
+    "/overview",
+    response_model=AnalyticsOverview,
+    dependencies=[Depends(require_section("pipeline"))],
+)
 def analytics_overview(
     days: int = Query(30, ge=1, le=180, description="Trend window in days"),
     db: Session = Depends(get_db),
@@ -171,7 +178,11 @@ def analytics_overview(
     )
 
 
-@router.get("/competitive")
+@router.get(
+    "/competitive",
+    # Competitors > Insights, not the Console.
+    dependencies=[Depends(require_section("competitors"))],
+)
 def competitive(
     days: int = Query(90, ge=7, le=365, description="Window in days"),
     top: int = Query(10, ge=3, le=25),
@@ -295,7 +306,7 @@ def _rate_for(model: str | None) -> float:
     return _DEFAULT_RATE
 
 
-@router.get("/costs")
+@router.get("/costs", dependencies=[Depends(require_section("pipeline"))])
 def costs(
     days: int = Query(30, ge=1, le=365, description="Window in days"),
     db: Session = Depends(get_db),

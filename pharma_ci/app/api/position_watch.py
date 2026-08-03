@@ -36,13 +36,15 @@ from sqlalchemy.orm import Session
 from app.api.watchlist import get_user_assets
 from app.catalyst_impact import competing_neighbors, compute_impact
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
+from app.entitlements import get_visible_indications
 from app.models.intelligence import Catalyst, LandscapeTrial
 from app.models.user import User
+from app.scope_gateway import scope_query
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/position-watch", tags=["position-watch"])
+router = APIRouter(prefix="/position-watch", tags=["position-watch"], dependencies=[Depends(require_section("intelligence"))])
 
 _MAX_THREATS = 50
 _DEFAULT_POS = 0.5  # no computable reference class → coin-flip prior
@@ -106,6 +108,7 @@ def position_watch(
     days: int = Query(default=90, ge=1, le=365, description="Catalyst horizon in days"),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """The caller's positions vs incoming rival catalysts, ranked by threat.
 
@@ -119,14 +122,16 @@ def position_watch(
     threats: list[dict] = []
 
     if my_assets:
-        cats = db.execute(
-            select(Catalyst).where(
-                Catalyst.status == "scheduled",
-                Catalyst.event_date >= today,
-                Catalyst.event_date <= today + timedelta(days=days),
-                Catalyst.asset.isnot(None),
-            )
-        ).scalars().all()
+        # The `# scope: internal` note above covers the LandscapeTrial PoS read, which only
+        # yields a number. It does NOT cover this select: _catalyst_payload returns the
+        # catalyst's title, indication and NCT verbatim to the caller, so it must be scoped.
+        cat_stmt = select(Catalyst).where(
+            Catalyst.status == "scheduled",
+            Catalyst.event_date >= today,
+            Catalyst.event_date <= today + timedelta(days=days),
+            Catalyst.asset.isnot(None),
+        )
+        cats = db.execute(scope_query(cat_stmt, "Catalyst", visible)).scalars().all()
         pos_cache: dict[str, float | None] = {}
         neighbor_cache: dict[str, list] = {}  # memoizes compute_impact's graph reads
 

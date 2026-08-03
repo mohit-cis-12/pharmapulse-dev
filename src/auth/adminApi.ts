@@ -10,6 +10,16 @@ export interface AdminUser {
   permissions: string[];
   is_active: boolean;
   created_at: string | null;
+  /** Feeds granted to this member. EMPTY means every feed (restriction is opt-in). */
+  indications?: string[];
+}
+
+export interface UserIndications {
+  /** True when this account sees every feed — an admin, or a member with no grants. */
+  unrestricted: boolean;
+  indications: string[];
+  /** Every enabled feed key, straight from the live registry. */
+  available: string[];
 }
 
 export interface PermissionInfo {
@@ -78,3 +88,17 @@ export const updateUser = (id: string, body: UpdateUserPayload) =>
   req<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
 export const deleteUser = (id: string) =>
   req<void>(`/admin/users/${id}`, { method: 'DELETE' });
+
+/** Every enabled feed key — the options in the feed-access picker. */
+export const listFeeds = () => req<string[]>('/admin/feeds');
+
+/** Which feeds a member may read. */
+export const getUserIndications = (id: string) =>
+  req<UserIndications>(`/admin/users/${id}/indications`);
+
+/** Replace a member's feed grants. An empty array restores unrestricted access. */
+export const setUserIndications = (id: string, indications: string[]) =>
+  req<UserIndications>(`/admin/users/${id}/indications`, {
+    method: 'PUT',
+    body: JSON.stringify({ indications }),
+  });

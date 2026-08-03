@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import require_section
 from app.entitlements import ALL, get_visible_indications
 from app.indications import get_enabled_keys
 from app.models.alert import Alert, AlertStatus
@@ -23,7 +24,7 @@ from app.schemas.dashboard import (
     SourceHealthStats,
 )
 
-router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+router = APIRouter(prefix="/dashboard", tags=["dashboard"], dependencies=[Depends(require_section("pipeline"))])
 
 
 def _count(db: Session, model, *filters) -> int:

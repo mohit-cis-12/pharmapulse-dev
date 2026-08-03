@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.entitlements import ALL
 from app.graph.store import get_store
 from app.llm import PROFILE_ALERT, classify_json, run_template
 from app.models.intelligence import Catalyst, LandscapeTrial, Signal
@@ -153,7 +154,8 @@ def _rank_key(a: dict) -> float:
     return ((a.get("max_phase_rank") or 0) / 4.0) * 0.6 + min(a.get("corpus_mentions", 0), 20) / 20 * 0.4
 
 
-def scan_threats(db: Session, my_assets: list[str], horizon_days: int = 180) -> dict[str, list[dict]]:
+def scan_threats(db: Session, my_assets: list[str], horizon_days: int = 180,
+                 *, visible) -> dict[str, list[dict]]:
     """For each my-asset, upcoming competitor catalysts scored by impact-on-position."""
     from app.api.landscape import _build_assets  # local import avoids a cycle
 
@@ -164,9 +166,10 @@ def scan_threats(db: Session, my_assets: list[str], horizon_days: int = 180) -> 
         subj = _resolve_subject(db, "asset", ma)
         ind = subj.get("indication")
         mal = _n(ma)
-        cats = db.execute(
-            select(Catalyst).where(Catalyst.indication == ind) if ind else select(Catalyst)
-        ).scalars().all()
+        from app.scope_gateway import scope_query
+
+        cat_stmt = select(Catalyst).where(Catalyst.indication == ind) if ind else select(Catalyst)
+        cats = db.execute(scope_query(cat_stmt, "Catalyst", visible)).scalars().all()
         threats = []
         for c in cats:
             if not c.event_date or not (today <= c.event_date <= horizon):
@@ -188,18 +191,18 @@ def scan_threats(db: Session, my_assets: list[str], horizon_days: int = 180) -> 
     return out
 
 
-def position(db: Session, my_asset: str) -> dict:
+def position(db: Session, my_asset: str, *, visible) -> dict:
     """My asset's standing vs its same-indication competitive set + nearest threats."""
     from app.api.landscape import _build_assets
 
     subj = _resolve_subject(db, "asset", my_asset)
     ind = subj.get("indication")
-    ranked = sorted([a for a in _build_assets(db, ind) if a.get("competitive")],
+    ranked = sorted([a for a in _build_assets(db, ind, visible=visible) if a.get("competitive")],
                     key=_rank_key, reverse=True)
     mal = _n(my_asset)
     idx = next((i for i, a in enumerate(ranked)
                 if mal and (mal in _n(a["asset"]) or _n(a["asset"]) in mal)), None)
-    threats = scan_threats(db, [my_asset], horizon_days=180).get(my_asset, [])
+    threats = scan_threats(db, [my_asset], horizon_days=180, visible=visible).get(my_asset, [])
     return {
         "asset": subj.get("asset") or my_asset, "indication": ind,
         "moa_class": subj.get("moa_class"), "found": subj["found"],
@@ -218,7 +221,8 @@ def emit_position_signals(db: Session, my_assets: list[str], *, min_impact: floa
     clear the bar, and a per-threat dedup_key prevents re-alerting the same catalyst.
     """
     emitted = 0
-    for ma, threats in scan_threats(db, my_assets, horizon_days=lead_days).items():
+    for ma, threats in scan_threats(db, my_assets, horizon_days=lead_days,
+                                visible=ALL).items():  # admin/worker: fleet-wide by design
         # threats are pre-sorted by impact desc; take the strongest few
         for th in threats[:max_per_asset]:
             if th["impact"] < min_impact:

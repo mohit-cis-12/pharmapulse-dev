@@ -15,11 +15,15 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.llm import run_template
 from app.models.user import User
 
-router = APIRouter(tags=["generate"])
+# Serves the Summarize hub only (src/services/gemini.ts -> summarizeNews /
+# generateHumanizedVersion / chatWithDocument, all rendered inside App.tsx's Analysis Hub).
+# `view.summarize` had no backend enforcement, so a member restricted away from Summarize
+# could still POST an arbitrary prompt here and spend on the firm's model.
+router = APIRouter(tags=["generate"], dependencies=[Depends(require_section("summarize"))])
 
 
 class GenerateRequest(BaseModel):

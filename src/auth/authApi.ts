@@ -9,6 +9,11 @@ export interface Me {
   role: string;
   is_admin: boolean;
   permissions: string[];
+  /**
+   * Feeds this account may read. `null` means every feed — an admin, or a member
+   * with no grants. Older backends omit the field, so treat `undefined` as `null`.
+   */
+  visible_indications?: string[] | null;
 }
 
 async function detail(res: Response, fallback: string): Promise<string> {

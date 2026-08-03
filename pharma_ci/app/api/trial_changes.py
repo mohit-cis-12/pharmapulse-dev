@@ -14,8 +14,10 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.entitlements import get_visible_indications, require_indication_visible
 from app.models.trial_change import TrialChange
 from app.models.user import User
+from app.scope_gateway import scope_query
 
 # Router-level auth: the write routes here are permission-gated, but the GET
 # reads were left open — same forgotten-auth gap as /sources. With the backend on
@@ -63,14 +65,17 @@ def _out(c: TrialChange) -> ChangeOut:
 
 
 @router.get("/trials/{nct}/changes", response_model=list[ChangeOut])
-def trial_changes(nct: str, db: Session = Depends(get_db)) -> list[ChangeOut]:
-    rows = db.execute(
-        select(TrialChange)
-        .where(TrialChange.nct_id == nct.upper())
-        .order_by(TrialChange.version_to_date.desc().nullslast(),
-                  TrialChange.materiality.desc())
-    ).scalars().all()
-    return [_out(c) for c in rows]
+def trial_changes(
+    nct: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> list[ChangeOut]:
+    stmt = scope_query(
+        select(TrialChange).where(TrialChange.nct_id == nct.upper()),
+        "TrialChange", visible,
+    ).order_by(TrialChange.version_to_date.desc().nullslast(),
+               TrialChange.materiality.desc())
+    return [_out(c) for c in db.execute(stmt).scalars().all()]
 
 
 @router.get("/feed/{indication}/trial-changes", response_model=list[ChangeOut])
@@ -79,11 +84,16 @@ def feed_trial_changes(
     db: Session = Depends(get_db),
     min_materiality: int = Query(default=0, ge=0, le=100),
     limit: int = Query(default=50, ge=1, le=200),
+    visible=Depends(get_visible_indications),
 ) -> list[ChangeOut]:
+    # This route mirrors feed.py's /feed/{indication} shape but lives on a different
+    # router, so it never inherited that router's entitlement check.
+    key = indication.upper()
+    require_indication_visible(visible, key)
     rows = db.execute(
         select(TrialChange)
         .where(
-            TrialChange.indication == indication.upper(),
+            TrialChange.indication == key,
             TrialChange.materiality >= min_materiality,
         )
         .order_by(TrialChange.version_to_date.desc().nullslast(),
@@ -104,12 +114,17 @@ class AssetActivity(BaseModel):
 
 
 @router.get("/assets/{asset}/trial-activity", response_model=AssetActivity)
-def asset_trial_activity(asset: str, db: Session = Depends(get_db)) -> AssetActivity:
-    rows = db.execute(
-        select(TrialChange)
-        .where(func.lower(TrialChange.asset) == asset.lower())
-        .order_by(TrialChange.version_to_date.desc().nullslast())
-    ).scalars().all()
+def asset_trial_activity(
+    asset: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> AssetActivity:
+    # An asset can run in several indications; the rollup counts only the entitled ones.
+    stmt = scope_query(
+        select(TrialChange).where(func.lower(TrialChange.asset) == asset.lower()),
+        "TrialChange", visible,
+    ).order_by(TrialChange.version_to_date.desc().nullslast())
+    rows = db.execute(stmt).scalars().all()
     by_field: dict[str, int] = {}
     for c in rows:
         by_field[c.field] = by_field.get(c.field, 0) + 1
@@ -131,8 +146,13 @@ def detect_changes_now(
     indication: str | None = Query(default=None),
     asset: str | None = Query(default=None),
     _user: User = Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """On-demand: pull CT.gov history for this trial and persist any changes."""
+    # The caller chooses the indication the persisted rows are tagged with, so it has to
+    # be one they hold -- otherwise a restricted member could write into another feed.
+    if indication:
+        require_indication_visible(visible, indication.upper())
     from app.trial_history import record_changes_for_trial
     try:
         n = record_changes_for_trial(db, nct.upper(), indication=indication, asset=asset)

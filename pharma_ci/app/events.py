@@ -92,9 +92,17 @@ def build_event_history(db: Session, indication: str | None = None, *, signal_mi
     return {"created": made}
 
 
-def list_events(db: Session, *, indication: str | None = None, event_type: str | None = None,
-                validation: str | None = None, limit: int = 100) -> list[dict]:
+def list_events(db: Session, *, visible, indication: str | None = None,
+                event_type: str | None = None, validation: str | None = None,
+                limit: int = 100) -> list[dict]:
+    """The curated event timeline, scoped to `visible` (required, keyword-only).
+
+    `visible` has no default on purpose: the caller must present an entitlement token, and
+    `scope_query` raises on a missing one rather than falling through to a full-table read."""
+    from app.scope_gateway import scope_query
+
     stmt = select(CuratedEvent).order_by(CuratedEvent.event_date.desc().nullslast())
+    stmt = scope_query(stmt, "CuratedEvent", visible)
     if indication and indication.upper() != "ALL":
         stmt = stmt.where(CuratedEvent.indication == indication)
     if event_type:
@@ -113,13 +121,20 @@ def list_events(db: Session, *, indication: str | None = None, event_type: str |
     } for e in rows]
 
 
-def validate_event(db: Session, event_id: str, action: str, note: str | None, user) -> dict:
-    """Analyst confirms / corrects / flags an event (audited)."""
+def validate_event(db: Session, event_id: str, action: str, note: str | None, user, *, visible) -> dict:
+    """Analyst confirms / corrects / flags an event (audited).
+
+    Curation is a shared-data write, so the caller must hold the event's indication -- an
+    out-of-entitlement event reports "not found", identically to a missing one."""
+    from app.entitlements import ALL
+
     status = _VALID_ACTIONS.get((action or "").lower())
     if not status:
         return {"ok": False, "error": f"unknown action {action!r}"}
     e = db.get(CuratedEvent, event_id)
     if e is None:
+        return {"ok": False, "error": "event not found"}
+    if visible is not ALL and (e.indication or "") not in visible:
         return {"ok": False, "error": "event not found"}
     e.validation_status = status
     e.validated_by = getattr(user, "id", None)

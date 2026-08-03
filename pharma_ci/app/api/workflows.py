@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_permission
+from app.dependencies import get_current_user, require_permission, require_section
 from app.models.user import User
 from app.models.workflow import Workflow, WorkflowRun
 from app.schemas.workflow import (
@@ -24,7 +24,7 @@ from app.schemas.workflow import (
 from app.workflows_runtime import run_workflow
 
 router = APIRouter(
-    prefix="/workflows", tags=["workflows"], dependencies=[Depends(get_current_user)]
+    prefix="/workflows", tags=["workflows"], dependencies=[Depends(require_section("workflow")), Depends(get_current_user)]
 )
 
 _MANAGE = require_permission("config.workflows")

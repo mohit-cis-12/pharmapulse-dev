@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.background_intel import find_matching_company
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.entity_intel import intel_context, intel_for_entity
 from app.llm import run_template
@@ -45,7 +45,7 @@ from app.schemas.entity import (
 )
 
 router = APIRouter(
-    prefix="/entities", tags=["entities"], dependencies=[Depends(get_current_user)]
+    prefix="/entities", tags=["entities"], dependencies=[Depends(require_section("competitors")), Depends(get_current_user)]
 )
 
 _STATS_SAMPLE = 500  # cap rows pulled for the breakdown/recent list

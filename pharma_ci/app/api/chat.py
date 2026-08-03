@@ -9,12 +9,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import require_section
 from app.entitlements import get_visible_indications
 from app.models.chatbot import ChatbotConversation
 from app.rag import answer_question
 from app.schemas.chat import ChatRequest, ChatResponse, ChatSource
 
-router = APIRouter(prefix="/chat", tags=["chat"])
+router = APIRouter(prefix="/chat", tags=["chat"], dependencies=[Depends(require_section("agent"))])
 
 
 @router.post("", response_model=ChatResponse)

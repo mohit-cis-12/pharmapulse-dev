@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.entitlements import get_visible_indications, require_article_visible
 from app.models.alert import ArticleAlertOutput, ReviewAction, ReviewActionType
 from app.models.article import Article, ArticleEntity, ArticleStatus, FilterStage
@@ -25,7 +25,14 @@ from app.schemas.article import (
 from app.schemas.feed import RelatedArticle
 from app.scope_gateway import scope_clause
 
-router = APIRouter(prefix="/articles", tags=["articles"])
+# /articles backs BOTH the News reader and the Console's Articles + audit-trail tabs
+# (src/pipeline/views/ArticlesView.tsx), so the gate is ANY-of. Gating it to News alone
+# would 403 the Console for a member granted view.pipeline.
+router = APIRouter(
+    prefix="/articles",
+    tags=["articles"],
+    dependencies=[Depends(require_section("news", "pipeline"))],
+)
 
 
 @router.get("", response_model=ArticleList)

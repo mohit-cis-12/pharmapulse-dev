@@ -16,12 +16,12 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.graph.build import build_graph
 from app.graph.store import get_store
 from app.trial_graph import build_trial_graph, infer_competes_with
 
-router = APIRouter(prefix="/graph", tags=["graph"])
+router = APIRouter(prefix="/graph", tags=["graph"], dependencies=[Depends(require_section("intelligence"))])
 
 
 @router.get("/stats")

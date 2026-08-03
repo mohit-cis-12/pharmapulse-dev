@@ -13,38 +13,8 @@ import {
 } from './api';
 import { Loading, ErrorState } from './components';
 import { Breadcrumb } from './RecipientsPage';
+import { useFeedKeys } from '../hooks/useFeedKeys';
 
-// Offline fallback only — the live list comes from the registry (useFeedKeys).
-// Mirrors the seeded defaults so the pickers still work if /therapy-areas is
-// unreachable; matches the fallback pattern used elsewhere in the app.
-const FALLBACK_FEEDS = ['MASH', 'AUD', 'ALD'];
-
-// Process-local cache so the registry is fetched once across all the pickers.
-let _feedKeysCache: string[] | null = null;
-
-/** The live feed keys from the therapy-area registry (enabled, non-deprecated,
-    ordered by position). Falls back to the seeded defaults until the fetch
-    resolves / if it fails — so a newly onboarded indication (e.g. BC_HRP) shows
-    up in every source picker with no code change. */
-function useFeedKeys(): string[] {
-  const [feeds, setFeeds] = useState<string[]>(_feedKeysCache ?? FALLBACK_FEEDS);
-  useEffect(() => {
-    if (_feedKeysCache) { setFeeds(_feedKeysCache); return; }
-    let alive = true;
-    newsApi.listTherapyAreas()
-      .then((tas) => {
-        const keys = tas
-          .filter((t) => t.enabled && t.status !== 'deprecated')
-          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-          .map((t) => t.key);
-        _feedKeysCache = keys.length ? keys : FALLBACK_FEEDS;
-        if (alive) setFeeds(_feedKeysCache);
-      })
-      .catch(() => { /* keep the fallback */ });
-    return () => { alive = false; };
-  }, []);
-  return feeds;
-}
 const STATUS_STYLE: Record<SourceStatusT, string> = {
   active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   degraded: 'bg-amber-50 text-amber-700 border-amber-200',

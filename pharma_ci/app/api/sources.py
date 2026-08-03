@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.crypto import CryptoError, encrypt_config
 from app.database import get_db
 from app.dependencies import get_current_user, require_permission
+from app.entitlements import ALL, get_visible_indications
 from app.indications import get_enabled_keys
 from app.models.source import (
     ScrapingMethod,
@@ -21,6 +22,7 @@ from app.models.source import (
     SourceType,
 )
 from app.models.source_feed import SourceFeed
+from app.scope_gateway import scope_query
 from app.schemas.source import (
     ScrapeQueuedResponse,
     SourceCreate,
@@ -88,29 +90,50 @@ def _latest_run(db: Session, source_id: uuid.UUID) -> SourceCrawlRun | None:
     return db.execute(stmt).scalar_one_or_none()
 
 
-def _feed_keys_for(db: Session, source_id: uuid.UUID) -> list[str]:
-    """The indication feeds a source is linked to (enabled ``source_feeds`` rows)."""
-    rows = db.execute(
+def _feed_keys_for(db: Session, source_id: uuid.UUID, visible) -> list[str]:
+    """The indication feeds a source is linked to (enabled ``source_feeds`` rows).
+
+    Narrowed to ``visible``: a restricted member sees which of THEIR feeds a source
+    serves, never that it also serves someone else's."""
+    stmt = scope_query(
         select(SourceFeed.feed_key).where(
             SourceFeed.source_id == source_id, SourceFeed.enabled.is_(True)
-        )
-    ).scalars().all()
-    return sorted(rows)
+        ),
+        "SourceFeed", visible,
+    )
+    return sorted(db.execute(stmt).scalars().all())
 
 
-def _feed_keys_bulk(db: Session, source_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[str]]:
+def _feed_keys_bulk(
+    db: Session, source_ids: list[uuid.UUID], visible
+) -> dict[uuid.UUID, list[str]]:
     """feed_keys for many sources in one query (avoids N+1 on the list endpoint)."""
     if not source_ids:
         return {}
     out: dict[uuid.UUID, list[str]] = {sid: [] for sid in source_ids}
-    rows = db.execute(
+    stmt = scope_query(
         select(SourceFeed.source_id, SourceFeed.feed_key).where(
             SourceFeed.source_id.in_(source_ids), SourceFeed.enabled.is_(True)
-        )
-    ).all()
-    for sid, fk in rows:
+        ),
+        "SourceFeed", visible,
+    )
+    for sid, fk in db.execute(stmt).all():
         out.setdefault(sid, []).append(fk)
     return {sid: sorted(v) for sid, v in out.items()}
+
+
+def _visible_source_ids_subquery(visible):
+    """Source ids linked to at least one entitled feed -- the list-endpoint filter.
+
+    Without this the list leaks the whole 900+ source universe; the feed_keys column
+    would simply render empty for the ones the caller cannot see."""
+    if visible is ALL:
+        return None
+    return (
+        select(SourceFeed.source_id)
+        .where(SourceFeed.enabled.is_(True), SourceFeed.feed_key.in_(list(visible)))
+        .scalar_subquery()
+    )
 
 
 def _normalize_feed_keys(db: Session, feed_keys: list[str]) -> tuple[list[str], list[str]]:
@@ -174,9 +197,13 @@ def list_sources(
     scraping_method: ScrapingMethod | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
+    visible=Depends(get_visible_indications),
 ) -> SourceList:
     """Return a paginated, filterable list of sources."""
     filters = []
+    visible_ids = _visible_source_ids_subquery(visible)
+    if visible_ids is not None:
+        filters.append(Source.id.in_(visible_ids))
     if status is not None:
         filters.append(Source.status == status)
     if source_type is not None:
@@ -202,7 +229,7 @@ def list_sources(
         .all()
     )
 
-    feeds_by_source = _feed_keys_bulk(db, [r.id for r in rows])
+    feeds_by_source = _feed_keys_bulk(db, [r.id for r in rows], visible)
     items = []
     for r in rows:
         read = SourceRead.model_validate(r)
@@ -218,7 +245,11 @@ def list_sources(
     status_code=201,
     dependencies=[Depends(require_permission("config.sources"))],
 )
-def create_source(body: SourceCreate, db: Session = Depends(get_db)) -> SourceRead:
+def create_source(
+    body: SourceCreate,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> SourceRead:
     """Create a new monitored source, optionally linked to one or more indication feeds."""
     data = body.model_dump()
     requested_feeds = data.pop("feed_keys", None)
@@ -238,7 +269,7 @@ def create_source(body: SourceCreate, db: Session = Depends(get_db)) -> SourceRe
         raise HTTPException(status_code=409, detail="A source with this URL already exists")
     db.refresh(source)
     read = SourceRead.model_validate(source)
-    read.feed_keys = _feed_keys_for(db, source.id)
+    read.feed_keys = _feed_keys_for(db, source.id, visible)
     return read
 
 
@@ -287,14 +318,23 @@ def sources_stats_summary(db: Session = Depends(get_db)) -> SourceStatsSummary:
 
 
 @router.get("/{source_id}", response_model=SourceDetail)
-def get_source(source_id: uuid.UUID, db: Session = Depends(get_db)) -> SourceDetail:
+def get_source(
+    source_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> SourceDetail:
     """Return a single source together with its latest crawl run."""
     source = db.get(Source, source_id)
     if source is None:
         raise HTTPException(status_code=404, detail="Source not found")
 
+    feed_keys = _feed_keys_for(db, source_id, visible)
+    if visible is not ALL and not feed_keys:
+        # Serves no entitled feed -> 404, identical to a missing source (no id oracle).
+        raise HTTPException(status_code=404, detail="Source not found")
+
     detail = SourceDetail.model_validate(source)
-    detail.feed_keys = _feed_keys_for(db, source_id)
+    detail.feed_keys = feed_keys
     run = _latest_run(db, source_id)
     if run is not None:
         detail.latest_crawl_run = SourceCrawlRunRead.model_validate(run)
@@ -331,6 +371,7 @@ def update_source(
     source_id: uuid.UUID,
     body: SourceUpdate,
     db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
 ) -> SourceRead:
     """Update any editable fields on a source."""
     source = db.get(Source, source_id)
@@ -356,7 +397,7 @@ def update_source(
         raise HTTPException(status_code=409, detail="A source with this URL already exists")
     db.refresh(source)
     read = SourceRead.model_validate(source)
-    read.feed_keys = _feed_keys_for(db, source.id)
+    read.feed_keys = _feed_keys_for(db, source.id, visible)
     return read
 
 

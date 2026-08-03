@@ -13,10 +13,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
+from app.entitlements import get_visible_indications
 from app.models.intelligence import Signal
+from app.scope_gateway import scope_clause
 
-router = APIRouter(prefix="/signals", tags=["signals"])
+router = APIRouter(prefix="/signals", tags=["signals"], dependencies=[Depends(require_section("intelligence"))])
 
 
 class SignalItem(BaseModel):
@@ -42,9 +44,13 @@ def list_signals(
     limit: int = Query(default=100, ge=1, le=500),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
-) -> list[SignalItem]:
+    visible=Depends(get_visible_indications)) -> list[SignalItem]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     conds = [Signal.detected_at >= cutoff, Signal.score >= min_score]
+    # Entitlement first: an explicit ?indication= can only narrow this, never widen it.
+    clause = scope_clause("Signal", visible)
+    if clause is not None:
+        conds.append(clause)
     if indication and indication.upper() != "ALL":
         conds.append(Signal.indication == indication.upper())
     if signal_type and signal_type != "all":

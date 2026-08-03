@@ -13,10 +13,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
+from app.entitlements import get_visible_indications
 from app.foresight import ask, emit_position_signals, position, scan_threats, scenario
 
-router = APIRouter(prefix="/foresight", tags=["foresight"])
+router = APIRouter(prefix="/foresight", tags=["foresight"], dependencies=[Depends(require_section("intelligence"))])
 
 
 def _default_assets(db: Session, user, supplied: list[str]) -> list[str]:
@@ -73,19 +74,27 @@ def foresight_position(
     asset: str,
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
-    """My asset's standing vs its competitive set + nearest upcoming threats."""
-    return position(db, asset)
+    """My asset's standing vs its competitive set + nearest upcoming threats.
+
+    The indication is derived from the asset NAME in the path, so without scoping a member
+    could name any rival asset and read that indication's competitive set and calendar."""
+    return position(db, asset, visible=visible)
 
 
 @router.get("/threats")
 def foresight_threats(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Upcoming competitor catalysts threatening the caller's My Assets, scored."""
     assets = _default_assets(db, user, [])
-    return {"my_assets": assets, "threats": scan_threats(db, assets) if assets else {}}
+    return {
+        "my_assets": assets,
+        "threats": scan_threats(db, assets, visible=visible) if assets else {},
+    }
 
 
 @router.post("/threats/scan")

@@ -16,12 +16,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.forecast.priors import reference_class, seed_priors
 from app.forecast.track_record import backtest, resolve_pending, scorecard
 from app.models.forecast import ForecastPrior, Prediction
 
-router = APIRouter(prefix="/forecast", tags=["forecast"])
+router = APIRouter(prefix="/forecast", tags=["forecast"], dependencies=[Depends(require_section("intelligence"))])
 
 
 @router.get("/priors")
@@ -31,8 +31,7 @@ def get_priors(
     moa: str | None = Query(default=None, description="Mechanism class (optional)"),
     biomarker: bool = Query(default=False, description="Uses a selection biomarker?"),
     db: Session = Depends(get_db),
-    _user=Depends(get_current_user),
-) -> dict:
+    _user=Depends(get_current_user)) -> dict:
     """The grounded base-rate reference class for an asset's stage + context."""
     return reference_class(db, phase_rank=phase, indication=indication, moa=moa, biomarker=biomarker)
 
@@ -165,9 +164,14 @@ def resolve_one(
     prediction_id: str,
     outcome: int = Query(..., ge=0, le=1, description="1 = the predicted event happened, 0 = not"),
     db: Session = Depends(get_db),
-    user=Depends(get_current_user),
+    user=Depends(require_admin),
 ) -> dict:
-    """Analyst-in-the-loop (T4): manually set a prediction's outcome → scores Brier."""
+    """Analyst-in-the-loop (T4): manually set a prediction's outcome → scores Brier.
+
+    Admin-only, matching every sibling resolve/train/backtest route on this router. It
+    was the one that required just a login, and it writes ground truth -- a wrong call
+    here silently degrades the calibration the whole forecast surface is scored on.
+    """
     from app.events import resolve_prediction_manual
 
     return resolve_prediction_manual(db, prediction_id, outcome, user)

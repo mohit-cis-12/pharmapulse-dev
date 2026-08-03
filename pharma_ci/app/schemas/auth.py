@@ -26,9 +26,13 @@ class UserMe(BaseModel):
     role: str
     is_admin: bool
     permissions: list[str]
+    # Feeds this account may read. NULL means every feed -- an admin, or a member with no
+    # grants. The UI treats null and "all keys" identically; the distinction only matters
+    # to the admin panel, which reads the grants themselves.
+    visible_indications: list[str] | None = None
 
     @classmethod
-    def from_user(cls, user: User) -> "UserMe":
+    def from_user(cls, user: User, visible_indications: list[str] | None = None) -> "UserMe":
         return cls(
             id=str(user.id),
             email=user.email,
@@ -36,4 +40,5 @@ class UserMe(BaseModel):
             role=user.role.value if isinstance(user.role, UserRole) else str(user.role),
             is_admin=user.role == UserRole.admin,
             permissions=list(user.permissions or []),
+            visible_indications=visible_indications,
         )

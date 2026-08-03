@@ -13,10 +13,11 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
+from app.entitlements import get_visible_indications
 from app.events import build_event_history, list_events, validate_event
 
-router = APIRouter(prefix="/events", tags=["events"])
+router = APIRouter(prefix="/events", tags=["events"], dependencies=[Depends(require_section("intelligence"))])
 
 
 class ValidateRequest(BaseModel):
@@ -32,9 +33,10 @@ def get_events(
     limit: int = Query(default=100, ge=1, le=300),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
-) -> dict:
+    visible=Depends(get_visible_indications)) -> dict:
     """The curated competitive event timeline."""
-    rows = list_events(db, indication=indication, event_type=type, validation=validation, limit=limit)
+    rows = list_events(db, visible=visible, indication=indication, event_type=type,
+                       validation=validation, limit=limit)
     return {"indication": (indication or "ALL").upper(), "count": len(rows), "events": rows}
 
 
@@ -54,6 +56,7 @@ def validate(
     body: ValidateRequest,
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> dict:
     """Analyst-in-the-loop: confirm / correct / flag an event."""
-    return validate_event(db, event_id, body.action, body.note, user)
+    return validate_event(db, event_id, body.action, body.note, user, visible=visible)

@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin, require_permission
+from app.dependencies import get_current_user, require_admin, require_permission, require_section
 from app.entitlements import ALL, get_visible_indications
 from app.live import ship as live_ship
 from app.live.engines import (
@@ -51,7 +51,7 @@ from app.scope_gateway import scope_query
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/live", tags=["live"])
+router = APIRouter(prefix="/live", tags=["live"], dependencies=[Depends(require_section("liveevents"))])
 
 # The timezone shortlist offered in the New-Event form (11 §2).
 _TZ_SHORTLIST = [

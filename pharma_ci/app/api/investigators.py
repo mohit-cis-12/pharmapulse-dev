@@ -15,7 +15,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.investigator_profiles import refresh_investigator_profiles
 from app.models.intelligence import (
@@ -25,7 +25,7 @@ from app.models.intelligence import (
 )
 from app.models.user import User
 
-router = APIRouter(prefix="/investigators", tags=["investigators"])
+router = APIRouter(prefix="/investigators", tags=["investigators"], dependencies=[Depends(require_section("intelligence"))])
 
 
 @router.post("/refresh")

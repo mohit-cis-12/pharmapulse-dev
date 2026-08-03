@@ -18,11 +18,17 @@ from sqlalchemy.orm import Session
 
 from app import entity_intel
 from app.database import get_db
-from app.dependencies import get_current_user, require_permission
+from app.dependencies import get_current_user, require_permission, require_section
 from app.models.entity_intel import EntityIntel
 from app.models.user import User
 
-router = APIRouter(prefix="/debrief", tags=["debrief"])
+# Alert Debrief is a Summarize-hub view (src/debrief/DebriefPanel.tsx, rendered only from
+# App.tsx's Analysis Hub), so it belongs behind view.summarize alongside /generate.
+router = APIRouter(
+    prefix="/debrief",
+    tags=["debrief"],
+    dependencies=[Depends(require_section("summarize"))],
+)
 
 
 # --------------------------------------------------------------------------

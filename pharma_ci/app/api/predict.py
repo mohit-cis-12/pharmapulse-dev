@@ -15,10 +15,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.prediction import predict
 
-router = APIRouter(tags=["forecast"])
+router = APIRouter(tags=["forecast"], dependencies=[Depends(require_section("intelligence"))])
 
 
 class PredictRequest(BaseModel):

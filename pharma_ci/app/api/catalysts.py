@@ -13,6 +13,7 @@ dates, conference presentations, earnings — aggregated into a single calendar.
 from __future__ import annotations
 
 import re
+import uuid
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -21,11 +22,38 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
+from app.entitlements import get_visible_indications, visible_indications
 from app.models.intelligence import Catalyst
+from app.models.user import User
+from app.scope_gateway import scope_clause
 from app.security import create_calendar_token, read_calendar_token
 
-router = APIRouter(prefix="/catalysts", tags=["catalysts"])
+# The catalyst calendar is an Intelligence surface, but the News feed's upcoming-catalysts
+# strip reads the same list, so the gate is ANY-of (a News-only member must not 403 on it).
+router = APIRouter(
+    prefix="/catalysts",
+    tags=["catalysts"],
+    dependencies=[Depends(require_section("intelligence", "news"))],
+)
+
+# Deliberately UNGATED, and deliberately a separate router.
+#
+# `/subscribe/{token}/calendar.ics` is authenticated by the signed token in its path, not by
+# a session — Google / Outlook / Apple Calendar poll it with NO Authorization header. A
+# router-level dependency would pull in get_current_user (auto_error=True), which 401s
+# before the handler runs, so the token would never be read and every existing subscription
+# would silently stop refreshing. FastAPI router dependencies accumulate and cannot be
+# removed per-route, so the only way to exempt this path is to register it separately.
+public_router = APIRouter(prefix="/catalysts", tags=["catalysts"])
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        uuid.UUID(str(value))
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
 
 
 class CatalystItem(BaseModel):
@@ -59,6 +87,7 @@ class CatalystItem(BaseModel):
 def _query(
     db: Session,
     *,
+    visible,
     indication: str | None,
     catalyst_type: str | None,
     upcoming: bool,
@@ -69,7 +98,12 @@ def _query(
     to_date: date | None = None,
     include_superseded: bool = False,
 ) -> list[Catalyst]:
+    # `visible` is REQUIRED (keyword-only, no default) so a future caller cannot get an
+    # unscoped calendar by forgetting it -- scope_clause itself raises on a None token.
     conds = []
+    clause = scope_clause("Catalyst", visible)
+    if clause is not None:
+        conds.append(clause)
     if not include_superseded:
         # Precedence (4.2): rows overridden by an authoritative FDA date stay
         # stored for provenance but drop out of every default calendar view.
@@ -113,9 +147,11 @@ def list_catalysts(
     ),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> list[CatalystItem]:
     rows = _query(
         db,
+        visible=visible,
         indication=indication,
         catalyst_type=catalyst_type,
         upcoming=upcoming,
@@ -227,9 +263,11 @@ def calendar_ics(
     days_ahead: int | None = Query(default=None, ge=1, le=1095),
     db: Session = Depends(get_db),
     _user=Depends(get_current_user),
+    visible=Depends(get_visible_indications),
 ) -> Response:
     rows = _query(
         db,
+        visible=visible,
         indication=indication,
         catalyst_type=catalyst_type,
         upcoming=True,
@@ -252,7 +290,7 @@ def subscribe_url(request: Request, user=Depends(get_current_user)) -> dict:
     return {"url": f"{base}/catalysts/subscribe/{token}/calendar.ics", "token": token}
 
 
-@router.get("/subscribe/{token}/calendar.ics")
+@public_router.get("/subscribe/{token}/calendar.ics")
 def subscribe_ics(
     token: str,
     indication: str | None = Query(default=None),
@@ -264,11 +302,22 @@ def subscribe_ics(
 
     Access is gated by the signed token in the path (not a session), so Google /
     Outlook / Apple Calendar can poll it directly and stay up to date.
+
+    The token carries the subscriber's user id, and the calendar is scoped to THAT user's
+    feed entitlement. It previously resolved the id and discarded it, so any bearer of any
+    subscribe URL got every indication's catalysts -- and the token does not expire.
     """
-    if not read_calendar_token(token):
+    subject = read_calendar_token(token)
+    if not subject:
+        raise HTTPException(status_code=403, detail="Invalid calendar token.")
+    subscriber = db.get(User, uuid.UUID(str(subject))) if _is_uuid(subject) else None
+    if subscriber is None or not subscriber.is_active:
+        # Deactivated account or a token minted before user ids were carried: fail closed
+        # rather than serve an unscoped calendar.
         raise HTTPException(status_code=403, detail="Invalid calendar token.")
     rows = _query(
         db,
+        visible=visible_indications(db, subscriber),
         indication=indication,
         catalyst_type=catalyst_type,
         upcoming=True,

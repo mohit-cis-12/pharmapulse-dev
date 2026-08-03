@@ -12,7 +12,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_permission
+from app.dependencies import get_current_user, require_permission, require_section
+from app.entitlements import require_entitled_feed_path
 from app.indications import is_valid_feed
 from app.models.article import Article, ArticleStatus
 from app.models.feed_config import (
@@ -46,10 +47,13 @@ from app.schemas.feed_config import (
 # these is called by the authed frontend (request() sends the bearer), and the
 # sibling /trials/{nct} page already requires auth, so gating the whole router is
 # correct and non-breaking.
+# Every route here is keyed by {feed_key}, so entitlement is enforced ONCE at the router
+# rather than per-endpoint -- a route added later is covered automatically. An un-entitled
+# feed 404s with the same message as an unknown one (see require_entitled_feed_path).
 router = APIRouter(
     prefix="/feeds",
     tags=["feed-config"],
-    dependencies=[Depends(get_current_user)],
+    dependencies=[Depends(require_section("news")), Depends(get_current_user), Depends(require_entitled_feed_path("feed_key"))],
 )
 
 VALID_TABS = {"asset", "company", "trial_id"}
@@ -324,9 +328,15 @@ def feed_stats(feed_key: str, db: Session = Depends(get_db)) -> dict:
 # ── Trigger feed fetch ──────────────────────────────────────────────────────
 
 
-@router.post("/{feed_key}/fetch")
+@router.post(
+    "/{feed_key}/fetch",
+    dependencies=[Depends(require_permission("config.sources"))],
+)
 def trigger_fetch(feed_key: str, db: Session = Depends(get_db)) -> dict:
     """Enqueue an on-demand fetch for one feed — the 'Update feed' action.
+
+    Requires ``config.sources``: this queues two crawl tasks per call with no rate
+    limit, and was the one write on this router with no permission at all.
 
     Queues **both** ingestion paths: the Google News RSS sweep
     (``fetch_feed``) and the FreshRSS unread-stream pull

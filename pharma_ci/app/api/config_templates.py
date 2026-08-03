@@ -23,8 +23,10 @@ from app import config_resolver as R
 from app.config_resolver import MERGE_SPEC, _chain, _merged_payload
 from app.database import get_db
 from app.dependencies import get_current_user, require_admin
+from app.entitlements import ALL, get_visible_indications, require_indication_visible
 from app.models.config_template import ConfigTemplate
 from app.models.therapy_area import TherapyArea
+from app.scope_gateway import scope_query
 
 # Router-level auth: the GET routes here had none, and with no global auth
 # middleware in app.main that made them anonymously readable over the public
@@ -69,12 +71,16 @@ class TemplateUpdate(BaseModel):
     is_default: bool | None = None
 
 
-def _counts(db: Session) -> tuple[dict, dict]:
+def _counts(db: Session, visible) -> tuple[dict, dict]:
+    """Per-class feed and child counts. The feed count is entitlement-scoped, so a
+    restricted member sees how many of THEIR feeds sit under a class, not the fleet's."""
     feed_counts = dict(
         db.execute(
-            select(TherapyArea.config_template_key, func.count())
-            .where(TherapyArea.config_template_key.isnot(None))
-            .group_by(TherapyArea.config_template_key)
+            scope_query(
+                select(TherapyArea.config_template_key, func.count())
+                .where(TherapyArea.config_template_key.isnot(None)),
+                "TherapyArea", visible,
+            ).group_by(TherapyArea.config_template_key)
         ).all()
     )
     child_counts = dict(
@@ -96,15 +102,25 @@ def _item(t: ConfigTemplate, feed_counts: dict, child_counts: dict) -> TemplateI
 
 
 @router.get("", response_model=list[TemplateItem])
-def list_templates(db: Session = Depends(get_db)) -> list[TemplateItem]:
-    feed_counts, child_counts = _counts(db)
+def list_templates(
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> list[TemplateItem]:
+    feed_counts, child_counts = _counts(db, visible)
     rows = db.execute(select(ConfigTemplate).order_by(ConfigTemplate.class_key.asc())).scalars().all()
     return [_item(t, feed_counts, child_counts) for t in rows]
 
 
 @router.get("/effective/{feed_key}")
-def effective_config(feed_key: str, db: Session = Depends(get_db)) -> dict:
+def effective_config(
+    feed_key: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> dict:
     """A feed's resolved effective config (class chain ⊕ its stored overrides), per kind."""
+    # The whole resolved config of any feed, by path param -- needs the same gate as
+    # the rest of the per-feed config surface.
+    require_indication_visible(visible, feed_key.upper())
     resolved = R.resolve_all(db, feed_key)
     if resolved is None:
         raise HTTPException(status_code=404, detail=f"feed {feed_key!r} has no class template")
@@ -112,11 +128,15 @@ def effective_config(feed_key: str, db: Session = Depends(get_db)) -> dict:
 
 
 @router.get("/{class_key}", response_model=TemplateDetail)
-def get_template(class_key: str, db: Session = Depends(get_db)) -> TemplateDetail:
+def get_template(
+    class_key: str,
+    db: Session = Depends(get_db),
+    visible=Depends(get_visible_indications),
+) -> TemplateDetail:
     t = db.get(ConfigTemplate, class_key)
     if t is None:
         raise HTTPException(status_code=404, detail=f"no config template {class_key!r}")
-    feed_counts, child_counts = _counts(db)
+    feed_counts, child_counts = _counts(db, visible)
     base = _item(t, feed_counts, child_counts)
     return TemplateDetail(
         **base.model_dump(),
@@ -160,7 +180,7 @@ def create_template(
     )
     db.add(t)
     db.commit()
-    feed_counts, child_counts = _counts(db)
+    feed_counts, child_counts = _counts(db, ALL)  # admin-only write path
     return _item(t, feed_counts, child_counts)
 
 
@@ -188,7 +208,7 @@ def update_template(
         t.payload = patch.payload
     t.version = (t.version or 1) + 1  # P3-A5: bump so inheriting reads see the new revision
     db.commit()
-    feed_counts, child_counts = _counts(db)
+    feed_counts, child_counts = _counts(db, ALL)  # admin-only write path
     return _item(t, feed_counts, child_counts)
 
 
@@ -201,7 +221,7 @@ def delete_template(
     t = db.get(ConfigTemplate, class_key)
     if t is None:
         raise HTTPException(status_code=404, detail=f"no config template {class_key!r}")
-    feed_counts, child_counts = _counts(db)
+    feed_counts, child_counts = _counts(db, ALL)  # admin-only write path
     if feed_counts.get(class_key) or child_counts.get(class_key):
         raise HTTPException(
             status_code=409,

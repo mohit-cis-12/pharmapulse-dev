@@ -17,13 +17,13 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.entitlements import ALL, get_visible_indications
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.scope_gateway import scope_clause
 
-router = APIRouter(prefix="/deals", tags=["deals"])
+router = APIRouter(prefix="/deals", tags=["deals"], dependencies=[Depends(require_section("intelligence"))])
 
 _DEAL_KEYWORDS = [
     "acqui", "licens", "partnership", "merger", "collaborat", "buyout",

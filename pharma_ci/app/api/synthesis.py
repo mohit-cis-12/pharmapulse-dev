@@ -16,12 +16,12 @@ from sqlalchemy.orm import Session
 
 from app.api.watchlist import get_user_assets
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.entitlements import get_visible_indications
 from app.models.user import User
 from app.synthesis import synthesize
 
-router = APIRouter(prefix="/synthesis", tags=["synthesis"])
+router = APIRouter(prefix="/synthesis", tags=["synthesis"], dependencies=[Depends(require_section("intelligence"))])
 
 
 class SynthesisRequest(BaseModel):

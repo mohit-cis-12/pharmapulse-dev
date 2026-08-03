@@ -1,6 +1,8 @@
 // Workflows — configure automated, recurring intelligence deliverables.
 // v1: scheduled digests (scope + schedule + delivery, review-first or auto-send).
 import { useEffect, useState, type ReactNode } from 'react';
+
+import { useFeedKeys } from '../hooks/useFeedKeys';
 import {
   Workflow as WorkflowIcon,
   Plus, Play, Pencil, Trash2, Loader2, X, RefreshCw, Clock,
@@ -11,7 +13,6 @@ import {
   createWorkflow, deleteWorkflow, listWorkflows, runWorkflow, updateWorkflow,
 } from './api';
 
-const INDICATIONS = ['MASH', 'AUD', 'ALD'];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PRIORITIES = [
   { v: 'any', label: 'Any priority' },
@@ -284,6 +285,7 @@ function WorkflowForm({
   const [hour, setHour] = useState<number>(initial?.hour ?? 7);
   const [minute, setMinute] = useState<number>(initial?.minute ?? 0);
   const [indications, setIndications] = useState<string[]>(initial?.scope?.indications ?? []);
+  const feedKeys = useFeedKeys();
   const [minPriority, setMinPriority] = useState(initial?.scope?.min_priority ?? 'any');
   const [windowHours, setWindowHours] = useState<number>(initial?.scope?.window_hours ?? 24);
   const [watchlist, setWatchlist] = useState<boolean>(initial?.scope?.watchlist ?? false);
@@ -403,7 +405,7 @@ function WorkflowForm({
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Indications (none = all)</p>
           <div className="flex flex-wrap gap-3">
-            {INDICATIONS.map((ind) => (
+            {feedKeys.map((ind) => (
               <label key={ind} className="flex items-center gap-1.5 text-sm text-slate-700">
                 <input type="checkbox" className="accent-brand" checked={indications.includes(ind)}
                   onChange={() => toggle(indications, ind, setIndications)} />

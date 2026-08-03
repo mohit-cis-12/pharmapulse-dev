@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.entitlements import ALL, get_visible_indications
 from app.models.user import User
 from app.pql import PqlError, help_payload, parse_pql
@@ -21,7 +21,7 @@ from app.screening.compile import ScreenValidationError
 from app.screening.model import SCHEMAS, ScreenRequest
 from app.screening.run import run_screen
 
-router = APIRouter(tags=["screening"])
+router = APIRouter(tags=["screening"], dependencies=[Depends(require_section("intelligence"))])
 
 
 def _indication_values(db: Session, visible=ALL) -> list[str]:

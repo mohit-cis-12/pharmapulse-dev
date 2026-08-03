@@ -13,11 +13,19 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.models.article import Article, ArticleEntity, ArticleStatus, EntityType
 from app.models.enrichment import ArticleAIAnalysis, Priority
 
-router = APIRouter(prefix="/analytics", tags=["intel-analytics"])
+# Both routes here (/analytics/momentum, /analytics/coverage-quality) are read by the
+# Competitors > Insights tab (src/entities/api.ts entityMomentum / coverageQuality) as well
+# as by Intelligence, so the gate is ANY-of. Gated to 'intelligence' alone, a member with
+# view.competitors got three silent 403s and an empty Insights tab.
+router = APIRouter(
+    prefix="/analytics",
+    tags=["intel-analytics"],
+    dependencies=[Depends(require_section("intelligence", "competitors"))],
+)
 
 
 @router.get("/momentum")

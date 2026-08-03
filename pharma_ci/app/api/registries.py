@@ -17,11 +17,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.models.registry_refs import TrialRegistryRef
 from app.models.user import User
 
-router = APIRouter(tags=["registries"])
+router = APIRouter(tags=["registries"], dependencies=[Depends(require_section("intelligence"))])
 
 # Public deep-link templates per registry. ``{id}`` is the registry's own id.
 _PUBLIC_URL = {

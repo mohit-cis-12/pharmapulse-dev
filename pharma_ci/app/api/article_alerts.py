@@ -32,7 +32,7 @@ from app import (
     skills_runtime,
 )
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.entitlements import get_visible_indications
 from app.models.alert import ArticleAlertOutput
 from app.models.article import Article
@@ -46,7 +46,10 @@ from app.skill_alerts import run_and_store
 # tunnel. Write routes keep their stricter require_* dependency on top.
 router = APIRouter(
     tags=["article-alerts"],
-    dependencies=[Depends(get_current_user)],
+    # The /articles/{id}/alert* routes are News, but /alert-skills and /skills/{id}/run
+    # are the Summarize hub's skill engine (src/App.tsx handleRunSkill). ANY-of, or a
+    # Summarize-only member loses the feature the section exists for.
+    dependencies=[Depends(require_section("news", "summarize")), Depends(get_current_user)],
 )
 
 

@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app import membership
 from app.clinicaltrials_landscape import sync_all
 from app.database import get_db
-from app.dependencies import get_current_user, require_admin
+from app.dependencies import get_current_user, require_admin, require_section
 from app.entitlements import ALL, get_visible_indications, scope_trials
 from app.models.article import ArticleEntity, EntityType
 from app.models.enrichment import ArticleAIAnalysis
@@ -30,7 +30,7 @@ from app.moa import MOA_OTHER, MOA_ORDER
 from app.ontology import descendants, normalize
 from app.sponsor_class import ACADEMIC, is_industry_sponsor
 
-router = APIRouter(prefix="/landscape", tags=["landscape"])
+router = APIRouter(prefix="/landscape", tags=["landscape"], dependencies=[Depends(require_section("intelligence"))])
 
 _PHASE_LABEL = {1: "Phase 1", 2: "Phase 2", 3: "Phase 3", 4: "Phase 4"}
 # A program in one of these states is a high-value CI signal — a competitor has

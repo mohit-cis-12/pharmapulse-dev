@@ -17,7 +17,7 @@ from app import membership
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
 from app.entitlements import ALL, get_visible_indications
 from app.models.alert import Alert, AlertStatus
 from app.models.article import Article
@@ -28,7 +28,7 @@ from app.models.user import User
 from app.scope_gateway import scope_clause
 from app.sponsor_class import ACADEMIC, is_industry_sponsor, is_noncommercial
 
-router = APIRouter(prefix="/me", tags=["brief"])
+router = APIRouter(prefix="/me", tags=["brief"], dependencies=[Depends(require_section("brief"))])
 
 _FALLBACK_DAYS = 7
 _CATALYST_HORIZON_DAYS = 14

@@ -16,7 +16,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_permission
+from app.dependencies import require_permission, require_section
 from app.entitlements import ALL, get_visible_indications, require_article_visible
 from app.email_sender import send_email, smtp_configured, text_to_html, wrap_html
 from app.scope_gateway import scope_clause
@@ -44,7 +44,7 @@ from app.schemas.alert import (
     ReviewQueueList,
 )
 
-router = APIRouter(prefix="/review", tags=["review"])
+router = APIRouter(prefix="/review", tags=["review"], dependencies=[Depends(require_section("pipeline"))])
 
 # Fallback reviewer used when an action arrives without an explicit user_id.
 _DEFAULT_REVIEWER_EMAIL = "reviewer@pharma-ci.local"
@@ -375,7 +375,11 @@ def review_queue(
     return ReviewQueueList(total=total, limit=limit, offset=offset, items=items)
 
 
-@router.post("/{alert_id}/action", response_model=ReviewActionResult)
+@router.post(
+    "/{alert_id}/action",
+    response_model=ReviewActionResult,
+    dependencies=[Depends(require_permission("content.review"))],
+)
 def submit_review_action(
     alert_id: uuid.UUID,
     payload: ReviewActionCreate,
@@ -383,6 +387,10 @@ def submit_review_action(
     visible=Depends(get_visible_indications),
 ) -> ReviewActionResult:
     """Record a reviewer decision on an alert and update its status.
+
+    Requires ``content.review``: approving runs the delivery path, so this endpoint can
+    put edited, client-facing copy in a customer's inbox. It previously required only a
+    valid login. Admins pass implicitly; grant the key to whoever works the queue.
 
     approve   -> alert becomes ``approved`` (ready for the send pipeline)
     reject    -> alert becomes ``rejected``

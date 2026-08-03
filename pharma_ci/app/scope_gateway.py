@@ -24,8 +24,12 @@ from __future__ import annotations
 
 from app.entitlements import ALL  # the no-scope sentinel (r1 §A)
 from app.models.enrichment import ArticleAIAnalysis
-from app.models.intelligence import LandscapeTrial
+from app.models.event import CuratedEvent
+from app.models.feed_view import FeedMute, FeedView
+from app.models.intelligence import Catalyst, LandscapeTrial, Signal
+from app.models.source_feed import SourceFeed
 from app.models.therapy_area import TherapyArea
+from app.models.trial_change import TrialChange
 
 
 def _trial_nct_subquery_for(visible):
@@ -54,6 +58,22 @@ SCOPE_RULES = {
     "LandscapeTrial": lambda v: LandscapeTrial.nct_id.in_(_trial_nct_subquery_for(v)),
     # the registry itself: a tenant sees only the therapy areas it is granted.
     "TherapyArea": lambda v: TherapyArea.key.in_(list(v)),
+
+    # ── member-tier additions ────────────────────────────────────────────────────────
+    # Scalar `indication` intelligence rows. These are the surfaces a feed-restricted
+    # member could otherwise enumerate: each list endpoint filtered only when an
+    # ?indication= param happened to be supplied, so omitting it returned everything.
+    "Catalyst": lambda v: Catalyst.indication.in_(list(v)),
+    "Signal": lambda v: Signal.indication.in_(list(v)),
+    "CuratedEvent": lambda v: CuratedEvent.indication.in_(list(v)),
+    "TrialChange": lambda v: TrialChange.indication.in_(list(v)),
+    # Per-feed config planes, keyed by `feed_key`. Routers that reach these by path param
+    # are covered at the router level (`require_entitled_feed_path`); the rules exist so a
+    # LIST query over them can be scoped, and so the coverage test can police them.
+    "SourceFeed": lambda v: SourceFeed.feed_key.in_(list(v)),
+    "FeedView": lambda v: FeedView.feed_key.in_(list(v)),
+    "FeedMute": lambda v: FeedMute.feed_key.in_(list(v)),
+
     # DEFERRED to the graph phase (r4 Parts B/C, M4.01): "KgEdge" (kg_edges.indications &&),
     # plus scoped_node_dict / stats(visible) / scoped_descendants. KgNode is deliberately
     # never row-scoped — a node is visible only THROUGH an entitled edge (r4 fact 3).

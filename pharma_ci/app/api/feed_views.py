@@ -14,7 +14,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_section
+from app.entitlements import require_entitled_feed_path
 from app.indications import is_valid_feed
 from app.materiality import EVENT_WEIGHT
 from app.models.feed_view import FeedMute, FeedView
@@ -27,10 +28,13 @@ from app.models.user import User
 # these is called by the authed frontend (request() sends the bearer), and the
 # sibling /trials/{nct} page already requires auth, so gating the whole router is
 # correct and non-breaking.
+# Router-level feed entitlement -- see feed_config.py for the rationale. Matters more here
+# than elsewhere: FeedView/FeedMute are SHARED per feed and are read back by feed.py, so an
+# unscoped write changes what every other user sees.
 router = APIRouter(
     prefix="/feed",
     tags=["feed-views"],
-    dependencies=[Depends(get_current_user)],
+    dependencies=[Depends(require_section("news")), Depends(get_current_user), Depends(require_entitled_feed_path("indication"))],
 )
 
 

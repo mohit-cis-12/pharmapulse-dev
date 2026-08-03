@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.user import User, UserRole
+from app.permissions import can_view_section
 from app.security import decode_access_token
 
 # tokenUrl is only used to render the Swagger "Authorize" dialog; tokens are
@@ -67,6 +68,41 @@ def require_permission(permission: str) -> Callable[..., User]:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"You don't have permission to do this ({permission}).",
+            )
+        return user
+
+    return _dependency
+
+
+def require_section(*sections: str) -> Callable[..., User]:
+    """Return a dependency requiring visibility of AT LEAST ONE of ``sections``.
+
+    Most routers belong to exactly one section. Some genuinely serve two — ``/articles``
+    backs both the News reader and the Console's Articles tab; ``/catalysts`` backs the
+    Intelligence calendar and the News feed's upcoming-catalysts strip. Gating those to a
+    single section 403s the other section's users, so the check is ANY-of.
+
+    The eight (now nine) ``view.*`` keys existed only in the browser: the Admin panel
+    wrote them, ``canViewSection`` hid tabs by them, and NOTHING on the server read them.
+    A member restricted to News kept a valid 30-day token that still opened every
+    Intelligence, Live, Forecast and Workflow endpoint directly — the tabs were hidden,
+    the data was not. Applied at the router, so a route added later inherits the gate.
+
+    Back-compat is preserved by ``can_view_section``: a member with no ``view.*`` key at
+    all passes everything, which is every account that predates section restrictions.
+    """
+
+    if not sections:
+        raise ValueError("require_section() needs at least one section")
+
+    def _dependency(user: User = Depends(get_current_user)) -> User:
+        if not any(can_view_section(user, s) for s in sections):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Your account doesn't have access to the "
+                    f"{' or '.join(sections)} section."
+                ),
             )
         return user
 
