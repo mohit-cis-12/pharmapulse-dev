@@ -154,7 +154,7 @@ def export_trial_report_pptx(
             raise HTTPException(status_code=422, detail="No indication specified and the registry has no default.")
     if not indications.is_valid_feed(db, ind):
         raise HTTPException(status_code=404, detail=f"Unknown indication: {indication}")
-    require_indication_visible(visible, ind)   # a non-entitled indication 404s (no cross-indication deck)
+    require_indication_visible(visible, ind, f"Unknown indication: {indication}")   # a non-entitled indication 404s (no cross-indication deck)
     assets = [a for a in _build_assets(db, ind, visible=visible) if a["competitive"]]
 
     # 1. Phase × MoA landscape — the same grid /landscape/matrix serves.

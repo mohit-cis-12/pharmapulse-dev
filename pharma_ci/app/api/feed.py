@@ -448,7 +448,7 @@ def feed_detail(
     key = indication.upper()
     if not is_valid_feed(db, key):   # registry-driven (was: key in the hardcoded dict)
         raise HTTPException(status_code=404, detail=f"Unknown feed: {indication}")
-    require_indication_visible(visible, key)
+    require_indication_visible(visible, key, f"Unknown feed: {indication}")
     ta = next((a for a in all_areas(db, enabled_only=True) if a.key == key), None)
     label, description = _feed_label_desc(ta) if ta else (f"{key} Intelligence", key)
     _view, criteria = resolve_view(db, key, view)

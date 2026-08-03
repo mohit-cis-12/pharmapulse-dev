@@ -138,7 +138,7 @@ def get_therapy_area(
     # Tenant scope (mechanism #1): a non-entitled key 404s identically to a missing
     # one (no registry-existence oracle). resolve_indication_key would map an alias,
     # but the canonical key is what's gated; admin/platform-internal see all.
-    require_indication_visible(visible, key.strip().upper())
+    require_indication_visible(visible, key.strip().upper(), "Therapy area not found.")
     return _item(_get(db, key))
 
 

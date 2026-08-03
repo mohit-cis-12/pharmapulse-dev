@@ -17,6 +17,7 @@ Two halves:
 """
 from __future__ import annotations
 
+import pathlib
 import sys
 import uuid
 
@@ -185,6 +186,49 @@ def test_router_guard_end_to_end() -> None:
     app.dependency_overrides[get_visible_indications] = lambda: {"MASH"}
 
 
+def test_no_indication_existence_oracle() -> None:
+    """An un-entitled feed and a nonexistent one must answer identically.
+
+    Both are 404 by design, but the DETAIL strings also have to match, and they did not:
+    found on staging, /feed/MASH answered "Unknown indication" (from
+    require_indication_visible) while /feed/NOPE answered "Unknown feed: NOPE" (from the
+    registry check). A restricted member could diff the two and enumerate every feed that
+    exists — the exact leak the 404-not-403 choice was made to prevent.
+
+    Every caller pairs the check with a different message, so the caller now supplies it.
+    This asserts the pairing at each call site.
+    """
+    print("\nno indication-existence oracle")
+    import re
+
+    from app.entitlements import require_indication_visible
+
+    # (file, the message the ENTITLEMENT check raises, the message the REGISTRY check raises)
+    sites = [
+        ("app/api/feed.py", 'require_indication_visible(visible, key, f"Unknown feed: {indication}")',
+         'detail=f"Unknown feed: {indication}"'),
+        ("app/api/export.py", 'require_indication_visible(visible, ind, f"Unknown indication: {indication}")',
+         'detail=f"Unknown indication: {indication}"'),
+        ("app/api/therapy_areas.py", 'require_indication_visible(visible, key.strip().upper(), "Therapy area not found.")',
+         'detail="Therapy area not found."'),
+    ]
+    root = pathlib.Path(__file__).resolve().parents[1]
+    for rel, entitlement_call, registry_msg in sites:
+        src = (root / rel).read_text(encoding="utf-8")
+        check(f"{rel}: entitlement 404 passes an explicit message",
+              entitlement_call in src)
+        check(f"{rel}: it matches the registry 404's message",
+              registry_msg in src)
+
+    # And the default, for callers with no sibling registry check, matches the guard's.
+    try:
+        require_indication_visible({"BC_HRP"}, "MASH")
+    except Exception as exc:  # noqa: BLE001
+        detail = str(getattr(exc, "detail", ""))
+        check("default detail uses the shared 'Unknown feed: {key}' shape",
+              bool(re.fullmatch(r"Unknown feed: \w+", detail)), repr(detail))
+
+
 def test_guard_fails_closed_on_misconfiguration() -> None:
     """A route that does not carry the guarded path param must DENY, not pass.
 
@@ -344,6 +388,7 @@ def test_route_wiring() -> None:
 def main() -> int:
     test_resolution_logic()
     test_router_guard_end_to_end()
+    test_no_indication_existence_oracle()
     test_guard_fails_closed_on_misconfiguration()
     test_session_free_routes_stay_session_free()
     test_route_wiring()

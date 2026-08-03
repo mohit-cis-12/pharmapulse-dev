@@ -184,14 +184,21 @@ def require_entitled_feed_path(param: str = "feed_key"):
     return _dep
 
 
-def require_indication_visible(visible, key) -> None:
+def require_indication_visible(visible, key, detail: str | None = None) -> None:
     """404 a caller requesting an indication outside its entitlement (mechanism #1).
 
     For endpoints keyed by a single indication (a feed, a trial-report export, an
     indication landscape view): the indication is visible iff ``key`` is in
     ``visible``. No-op for platform-internal/admin (``visible is ALL``). 404 (never
-    403) so it is not an indication-existence oracle."""
+    403) so it is not an indication-existence oracle.
+
+    ``detail`` MUST be the same message the endpoint's own registry check produces for a
+    genuinely unknown key -- otherwise the two 404s differ and the endpoint becomes the
+    very oracle the 404 was chosen to avoid. Found on staging: ``/feed/MASH`` answered
+    "Unknown indication" while ``/feed/NOPE`` answered "Unknown feed: NOPE", so a
+    restricted member could enumerate which feeds exist. Every caller pairs this with a
+    different message, so the caller supplies it rather than this function guessing."""
     if visible is ALL:
         return
     if key not in visible:
-        raise HTTPException(status_code=404, detail="Unknown indication")
+        raise HTTPException(status_code=404, detail=detail or f"Unknown feed: {key}")

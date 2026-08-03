@@ -120,7 +120,8 @@ def effective_config(
     """A feed's resolved effective config (class chain ⊕ its stored overrides), per kind."""
     # The whole resolved config of any feed, by path param -- needs the same gate as
     # the rest of the per-feed config surface.
-    require_indication_visible(visible, feed_key.upper())
+    require_indication_visible(visible, feed_key.upper(),
+                               f"feed {feed_key!r} has no class template")
     resolved = R.resolve_all(db, feed_key)
     if resolved is None:
         raise HTTPException(status_code=404, detail=f"feed {feed_key!r} has no class template")
