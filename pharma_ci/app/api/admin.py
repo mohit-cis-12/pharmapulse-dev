@@ -306,7 +306,16 @@ def delete_user(
     if user.role == UserRole.admin and _admin_count(db, exclude_id=user.id) == 0:
         raise HTTPException(status_code=409, detail="Can't delete the last admin.")
     email = user.email
-    db.delete(user)  # grants cascade via user_indication_assignment.user_id FK
+    # Delete the grants EXPLICITLY. The DDL in
+    # scripts/create_user_indication_assignment_table.py declares
+    # `user_id ... REFERENCES users(id) ON DELETE CASCADE`, but the live table has no
+    # foreign key at all -- it predates that clause and CREATE TABLE IF NOT EXISTS never
+    # re-applied it (verified on staging: pg_constraint shows only the primary key).
+    # Relying on the cascade left orphaned grant rows behind every deleted account.
+    db.query(UserIndicationAssignment).filter(
+        UserIndicationAssignment.user_id == user.id
+    ).delete(synchronize_session=False)
+    db.delete(user)
     db.commit()
     audit.record(db, admin, "user.delete", target=email)
     return {"ok": True}
