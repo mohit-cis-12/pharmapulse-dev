@@ -358,7 +358,16 @@ def _feed_rows(
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .outerjoin(Source, Source.id == Article.source_id)
         .where(*conditions)
-        .order_by(_EVENT_DATE.desc().nullslast())
+        # Article.id is a TIEBREAKER, not a preference. _EVENT_DATE is a date and ties
+        # are dense — hundreds of rows can share one day — so ordering by it alone leaves
+        # the order of tied rows undefined. Postgres is then free to resolve those ties
+        # differently for `LIMIT 100` (top-N heapsort) than for `OFFSET 100 LIMIT 100`
+        # (full sort), which makes paging lossy: page 2 repeats rows page 1 already
+        # showed, and the rows it displaced are unreachable at ANY offset. Measured on
+        # staging before this line: BC_HRP pages 1 and 2 shared 5 of 200 rows, so 5 real
+        # articles could not be reached by paging at all. A unique trailing key makes the
+        # total order deterministic and every row reachable exactly once.
+        .order_by(_EVENT_DATE.desc().nullslast(), Article.id.desc())
         .limit(limit)
         .offset(offset)
     ).all()
