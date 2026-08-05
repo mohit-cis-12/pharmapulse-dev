@@ -1,0 +1,69 @@
+# KRAS_CRC content vocabulary -> therapy_areas.keyword_terms.
+#
+# TUMOUR IDENTITY ONLY -- the KRAS/RAS asset and MoA vocabulary lives on the KRAS parent
+# feed. An article about a KRAS drug in colorectal cancer matches both files
+# independently and lands in both feeds.
+#
+# NOTE ON SCOPE: scope.png restricts CRC to all-comers + MSS/MSI-low and excludes
+# wild-type. Those are INCLUSION CRITERIA, not routing rules, and v1 ships ungated -- an
+# MSI-high or wild-type CRC article still surfaces here. Enforcing that is a future
+# scope-gate phase requiring a labelled corpus; it must not be smuggled in as missing
+# vocabulary. The MSS/MSI terms below are listed so such articles ROUTE here, not so they
+# are filtered.
+#
+# "crc" is only 3 chars and is dropped by the >= 4-char guard before matching, so it can
+# never fire on its own -- the spelled-out forms below are what actually route.
+
+# -- colorectal malignancy --
+colorectal cancer
+colorectal carcinoma
+colorectal adenocarcinoma
+colorectal tumour
+colorectal tumor
+colorectal malignancy
+metastatic colorectal
+advanced colorectal
+mcrc
+colon cancer
+colon carcinoma
+colon adenocarcinoma
+rectal cancer
+rectal carcinoma
+rectal adenocarcinoma
+colorectal neoplasm
+bowel cancer
+
+# -- microsatellite / mismatch-repair status (routing signal, not a filter) --
+microsatellite stable
+microsatellite-stable
+mismatch repair proficient
+mismatch-repair proficient
+pmmr
+
+# -- shared basket / tumour-agnostic (identical in all three child feeds) --
+solid tumor
+solid tumors
+solid tumour
+solid tumours
+advanced solid tumor
+advanced solid tumour
+metastatic solid tumor
+metastatic solid tumour
+basket trial
+tumor-agnostic
+tumour-agnostic
+pan-tumor
+pan-tumour
+all-comers
+
+# -- plural / variant forms (matching is literal, so a plural is a distinct term) --
+colorectal cancers
+colorectal carcinomas
+colorectal adenocarcinomas
+colon cancers
+rectal cancers
+advanced solid tumours
+metastatic solid tumours
+basket trials
+tumour agnostic
+tumor agnostic

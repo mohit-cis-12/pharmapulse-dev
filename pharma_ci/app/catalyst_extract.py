@@ -211,9 +211,13 @@ def extract_corpus_catalysts(db: Session, *, days: int = 21, limit: int = 120) -
             # capivasertib alert whose catalyst is a prostate-cancer readout). Drop
             # the BC_HRP tag when the catalyst's own title+asset is out of scope, so
             # the BC calendar shows only HR+/HER2- events.
-            if indication == "BC_HRP":
-                from app.feed_scope import bc_hrp_scope_verdict
-                is_out, _r = bc_hrp_scope_verdict(title, [asset] if asset else None)
+            # Generic gate dispatch: any feed with a registered scope predicate is
+            # applied here, so onboarding a gated indication needs no edit to this file.
+            # A feed with no gate (KRAS and its children today) is a no-op.
+            from app.feed_scope import _SCOPE_GATES
+            gate = _SCOPE_GATES.get(indication)
+            if gate:
+                is_out, _r = gate(title, [asset] if asset else None)
                 if is_out:
                     indication = None
             cat = {

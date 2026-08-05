@@ -137,6 +137,14 @@ celery_app.conf.update(
         # override the app-level ceiling above (04 §5).
         "workers.live_tasks.session_transcriber": {"soft_time_limit": 7200, "time_limit": 7500},
         "workers.live_tasks.process_event": {"soft_time_limit": 7200, "time_limit": 7500},
+        # A feed's Google sweep is SERIAL and deliberately paced (human_pause plus a
+        # 30-60 s macro cooldown every 12 requests), so its runtime scales with the
+        # number of keyword rules, not with any one request. A large pack overruns the
+        # app-level 55-minute default part-way through and the tail of the sweep is
+        # simply never fetched — silently, since a SoftTimeLimitExceeded on a partly
+        # finished sweep looks the same as a completed one. Size this to the largest
+        # pack, not the smallest: KRAS ships ~360 rules (~1 h at the pacing floor).
+        "workers.feed_fetch_tasks.fetch_feed": {"soft_time_limit": 7200, "time_limit": 7500},
     },
     # Queue topology. ``crawl_low`` is the rate-capped overflow queue used
     # for medium-priority fetch_full_text dispatches — concurrency=2 caps the

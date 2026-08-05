@@ -1,0 +1,76 @@
+[
+  {
+    "_comment": "KRAS G12C assets. NOT supplied by the client — Keywords.xlsx deliberately scoped to G12D / Pan-KRAS / Multi-Pan-RAS / indirect, with no G12C bucket. Added per an explicit in-scope decision. Every row below is grounded in 'KRAS Report Q12026 _16042026.pptx' (asset name, MoA label and company all appear in the deck text); development codes absent from the deck are the established public ones. Same pre-expansion shape as the Excel rows: the converter generates google_string / pubmed_string / ct_keyword_string from these fields. Review before loading.",
+    "_not_an_asset": true
+  },
+  {
+    "asset": "Sotorasib;AMG 510;AMG510;AMG-510;Lumakras;Lumykras",
+    "company": "Amgen",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Approved. Deck: 'Sotorasib / Amgen KRAS G12C (Oral)', CodeBreaK 301/101."
+  },
+  {
+    "asset": "Adagrasib;MRTX849;MRTX-849;MRTX 849;Krazati",
+    "company": "Bristol Myers Squibb",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Approved (Krazati). Deck references Krazati and adagrasib combos (KRYSTAL, FIT-001). BMS via Mirati acquisition."
+  },
+  {
+    "asset": "Divarasib;GDC-6036;GDC6036;GDC 6036;RG6330",
+    "company": "Roche",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Deck: 'Divarasib (KRAS G12C, Roche)', Ph1a/1b +/- cetuximab in 2L+ CRC."
+  },
+  {
+    "asset": "Olomorasib;LY3537982;LY-3537982;LY 3537982",
+    "company": "Eli Lilly",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Deck: 'Olomorasib / KRAS G12C i / Lilly', NSCLC Ph3 N=1264 est, PCD Nov'27. LY3537982 appears verbatim in deck."
+  },
+  {
+    "asset": "Glecirasib;JAB-21822;JAB21822;JAB 21822",
+    "company": "Allist Pharmaceuticals / Jacobio Pharmaceuticals",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Deck: 'Glecirasib (B) / KRAS G12C / Allist' and 'Glecirasib + JAB-3312 KRAS G12C i Allist Pharmaceuticals NCT05288205'."
+  },
+  {
+    "asset": "Garsorasib;D-1553;D1553;D 1553",
+    "company": "InventisBio",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Deck: 'Garsorasib (KRAS G12C, Inventis Bio)', Ph1/1b/2 +/- cetuximab 2L+ CRC. D-1553 verbatim in deck."
+  },
+  {
+    "asset": "Elironrasib;RMC-6291;RMC6291;RMC 6291",
+    "company": "Revolution Medicines",
+    "priority": "high",
+    "moa": "KRAS G12C (ON) inhibitor",
+    "notes": "Deck: 'Elironrasib (G12C-selective i)'. RMC-6291 verbatim in deck. Sibling of daraxonrasib / zoldonrasib, which ARE already in Keywords.xlsx."
+  },
+  {
+    "asset": "Calderasib;MK-1084;MK1084;MK 1084",
+    "company": "Merck",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Deck: 'Calderasib + Cetuximab + mFOLFOX6', MOA row 'KRAS G12C'. MK-1084 appears 11x in deck."
+  },
+  {
+    "asset": "Sosimerasib;JMKX001899;JMKX-001899;JMKX 001899",
+    "company": "Jemincare",
+    "priority": "high",
+    "moa": "KRAS G12C inhibitor",
+    "notes": "Deck: 'Sosimerasib (JMKX001899) KRAS G12C i Jemincare', Ph3 NCT07242274, N=472 est."
+  },
+  {
+    "asset": "BBO-8520;BBO8520;BBO 8520",
+    "company": "BridgeBio Oncology Therapeutics",
+    "priority": "medium",
+    "moa": "KRAS G12C (ON/OFF) dual inhibitor",
+    "notes": "Deck: appears adjacent to a KRAS G12C label. Sibling BBO-11818 and BBO-10203 are already in Keywords.xlsx."
+  }
+]

@@ -1,0 +1,59 @@
+# KRAS_PDAC content vocabulary -> therapy_areas.keyword_terms.
+#
+# TUMOUR IDENTITY ONLY. The KRAS/RAS asset and MoA vocabulary lives on the KRAS parent
+# feed; an article about a KRAS drug in pancreatic cancer matches BOTH files
+# independently and lands in both feeds. Nothing here needs to repeat the parent's terms.
+#
+# TERM HYGIENE: never a bare "pancreatic". On its own it word-boundary-matches
+# pancreatitis, pancreatic islet / beta-cell research, pancreatic enzyme replacement and
+# ordinary GI prose. Every term below is a compound that can only mean the malignancy.
+#
+# The shared basket-trial block at the bottom is intentionally duplicated across all
+# three child feeds -- that is what makes an all-comers solid-tumour trial land in
+# PDAC, NSCLC and CRC simultaneously with no code involved.
+
+# -- pancreatic malignancy --
+pdac
+pancreatic ductal adenocarcinoma
+pancreatic ductal carcinoma
+pancreatic adenocarcinoma
+pancreatic cancer
+pancreatic carcinoma
+pancreatic tumour
+pancreatic tumor
+pancreatic malignancy
+pancreatic neoplasm
+cancer of the pancreas
+metastatic pancreatic
+advanced pancreatic
+resectable pancreatic
+unresectable pancreatic
+borderline resectable pancreatic
+exocrine pancreatic cancer
+
+# -- shared basket / tumour-agnostic (identical in all three child feeds) --
+solid tumor
+solid tumors
+solid tumour
+solid tumours
+advanced solid tumor
+advanced solid tumour
+metastatic solid tumor
+metastatic solid tumour
+basket trial
+tumor-agnostic
+tumour-agnostic
+pan-tumor
+pan-tumour
+all-comers
+
+# -- plural / variant forms (matching is literal, so a plural is a distinct term) --
+pancreatic cancers
+pancreatic adenocarcinomas
+pancreatic carcinomas
+pancreatic neoplasms
+advanced solid tumours
+metastatic solid tumours
+basket trials
+tumour agnostic
+tumor agnostic

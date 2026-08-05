@@ -211,8 +211,14 @@ def content_indications(db, title: str | None, text: str | None = None) -> list[
     # bulk reclassify — is scoped identically and cannot re-introduce an out-of-scope
     # item. No-op for feeds with no scope gate. Uses title + body (no LLM
     # products/molecules here; the in-scope rescue reads the body).
+    # Sibling BROADCAST (parent/child families, e.g. KRAS -> KRAS_PDAC/NSCLC/CRC):
+    # family-wide news naming no tumour at all (a financing round, a licensing deal)
+    # matches only the parent, because no child's independent scan can tell "no tumour
+    # named" from "another tumour named". Runs AFTER the scope gate so it can never
+    # re-add a key the gate just rejected. No-op outside a registered family.
+    from app.feed_broadcast import apply_broadcast
     from app.feed_scope import apply_scope_gates
-    return apply_scope_gates(keys, title, body=text)
+    return apply_broadcast(apply_scope_gates(keys, title, body=text), title, body=text)
 
 
 def tag_indications(db, title: str | None, body: str | None = None,
@@ -261,8 +267,13 @@ def tag_indications(db, title: str | None, body: str | None = None,
     # Re-apply the per-feed content SCOPE after the ontology + keyword-rule unions:
     # those can re-add a feed key (e.g. a BC keyword rule) that the scope gate already
     # rejected, so the LAST word must be the scope gate. No-op for ungated feeds.
+    # …then the sibling BROADCAST, again last: the ontology/keyword-rule unions above can
+    # add the parent key on their own, and that parent hit deserves the same family
+    # treatment as one derived from the keyword scan.
+    from app.feed_broadcast import apply_broadcast
     from app.feed_scope import apply_scope_gates
-    return apply_scope_gates(list(dict.fromkeys(keys)), title, body=body)
+    scoped = apply_scope_gates(list(dict.fromkeys(keys)), title, body=body)
+    return apply_broadcast(scoped, title, body=body)
 
 
 def _host(url: str | None) -> str:

@@ -345,7 +345,16 @@ class Settings(BaseSettings):
     # Kept as config (not a schema column) so it's reversible; extend when onboarding a new oncology
     # indication. Content routing still decides the exact feed(s) an item lands in by keyword match,
     # so this is only a guardrail set, never a force-attach-to-all list.
-    oncology_feed_keys: list[str] = ["BC_HRP"]
+    oncology_feed_keys: list[str] = [
+        "BC_HRP",
+        # KRAS family — the parent is listed too: it receives content_indications tags
+        # from the union scan like any other key, so a trusted oncology publisher's
+        # item must be allowed to route into it under the same guardrail.
+        "KRAS",
+        "KRAS_PDAC",
+        "KRAS_NSCLC",
+        "KRAS_CRC",
+    ]
 
     # Trusted REGULATORY / agency domains (FDA / EMA / MHRA / PMDA / …). An official agency
     # document — an approval letter, a PRAC / CHMP agenda, a safety communication — is
@@ -359,6 +368,12 @@ class Settings(BaseSettings):
         "fda.gov", "accessdata.fda.gov", "ema.europa.eu", "mhra.gov.uk",
         "gov.uk", "pmda.go.jp", "hc-sc.gc.ca", "canada.ca", "tga.gov.au",
         "swissmedic.ch", "nmpa.gov.cn", "ec.europa.eu", "nice.org.uk",
+        # The US federal rulemaking portal — an official agency source that the
+        # monitoring source lists already carry (13 rows) but this list omitted.
+        # Deliberately NOT added: bpiq.com and fdatracker.com, which the source lists
+        # also type as "regulator". They are commercial trackers, not agencies, and
+        # must not inherit an agency's carve-outs.
+        "regulations.gov",
     ]
 
     # P3 Config-as-Template. OFF by default = today's behavior EXACTLY (every config consumer reads

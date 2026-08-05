@@ -417,7 +417,10 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                 from datetime import timezone as _tz
                 from app.config import settings as _settings
                 from app.filtering import is_stale
-                from app.materiality import is_trusted_kol_publisher
+                from app.materiality import (
+                    is_trusted_kol_publisher,
+                    is_trusted_regulatory_source,
+                )
                 from app.models.article import ArticleStatus
                 if src is not None and not is_api:
                     page_date = result.get("date") if result else None
@@ -429,10 +432,28 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                     # rows — give them a long recency window and never drop merely for being
                     # undated, so KOL interviews aren't purged by the ~24h news window.
                     _trusted = is_trusted_kol_publisher(article.url, article.publisher)
+                    # Official agency pages — an FDA warning-letter row, a CHMP/PRAC agenda,
+                    # an EC decision — very often carry no machine-readable date, so this
+                    # gate was silently discarding exactly the authoritative documents the
+                    # feeds exist to catch. The LLM relevance gate already carves regulators
+                    # out for the same reason (enrich_tasks); this one never did.
+                    #
+                    # Deliberately NARROW in two ways. It requires ``result`` — a failed
+                    # fetch and a bot-block/interstitial both leave it None (set above), and
+                    # such a page is undated for a reason that has nothing to do with the
+                    # publisher, so admitting it would import Cloudflare challenge pages as
+                    # articles. And it rescues ONLY the undated case: a regulator page that
+                    # IS dated and outside the window is genuinely old news, so the stale
+                    # drop still applies and the recency window is left untouched.
+                    _trusted_reg = bool(result) and is_trusted_regulatory_source(
+                        article.url, article.publisher
+                    )
                     recency = int((src.scrapegraph_config or {}).get("recency_hours") or 24)
                     if _trusted:
                         recency = max(recency, int(_settings.trusted_kol_recency_hours))
-                    _undated_drop = article.published_at is None and not _trusted
+                    _undated_drop = (
+                        article.published_at is None and not _trusted and not _trusted_reg
+                    )
                     _stale_drop = (
                         article.published_at is not None
                         and is_stale(article.published_at, recency)
