@@ -66,6 +66,20 @@ def main() -> int:
             seen["assets"] = list(assets)
             return {"signals": 0}
         FS.emit_position_signals = _spy_emit
+        # position_watch early-returns {"emitted": 0} when the union of Watchlist.products
+        # is empty, so without a watchlist row the spy is never called and this asserts
+        # nothing. The test used to depend on whatever watchlists happened to exist in the
+        # environment; seed our own so the assertion is about the code, not the data.
+        _uid = db.execute(text("SELECT id FROM users LIMIT 1")).scalar()
+        _seeded_wl = False
+        if _uid is not None:
+            db.execute(
+                text("INSERT INTO watchlists (id, user_id, name, products) "
+                     "VALUES (gen_random_uuid(), :u, :n, ARRAY['ZZSIGCASSET'])"),
+                {"u": _uid, "n": f"{_PREFIX}-wl"},
+            )
+            db.commit()
+            _seeded_wl = True
         try:
             IT.position_watch(lead_days=120)
             check("position_watch: emit_position_signals called exactly once (one global pass)",
@@ -75,6 +89,9 @@ def main() -> int:
                   str(seen["assets"])[:80])
         finally:
             FS.emit_position_signals = orig_emit
+            if _seeded_wl:
+                db.execute(text("DELETE FROM watchlists WHERE name = :n"), {"n": f"{_PREFIX}-wl"})
+                db.commit()
     finally:
         db.execute(text("DELETE FROM therapy_areas WHERE key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.commit()

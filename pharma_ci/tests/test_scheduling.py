@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 
 from app.database import SessionLocal
-from app.models.feed_filter import FeedFilterConfig
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.therapy_area import TherapyArea
 from app.scheduling import is_due, jittered_offset, select_due_indications
 
@@ -66,9 +66,15 @@ def main() -> int:
                                activity_tier=tier))
             pos += 1
         db.flush()
-        # back-date last_fetch 30 min for all → hot due (20), standard not (120), longtail not (360)
+        db.commit()   # commit the parent therapy_areas rows before the FK child
+        # Back-date the fetch cursor 30 min for all → hot due (20), standard not (120),
+        # longtail not (360). This MUST be feed_fetch_state: select_due_indications joins
+        # FeedFetchState.fetched_at per (feed, channel). Seeding FeedFilterConfig instead
+        # leaves the join empty, every feed reads as never-fetched, and all of them come
+        # back due — which is what this test was asserting against for the wrong reason.
         for key in feeds:
-            db.add(FeedFilterConfig(feed_key=key, last_fetch_at=now - timedelta(minutes=30)))
+            db.add(FeedFetchState(feed_key=key, channel="publisher",
+                                  fetched_at=now - timedelta(minutes=30)))
         db.commit()
 
         due = set(select_due_indications(db, "publisher", now=now))
@@ -84,7 +90,7 @@ def main() -> int:
               due2 == {f"{_PREFIX}HOT", f"{_PREFIX}STD"}, str(sorted(due2)))
     finally:
         db.rollback()
-        db.execute(text("DELETE FROM feed_filter_configs WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
+        db.execute(text("DELETE FROM feed_fetch_state WHERE feed_key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.execute(text("DELETE FROM therapy_areas WHERE key LIKE :p"), {"p": f"{_PREFIX}%"})
         db.commit()
         db.close()
