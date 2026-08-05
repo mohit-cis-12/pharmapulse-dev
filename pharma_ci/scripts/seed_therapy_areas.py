@@ -33,7 +33,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 from app.models.therapy_area import TherapyArea  # noqa: E402
 
-# (key, label, ct_gov_query, position, parent_key, is_default) — the MASH/AUD/ALD
+# (key, label, ct_gov_query, position, parent_key, is_default, enabled) — the MASH/AUD/ALD
 # ct_gov_query values are verbatim from clinicaltrials_landscape.py:38
 # INDICATION_QUERIES (do not paraphrase).
 #
@@ -44,6 +44,18 @@ from app.models.therapy_area import TherapyArea  # noqa: E402
 # (indications.default_key picks the lowest-position row among is_default=True), so
 # only the founding three may carry it. A new indication marked default would quietly
 # compete to become the app's fallback feed.
+#
+# ``enabled`` is per-row for a different reason. This seed runs in the compose init
+# chain, so anything listed here goes live on the NEXT DEPLOY of every environment,
+# with no operator action. For the founding three that is the intent — they are the
+# platform's baseline. For an indication whose curated pack (sources, vocabulary,
+# keyword rules) is applied separately, it is not: the feed would appear to clients
+# immediately and be empty until someone remembers to load the pack.
+#
+# So a new family seeds DISABLED. The row still exists — which is the whole point of
+# the seed, since it is what makes the registry reproducible from a fresh install —
+# but it stays invisible until an operator enables it, deliberately, after applying
+# the pack. Enabling is one UPDATE; un-showing a client an empty feed is not.
 DEFAULTS = [
     (
         "MASH",
@@ -53,6 +65,7 @@ DEFAULTS = [
         0,
         None,
         True,
+        True,
     ),
     (
         "AUD",
@@ -60,6 +73,7 @@ DEFAULTS = [
         '"alcohol use disorder" OR "alcohol dependence" OR "alcohol abuse"',
         1,
         None,
+        True,
         True,
     ),
     (
@@ -69,6 +83,7 @@ DEFAULTS = [
         '"alcoholic liver disease"',
         2,
         None,
+        True,
         True,
     ),
     # KRAS family. The parent owns discovery (sources + asset keyword rules) and carries
@@ -82,6 +97,7 @@ DEFAULTS = [
         3,
         None,
         False,
+        False,   # seeds DISABLED — see the note above
     ),
     (
         "KRAS_PDAC",
@@ -91,6 +107,7 @@ DEFAULTS = [
         4,
         "KRAS",
         False,
+        False,   # seeds DISABLED — see the note above
     ),
     (
         "KRAS_NSCLC",
@@ -99,6 +116,7 @@ DEFAULTS = [
         5,
         "KRAS",
         False,
+        False,   # seeds DISABLED — see the note above
     ),
     (
         "KRAS_CRC",
@@ -107,20 +125,21 @@ DEFAULTS = [
         6,
         "KRAS",
         False,
+        False,   # seeds DISABLED — see the note above
     ),
 ]
 
 
 def seed() -> None:
     with SessionLocal() as db:
-        for key, label, q, pos, parent_key, is_default in DEFAULTS:
+        for key, label, q, pos, parent_key, is_default, enabled in DEFAULTS:
             stmt = (
                 pg_insert(TherapyArea.__table__)
                 .values(
                     key=key,
                     label=label,
                     ct_gov_query=q,
-                    enabled=True,
+                    enabled=enabled,
                     is_default=is_default,
                     position=pos,
                     parent_key=parent_key,
