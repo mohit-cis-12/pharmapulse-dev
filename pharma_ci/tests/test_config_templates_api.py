@@ -89,7 +89,7 @@ def main() -> int:
         check("effective(MASH) returns all kinds",
               set(eff) == set(diff["kinds"]), str(sorted(eff)))
         check("effective(no-class) raises 404",
-              _status(effective_config, "ZZNOCLASS_API", db) == 404, "")
+              _status(effective_config, "ZZNOCLASS_API", db, ALL) == 404, "")
 
         # ── create / update (version bump) / delete-guard / cycle ──
         created = create_template(TemplateCreate(class_key=_N, label="ZZ new", parent_class_key=_P), db, _admin=None)

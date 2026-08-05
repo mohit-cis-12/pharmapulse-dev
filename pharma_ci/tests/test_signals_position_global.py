@@ -74,8 +74,10 @@ def main() -> int:
         _seeded_wl = False
         if _uid is not None:
             db.execute(
-                text("INSERT INTO watchlists (id, user_id, name, products) "
-                     "VALUES (gen_random_uuid(), :u, :n, ARRAY['ZZSIGCASSET'])"),
+                text(# NB: the product must not contain _PREFIX -- the assertion below checks the
+            # assets did NOT come from the seeded ZZSIGC* therapy areas.
+            "INSERT INTO watchlists (id, user_id, name, products) "
+                     "VALUES (gen_random_uuid(), :u, :n, ARRAY['ZZWLPRODUCT'])"),
                 {"u": _uid, "n": f"{_PREFIX}-wl"},
             )
             db.commit()
