@@ -31,30 +31,72 @@ _LIMIT_PER_AREA = 100
 _ADAPTERS = ("ctis", "ictrp")
 
 
-def _registry_search_text(key: str, ct_gov_query: str | None) -> str:
-    """Free-text search term for the registries from a therapy area.
+# Explicit registry search term per indication key.
+#
+# The fallback below returns the KEY when ``ct_gov_query`` is boolean, on the assumption
+# that a key is "a great free-text term". That holds for MASH. It does not hold for a key
+# that is an internal identifier rather than a disease word: ``BC_HRP`` matches nothing in
+# CTIS or ICTRP and has been returning zero EU records in production. ``AUD`` and ``ALD``
+# are worse than nothing — they match as accidental substrings and as unrelated diseases
+# (ALD is also adrenoleukodystrophy), so the sweep returns noise it then cross-references.
+#
+# A ``None`` value means SKIP this area entirely: better no sweep than a meaningless one.
+# The three KRAS children are skipped deliberately — a tumour-name sweep would return
+# thousands of non-KRAS trials, and their KRAS-relevant trials are already reached through
+# the parent's ``KRAS`` sweep.
+_REGISTRY_SEARCH_TEXT: dict[str, str | None] = {
+    "MASH": "steatohepatitis",     # broader than "MASH", still unambiguous
+    "AUD": "alcohol use disorder",
+    "ALD": "alcoholic hepatitis",
+    "BC_HRP": "breast cancer",
+    "KRAS": "KRAS",
+    "KRAS_PDAC": None,
+    "KRAS_NSCLC": None,
+    "KRAS_CRC": None,
+}
 
-    The configured ``ct_gov_query`` is CT.gov boolean syntax (``MASH OR NASH OR
-    "metabolic…"``); CTIS ``containAll`` and ICTRP free-text treat that string
-    literally and return ~nothing, so we use it only when it's a plain term and
-    otherwise fall back to the clean indication key (a great free-text term).
+
+def _registry_search_text(key: str, ct_gov_query: str | None) -> str | None:
+    """Free-text search term for the registries, or ``None`` to skip the area.
+
+    Resolution order: the explicit map above, then a plain (non-boolean) ``ct_gov_query``,
+    then the key itself. The final fallback is retained for a newly onboarded area that has
+    no map entry yet, but an identifier-shaped key is refused rather than sent — an
+    underscored key is never a real search term, and sending one costs a request per
+    registry per week to guarantee zero results.
+
+    NOTE: CTIS is searched with ``containAll``. Do not switch to another criteria key
+    without verifying it exists — an unrecognised key is ignored silently and the API
+    returns the ENTIRE corpus (measured: a bogus key returned 12,156 records).
     """
+    if key in _REGISTRY_SEARCH_TEXT:
+        return _REGISTRY_SEARCH_TEXT[key]
     q = (ct_gov_query or "").strip()
-    if not q or any(tok in q for tok in (" OR ", " AND ", '"', "(")):
-        return key
-    return q
+    if q and not any(tok in q for tok in (" OR ", " AND ", '"', "(")):
+        return q
+    if "_" in key:
+        logger.warning(
+            "registry sweep: no search text for %s and the key is not a usable free-text "
+            "term — skipping. Add an entry to _REGISTRY_SEARCH_TEXT.", key,
+        )
+        return None
+    return key
 
 
 def _enabled_areas(db) -> list[tuple[str, str]]:
     """Enabled therapy areas as ``(key, search_text)`` via the single cached registry
     accessor (P1-C6) — the per-key query fallback lives inside app.indications, so the
-    parallel SELECT + built-in-map fallback this used to carry are gone."""
+    parallel SELECT + built-in-map fallback this used to carry are gone.
+
+    Areas resolving to no usable search text are omitted, not swept."""
     from app import indications
 
-    return [
-        (k, _registry_search_text(k, indications.ctgov_query_for(db, k)))
-        for k in indications.get_enabled_keys(db)
-    ]
+    out: list[tuple[str, str]] = []
+    for k in indications.get_enabled_keys(db):
+        text = _registry_search_text(k, indications.ctgov_query_for(db, k))
+        if text:
+            out.append((k, text))
+    return out
 
 
 def _known_nct_ids(db) -> set[str]:
