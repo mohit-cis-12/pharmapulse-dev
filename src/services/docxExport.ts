@@ -449,7 +449,7 @@ function itemHtml(item: SectionItem): string {
   return "";
 }
 
-export async function renderReportHtml(markdown: string, typeLabel: string): Promise<string> {
+export async function renderReportHtml(markdown: string, typeLabel: string, brand: string = ALERT_BRAND,): Promise<string> {
   const doc = parseMarkdown(markdown);
   const banner = await loadBannerAsset();
 
@@ -471,7 +471,7 @@ export async function renderReportHtml(markdown: string, typeLabel: string): Pro
   }
 
   return `<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>${esc(ALERT_BRAND)} &mdash; ${esc(typeLabel)}</title>
+<title>${esc(brand)} &mdash; ${esc(typeLabel)}</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   @page { size: A4 portrait; margin: 28pt 31pt; }
@@ -538,7 +538,7 @@ export async function renderReportHtml(markdown: string, typeLabel: string): Pro
       ? `<div class="banner-img"><img src="${banner.dataUri}" alt=""></div>
   <div class="banner-strip">${esc(alertDate())}</div>`
       : `<div class="banner">
-    <div class="brand">${esc(ALERT_BRAND)}</div>
+    <div class="brand">${esc(brand)}</div>
     <div class="date">${esc(alertDate())}</div>
   </div>`
   }
@@ -720,7 +720,7 @@ function spacerRow(): TableRow {
 
 // ─── Masthead banner (image if provided, else code-drawn teal block) ─────────
 
-async function buildBannerTable(): Promise<Table> {
+async function buildBannerTable(brand: string = ALERT_BRAND): Promise<Table> {
   const asset = await loadBannerAsset();
   const cellChildren: Paragraph[] = [];
 
@@ -749,7 +749,7 @@ async function buildBannerTable(): Promise<Table> {
     cellChildren.push(
       new Paragraph({
         spacing: { after: 40, line: LINE.body, lineRule: LineRuleType.AUTO },
-        children: [plainRun(ALERT_BRAND, { bold: true, size: SZ.brand, color: WHITE })],
+        children: [plainRun(brand, { bold: true, size: SZ.brand, color: WHITE })],
       })
     );
     cellChildren.push(
@@ -785,8 +785,8 @@ async function buildBannerTable(): Promise<Table> {
 
 // ─── DOCX document builder ────────────────────────────────────────────────────
 
-async function buildDocxBlob(doc: ParsedDoc): Promise<Blob> {
-  const banner = await buildBannerTable();
+async function buildDocxBlob(doc: ParsedDoc, brand: string = ALERT_BRAND): Promise<Blob> {
+  const banner = await buildBannerTable(brand);
 
   const frameRows: TableRow[] = [];
   frameRows.push(barRow("Detailed News", "label"));
@@ -865,9 +865,9 @@ async function buildDocxBlob(doc: ParsedDoc): Promise<Blob> {
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 
-export async function exportToDocx(markdown: string, typeLabel: string): Promise<void> {
+export async function exportToDocx(markdown: string, typeLabel: string, brand: string = ALERT_BRAND,): Promise<void> {
   const doc = parseMarkdown(markdown);
-  const blob = await buildDocxBlob(doc);
+  const blob = await buildDocxBlob(doc, brand);
   const date = new Date().toISOString().slice(0, 10);
   const filename = `CI_Alert_${typeLabel.replace(/\s+/g, "_")}_${date}.docx`;
   const url = URL.createObjectURL(blob);

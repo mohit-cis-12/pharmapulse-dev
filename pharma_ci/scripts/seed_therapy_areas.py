@@ -188,6 +188,13 @@ DEFAULTS = [
         False,
         False,   # seeds DISABLED — see the note above
     ),
+    (
+        "ES_SCLC",
+        "ES-SCLC (Extensive-Stage Small Cell Lung Cancer)",
+        '"extensive-stage small cell lung cancer" OR "ES-SCLC" OR "ES SCLC" OR '
+        '"small cell lung cancer" OR SCLC OR "neuroendocrine carcinoma" OR NECs',
+        3,
+    ),
 ]
 
 
