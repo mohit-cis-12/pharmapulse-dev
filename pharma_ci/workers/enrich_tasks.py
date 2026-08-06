@@ -9,7 +9,7 @@ import logging
 import time
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app import feature_flags
 from app.config import settings
@@ -205,7 +205,8 @@ def _maybe_create_realtime_alert(db, article, analysis, priority) -> bool:
     retry_backoff=True,
 )
 def enrich_article(self, article_id: str, manual_ship: bool = False,
-                   analysis_overrides: dict | None = None) -> dict:
+                   analysis_overrides: dict | None = None,
+                   force: bool = False) -> dict:
     """Run structured LLM enrichment, gate on relevance, persist analysis.
 
     ``manual_ship``/``analysis_overrides`` (defaults reproduce today's behavior
@@ -213,6 +214,11 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
     relevance drop for a human-curated artifact, keep its ``event_capture``
     content_type + ship-set ``event_date``, and overwrite the analysis with the
     artifact's headline/summary/so-what/event_type.
+
+    ``force`` re-enriches an already-``filtered_out`` article. It exists for the
+    deliberate rescue backfills (``backfill_regulator_reenrich``,
+    ``backfill_onclive_kol``) and must never be set by an automated sweep — see
+    the resurrection guard below.
 
     The Manage-Keywords query already filtered for topic; this task asks the
     LLM for a safety-net ``relevant`` verdict and, if false, flips the article
@@ -225,6 +231,51 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             article = db.get(Article, article_id)
             if article is None:
                 return {"article_id": article_id, "status": "not_found"}
+
+            # ---- Resurrection guard (2026-08-06) --------------------------------
+            # A drop is FINAL unless a human asks for a re-run. ``filtered_out`` is
+            # set by the recency gate in ``fetch_full_text``, by the relevance gate
+            # below, and by the low-quality-title pre-gate; every one of those is a
+            # considered verdict that a later enrich has no new information to
+            # overturn. Without this, ANY re-dispatch silently un-drops the article
+            # and writes feed membership.
+            #
+            # That is not hypothetical. On 2026-08-06 the KRAS feeds filled with
+            # press releases back to 2010: ``reenqueue_stranded_articles`` queued an
+            # enrich while the article was still legitimately waiting on a backlogged
+            # ``fetch_full_text``; the gate then ran and dropped it; the already-queued
+            # enrich landed 46 min later and flipped it back to ``processed``.
+            # 55-65% of each KRAS feed was older-than-90-day news imported this way.
+            if (article.status == ArticleStatus.filtered_out
+                    and not manual_ship and not force):
+                return {
+                    "article_id": article_id,
+                    "status": "filtered_out",
+                    "reason": "already_filtered",
+                }
+
+            # Belt-and-braces recency re-check, on the SAME verdict ``fetch_full_text``
+            # used (``is_stale_for_source``). The guard above closes the observed race;
+            # this closes the class — any present or future path that reaches enrichment
+            # without passing the crawl gate still cannot import old news. Only the
+            # DATED case: an undated row may simply be awaiting its page fetch, and
+            # resolving that is ``fetch_full_text``'s job, not ours.
+            if article.source_id is not None and not manual_ship and not force:
+                from app.filtering import is_query_api_source, is_stale_for_source
+                from app.models.source import Source
+                _src = db.get(Source, article.source_id)
+                if (_src is not None
+                        and not is_query_api_source(_src.url)
+                        and is_stale_for_source(
+                            article.published_at, _src.scrapegraph_config,
+                            article.url, article.publisher)):
+                    article.status = ArticleStatus.filtered_out
+                    db.commit()
+                    return {
+                        "article_id": article_id,
+                        "status": "filtered_out",
+                        "reason": "stale",
+                    }
 
             feed_key = article.feed_key
             # Quality pre-gate: scrapy listing scrapers sometimes emit nav / language-switcher
@@ -599,7 +650,8 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
 
 
 @celery_app.task(name="workers.enrich_tasks.reenqueue_stranded_articles")
-def reenqueue_stranded_articles(max_age_minutes: int = 15, limit: int = 300) -> dict:
+def reenqueue_stranded_articles(max_age_minutes: int = 15, limit: int = 300,
+                                stuck_fetch_minutes: int = 360) -> dict:
     """Self-heal: re-dispatch enrichment for articles stuck in ``processing``.
 
     The happy path is fetch -> fetch_full_text -> ``enrich_article``, which flips
@@ -613,28 +665,77 @@ def reenqueue_stranded_articles(max_age_minutes: int = 15, limit: int = 300) -> 
 
     This periodic sweep re-dispatches ``enrich_article`` for every article still
     ``processing`` after ``max_age_minutes`` (well past the few-second happy
-    path). ``enrich_article`` is idempotent — it just re-runs the relevance gate
-    and analysis over the article's ``cleaned_text`` (always at least the RSS
-    snippet) — and flips the status, so a swept article stops matching next tick;
-    there is no re-sweep loop. ``limit`` bounds the burst so a large backlog
-    drains over several ticks instead of flooding the enrich queue at once.
+    path). ``limit`` bounds the burst so a large backlog drains over several
+    ticks instead of flooding the enrich queue at once.
+
+    **Only once ``fetch_full_text`` has finished with the row.** The original
+    sweep defined "stranded" as ``processing`` + older than 15 min — which is
+    also exactly what a perfectly healthy article waiting in a backlogged fetch
+    queue looks like. On 2026-08-06 the KRAS onboarding put ``fetch_full_text``
+    2h+ behind; the sweep enriched articles the recency gate had not yet judged,
+    and its enrich landed AFTER the gate's drop, undoing it. It also re-picked
+    the same rows every tick (they stay ``processing`` until the fetch runs),
+    hitting the 300 cap on 11 consecutive runs and duplicate-enriching rows —
+    the "swept article stops matching next tick" claim this docstring used to
+    make was simply false under backlog. Gating on the raw document's terminal
+    ``extraction_status`` fixes both: it is precisely the "fetch_full_text is
+    done, enrichment is what went missing" condition the sweep was written for.
+
+    A raw doc stuck ``pending`` is the OTHER failure (the fetch task itself was
+    dropped), so it is re-dispatched to ``fetch_full_text`` rather than skipped —
+    at a deliberately longer ``stuck_fetch_minutes`` so a merely-backlogged queue
+    is left alone to drain.
     """
-    cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age_minutes)
+    from app.models.document import ExtractionStatus, RawDocument
+    from workers.crawl_tasks import fetch_full_text
+
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(minutes=max_age_minutes)
+    fetch_cutoff = now - timedelta(minutes=stuck_fetch_minutes)
     with SessionLocal() as db:
         ids = db.execute(
             select(Article.id)
-            .where(Article.status == ArticleStatus.processing, Article.created_at < cutoff)
+            .outerjoin(RawDocument, RawDocument.id == Article.raw_doc_id)
+            .where(
+                Article.status == ArticleStatus.processing,
+                Article.created_at < cutoff,
+                # No raw doc (RSS / Google-News / API rows never had one) or the
+                # fetch has reached a terminal state — either way the recency gate
+                # has had its say and enrichment is the only missing step.
+                or_(
+                    Article.raw_doc_id.is_(None),
+                    RawDocument.extraction_status != ExtractionStatus.pending,
+                ),
+            )
+            .order_by(Article.created_at.asc())
+            .limit(limit)
+        ).scalars().all()
+        stuck_raw = db.execute(
+            select(RawDocument.id)
+            .join(Article, Article.raw_doc_id == RawDocument.id)
+            .where(
+                Article.status == ArticleStatus.processing,
+                RawDocument.extraction_status == ExtractionStatus.pending,
+                Article.created_at < fetch_cutoff,
+            )
             .order_by(Article.created_at.asc())
             .limit(limit)
         ).scalars().all()
     for aid in ids:
         enrich_article.delay(str(aid))
+    for rid in stuck_raw:
+        fetch_full_text.delay(str(rid))
     if ids:
         logger.info(
             "reenqueue_stranded_articles: re-dispatched enrich for %d stranded "
-            "(processing > %d min)", len(ids), max_age_minutes,
+            "(processing > %d min, fetch complete)", len(ids), max_age_minutes,
         )
-    return {"reenqueued": len(ids)}
+    if stuck_raw:
+        logger.info(
+            "reenqueue_stranded_articles: re-dispatched fetch_full_text for %d raw "
+            "doc(s) stuck pending > %d min", len(stuck_raw), stuck_fetch_minutes,
+        )
+    return {"reenqueued": len(ids), "refetched": len(stuck_raw)}
 
 
 @celery_app.task(name="workers.enrich_tasks.generate_embedding")

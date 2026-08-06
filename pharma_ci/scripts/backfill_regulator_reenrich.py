@@ -84,7 +84,10 @@ def main() -> None:
 
         from workers.enrich_tasks import enrich_article
         for a in cand:
-            enrich_article.delay(str(a.id))
+            # force=True: every candidate here IS filtered_out and re-admitting it
+            # is the whole point of this script. enrich_article now refuses to
+            # resurrect a dropped article unless a human asks explicitly.
+            enrich_article.delay(str(a.id), force=True)
         print(f"\n   APPLIED — re-enqueued enrich for {len(cand)} article(s).")
 
 

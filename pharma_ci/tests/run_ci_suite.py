@@ -36,6 +36,9 @@ SUITE = [
     "test_cross_indication_dedup",
     "test_ctgov_backpressure",
     "test_digest_rollup",
+    # The listing-source recency gate. Pure logic + source-shape assertions, no DB:
+    # guards the 48h window AND the fact that no path may re-admit what the gate dropped.
+    "test_feed_recency_gate",
     "test_landscape_fetch_indication",
     "test_live_merge_prompt",
     # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
