@@ -415,8 +415,7 @@ def fetch_full_text(raw_doc_id: str) -> dict:
             # query-API connectors (CT.gov/PubMed/SEC/openFDA) are exempt — already dated/filtered.
             if article.source_id is not None:
                 from datetime import timezone as _tz
-                from app.config import settings as _settings
-                from app.filtering import is_stale
+                from app.filtering import is_stale_for_source
                 from app.materiality import (
                     is_trusted_kol_publisher,
                     is_trusted_regulatory_source,
@@ -448,15 +447,15 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                     _trusted_reg = bool(result) and is_trusted_regulatory_source(
                         article.url, article.publisher
                     )
-                    recency = int((src.scrapegraph_config or {}).get("recency_hours") or 24)
-                    if _trusted:
-                        recency = max(recency, int(_settings.trusted_kol_recency_hours))
                     _undated_drop = (
                         article.published_at is None and not _trusted and not _trusted_reg
                     )
-                    _stale_drop = (
-                        article.published_at is not None
-                        and is_stale(article.published_at, recency)
+                    # The dated half now lives in ``is_stale_for_source`` (it folds in the
+                    # per-source window and the trusted-KOL widening) so ``enrich_article``
+                    # can re-apply the IDENTICAL verdict and never re-admit what we drop here.
+                    _stale_drop = is_stale_for_source(
+                        article.published_at, src.scrapegraph_config,
+                        article.url, article.publisher,
                     )
                     if _undated_drop or _stale_drop:
                         article.status = ArticleStatus.filtered_out

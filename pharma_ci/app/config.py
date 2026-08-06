@@ -337,6 +337,10 @@ class Settings(BaseSettings):
         "onclive.com", "cancernetwork.com", "targetedonc.com",
         "hcplive.com", "oncnursingnews.com", "urologytimes.com",
     ]
+    # Recency window (hours) a listing source's articles are held to at the stale gate. Applies
+    # unless the source pins its own ``scrapegraph_config.recency_hours``. 48h is the standing
+    # product rule (2026-08-06): these feeds are a news monitor, not an archive.
+    default_source_recency_hours: int = 48
     # Recency window (hours) applied to trusted-KOL-publisher articles at the stale gate, instead
     # of the source's short news window — so evergreen KOL interviews aren't purged after ~24h.
     trusted_kol_recency_hours: int = 2160  # ~90 days
