@@ -1,3 +1,8 @@
+# INIT-CHAIN: no
+#   A one-off operator tool, and it must STAY out of the init chain: wiring it in
+#   would re-hide articles on every single deploy, against whatever --before date
+#   was baked into the command. It is destructive-by-design and only ever runs
+#   with a human choosing the scope and reading the dry-run first.
 """One-time cleanup — hide feed items that predate a cutoff date.
 
 Written for 2026-08-06: the four KRAS feeds were filled with press releases back
