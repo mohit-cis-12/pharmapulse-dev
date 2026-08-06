@@ -1,0 +1,38 @@
+# SCZ content-classification vocabulary (therapy_areas.keyword_terms).
+# Scanned as lowercase substring against article title+body.
+# Keep terms DISTINCTIVE — avoid short/ambiguous tokens.
+
+# -- Core Disease Phrases --
+schizophrenia
+schizoaffective disorder
+schizophrenic
+schizoaffective
+dementia praecox
+
+# -- Clinical Settings & Status --
+treatment-resistant schizophrenia
+treatment resistant schizophrenia
+refractory schizophrenia
+relapsed schizophrenia
+recurrent schizophrenia
+acute exacerbation of schizophrenia
+first-episode schizophrenia
+chronic schizophrenia
+
+# -- Subtypes & Spectrum --
+paranoid schizophrenia
+catatonic schizophrenia
+hebephrenic schizophrenia
+undifferentiated schizophrenia
+residual schizophrenia
+schizophrenia spectrum
+schizophrenia-spectrum
+schizophreniform
+schizophreniform disorder
+
+# -- Symptom & Context Phrases --
+schizophrenic psychosis
+schizoaffective psychosis
+acute schizophrenia
+schizophrenia patients
+patients with schizophrenia
