@@ -14,6 +14,7 @@ import sys
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from app.entitlements import ALL
 from app.api.config_templates import (
     TemplateCreate,
     TemplateUpdate,
@@ -60,13 +61,13 @@ def main() -> int:
         db.commit()
 
         # ── list (+counts) ──
-        items = {t.class_key: t for t in list_templates(db)}
+        items = {t.class_key: t for t in list_templates(db, ALL)}
         check("list includes seeded classes", _P in items and _C in items, str(sorted(items)))
         check("child_count on parent reflects the child", items[_P].child_count >= 1,
               str(items[_P].child_count))
 
         # ── get (chain + merged) ──
-        detail = get_template(_C, db)
+        detail = get_template(_C, db, ALL)
         check("get chain is root→leaf", detail.chain == [_P, _C], str(detail.chain))
         check("get merged folds child over parent (recency 48, ai inherited)",
               detail.merged_payload["filter_config"] == {"recency_hours": 48, "ai_relevance_enabled": True},
@@ -84,11 +85,11 @@ def main() -> int:
               diff["kinds"]["views"]["changed"] is False, str(diff["kinds"]["views"]))
 
         # ── effective for a live feed (MASH inherits ci-default) ──
-        eff = effective_config("MASH", db)
+        eff = effective_config("MASH", db, ALL)
         check("effective(MASH) returns all kinds",
               set(eff) == set(diff["kinds"]), str(sorted(eff)))
         check("effective(no-class) raises 404",
-              _status(effective_config, "ZZNOCLASS_API", db) == 404, "")
+              _status(effective_config, "ZZNOCLASS_API", db, ALL) == 404, "")
 
         # ── create / update (version bump) / delete-guard / cycle ──
         created = create_template(TemplateCreate(class_key=_N, label="ZZ new", parent_class_key=_P), db, _admin=None)

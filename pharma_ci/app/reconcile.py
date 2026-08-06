@@ -33,8 +33,17 @@ _PLANE = "plane1_array"
 _DERIVE = text(
     "UPDATE article_ai_analysis a "
     "SET content_indications = d.keys "
+    # is_content is REQUIRED, not an optimisation. The content-qualified routing
+    # semantic (revised 2026-06-17) makes content_indications the ABOUT-NESS set: a
+    # shared source that merely SURFACES an article into a feed it is not about
+    # writes is_content=false, and must not make that feed a content member.
+    # Deriving from full membership instead re-introduces exactly the cross-feed leak
+    # the semantic exists to prevent, and disagrees with tests/test_zero_diff.py, which
+    # compares against the is_content subset. Measured on staging: article_feeds held
+    # 5,755 keyword_rule surfacing rows against 2,130 content_scan rows, so the two
+    # derivations are very far apart in practice.
     "FROM (SELECT article_id, array_agg(DISTINCT feed_key ORDER BY feed_key) AS keys "
-    "      FROM article_feeds GROUP BY article_id) d "
+    "      FROM article_feeds WHERE is_content GROUP BY article_id) d "
     "WHERE a.article_id = d.article_id "
     "  AND a.content_indications IS DISTINCT FROM d.keys"
 )

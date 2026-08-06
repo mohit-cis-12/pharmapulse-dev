@@ -1,0 +1,378 @@
+url,name,feed_key,source_type,trust_score,crawl_batch_group,recency_hours
+https://www.d3bio.com/#news,D3 Bio,KRAS,company,7,kras_monitor,72
+https://www.eastchinapharm.com/en/news.html,Huadong news,KRAS,company,7,kras_monitor,72
+https://en.qilu-pharma.com/news_lsit/1.html,Qilu,KRAS,company,7,kras_monitor,72
+https://en.leadingtac.com/rdpipeline/index.html,Leadingtac Pipeline,KRAS,company,7,kras_monitor,72
+https://en.leadingtac.com/news/companynews/index.html,Leadingtac news,KRAS,company,7,kras_monitor,72
+https://www.paqtx.com/,PAQ,KRAS,company,7,kras_monitor,72
+https://www.quantatx.com/#news,Quanta news,KRAS,company,7,kras_monitor,72
+https://en.tyligand.com.cn/tyligand-news/news-release,Tyligand News,KRAS,company,7,kras_monitor,72
+https://www.gene.com/medical-professionals/pipeline?q=KRAS#kras-g12d-inhibitor-solid-tumors-with-kras-g12d-mutations,Genentech: Our Pipeline,KRAS,company,7,kras_monitor,72
+https://www.gene.com/media,Genentech news,KRAS,company,7,kras_monitor,72
+https://newsroom.astellas.com/news,Astellas news,KRAS,company,7,kras_monitor,72
+https://www.astellas.com/en/investors/ir-library,Astellas Events,KRAS,investor,7,kras_monitor,72
+http://en.hyperwaypharma.com/qydt/,Hyperway News,KRAS,company,7,kras_monitor,72
+http://en.hyperwaypharma.com/yanfa.html#sA_s1,Hyperway Pipeline,KRAS,company,7,kras_monitor,72
+http://www.genfleet.com/en/press_release,GenFleet News,KRAS,company,7,kras_monitor,72
+http://www.genfleet.com/en/science,GenFleet Pipeline,KRAS,company,7,kras_monitor,72
+http://www.genfleet.com/en/announcements-circulars,GenFleet  Events,KRAS,company,7,kras_monitor,72
+https://ir.arvinas.com/press-releases,Arvinas News,KRAS,investor,7,kras_monitor,72
+https://ir.arvinas.com/events-and-presentations,Arvinas Events,KRAS,investor,7,kras_monitor,72
+https://www.arvinas.com/research-and-development/pipeline/,Arvinas Pipeline,KRAS,company,7,kras_monitor,72
+https://investor.jazzpharma.com/news/press-release-archive,Jazz News,KRAS,investor,7,kras_monitor,72
+https://www.jazzpharma.com/science/pipeline,Jazz Pipeline,KRAS,company,7,kras_monitor,72
+https://investor.jazzpharma.com/investors/events-presentations,Jazz Events,KRAS,investor,7,kras_monitor,72
+https://investor.jazzpharma.com/investors/sec-filings,Jazz SEC FIllings,KRAS,investor,7,kras_monitor,72
+https://investor.incyte.com/press-releases,Incyte News,KRAS,investor,7,kras_monitor,72
+https://investor.incyte.com/events-presentations,Incyte events,KRAS,investor,7,kras_monitor,72
+https://investor.incyte.com/events-presentations/corporate-presentations,Incyte presentations,KRAS,investor,7,kras_monitor,72
+https://investor.incyte.com/events-presentations/scientific-presentations,Incyte presentations,KRAS,investor,7,kras_monitor,72
+https://www.incytemi.com/pipeline/hematology-oncology-molecules,Incyte pipeline,KRAS,company,7,kras_monitor,72
+https://www.lilly.com/news/press-releases,Eli Lilly news,KRAS,company,7,kras_monitor,72
+https://www.lilly.com/science/research-development/pipeline,Eli Lilly pipeline,KRAS,company,7,kras_monitor,72
+https://investor.lilly.com/,Eli Lilly events,KRAS,investor,7,kras_monitor,72
+https://www.revmed.com/pipeline/,Revolution pipeline,KRAS,company,7,kras_monitor,72
+https://ir.revmed.com/press-releases,Revolution News,KRAS,investor,7,kras_monitor,72
+https://ir.revmed.com/events-and-presentations,Revolution Events,KRAS,investor,7,kras_monitor,72
+https://ir.revmed.com/sec-filings,Revolution SEC fillings,KRAS,investor,7,kras_monitor,72
+https://ranoktherapeutics.com/news-media,Ranok news,KRAS,company,7,kras_monitor,72
+https://ranoktherapeutics.com/pipeline,Ranok pipeline,KRAS,company,7,kras_monitor,72
+https://www.roche.com/solutions/pipeline,Roche Pipeline,KRAS,company,7,kras_monitor,72
+https://www.roche.com/investors/updates,Roche news,KRAS,investor,7,kras_monitor,72
+https://www.roche.com/investors/events,Roche IR events,KRAS,investor,7,kras_monitor,72
+https://www.astrazeneca.com/media-centre/press-releases.html,AstraZeneca News,KRAS,company,7,kras_monitor,72
+https://www.astrazeneca.com/investor-relations/events.html,AZ Events,KRAS,investor,7,kras_monitor,72
+https://www.hspharm.com/news/company-news.jsp,Hansoh News,KRAS,company,7,kras_monitor,72
+https://www.hspharm.com/investment/investor-relations.htm,Hansoh Events,KRAS,investor,7,kras_monitor,72
+https://www.hspharm.com/investment/announcement.jsp,Hansoh announcement,KRAS,company,7,kras_monitor,72
+https://kumquatbiosciences.com/pipeline/,Kumquat Pipeline,KRAS,company,7,kras_monitor,72
+https://kumquatbiosciences.com/news/,Kumquat Biosciences,KRAS,company,7,kras_monitor,72
+https://www.bayer.com/en/investors/events-archive,Bayer Global events,KRAS,investor,7,kras_monitor,72
+https://www.bayer.com/en/investors/investor-news,Bayer news,KRAS,investor,7,kras_monitor,72
+https://www.bayer.com/en/pharma/development-pipeline,Bayer Global pipeline,KRAS,company,7,kras_monitor,72
+https://www.verastem.com/research/pipeline/,Verastem Pipeline,KRAS,company,7,kras_monitor,72
+https://investor.verastem.com/events,Verastem events,KRAS,investor,7,kras_monitor,72
+https://investor.verastem.com/news-releases,Verastem news,KRAS,investor,7,kras_monitor,72
+https://www.alterome.com/pipeline/,Alterome Pipeline,KRAS,company,7,kras_monitor,72
+https://www.alterome.com/news/press-releases/,Alterome news,KRAS,company,7,kras_monitor,72
+https://www.hengrui.com/en/investor/announcements.html,Jiangsu Hengrui announcements,KRAS,investor,7,kras_monitor,72
+https://www.hengrui.com/en/investor/eventsAndPresentations.html,Jiangsu Hengrui events,KRAS,investor,7,kras_monitor,72
+https://www.hengrui.com/en/media/index.html,Jiangsu Hengrui news,KRAS,company,7,kras_monitor,72
+https://bbotx.com/pipeline/,BridgeBio pipeline,KRAS,company,7,kras_monitor,72
+https://investors.bbotx.com/news-events/news-releases,BridgeBio News,KRAS,investor,7,kras_monitor,72
+https://investors.bbotx.com/news-events/events,BridgeBio Events,KRAS,investor,7,kras_monitor,72
+https://investors.bbotx.com/news-events/presentations,BridgeBio presentation,KRAS,investor,7,kras_monitor,72
+https://investors.bbotx.com/financial-information/sec-filings,SEC Filings | BridgeBio Oncology Therapeutics,KRAS,investor,7,kras_monitor,72
+https://www.allist.com.cn/en/innovate.html#innovate1,Allist Pipeline,KRAS,company,7,kras_monitor,72
+https://www.allist.com.cn/en/news.html,ALLIST news,KRAS,company,7,kras_monitor,72
+https://www.allist.com.cn/en/investor.html#investor1,Allist announcements,KRAS,investor,7,kras_monitor,72
+https://www.bettapharma.com/en.php/Newdrug/projects,Betta Pharma pipeline,KRAS,company,7,kras_monitor,72
+https://www.bettapharma.com/en.php/News/,Betta Pharmaceuticals news,KRAS,company,7,kras_monitor,72
+https://ir.tangotx.com/news-events/news-releases,Tango Therapeutics news,KRAS,investor,7,kras_monitor,72
+https://ir.tangotx.com/news-events/events-presentations,Tango Therapeutics- events,KRAS,investor,7,kras_monitor,72
+https://ir.tangotx.com/financial-information/sec-filings,Tango Therapeutics- SEC fillings,KRAS,investor,7,kras_monitor,72
+https://news.abbvie.com/index.php?s=2429&o=10,AbbVie News Center - News,KRAS,company,7,kras_monitor,72
+https://investors.abbvie.com/events-and-presentations/upcoming-events,Events | AbbVie,KRAS,investor,7,kras_monitor,72
+https://investors.abbvie.com/presentations,Presentations | AbbVie,KRAS,investor,7,kras_monitor,72
+http://www.genfleet.com/en/events-and-presentations,GenFleet Therapeutics,KRAS,company,7,kras_monitor,72
+http://www.genfleet.com/en/interim-report,GenFleet Therapeutics,KRAS,company,7,kras_monitor,72
+https://ir.arvinas.com/financials-and-sec-filings,Financials and SEC Filings | Arvinas,KRAS,investor,7,kras_monitor,72
+https://jacobiopharma.com/cn/investor-relations/announcements-circulars,Announcements and Circulars | Jacobio Pharmaceuticals,KRAS,investor,7,kras_monitor,72
+https://vrisetx.com/news/,Vrise TX-News,KRAS,company,7,kras_monitor,72
+https://www.frontiermeds.com/newsroom/#press-releases,Frontier Medicines’ news,KRAS,company,7,kras_monitor,72
+https://vrisetx.com/pipeline/,Pipeline – Vrise TX,KRAS,company,7,kras_monitor,72
+https://www.frontiermeds.com/precision-pipeline/precision-based/,Frontier Medicines pipeline,KRAS,company,7,kras_monitor,72
+https://affinittx.com/news/#inthenews,Affini-T Therapeutics news,KRAS,company,7,kras_monitor,72
+https://ten63tx.com/pipeline/,TEN63-pipeline,KRAS,company,7,kras_monitor,72
+https://ten63tx.com/news/,TEN63 news,KRAS,company,7,kras_monitor,72
+http://www.risen-pharma.com/en/pipeline.html,Risen pipeline,KRAS,company,7,kras_monitor,72
+http://www.risen-pharma.com/en/news/id-1.html,Risen news,KRAS,company,7,kras_monitor,72
+https://www.oncogenuity.com/pipeline,Oncogenuity Pipeline,KRAS,company,7,kras_monitor,72
+https://www.oncogenuity.com/investors/press-releases,Oncogenuity news,KRAS,investor,7,kras_monitor,72
+https://affinittx.com/pipeline/#programs,Affini-T  pipeline,KRAS,company,7,kras_monitor,72
+https://www.skbp.com/eng/news/list.do?boardCode=BDCD0004&boardSeq=0&currentPage=1&search=,SK events,KRAS,company,7,kras_monitor,72
+https://www.skbp.com/eng/invest/presentationList.do,SK presentations,KRAS,company,7,kras_monitor,72
+https://www.skbp.com/eng/pipeline/pipeline.do,SK pipeline,KRAS,company,7,kras_monitor,72
+https://www.skbp.com/eng/news/list.do?boardCode=BDCD0002,SK Biopharmaceuticals news,KRAS,company,7,kras_monitor,72
+https://www.seedtherapeutics.com/media,Seed Therapeutics news,KRAS,company,7,kras_monitor,72
+https://www.seedtherapeutics.com/#pipeline,SEED Therapeutics pipeline,KRAS,company,7,kras_monitor,72
+https://www.nikangtx.com/news/,Nikang News,KRAS,company,7,kras_monitor,72
+https://www.nikangtx.com/science-and-pipeline/,Nikang pipeline,KRAS,company,7,kras_monitor,72
+https://en.kelun-biotech.com/newsCenter.aspx?mid=18,Kelun-Biotech news,KRAS,company,7,kras_monitor,72
+https://en.kelun-biotech.com/news.aspx?mid=159#159,Kelun-Biotech events,KRAS,company,7,kras_monitor,72
+https://en.kelun-biotech.com/product.aspx?mid=165#165,Kelun-Biotech pipeline,KRAS,company,7,kras_monitor,72
+https://www.forward-pharm.com/pipeline.html,Forward pipeline,KRAS,company,7,kras_monitor,72
+http://www.forward-pharm.com/Defaultpipeline.aspx?ClassID=5,Forward news,KRAS,company,7,kras_monitor,72
+https://www.eileanther.com/pipeline,Pipeline — Eilean Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.eileanther.com/publications,Press Releases — Eilean Therapeutics,KRAS,company,7,kras_monitor,72
+https://en.corregene.com/index.php?m=content&c=index&a=lists&catid=10,TCR-T Cell Therapy -,KRAS,company,7,kras_monitor,72
+https://en.corregene.com/index.php?m=content&c=index&a=lists&catid=3,News,KRAS,company,7,kras_monitor,72
+https://www.xenothera.com/attractive-pipeline/,Pipeline – XENOTHERA,KRAS,company,7,kras_monitor,72
+https://amphista.com/our-science/,Our Science - Amphista Therapeutics : Amphista Therapeutics,KRAS,company,7,kras_monitor,72
+https://captortherapeutics.com/pipeline-en,Captor Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.polymedbiopharma.com/en/Common/1267,Polymed Biopharmaceuticals,KRAS,company,7,kras_monitor,72
+https://www.innopharmascreen.com/pipeline,pipe line | InnoPharmaScreen,KRAS,company,7,kras_monitor,72
+https://nesbiotech.com/science/pipeline,"NES BIOTECHNOLOGY Co., Ltd.",KRAS,company,7,kras_monitor,72
+https://www.pramomolecular.com/,PRAMOMOLECULAR_Self Delivering siRNAs,KRAS,company,7,kras_monitor,72
+https://www.polymedbiopharma.com/en/news,Polymed Biopharmaceuticals,KRAS,company,7,kras_monitor,72
+https://captortherapeutics.com/investor-relations/investor-resources-and-calendar/presentations-posters,Captor Therapeutics,KRAS,investor,7,kras_monitor,72
+https://www.ascentage.com/science/pipeline/,Pipeline -,KRAS,company,7,kras_monitor,72
+https://www.cttq.com/en/rd/Research-Institute.htm,"R&D Institute_CHIA TAI TIANQING PHARMACEUTICAL GROUP CO., LTD",KRAS,company,7,kras_monitor,72
+https://www.frontiermeds.com/newsroom/press-releases/,Frontier Medicines’ press releases,KRAS,company,7,kras_monitor,72
+https://www.forward-pharm.com/news/,News-Forward Pharmaceuticals,KRAS,company,7,kras_monitor,72
+https://amphista.com/our-news/,Our News - Amphista Therapeutics : Amphista Therapeutics,KRAS,company,7,kras_monitor,72
+https://nesbiotech.com/board/board_list?code=report,"NES BIOTECHNOLOGY Co., Ltd.",KRAS,company,7,kras_monitor,72
+https://altamiratherapeutics.com/news,News,KRAS,company,7,kras_monitor,72
+https://ir.relaytx.com/news-events/press-releases,Press Releases | Relay Therapeutics,KRAS,investor,7,kras_monitor,72
+https://captortherapeutics.com/news,Captor Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.ascentage.com/news/press-releases/,Press Releases -,KRAS,company,7,kras_monitor,72
+https://www.astellas.com/en/science/research-and-development/pipeline,Pipeline | Astellas,KRAS,company,7,kras_monitor,72
+https://www.sanofi.com/en/our-science/our-pipeline,Our Product Pipeline | Sanofi,KRAS,company,7,kras_monitor,72
+https://www.sanofi.com/en/media-room/press-releases,Latest Sanofi Press Releases and News | Sanofi,KRAS,company,7,kras_monitor,72
+https://www.sanofi.com/en/investors/news-events,Investor News & Events | Sanofi,KRAS,investor,7,kras_monitor,72
+https://ir.blueprintmedicines.com/,Overview | Blueprint Medicines Corp.,KRAS,investor,7,kras_monitor,72
+https://www.ionovabio.com/en/,Ionovabio,KRAS,company,7,kras_monitor,72
+https://www.ionovabio.com/en/companynews,Company News,KRAS,company,7,kras_monitor,72
+https://nestedtx.com/#animate-news,Nested Therapeutics,KRAS,company,7,kras_monitor,72
+https://servier.com/en/servier/,Servier,KRAS,company,7,kras_monitor,72
+https://kuraoncology.com/newsroom/,Kura Oncology,KRAS,company,7,kras_monitor,72
+https://elicio.com/pipeline/,Elicio Therapeutics,KRAS,company,7,kras_monitor,72
+https://investors.blackdiamondtherapeutics.com/,"Investors & News - Black Diamond Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://investors.cardiffoncology.com/,"Investor Relations - Cardiff Oncology, Inc.",KRAS,investor,7,kras_monitor,72
+https://ir.immuneering.com/,Investor Relations | Immuneering Corporation,KRAS,investor,7,kras_monitor,72
+https://www.heparegenix.com/news/,News - HepaRegeniX,KRAS,company,7,kras_monitor,72
+https://www.pfizer.com/newsroom,Pfizer,KRAS,company,7,kras_monitor,72
+https://www.pfizer.com/science/drug-product-pipeline,Pfizer's Pipeline,KRAS,company,7,kras_monitor,72
+https://investors.pfizer.com/Investors/Overview/,Pfizer,KRAS,investor,7,kras_monitor,72
+https://investors.pfizer.com/Investors/Events--Presentations/default.aspx,Pfizer - Events & Presentations,KRAS,investor,7,kras_monitor,72
+https://www.amgenpipeline.com/,Amgen Pipeline,KRAS,company,7,kras_monitor,72
+https://investors.amgen.com/news-and-events/press-releases,Amgen Inc.,KRAS,investor,7,kras_monitor,72
+https://investors.amgen.com/news-and-events/events-calendar,Amgen-Event,KRAS,investor,7,kras_monitor,72
+https://investors.amgen.com/news-and-events/presentations,Amgen-Presentations,KRAS,investor,7,kras_monitor,72
+https://investors.amgen.com/financials/sec-filings,Amgen-SEC Filings,KRAS,investor,7,kras_monitor,72
+https://www.bms.com/media/press-releases.html,Bristol Myers Squibb-News,KRAS,company,7,kras_monitor,72
+https://www.bms.com/researchers-and-partners/in-the-pipeline.html,BMS pipeline,KRAS,company,7,kras_monitor,72
+https://www.bms.com/investors/events-and-presentations.html,Bristol Myers Squibb- Events,KRAS,investor,7,kras_monitor,72
+https://www.cogentbio.com/pipeline-publications/#pipeline,Pipeline & Publications – Cogent Biosciences,KRAS,company,7,kras_monitor,72
+https://investors.cogentbio.com/news-releases?_gl=1*eyi2mj*_gcl_au*NjQ2MzU4NjQ0LjE3Njg0NjM2NTU.,Cogent Biosciences,KRAS,investor,7,kras_monitor,72
+https://investors.cogentbio.com/events,Cogent Biosciences-Events,KRAS,investor,7,kras_monitor,72
+https://en.rongchang.com/frontend/web/index.php?r=site%2Fresearch&id=5#section2,RONGCHANG PHARMACEUTICALS,KRAS,company,7,kras_monitor,72
+https://ir.adlainortye.com/,Investor Relations | Adlai Nortye Limited,KRAS,investor,7,kras_monitor,72
+https://www.chugai-pharm.co.jp/english/media/,CHUGAI,KRAS,company,7,kras_monitor,72
+https://investors.erasca.com/news-events/news-releases,Erasca,KRAS,investor,7,kras_monitor,72
+https://www.erasca.com/pipeline/,Pipeline - Erasca,KRAS,company,7,kras_monitor,72
+https://investors.erasca.com/news-events/erasca-in-the-news,Media News – Erasca,KRAS,investor,7,kras_monitor,72
+https://investors.erasca.com/news-events/events,Events – Erasca,KRAS,investor,7,kras_monitor,72
+https://investors.erasca.com/news-events/presentations,Presentations – Erasca,KRAS,investor,7,kras_monitor,72
+https://investors.erasca.com/financial-information/sec-filings,SEC Filings – Erasca,KRAS,investor,7,kras_monitor,72
+https://www.zelgen.com/en/index.php/xinwenzhongxin/,Zelgen,KRAS,company,7,kras_monitor,72
+https://www.zelgen.com/en/index.php/chanpinxian/,Zelgen-Zelgen Biopharmaceuticals,KRAS,company,7,kras_monitor,72
+https://www.anocca.com/company/news,Anocca,KRAS,company,7,kras_monitor,72
+https://ir.beonemedicines.com/news-events/pressreleases,BeOne,KRAS,investor,7,kras_monitor,72
+https://ir.beonemedicines.com/events-and-presentations,BeOne Medicines-Events,KRAS,investor,7,kras_monitor,72
+https://treeline.bio/news,Trreline,KRAS,company,7,kras_monitor,72
+https://www.jacobiopharma.com/en/news/company,Jacobio Pharma,KRAS,company,7,kras_monitor,72
+https://www.jacobiopharma.com/en/pipeline,Jacobio Pharma-Pipeline,KRAS,company,7,kras_monitor,72
+https://www.jacobiopharma.com/en/investor-relations/announcements-circulars,Jacobio Pharma-Events,KRAS,investor,7,kras_monitor,72
+https://www.hanmipharm.com/about/investor-relations/press/list.hm,Hanmi Pharmaceutical,KRAS,investor,7,kras_monitor,72
+https://www.hanmipharm.com/science/pipeline/innovative-rnd-pipeline.hm,Innovative R&D Pipeline | Hanmi Pharmaceutical,KRAS,company,7,kras_monitor,72
+https://aanastra.com/pr/,Aanastra,KRAS,company,7,kras_monitor,72
+https://aanastra.com/pipeline/,Pipeline – Aanastra,KRAS,company,7,kras_monitor,72
+https://280bio.com/pipeline-programs/,Pipeline & Programs - 280 Bio,KRAS,company,7,kras_monitor,72
+https://280bio.com/news/,280 Bio,KRAS,company,7,kras_monitor,72
+https://www.abbisko.com/news.html,Abbisko Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.abbisko.com/Pipeline.html,Abbisko Therapeutics - 上海和誉生物医药科技有限公司-Pipeline,KRAS,company,7,kras_monitor,72
+https://foghorntx.com/pipeline/,Pipeline - Foghorn Therapeutics,KRAS,company,7,kras_monitor,72
+https://ir.foghorntx.com/news/news-releases,Foghorn Therapeutics,KRAS,investor,7,kras_monitor,72
+https://en.simcere.com/kxcx/yfgx.aspx,Simcere,KRAS,company,7,kras_monitor,72
+https://en.simcere.com/news/news.aspx,Simcere,KRAS,company,7,kras_monitor,72
+https://ir.hookipapharma.com/press-releases,Hookipa Pharma,KRAS,investor,7,kras_monitor,72
+https://ir.altamiratherapeutics.com/press-releases,Altamira Therapeutics,KRAS,investor,7,kras_monitor,72
+https://ir.relaytx.com/,Relay Therapeutics,KRAS,investor,7,kras_monitor,72
+https://www.healzentx.com/News/1604744809795072000.html,HealZen Therapeutics,KRAS,company,7,kras_monitor,72
+https://silexion.com/press-releases/,Silexion,KRAS,company,7,kras_monitor,72
+https://silexion.com/presentations/,Presentations - Silexion,KRAS,company,7,kras_monitor,72
+https://www.boehringer-ingelheim.com/media-stories/press-releases,Press Releases | Boehringer Ingelheim,KRAS,company,7,kras_monitor,72
+https://investor.akaritx.com/news-and-events/press-releases,Press Releases | Investor Relations | Akari Therapeutics,KRAS,investor,7,kras_monitor,72
+https://ir.aprea.com/news-and-events/press-releases,Press Releases | Aprea Therapeutics,KRAS,investor,7,kras_monitor,72
+https://www.agastiyabiotech.com/pipeline/,Pipeline - Agastiya Biotech,KRAS,company,7,kras_monitor,72
+https://kestreltherapeutics.com/investors/,Investors - Kestrel Therapeutics,KRAS,investor,7,kras_monitor,72
+https://insilico.com/news,Press Releases | Insilico Medicine,KRAS,company,7,kras_monitor,72
+https://buzzardpharma.com/pipeline/,Isunakinra,KRAS,company,7,kras_monitor,72
+https://oncolyticsbiotech.com/pipeline/,Pelareorep,KRAS,company,7,kras_monitor,72
+https://ir.genfit.com/investor-relations,GENFIT,KRAS,investor,7,kras_monitor,72
+https://en.dualitybiologics.com/news/index.html,Duality Bio,KRAS,company,7,kras_monitor,72
+https://brenus-pharma.com/,Brenus Pharma,KRAS,company,7,kras_monitor,72
+https://vividion.com/,Vividion Therapeutics,KRAS,company,7,kras_monitor,72
+https://abogenbio.com/company/,Abogenbio,KRAS,company,7,kras_monitor,72
+https://ir.foghorntx.com/events-and-presentations/events,Foghorn Therapeutics-events,KRAS,investor,7,kras_monitor,72
+https://elicio.com/investors/press-releases/,News & Press Releases | Stay Up to Date With Elicio Therapeutics,KRAS,investor,7,kras_monitor,72
+https://www.jacobiopharma.com/en/news,News | Jacobio Pharma,KRAS,company,7,kras_monitor,72
+https://www.nccn.org/guidelines/category_1,NCCN updates,KRAS,regulator,7,kras_monitor,72
+https://www.jacobiopharma.com/en/investor-relations/investor-calendar,Investor Calendar | Jacobio Pharma,KRAS,investor,7,kras_monitor,72
+https://www.jacobiopharma.com/en/investor-relations/investor-presentation,Investor Relations PowerPoint | Jacobio Pharma,KRAS,investor,7,kras_monitor,72
+https://ir.oncolyticsbiotech.com/investor-overview/news/,Press Releases for Oncolytics Biotech | Oncolytics Biotech,KRAS,investor,7,kras_monitor,72
+https://en.simcere.com/tzzen/tzz2.aspx,Simcere,KRAS,company,7,kras_monitor,72
+https://www.healzentx.com/news_detail/38.html,"HealZen’ pan-RAS Inhibitor HZ-V055 Capsules Accepted for Phase I Clinical Trial in Advanced RAS-Mutant Solid Tumors, Opening a New Chapter in Targeted Therapy for Solid Tumors-HealZen Therapeutics Co., Ltd.",KRAS,company,7,kras_monitor,72
+https://www.bms.com/research-and-development/pipeline.html,Pharmaceutical research and development pipeline - Bristol Myers Squibb,KRAS,company,7,kras_monitor,72
+https://www.boehringer-ingelheim.com/science-innovation/human-health-innovation/clinical-pipeline,Human Pharma Clinical Pipeline | Boehringer Ingelheim,KRAS,company,7,kras_monitor,72
+https://www.merck.com/media/news/,Merck,KRAS,company,7,kras_monitor,72
+https://www.merck.com/investor-relations/events-and-presentations/,Events & presentations | Merck,KRAS,investor,7,kras_monitor,72
+https://huyabio.com/pipeline/,Pipeline - HUYABIO International,KRAS,company,7,kras_monitor,72
+https://huyabio.com/news/press-releases/,Press Releases - HUYABIO International,KRAS,company,7,kras_monitor,72
+https://www.en.sbpgroup.com/rd-innovation/#submenu,R&D-SBP GROUP | Sino Biopharmaceutical Limited,KRAS,company,7,kras_monitor,72
+https://www.en.sbpgroup.com/news-center/#submenu,News-SBP GROUP | Sino Biopharmaceutical Limited,KRAS,company,7,kras_monitor,72
+https://www.en.sbpgroup.com/investor-relations/Presentation/#submenu,Presentation-SBP GROUP | Sino Biopharmaceutical Limited,KRAS,investor,7,kras_monitor,72
+https://www.rascaltherapeutics.com/,Rascal Therapeutics,KRAS,company,7,kras_monitor,72
+http://en.rongchang.com/frontend/web/,"RONGCHANG PHARMACEUTICALS, LTD",KRAS,company,7,kras_monitor,72
+https://bhtherapeutics.com/news/,News | BlossomHill Therapeutics,KRAS,company,7,kras_monitor,72
+http://en.rongchang.com/frontend/web/index.php?r=site%2Fnews,"RONGCHANG PHARMACEUTICALS, LTD",KRAS,company,7,kras_monitor,72
+http://en.rongchang.com/frontend/web/index.php?r=site%2Fresearch&id=5,"RONGCHANG PHARMACEUTICALS, LTD",KRAS,company,7,kras_monitor,72
+https://www.abbisko.com/pressRelease.html,Abbisko Therapeutics - 上海和誉生物医药科技有限公司-NEWS & PRESS,KRAS,company,7,kras_monitor,72
+https://www.abbisko.com/newsMedia.html,Abbisko Therapeutics - 上海和誉生物医药科技有限公司-NEWS & PRESS,KRAS,company,7,kras_monitor,72
+https://www.astellas.com/en/,Homepage | Astellas,KRAS,company,7,kras_monitor,72
+https://news.bms.com/news/default.aspx,Bristol Myers Squibb - Press Releases,KRAS,company,7,kras_monitor,72
+https://newsroom.astellas.com/home,Astellas,KRAS,company,7,kras_monitor,72
+https://www.astellas.com/en/science,Science | Astellas,KRAS,company,7,kras_monitor,72
+https://www.astellas.com/en/investors,Investors | Astellas,KRAS,investor,7,kras_monitor,72
+https://insilico.com/,Main | Insilico Medicine,KRAS,company,7,kras_monitor,72
+https://www.hengrui.com/en/,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",KRAS,company,7,kras_monitor,72
+https://www.adlainortye.com/,Adlai Nortye,KRAS,company,7,kras_monitor,72
+https://ir.adlainortye.com/events-and-presentations,Events & Presentations | Adlai Nortye Limited,KRAS,investor,7,kras_monitor,72
+http://en.hyperwaypharma.com/,"Hyperway Pharmaceutical Co.,Ltd.",KRAS,company,7,kras_monitor,72
+https://en.leadingtac.com/,"Home-Shanghai Leadingtac Pharmaceutical Co., Ltd.",KRAS,company,7,kras_monitor,72
+https://www.ileadbms.com/,Ileadbms,KRAS,company,7,kras_monitor,72
+https://www.ileadbms.com/bbs/board.php?bo_table=notice,NOTICE 1 페이지 | Ileadbms,KRAS,company,7,kras_monitor,72
+https://altamiratx.com/news,Altamira Therapeutics has news to share!,KRAS,company,7,kras_monitor,72
+https://en.simcere.com/,Simcere,KRAS,company,7,kras_monitor,72
+https://www.jazzpharma.com/,Improving Patients' Lives | Jazz Pharmaceuticals,KRAS,company,7,kras_monitor,72
+https://www.cogentbio.com/,Cogent Biosciences,KRAS,company,7,kras_monitor,72
+https://investors.cogentbio.com/news-releases?_gl=1*a508yo*_gcl_au*MTg0ODgwMjQ5My4xNzgwNTU1MjUw,"Press Releases – Cogent Biosciences, Inc.",KRAS,investor,7,kras_monitor,72
+https://ir.revmed.com/,Investor Relations | Revolution Medicines,KRAS,investor,7,kras_monitor,72
+http://www.genfleet.com/en/,GenFleet Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.agastiyabiotech.com/,Home - Agastiya Biotech,KRAS,company,7,kras_monitor,72
+https://www.agastiyabiotech.com/media/,Media - Agastiya Biotech,KRAS,company,7,kras_monitor,72
+https://www.boehringer-ingelheim.com/,Boehringer Ingelheim - Life Forward | Boehringer Ingelheim,KRAS,company,7,kras_monitor,72
+https://bhtherapeutics.com/pipeline/,Pipeline | BlossomHill Therapeutics,KRAS,company,7,kras_monitor,72
+https://bhtherapeutics.com/pipeline/#top,Pipeline | BlossomHill Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.zymeworks.com/,Making a Meaningful Difference — Zymeworks,KRAS,company,7,kras_monitor,72
+https://ir.zymeworks.com/press-releases,Press Releases | Zymeworks Inc.,KRAS,investor,7,kras_monitor,72
+https://ir.zymeworks.com/events-and-presentations,Events & Presentations | Zymeworks Inc.,KRAS,investor,7,kras_monitor,72
+https://ir.zymeworks.com/financial-documents,SEC Filings | Zymeworks Inc.,KRAS,investor,7,kras_monitor,72
+https://www.healzentx.com/,"HealZen Therapeutics Co., Ltd._TPD_biotech",KRAS,company,7,kras_monitor,72
+https://www.healzentx.com/product.html,"Pipeline-HealZen Therapeutics Co., Ltd.",KRAS,company,7,kras_monitor,72
+https://ensemtx.com/news/,News - Ensem Therapeutics,KRAS,company,7,kras_monitor,72
+https://ensemtx.com/science/pipeline/,Pipeline - Ensem Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.hec.cn/en/dongyangguangdongxiang/gonggongmeitibaodao/587.html,HEC - Technological Innovation Healthy Life_Chinese pharmaceutical enterprise successfully challenged the original drug patent in the United States for the first time,KRAS,company,7,kras_monitor,72
+https://www.hec.cn/en/dongyangguangdongxiang/hangyedongtai,HEC - Technological Innovation Healthy Life_Industry News,KRAS,company,7,kras_monitor,72
+https://www.eastchinapharm.com/en,Huadong Medicine,KRAS,company,7,kras_monitor,72
+https://beonemedicines.com/,Transforming Cancer Care Through Science and Speed | BeOne Medicines,KRAS,company,7,kras_monitor,72
+https://beonemedicines.com/science/pipeline/,Oncology Pipeline and Clinical Development | BeOne Medicines,KRAS,company,7,kras_monitor,72
+https://www.novartis.com/news/newsroom,Newsroom | Novartis,KRAS,company,7,kras_monitor,72
+https://www.jacobiopharma.com/en/investor-relations/financial-reports,Financial reports | Jacobio Pharma,KRAS,investor,7,kras_monitor,72
+https://ranoktherapeutics.com/,Ranok Therapeutics,KRAS,company,7,kras_monitor,72
+https://www.prnewswire.com/search/all/?keyword=RAS,prnewswire.com/search/all/?keyword=RAS,KRAS,news,7,kras_monitor,72
+https://endpoints.news/?s=RAS,Search Results for “RAS” – Endpoints News,KRAS,company,7,kras_monitor,72
+https://www.fiercepharma.com/search-results?fulltext_search=RAS&sort_by=search_api_relevance&domain=all&dns=fiercehealthcare_com%2Cfiercebiotech_com%2Cfiercepharma_com%2C,Search Results | Fierce Pharma,KRAS,news,7,kras_monitor,72
+https://www.precisionmedicineonline.com/elastic-search?search_phrase=RAS,Search Results | Precision Medicine Online,KRAS,company,7,kras_monitor,72
+"https://www.globenewswire.com/en/search/keyword/RAS,KRAS?pageSize=10",Press Release Distribution and Management,KRAS,news,7,kras_monitor,72
+https://www.prnewswire.com/search/all/?keyword=KRAS,All Search Results | PR Newswire,KRAS,news,7,kras_monitor,72
+https://www.businesswire.com/newsroom?keywords=ENTIRE_RELEASE%3Atrue%3ARAS%7CENTIRE_RELEASE%3Atrue%3AKRAS,Newsroom | Business Wire,KRAS,news,7,kras_monitor,72
+https://www.streetinsider.com/searchresults.php?gq=KRAS&LookUp=Go,StreetInsider.com,KRAS,news,7,kras_monitor,72
+https://www.oncologypipeline.com/apexonco/search/node?keys=KRAS,ApexOnco - Clinical Trials news,KRAS,news,7,kras_monitor,72
+https://www.oncologypipeline.com/apexonco/,ApexOnco Front Page | ApexOnco - Clinical Trials news and analysis,KRAS,news,7,kras_monitor,72
+https://www.oncologypipeline.com/apexonco/search/node?keys=RAS,Search for RAS | ApexOnco - Clinical Trials news and analysis,KRAS,news,7,kras_monitor,72
+https://pj.jiho.jp/search/result?dm_field_datetime_open%5Bmin%5D=&dm_field_datetime_open%5Bmax%5D=&keyword=KRAS&sort_by=ds_field_datetime_open&sort_order=DESC&items_per_page=20,Search | PHARMA JAPAN,KRAS,company,7,kras_monitor,72
+https://www.oncologypipeline.com/apexonco/search/node?keys=G12D,Search for G12D | ApexOnco - Clinical Trials news and analysis,KRAS,news,7,kras_monitor,72
+https://pharmaphorum.com/search#gsc.tab=0&gsc.q=%22KRAS%22%20OR%20%22G12D%22%20OR%20%22KRASG12D%22%20OR%20%22KRAS%20G12D%22%20OR%20%22Pan-KRAS%22%20OR%20%22Pan%20KRAS%22%20OR%20%22Pan-RAS%22%20OR%20%22Pan%20RAS%22&gsc.sort=date,Search page | pharmaphorum,KRAS,news,7,kras_monitor,72
+https://www.fda.gov/news-events/fda-newsroom/press-announcements,Press Announcements | FDA,KRAS,regulator,7,kras_monitor,72
+https://www.chinadrugtrials.org.cn/clinicaltrials.searchlist.dhtml?keywords=CTR20244285,https://www.chinadrugtrials.org.cn/clinicaltrials.searchlist.dhtml?keywords=CTR20244285,KRAS,company,7,kras_monitor,72
+https://www.globenewswire.com/en/search/keyword/g12D?pageSize=10,Press Release Distribution and Management,KRAS,news,7,kras_monitor,72
+https://www.globenewswire.com/en/search/keyword/KRAS/load/more?page=2&pageSize=10,Press Release Distribution and Management,KRAS,news,7,kras_monitor,72
+https://www.hengrui.com/en/pipeline.html,Jiangsu Hengrui pipeline,KRAS,company,7,kras_monitor,72
+https://www.frontiermeds.com/newsroom/#presentations,Frontier Medicines events,KRAS,company,7,kras_monitor,72
+https://trialsearch.who.int/Default.aspx,ICTRP Search Portal,KRAS,company,7,kras_monitor,72
+https://www.pfizer.com/newsroom/press-releases,Pfizer,KRAS,company,7,kras_monitor,72
+https://bbotx.com/publications/,BridgeBio,KRAS,company,7,kras_monitor,72
+https://www.jacobiopharma.com/en/news/media,Jacobio Pharma (Media Report),KRAS,company,7,kras_monitor,72
+https://www.boehringer-ingelheim.com/in/media,Media Overview | Boehringer Ingelheim IN,KRAS,company,7,kras_monitor,72
+https://www.boehringer-ingelheim.com/media-stories,Boehringer Ingelheim,KRAS,company,7,kras_monitor,72
+https://www.roche.com/media/releases,Roche,KRAS,company,7,kras_monitor,72
+https://immuneering.com/publications/,Immuneering Corporation,KRAS,company,7,kras_monitor,72
+https://investor.regeneron.com/,Regeneron,KRAS,investor,7,kras_monitor,72
+https://smmttx.com/news/press-releases/default.aspx,Summit Therapeutics,KRAS,company,7,kras_monitor,72
+https://immunitybio.com/news-and-events/,Immunity Bio,KRAS,company,7,kras_monitor,72
+https://www.genmab.com/news-insights,Genmab,KRAS,company,7,kras_monitor,72
+https://ir.zailaboratory.com/news-media/press-releases,Zai Lab,KRAS,investor,7,kras_monitor,72
+https://investors.biontech.de/news/press-releases,BioNTech,KRAS,investor,7,kras_monitor,72
+https://oncoc4.com/news/,OncoC4,KRAS,company,7,kras_monitor,72
+https://www.bms.com/nl/en/news.html,BMS,KRAS,company,7,kras_monitor,72
+https://news.abbvie.com/,AbbVie,KRAS,company,7,kras_monitor,72
+https://ranoktherapeutics.com/news,Ranok Therapeutics (Events and presentation),KRAS,investor,7,kras_monitor,72
+https://investor.incyte.com/,Incyte,KRAS,investor,7,kras_monitor,72
+http://www.genfleet.com/en/investors,GenFleet Therapeutics,KRAS,investor,7,kras_monitor,72
+https://www.hengrui.com/en/investor.html,Jiangsu Hengrui,KRAS,investor,7,kras_monitor,72
+https://investors.bbotx.com/,BridgeBio,KRAS,investor,7,kras_monitor,72
+https://www.anocca.com/company/investors,Anocca,KRAS,investor,7,kras_monitor,72
+https://investors.erasca.com/,Erasca,KRAS,investor,7,kras_monitor,72
+https://www.genmab.com/investor-relations,Genmab,KRAS,investor,7,kras_monitor,72
+https://ir.zailaboratory.com/webcasts-presentations,Zai Lab Limited,KRAS,investor,7,kras_monitor,72
+https://www.astrazeneca.com/investor-relations.html,Astrazeneca,KRAS,investor,7,kras_monitor,72
+https://investors.abbvie.com/,AbbVie,KRAS,investor,7,kras_monitor,72
+https://ir.exelixis.com/,Exelixis,KRAS,investor,7,kras_monitor,72
+https://www.chipscreen.com/en/news/company-news,Company News,KRAS,company,7,kras_monitor,72
+https://www.streetinsider.com/searchresults.php?gq=%22CRC%22+OR+%22Colorectal+Cancer%22&LookUp=Go,StreetInsider.com,KRAS,news,7,kras_monitor,72
+https://alligatorbioscience.se/investerare/presentationer/,Alligator Bioscience,KRAS,company,7,kras_monitor,72
+https://alligatorbioscience.se/mfn_news/,News – Alligator Bioscience,KRAS,company,7,kras_monitor,72
+https://alligatorbioscience.se/forskning-utveckling/pipeline/,Pipeline – Alligator Bioscience,KRAS,company,7,kras_monitor,72
+https://therivabio.com/our-pipeline/,Our Pipeline | Theriva™ Biologics,KRAS,company,7,kras_monitor,72
+https://therivabio.com/investors/news/?post_types=press_releases,Theriva™ Biologics,KRAS,investor,7,kras_monitor,72
+https://therivabio.com/investors/events/,Events | Theriva™ Biologics,KRAS,investor,7,kras_monitor,72
+https://therivabio.com/investors/sec-filings/,SEC Filings | Theriva™ Biologics,KRAS,investor,7,kras_monitor,72
+https://actuatetherapeutics.com/pipeline/,Our Pipeline of Cancer Therapies | Actuate Therapeutics,KRAS,company,7,kras_monitor,72
+https://actuatetherapeutics.com/investors/news/,Actuate Therapeutics,KRAS,investor,7,kras_monitor,72
+https://actuatetherapeutics.com/investors/events/,"Events | Actuate Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://actuatetherapeutics.com/investors/sec-filings/,SEC Filings | Actuate Therapeutics Investors,KRAS,investor,7,kras_monitor,72
+https://www.oncotelic.com/press-releases/?,Press Releases – Oncotelic,KRAS,company,7,kras_monitor,72
+https://www.oncotelic.com/pipeline/,Pipeline – Oncotelic,KRAS,company,7,kras_monitor,72
+https://www.oncotelic.com/investors/,Investor Overview – Oncotelic,KRAS,investor,7,kras_monitor,72
+https://www.oncotelic.com/#events,Oncotelic – Welcome to Oncotelic,KRAS,company,7,kras_monitor,72
+https://www.oncotelic.com/sec-filings/,SEC Filings – Oncotelic,KRAS,company,7,kras_monitor,72
+https://cantargia.com/en/,Leaders in antibody technology targeting IL1RAP | Cantargia,KRAS,company,7,kras_monitor,72
+https://cantargia.com/en/pipeline,Advances in Antibody Therapies | Cantargia,KRAS,company,7,kras_monitor,72
+https://cantargia.com/en/investors/event-calendar,Investor Event Calendar | Cantargia,KRAS,investor,7,kras_monitor,72
+https://cantargia.com/en/newsroom/news-and-press-releases,Latest News and Updates | Cantargia,KRAS,company,7,kras_monitor,72
+https://www.ipsen.com/press-releases/,Ipsen Press Releases | Latest News & Updates,KRAS,company,7,kras_monitor,72
+https://www.ipsen.com/investors/,Ipsen Investors | Investment Information & Updates,KRAS,investor,7,kras_monitor,72
+https://www.novartis.com/news,Novartis,KRAS,company,7,kras_monitor,72
+https://www.gsk.com/en-gb/innovation/pipeline/,GSK,KRAS,company,7,kras_monitor,72
+https://merus.nl/pipeline/,Merus,KRAS,company,7,kras_monitor,72
+https://www.streetinsider.com/searchresults.php?gq=%22PDAC%22+OR+%22Pancreatic+Ductal+Adenocarcinoma%22+OR+%22Pancreatic+ductal+carcinoma%22+OR+%22pancreatic+adenocarcinoma%22&LookUp=Go,StreetInsider.com,KRAS,news,7,kras_monitor,72
+https://www.novartis.com/research-development/novartis-pipeline,Novartis Pipeline | Novartis,KRAS,company,7,kras_monitor,72
+https://www.gsk.com/en-gb/media/press-releases/?ps=20&latestArticles=true,Press releases | GSK,KRAS,company,7,kras_monitor,72
+https://investors.biontech.de/events-presentations,BioNTech,KRAS,investor,7,kras_monitor,72
+https://investors.arcusbio.com/investors-and-media/press-releases/default.aspx,Arcus Biosciences,KRAS,investor,7,kras_monitor,72
+https://investors.gilead.com/overview/default.aspx,Gilead Sciences,KRAS,investor,7,kras_monitor,72
+https://www.daiichisankyo.com/media/,Media - Daiichi Sankyo,KRAS,company,7,kras_monitor,72
+https://ir.ultragenyx.com/,Investors & Media—Ultragenyx Pharmaceutical Inc.,KRAS,investor,7,kras_monitor,72
+https://www.akesobio.com/en/media/akeso-news/,Akeso News,KRAS,company,7,kras_monitor,72
+https://www.streetinsider.com/searchresults.php?gq=%22NSCLC%22+OR+%22Non+Small+Cell+Lung+Cancer%22&LookUp=Go,StreetInsider.com,KRAS,news,7,kras_monitor,72
+https://en.inxmed.com/Pipeline.html,Pipeline-InxMed,KRAS,company,7,kras_monitor,72
+https://en.inxmed.com/news/1/,Press Release_InxMed,KRAS,company,7,kras_monitor,72
+https://www.eikontx.com/pipeline/,Pipeline – Eikon Therapeutics,KRAS,company,7,kras_monitor,72
+https://investors.eikontx.com/news-events/events,"Events - Eikon Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://investors.eikontx.com/news-events/presentations,"Presentations - Eikon Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://investors.eikontx.com/news-events/press-releases,"Press Releases - Eikon Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://investors.eikontx.com/financial-information/sec-filings,"SEC Filings - Eikon Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://investors.eikontx.com/financial-information/quarterly-results,"Quarterly Results - Eikon Therapeutics, Inc.",KRAS,investor,7,kras_monitor,72
+https://www.huabobio.com/en/product.html,"Huabo Biopharm (Shanghai) Co., Ltd.-产品管线",KRAS,company,7,kras_monitor,72
+https://www.huabobio.com/en/news/1.html,"Huabo Biopharm (Shanghai) Co., Ltd.-新闻资讯",KRAS,company,7,kras_monitor,72
+https://www.immutep.com/pipeline/clinical-pipeline/,Immutep | LAG-3 Immunotherapy for Cancer & Autoimmune Disease,KRAS,company,7,kras_monitor,72
+https://www.immutep.com/investors-media/whats-new/,Immutep | LAG-3 Immunotherapy for Cancer & Autoimmune Disease,KRAS,investor,7,kras_monitor,72
+https://www.cstonepharma.com/en/develop/p3.html,Pipeline-CStone Pharmaceuticals,KRAS,company,7,kras_monitor,72
+https://www.cstonepharma.com/en/news/company_news.html,Press Release-CStone Pharmaceuticals,KRAS,company,7,kras_monitor,72
+https://www.cstonepharma.com/en/relation/materials.html,Presentations-CStone Pharmaceuticals,KRAS,company,7,kras_monitor,72
+https://oncoc4.com/en/pipeline/pipeline/,Treating the most resistant cancers | OncoC4,KRAS,company,7,kras_monitor,72
+https://oncoc4.com/en/news-resources/news/,News | OncoC4,KRAS,company,7,kras_monitor,72
+https://smmttx.com/investor-information/summit-presentations/default.aspx,Summit Therapeutics Inc. - Investor Information - Summit Presentations,KRAS,investor,7,kras_monitor,72
+https://ir.zailaboratory.com/events-presentations/event-calendar,Event Calendar – Zai Lab Limited,KRAS,investor,7,kras_monitor,72

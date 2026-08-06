@@ -1,0 +1,61 @@
+# KRAS_NSCLC content vocabulary -> therapy_areas.keyword_terms.
+#
+# TUMOUR IDENTITY ONLY -- the KRAS/RAS asset and MoA vocabulary lives on the KRAS parent
+# feed. An article about a KRAS drug in lung cancer matches both files independently and
+# lands in both feeds.
+#
+# NOTE ON SCOPE: scope.png restricts NSCLC to the non-driver-mutant population (excluding
+# EGFR / BRAF / c-MET etc.). That is an INCLUSION CRITERION, not a routing rule, and v1
+# deliberately ships ungated -- an EGFR-mutant NSCLC article still surfaces here. Adding
+# that exclusion is a future scope-gate phase, once a labelled corpus exists to calibrate
+# it against; it must not be smuggled in as missing vocabulary.
+#
+# "nsclc" is 5 chars and unambiguous, so it is safe bare. Bare "lung" is not, and is
+# never listed alone.
+
+# -- non-small cell lung cancer --
+nsclc
+non-small cell lung cancer
+non small cell lung cancer
+non-small-cell lung cancer
+non-small cell lung carcinoma
+nonsmall cell lung cancer
+lung adenocarcinoma
+squamous nsclc
+non-squamous nsclc
+nonsquamous nsclc
+metastatic nsclc
+advanced nsclc
+locally advanced nsclc
+lung cancer
+lung carcinoma
+lung malignancy
+lung tumour
+lung tumor
+
+# -- shared basket / tumour-agnostic (identical in all three child feeds) --
+solid tumor
+solid tumors
+solid tumour
+solid tumours
+advanced solid tumor
+advanced solid tumour
+metastatic solid tumor
+metastatic solid tumour
+basket trial
+tumor-agnostic
+tumour-agnostic
+pan-tumor
+pan-tumour
+all-comers
+
+# -- plural / variant forms (matching is literal, so a plural is a distinct term) --
+lung cancers
+lung adenocarcinomas
+lung carcinomas
+non-small cell lung carcinomas
+advanced solid tumours
+metastatic solid tumours
+basket trials
+tumour agnostic
+tumor agnostic

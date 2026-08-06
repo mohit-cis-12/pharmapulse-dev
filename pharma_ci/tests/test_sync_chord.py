@@ -63,8 +63,14 @@ def main() -> int:
 
     # ── B6×B7: _due_sync_specs ──
     db = SessionLocal()
-    feeds = {f"{_PREFIX}H": ("hot", now - timedelta(days=2)),       # due, cap 400
-             f"{_PREFIX}L": ("longtail", now - timedelta(days=2))}  # not due (cadence 7d)
+    # Relative to REAL now, not the frozen `now` above. _due_sync_specs -> select_due_sync
+    # takes no `now` override, so it always compares against datetime.now(). Back-dating
+    # from a hardcoded date makes this assertion rot with the calendar: once real time is
+    # more than the longtail cadence (7d) past that date, BOTH fixtures read as due and
+    # the test fails for a reason that has nothing to do with the code under test.
+    _real_now = datetime.now(timezone.utc)
+    feeds = {f"{_PREFIX}H": ("hot", _real_now - timedelta(days=2)),       # due, cap 400
+             f"{_PREFIX}L": ("longtail", _real_now - timedelta(days=2))}  # not due (cadence 7d)
     try:
         pos = 940
         for key, (tier, last) in feeds.items():
