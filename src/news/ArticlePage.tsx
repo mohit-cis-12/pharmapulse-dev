@@ -282,6 +282,34 @@ function ArticleBody({
   // Two-step confirm: removing the article navigates away, so a single
   // misclick shouldn't do it.
   const [confirming, setConfirming] = useState(false);
+  // AI Summary is COLLAPSED by default — readers who want the source article first
+  // shouldn't have to scroll past an analysis they didn't ask for. The choice is
+  // remembered, so anyone who does want it open always gets it open.
+  //
+  // NOTE FOR ANYONE CHANGING THIS FOR COST REASONS: this is display only. The summary
+  // is produced at ingest by the same single DeepSeek call that decides relevance,
+  // priority and event type, and it is already stored on the article before this page
+  // ever loads. Collapsing it saves no tokens. The narrative fields can't be deferred
+  // either — priority.py scores on key_facts, alert_criteria.py gates auto-alerts on
+  // competitive_implications, and rag.py searches over them.
+  const [showSummary, setShowSummary] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ci.showAiSummary') === '1';
+    } catch {
+      return false;   // private mode / storage disabled — default to collapsed
+    }
+  });
+  const toggleSummary = useCallback(() => {
+    setShowSummary((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('ci.showAiSummary', next ? '1' : '0');
+      } catch {
+        /* preference just won't persist */
+      }
+      return next;
+    });
+  }, []);
   const title = a?.headline || article.title;
   const assets = [...toStringList(a?.products), ...toStringList(a?.molecules)];
   const others = [...toStringList(a?.affected_assets), ...toStringList(a?.geography)];
@@ -425,29 +453,42 @@ function ArticleBody({
         </div>
       )}
 
-      {/* AI summary */}
+      {/* AI summary — collapsed by default, toggled by the button (see showSummary above) */}
       {a?.summary && (
         <div className="mt-6 rounded-xl bg-brand-50 border border-brand-100 p-5">
-          <div className="flex items-center gap-2 mb-2">
+          <button
+            type="button"
+            onClick={toggleSummary}
+            aria-expanded={showSummary}
+            aria-controls="ai-summary-body"
+            className="flex items-center gap-2 w-full text-left group"
+          >
             <Sparkles className="w-4 h-4 text-brand" />
             <span className="text-[13px] font-bold text-brand-dark">AI Summary</span>
-          </div>
-          <p className="text-[14px] text-slate-700 leading-relaxed">{a.summary}</p>
-          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-brand-100">
-            <span className="text-[12px] text-slate-500">Was this helpful?</span>
-            <button
-              onClick={() => onHelpful('up')}
-              className={`p-1 rounded ${helpful === 'up' ? 'text-brand' : 'text-slate-400 hover:text-brand'}`}
-            >
-              <ThumbsUp className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => onHelpful('down')}
-              className={`p-1 rounded ${helpful === 'down' ? 'text-red-500' : 'text-slate-400 hover:text-red-500'}`}
-            >
-              <ThumbsDown className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            <span className="ml-auto text-[12px] font-medium text-brand group-hover:underline">
+              {showSummary ? 'Hide' : 'Show'}
+            </span>
+          </button>
+          {showSummary && (
+            <div id="ai-summary-body">
+              <p className="text-[14px] text-slate-700 leading-relaxed mt-2">{a.summary}</p>
+              <div className="flex items-center gap-2 mt-3 pt-3 border-t border-brand-100">
+                <span className="text-[12px] text-slate-500">Was this helpful?</span>
+                <button
+                  onClick={() => onHelpful('up')}
+                  className={`p-1 rounded ${helpful === 'up' ? 'text-brand' : 'text-slate-400 hover:text-brand'}`}
+                >
+                  <ThumbsUp className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => onHelpful('down')}
+                  className={`p-1 rounded ${helpful === 'down' ? 'text-red-500' : 'text-slate-400 hover:text-red-500'}`}
+                >
+                  <ThumbsDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

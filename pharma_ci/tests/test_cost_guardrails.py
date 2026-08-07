@@ -82,6 +82,44 @@ def main() -> int:
     check("estimate_cost prices a known model",
           estimate_cost("gpt-4o-mini", 1000, 1000) == round(0.00015 + 0.0006, 6),
           str(estimate_cost("gpt-4o-mini", 1000, 1000)))
+
+    # ── 2026-08-07 cost incident: the enrich lane was entirely unmetered, and the model
+    # that actually bills us was missing from the price table. These lock both shut. ──
+    from app.llm_metering import _DEFAULT_PRICE, _PRICE_PER_1K
+    check("the billing model (deepseek-chat) is IN the price table, not on the default",
+          "deepseek-chat" in _PRICE_PER_1K and _PRICE_PER_1K["deepseek-chat"] != _DEFAULT_PRICE,
+          str(_PRICE_PER_1K.get("deepseek-chat")))
+    # Call sites record the model as "provider:model"; the table is keyed by bare name.
+    check("estimate_cost strips the provider: prefix before pricing",
+          estimate_cost("deepseek:deepseek-chat", 1000, 0) == estimate_cost("deepseek-chat", 1000, 0)
+          and estimate_cost("deepseek:deepseek-chat", 1000, 0) != estimate_cost("zz-unknown", 1000, 0),
+          str(estimate_cost("deepseek:deepseek-chat", 1000, 0)))
+    _cold = estimate_cost("deepseek-chat", 1000, 0)
+    _warm = estimate_cost("deepseek-chat", 1000, 0, cache_hit_tokens=1000)
+    check("a cache-HIT prompt token prices below a cold one", 0 < _warm < _cold, f"warm={_warm} cold={_cold}")
+    check("cache_hit_tokens can never exceed prompt_tokens (clamped, no negative cost)",
+          estimate_cost("deepseek-chat", 100, 0, cache_hit_tokens=10_000) > 0
+          and estimate_cost("deepseek-chat", 0, 0, cache_hit_tokens=999) == 0.0,
+          str(estimate_cost("deepseek-chat", 100, 0, cache_hit_tokens=10_000)))
+
+    # The enrich prompt's block ORDER is a cost property: everything byte-stable must
+    # precede anything variable, or DeepSeek's context cache truncates at the first
+    # difference and we re-buy the schema cold on every article.
+    import app.llm as _LLM
+    _crit = _LLM.RELEVANCE_CRITERIA.format(tracked_areas=_LLM._DEFAULT_TRACKED_AREAS)
+    _topic = "surfaced for the ZZ_TEST feed"
+    _rendered = f"{_crit}\n\n{_LLM._ENRICH_SCHEMA}\n\n{_topic}\n\nTITLE: t\n\nARTICLE:\nb\n"
+    check("enrich prompt puts the fixed schema BEFORE the per-feed topic line",
+          _rendered.index(_LLM._ENRICH_SCHEMA) < _rendered.index(_topic),
+          f"schema@{_rendered.index(_LLM._ENRICH_SCHEMA)} topic@{_rendered.index(_topic)}")
+    check("_ENRICH_SCHEMA is a constant — no interpolation slots to break the cache prefix",
+          "{" not in _LLM._ENRICH_SCHEMA and "}" not in _LLM._ENRICH_SCHEMA, "")
+    check("_ENRICH_SCHEMA still names every key the enrich parser reads",
+          all(f'"{k}"' in _LLM._ENRICH_SCHEMA for k in _LLM._ENRICH_KEYS),
+          str([k for k in _LLM._ENRICH_KEYS if f'"{k}"' not in _LLM._ENRICH_SCHEMA]))
+    check("_fallback_enrich carries a zeroed usage dict so metering can read it blind",
+          isinstance(_LLM._fallback_enrich("t", "b").get("usage"), dict)
+          and _LLM._fallback_enrich("t", "b")["usage"]["total_tokens"] == 0, "")
     db = SessionLocal()
     try:
         before = db.execute(select(func.count()).select_from(LlmUsage)

@@ -331,10 +331,31 @@ def _extract_json(text: str) -> dict:
     return {}
 
 
-def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int) -> tuple[str, int]:
-    """One chat completion against the profile's provider. Returns (text, tokens)."""
+def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int,
+          usage_out: dict | None = None) -> tuple[str, int]:
+    """One chat completion against the profile's provider. Returns (text, total_tokens).
+
+    ``usage_out``, when supplied, is FILLED IN PLACE with the per-call token breakdown:
+    ``prompt_tokens`` / ``completion_tokens`` / ``total_tokens`` and, for DeepSeek,
+    ``cache_hit_tokens`` / ``cache_miss_tokens``. It is an out-parameter rather than a
+    richer return value so the ~6 existing ``content, tokens = _chat(...)`` call sites keep
+    working unchanged — and it is per-call state, so unlike a module-level "last usage"
+    global it is safe under the worker's concurrent pool.
+
+    The breakdown is what makes spend attributable: the ledger could only ever record a
+    single total before, which is why a 20x DeepSeek bill (2026-08-07) could not be traced
+    to a lane. The cache split matters even more than the prompt/completion split —
+    DeepSeek bills a cached prompt prefix at roughly a tenth of a fresh one, so
+    ``cache_hit_tokens`` is the direct read-out on whether our prompt layout is earning
+    that discount.
+    """
     provider = cfg["provider"]
     model = cfg["model"]
+    if usage_out is not None:
+        usage_out.clear()
+        usage_out.update({"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
+                          "cache_hit_tokens": 0, "cache_miss_tokens": 0,
+                          "provider": provider, "model": model})
 
     if provider in ("openai", "ollama", "deepseek"):
         if provider == "ollama":
@@ -370,8 +391,19 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
         resp = client.chat.completions.create(**kwargs)
         content = resp.choices[0].message.content or ""
         tokens = 0
-        if getattr(resp, "usage", None) is not None:
-            tokens = getattr(resp.usage, "total_tokens", 0) or 0
+        u = getattr(resp, "usage", None)
+        if u is not None:
+            tokens = getattr(u, "total_tokens", 0) or 0
+            if usage_out is not None:
+                # prompt_cache_hit_tokens / prompt_cache_miss_tokens are DeepSeek
+                # extensions; absent on OpenAI/Ollama, hence the getattr defaults.
+                usage_out.update({
+                    "prompt_tokens": getattr(u, "prompt_tokens", 0) or 0,
+                    "completion_tokens": getattr(u, "completion_tokens", 0) or 0,
+                    "total_tokens": tokens,
+                    "cache_hit_tokens": getattr(u, "prompt_cache_hit_tokens", 0) or 0,
+                    "cache_miss_tokens": getattr(u, "prompt_cache_miss_tokens", 0) or 0,
+                })
         return content, tokens
 
     if provider == "anthropic":
@@ -394,6 +426,12 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
         tokens = 0
         if getattr(resp, "usage", None) is not None:
             tokens = (resp.usage.input_tokens or 0) + (resp.usage.output_tokens or 0)
+            if usage_out is not None:
+                usage_out.update({
+                    "prompt_tokens": resp.usage.input_tokens or 0,
+                    "completion_tokens": resp.usage.output_tokens or 0,
+                    "total_tokens": tokens,
+                })
         return content, tokens
 
     if provider == "gemini":
@@ -417,6 +455,13 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
         meta = getattr(resp, "usage_metadata", None)
         if meta is not None:
             tokens = getattr(meta, "total_token_count", 0) or 0
+            if usage_out is not None:
+                usage_out.update({
+                    "prompt_tokens": getattr(meta, "prompt_token_count", 0) or 0,
+                    "completion_tokens": getattr(meta, "candidates_token_count", 0) or 0,
+                    "total_tokens": tokens,
+                    "cache_hit_tokens": getattr(meta, "cached_content_token_count", 0) or 0,
+                })
         return content, tokens
 
     if provider == claude_subscription.PROVIDER:
@@ -427,9 +472,13 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
     raise ValueError(f"Unknown AI provider: {provider!r}")
 
 
-def _chat_json(cfg: dict, system: str, user: str, *, max_tokens: int = 4096) -> tuple[dict, int]:
-    """Run one JSON chat completion. Returns (parsed_dict, total_tokens)."""
-    content, tokens = _chat(cfg, system, user, want_json=True, max_tokens=max_tokens)
+def _chat_json(cfg: dict, system: str, user: str, *, max_tokens: int = 4096,
+               usage_out: dict | None = None) -> tuple[dict, int]:
+    """Run one JSON chat completion. Returns (parsed_dict, total_tokens).
+
+    ``usage_out`` is passed straight through to ``_chat`` — see its docstring."""
+    content, tokens = _chat(cfg, system, user, want_json=True, max_tokens=max_tokens,
+                            usage_out=usage_out)
     return _extract_json(content), tokens
 
 
@@ -528,37 +577,13 @@ _ENRICH_KEYS = (
     "recommended_action", "confidence_score", "relevant",
 )
 
-
-def enrich(title: str, body: str, *, feed_topic: str | None = None,
-           tracked_areas: str | None = None) -> dict:
-    """Produce the structured CI analysis for one article.
-
-    Always returns a dict carrying every key in ``_ENRICH_KEYS`` plus
-    ``tokens_used`` and ``model``, so callers can persist it without checks.
-    """
-    cfg = resolve_profile(PROFILE_COLLATION)
-    if not _profile_enabled(cfg):
-        return _fallback_enrich(title, body)
-
-    try:
-        system = (
-            "You are a senior pharmaceutical competitive-intelligence analyst. "
-            "Read the article and return one JSON object and nothing else."
-        )
-        topic_line = (
-            f"This article was surfaced for the {feed_topic} feed; "
-            "the 'relevant' field must reflect whether it is genuinely about "
-            f"the {feed_topic} therapeutic area."
-            if feed_topic
-            else "The 'relevant' field reflects whether the article is genuinely "
-            "on-topic for the surfacing feed."
-        )
-        crit = RELEVANCE_CRITERIA.format(tracked_areas=tracked_areas or _DEFAULT_TRACKED_AREAS)
-        user = f"""\
-{crit}
-
-{topic_line}
-
+# The output schema — a MODULE CONSTANT, not an inline f-string fragment, because its
+# byte-for-byte stability is what earns the DeepSeek context-cache discount. It sits in the
+# prompt AHEAD of the per-feed topic line and the article, so `system + criteria + schema`
+# forms one long prefix that is identical on every call and bills at roughly a tenth of the
+# fresh-input rate. Interpolating anything into this block would silently break that prefix
+# for every subsequent call, so keep it constant: put variable text after it, never inside.
+_ENRICH_SCHEMA = """\
 Analyse the article below and return JSON with EXACTLY these keys:
   "relevant": true|false — is this article genuinely about one of the tracked
        therapeutic areas listed above, set false for unrelated lifestyle, generic
@@ -587,17 +612,63 @@ Analyse the article below and return JSON with EXACTLY these keys:
   "priority_reasoning": one sentence explaining the score
   "business_impact": one sentence, or null
   "recommended_action": short suggested next step
-  "confidence_score": number 0.0-1.0 — your confidence in this analysis
+  "confidence_score": number 0.0-1.0 — your confidence in this analysis"""
+
+
+def enrich(title: str, body: str, *, feed_topic: str | None = None,
+           tracked_areas: str | None = None) -> dict:
+    """Produce the structured CI analysis for one article.
+
+    Always returns a dict carrying every key in ``_ENRICH_KEYS`` plus
+    ``tokens_used`` and ``model``, so callers can persist it without checks.
+    """
+    cfg = resolve_profile(PROFILE_COLLATION)
+    if not _profile_enabled(cfg):
+        return _fallback_enrich(title, body)
+
+    try:
+        system = (
+            "You are a senior pharmaceutical competitive-intelligence analyst. "
+            "Read the article and return one JSON object and nothing else."
+        )
+        topic_line = (
+            f"This article was surfaced for the {feed_topic} feed; "
+            "the 'relevant' field must reflect whether it is genuinely about "
+            f"the {feed_topic} therapeutic area."
+            if feed_topic
+            else "The 'relevant' field reflects whether the article is genuinely "
+            "on-topic for the surfacing feed."
+        )
+        crit = RELEVANCE_CRITERIA.format(tracked_areas=tracked_areas or _DEFAULT_TRACKED_AREAS)
+        # ORDER IS A COST DECISION, not a style one. Everything stable goes first —
+        # criteria (changes only when the registry changes), then the fixed output schema —
+        # so the longest possible identical prefix precedes anything variable. The per-feed
+        # topic line used to sit BETWEEN the criteria and the schema, which truncated the
+        # cacheable prefix at ~470 tokens and made us re-buy the ~700-token schema at the
+        # full cold rate on every single article. Same words, same roles; the topic line now
+        # sits next to the article it qualifies. Keep variable text below this point.
+        user = f"""\
+{crit}
+
+{_ENRICH_SCHEMA}
+
+{topic_line}
 
 TITLE: {title}
 
 ARTICLE:
 {(body or '')[:_MAX_BODY_CHARS]}
 """
-        data, tokens = _chat_json(cfg, system, user)
+        usage: dict = {}
+        data, tokens = _chat_json(cfg, system, user, usage_out=usage)
         out = {k: data.get(k) for k in _ENRICH_KEYS}
         out["tokens_used"] = tokens
         out["model"] = f"{cfg['provider']}:{cfg['model']}"
+        # Token breakdown for the llm_usage ledger. This is THE paid call in the pipeline
+        # (one per article, relevance + analysis together), and until 2026-08-07 it wrote
+        # nothing to the ledger at all — every row in llm_usage was live_transcription, so
+        # a 20x jump in the DeepSeek bill was invisible in our own data.
+        out["usage"] = usage
         # Normalise the few fields downstream code is strict about.
         if not out.get("headline"):
             out["headline"] = (title or "")[:200]
@@ -763,4 +834,8 @@ def _fallback_enrich(title: str, body: str) -> dict:
         "relevant": True,
         "tokens_used": 0,
         "model": "heuristic-fallback",
+        # Present and zeroed so metering callers can read enrichment["usage"]
+        # unconditionally — a fallback is a real (free) enrichment, not an absent one.
+        "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
+                  "cache_hit_tokens": 0, "cache_miss_tokens": 0},
     }
