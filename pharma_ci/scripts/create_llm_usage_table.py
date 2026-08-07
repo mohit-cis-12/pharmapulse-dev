@@ -36,6 +36,8 @@ _STATEMENTS = [
         model             VARCHAR(100) NULL,
         prompt_tokens     INTEGER      NOT NULL DEFAULT 0,
         completion_tokens INTEGER      NOT NULL DEFAULT 0,
+        cache_hit_tokens  INTEGER      NULL,            -- cached/uncached split of prompt_tokens;
+        cache_miss_tokens INTEGER      NULL,            -- NULL = predates recording (not "zero cached")
         est_cost_usd      NUMERIC(12,6) NOT NULL DEFAULT 0,
         tenant_id         UUID         NULL,            -- [R10-G04] logical -> tenants.id; NULL = global-once
         indication        VARCHAR(32)  NULL,            -- NULL for global-once passes (correct: not per-indication)

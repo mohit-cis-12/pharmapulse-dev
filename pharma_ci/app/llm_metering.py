@@ -144,7 +144,8 @@ def record_llm_usage(
     prompt_tokens: int = 0,
     completion_tokens: int = 0,
     est_cost_usd: float | None = None,
-    cache_hit_tokens: int = 0,
+    cache_hit_tokens: int | None = None,
+    cache_miss_tokens: int | None = None,
     indication: str | None = None,
     article_id=None,
     tenant_id=None,
@@ -152,17 +153,21 @@ def record_llm_usage(
     """Append one row to ``llm_usage`` (best-effort; never raises). ``est_cost_usd`` is computed from
     the price table when not supplied.
 
-    ``cache_hit_tokens`` only refines the cost estimate — the ledger has no column for it,
-    deliberately: adding one would mean a schema migration on a hypertable for a number that
-    is fully expressed in the price it produces."""
+    The cached/uncached prompt split is STORED, not just folded into the cost, because the
+    two rates are ~50x apart on the live model — so the split, not the token count, is what
+    decides the bill, and a cost nobody can recompute is a number nobody can trust. Pass
+    ``None`` (the default) when a provider does not report it: the column then stays NULL,
+    meaning "not recorded", rather than 0, which would claim nothing was cached."""
     from app.models.llm_usage import LlmUsage
 
     if est_cost_usd is None:
-        est_cost_usd = estimate_cost(model, prompt_tokens, completion_tokens, cache_hit_tokens)
+        est_cost_usd = estimate_cost(model, prompt_tokens, completion_tokens,
+                                     cache_hit_tokens or 0)
     try:
         db.add(LlmUsage(
             workload=workload, model=model, prompt_tokens=prompt_tokens or 0,
             completion_tokens=completion_tokens or 0, est_cost_usd=est_cost_usd,
+            cache_hit_tokens=cache_hit_tokens, cache_miss_tokens=cache_miss_tokens,
             indication=indication, article_id=article_id, tenant_id=tenant_id,
         ))
         db.commit()
