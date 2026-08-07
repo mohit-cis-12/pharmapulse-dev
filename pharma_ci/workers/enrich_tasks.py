@@ -254,6 +254,43 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                     "reason": "already_filtered",
                 }
 
+            # ---- Idempotency guard (2026-08-07) ---------------------------------
+            # This article already HAS an analysis row, so this dispatch is a
+            # duplicate. Without this the task would pay for the full LLM call and
+            # only THEN fail on ix_article_ai_analysis_article_id — which poisons
+            # the SQLAlchemy session (PendingRollbackError), so the task cannot
+            # recover, retries every 180s, and repeats the paid call forever.
+            #
+            # Measured 2026-08-07: 2,687 such failures in 6h on production and
+            # 2,856 in 2h on staging, across ~124 articles — more enrich attempts
+            # FAILING than succeeding, each one a billed DeepSeek call whose result
+            # was discarded. It also consumed ~60% of the 4 enrich slots, which is
+            # what starved genuinely-new articles into an 8-hour backlog.
+            #
+            # The resurrection guard above closes one dispatch path (a drop being
+            # re-admitted); this closes the write itself, so ANY duplicate dispatch
+            # is a cheap no-op rather than an unbounded paid retry loop.
+            #
+            # An article left in `processing` WITH an analysis row is the other
+            # half of the same story: a previous run inserted the analysis and died
+            # before setting the terminal status. Finish it here from what is
+            # already stored instead of re-running the model.
+            existing_analysis = db.execute(
+                select(ArticleAIAnalysis.id).where(
+                    ArticleAIAnalysis.article_id == article.id
+                )
+            ).scalar_one_or_none()
+            if existing_analysis is not None and not manual_ship and not force:
+                stranded = article.status == ArticleStatus.processing
+                if stranded:
+                    article.status = ArticleStatus.processed
+                    db.commit()
+                return {
+                    "article_id": article_id,
+                    "status": "already_enriched",
+                    "recovered_stranded": stranded,
+                }
+
             # Belt-and-braces recency re-check, on the SAME verdict ``fetch_full_text``
             # used (``is_stale_for_source``). The guard above closes the observed race;
             # this closes the class — any present or future path that reaches enrichment
