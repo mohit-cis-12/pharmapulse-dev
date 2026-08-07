@@ -226,7 +226,7 @@ services:
       celery -A workers.celery_app worker
       --loglevel=info
       --concurrency=${CELERY_CONCURRENCY:-4}
-      --queues=crawl,crawl_low,filter,enrich,dispatch,ctgov
+      --queues=crawl,extract,crawl_low,filter,enrich,dispatch,ctgov
     # The stealth browser (Chromium) crashes on Docker's default 64 MB /dev/shm.
     shm_size: "1gb"
     init: true            # PID 1 reaper — reap orphaned Chromium subprocesses (no zombies)

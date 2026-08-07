@@ -224,8 +224,11 @@ fi
 sect "7. BACKGROUND WORK"
 sub "redis / queue depth"
 if docker compose exec -T redis redis-cli ping >/dev/null 2>&1; then
-  for q in celery live_interim live_final; do
-    d=$(docker compose exec -T redis redis-cli llen "$q" 2>/dev/null | tr -dc '0-9')
+  # `-n 1` is LOAD-BEARING — the broker is redis DB 1, not 0. And there is no
+  # queue named `celery`: task_default_queue is `filter`. Both mistakes made
+  # this section print zeros/nothing while `crawl` sat 13,170 deep (2026-08-07).
+  for q in crawl extract crawl_low filter enrich dispatch ctgov live_interim live_final; do
+    d=$(docker compose exec -T redis redis-cli -n 1 llen "$q" 2>/dev/null | tr -dc '0-9')
     [[ -n "$d" ]] && printf '  queue %-14s %s\n' "$q" "$d"
   done
   note "A queue in the thousands and climbing means workers are not keeping up."

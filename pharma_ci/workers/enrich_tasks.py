@@ -345,6 +345,36 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             )
             elapsed_ms = int((time.perf_counter() - started) * 1000)
 
+            # METER the call (2026-08-07). This is the pipeline's only per-article paid LLM
+            # call, and it wrote nothing to the llm_usage ledger until now — every row in
+            # that table was live_transcription, so when the DeepSeek bill went from ~$10 a
+            # month to $6.50 in a DAY there was no internal data to attribute it with. Meter
+            # BEFORE the relevance gate below: an article the gate drops was still paid for,
+            # and those rejections are the bulk of the spend (PubMed rejects ~97% of what it
+            # surfaces), so metering after the gate would hide exactly the wasteful half.
+            #
+            # Writes on its OWN session, never `db`. record_llm_usage commits, and `db` here
+            # is mid-transaction (ensure_english has already staged detected_lang /
+            # cleaned_text_en on the article, and the PROMOTE below runs in savepoints) — a
+            # commit through it would flush half-finished enrichment state and defeat the
+            # error paths that expect to roll back. The ledger is an append-only side table,
+            # so an independent session is both correct and the whole isolation story.
+            try:
+                from app.llm_metering import record_llm_usage
+                _u = enrichment.get("usage") or {}
+                with SessionLocal() as _mdb:
+                    record_llm_usage(
+                        _mdb, "enrich",
+                        model=enrichment.get("model"),
+                        prompt_tokens=int(_u.get("prompt_tokens") or 0),
+                        completion_tokens=int(_u.get("completion_tokens") or 0),
+                        cache_hit_tokens=int(_u.get("cache_hit_tokens") or 0),
+                        indication=feed_key,
+                        article_id=article.id,
+                    )
+            except Exception:  # noqa: BLE001 — metering must never break enrichment
+                logger.warning("enrich metering failed for article %s", article_id, exc_info=True)
+
             # Relevance gate — the cheap LLM safety net for fuzzy keyword
             # matches. Honour the feed's filter config: when the AI relevance
             # filter is switched off, never drop an article on the LLM verdict
