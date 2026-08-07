@@ -24,6 +24,7 @@ from app.models.alert import (
     AlertType,
 )
 from app.models.article import Article, ArticleStatus
+from app.models.article_feed import ArticleFeed
 from app.models.enrichment import (
     ArticleAIAnalysis,
     ArticleEmbedding,
@@ -397,12 +398,42 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # drop a regulator source on that verdict alone; content routing (is_content) still
             # decides which feed(s) it surfaces in. Same rationale as the trusted-KOL carve-out.
             _trusted_reg = is_trusted_regulatory_source(article.url, article.publisher)
+            # CURATED-RULE carve-out (2026-08-07). The same rationale as the two above, but
+            # the evidence for it is stronger, so it is worth stating plainly.
+            #
+            # This verdict is NOT reproducible. Measured on staging: the same article, the
+            # same prompt, run twice, disagrees on `relevant` about 4 times in 20 — and
+            # temperature=0 makes it WORSE (13/20), because the collation model reasons
+            # before answering. So `relevant=false` is, for borderline items, close to a
+            # coin flip. Hard-dropping on one flip of it silently loses real news, which is
+            # the one failure this product cannot have.
+            #
+            # An article carrying an article_feeds row with routing_basis='keyword_rule' AND
+            # a matched_rule_id was surfaced by a SPECIFIC curated rule — a tracked asset
+            # code, an asset+company string an analyst wrote — not by a broad query. That is
+            # a deliberate human statement that this asset matters, and it should outrank a
+            # non-reproducible model verdict.
+            #
+            # Scoped, not a gate bypass: over 7 days of production, 761 of 4,444 dropped
+            # articles (17%) carry such a rule. The other 83% still drop. And a rescued
+            # article is not force-fed into a feed — content routing (article_feeds
+            # .is_content) still decides where, if anywhere, it appears, exactly as for the
+            # trusted-KOL and regulator carve-outs. Worst case it sits in the corpus,
+            # searchable and dedup-able, showing in no feed.
+            _rule_matched = bool(db.execute(
+                select(ArticleFeed.id).where(
+                    ArticleFeed.article_id == article.id,
+                    ArticleFeed.routing_basis == "keyword_rule",
+                    ArticleFeed.matched_rule_id.isnot(None),
+                ).limit(1)
+            ).scalar_one_or_none())
             fcfg = load_filter_config(db, feed_key)
             if (
                 fcfg["ai_relevance_enabled"]
                 and not bool(enrichment.get("relevant", True))
                 and not _trusted_pub
                 and not _trusted_reg
+                and not _rule_matched
                 and not manual_ship            # SHIP: never drop a human-curated live artifact (09 §3.1)
             ):
                 # Before discarding a tracked-company PR from the disease NEWS feed, mine it for
