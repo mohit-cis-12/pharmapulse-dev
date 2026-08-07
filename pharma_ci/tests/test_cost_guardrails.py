@@ -102,6 +102,31 @@ def main() -> int:
           and estimate_cost("deepseek-chat", 0, 0, cache_hit_tokens=999) == 0.0,
           str(estimate_cost("deepseek-chat", 100, 0, cache_hit_tokens=10_000)))
 
+    # The LIVE collation model is deepseek-v4-flash, which is not in the hard-coded table
+    # and is not one this repo can honestly quote a rate for. Rather than fabricate one,
+    # it must be settable from the env — and an unpriced model must WARN, not sit silent.
+    import os as _os
+
+    import app.llm_metering as _LM
+    _LM._env_prices_cache = None
+    _os.environ["LLM_PRICE_PER_1K"] = "zz-fake-model:0.001:0.002,zz-cached:0.001:0.002:0.0001"
+    try:
+        check("an env-supplied rate prices a model the table has never heard of",
+              estimate_cost("zz-fake-model", 1000, 1000) == round(0.001 + 0.002, 6),
+              str(estimate_cost("zz-fake-model", 1000, 1000)))
+        check("the env override carries an optional cache-hit rate too",
+              estimate_cost("zz-cached", 1000, 0, cache_hit_tokens=1000) == round(0.0001, 6),
+              str(estimate_cost("zz-cached", 1000, 0, cache_hit_tokens=1000)))
+        check("a malformed env entry is skipped, not fatal",
+              "zz-fake-model" in _LM._env_prices(), str(sorted(_LM._env_prices())))
+        _LM._warned_unknown.discard("zz-never-seen")
+        _ = estimate_cost("zz-never-seen", 10, 10)
+        check("an unpriced model is warned about exactly once (no silent mispricing)",
+              "zz-never-seen" in _LM._warned_unknown, str(sorted(_LM._warned_unknown)))
+    finally:
+        _os.environ.pop("LLM_PRICE_PER_1K", None)
+        _LM._env_prices_cache = None
+
     # The enrich prompt's block ORDER is a cost property: everything byte-stable must
     # precede anything variable, or DeepSeek's context cache truncates at the first
     # difference and we re-buy the schema cold on every article.

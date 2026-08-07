@@ -96,6 +96,20 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://ollama:11434/v1"
     # DeepSeek is OpenAI-SDK-compatible — same SDK, different base URL.
     deepseek_base_url: str = "https://api.deepseek.com"
+    # Ask DeepSeek to answer WITHOUT emitting a chain-of-thought first.
+    #
+    # The live collation model (deepseek-v4-flash) is a reasoning model, and measured on
+    # staging 2026-08-07 it spends 68-75% of its billed output tokens on a reasoning trace
+    # we parse away and never store. Setting this cuts completion tokens ~77% per article
+    # -- and completion is the expensive side of the bill.
+    #
+    # DEFAULT OFF, deliberately. A/B over 20 real articles found the relevance verdict
+    # statistically unchanged (15/20 agreement with reasoning off, against a 16/20 control
+    # where reasoning-ON was compared with ITSELF -- i.e. the difference is inside the
+    # model's own run-to-run noise), but field completeness was modestly worse: 60 empty
+    # optional fields vs 44 across the same sample. That is an analysis-quality trade for
+    # money, so it is the operator's call, not a silent default. Flip it in .env.
+    llm_disable_thinking: bool = False
     collation_provider: str = "ollama"
     collation_model: str = "gemma3:4b"
     alert_provider: str = "openai"

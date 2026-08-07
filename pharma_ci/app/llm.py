@@ -379,6 +379,14 @@ def _chat(cfg: dict, system: str, user: str, *, want_json: bool, max_tokens: int
             "messages": messages,
             "timeout": _LLM_TIMEOUT_S,
         }
+        if provider == "deepseek" and settings.llm_disable_thinking:
+            # Suppress the chain-of-thought. Measured on staging 2026-08-07 against
+            # deepseek-v4-flash: completion 1,473 -> 320 tokens on the same prompt, with
+            # `reasoning_tokens` going from 1,096 to absent and the JSON still parsing.
+            # Sent via extra_body because it is a provider extension, not an OpenAI field.
+            # `reasoning_effort` was also probed and is the WRONG knob here -- "low"
+            # INCREASED the trace to 1,310 tokens.
+            kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
         if want_json:
             if provider == "deepseek" and "reasoner" in model:
                 # deepseek-reasoner rejects response_format — ask for JSON in
