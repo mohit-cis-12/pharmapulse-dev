@@ -80,8 +80,12 @@ F24=$(docker compose exec -T postgres psql -U "$PGUSER" -d "$PGDB" -At -c \
                         || warn "no article_feeds rows in 24h — routing may be broken (this was a real past bug)"
 
 sect "Queues"
-for q in crawl crawl_low filter enrich dispatch ctgov live_interim live_final; do
-  n=$(docker compose exec -T redis redis-cli llen "$q" 2>/dev/null | tr -d '\r')
+# `-n 1` is LOAD-BEARING: the Celery broker is redis DB **1**
+# (CELERY_BROKER_URL=redis://redis:6379/1). Without it redis-cli talks to DB 0
+# and every llen returns 0 — which is how a 13,170-deep `crawl` backlog stayed
+# invisible here through the whole 2026-08-07 8-hour-lag incident.
+for q in crawl extract crawl_low filter enrich dispatch ctgov live_interim live_final; do
+  n=$(docker compose exec -T redis redis-cli -n 1 llen "$q" 2>/dev/null | tr -d '\r')
   printf '  %-14s %s\n' "$q" "${n:-?}"
   [[ "${n:-0}" -gt 5000 ]] && fail "queue $q depth ${n} > 5000"
 done

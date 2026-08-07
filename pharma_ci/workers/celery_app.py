@@ -81,7 +81,7 @@ def _reset_db_pool_on_fork(**_kwargs) -> None:
 # (one process, one shared model), so its concurrency = max concurrent live
 # sessions tracked. ``live_final`` = post-call heavy jobs on a prefork lane so a
 # long local final never blocks a live pane. ``live`` kept for back-compat drain.
-QUEUE_CONCURRENCY = {"crawl": 16, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2,
+QUEUE_CONCURRENCY = {"crawl": 16, "extract": 8, "crawl_low": 2, "filter": 32, "enrich": 4, "dispatch": 2,
                      "ctgov": 8, "live": 1, "live_interim": 8, "live_final": 1}
 
 celery_app.conf.update(
@@ -152,6 +152,9 @@ celery_app.conf.update(
     task_default_queue="filter",
     task_queues=(
         Queue("crawl"),
+        # Article text extraction — deliberately separate from `crawl` so it is never
+        # queued behind a source-polling burst (see task_routes below).
+        Queue("extract"),
         Queue("crawl_low"),
         Queue("filter"),
         Queue("enrich"),
@@ -164,6 +167,26 @@ celery_app.conf.update(
     # Route each task family to its dedicated queue. ``dispatch`` (P4-A6) is a cheap, low-concurrency
     # lane so the registry-driven dispatcher always ticks even when ``crawl`` is saturated.
     task_routes={
+        # fetch_full_text gets its OWN queue. This exact key beats the
+        # `workers.crawl_tasks.*` glob below regardless of dict order — Celery's
+        # MapRoute splits literal keys from glob patterns and tries every literal
+        # first — but keep it written above the glob so it reads the way it resolves.
+        #
+        # A queue is a FIFO. With everything in `crawl`, one dispatch tick of ~380
+        # crawl_source tasks sits AHEAD of every fetch_full_text behind it — and an
+        # article cannot be enriched until its text is extracted, so the whole feed
+        # stalls behind source polling. Measured 2026-08-07 on production: crawl depth
+        # 13,170 with only 13 fetch_full_text completions in 15 minutes, while 170
+        # articles sat in `processing` waiting on exactly that extraction.
+        #
+        # Separating them lets the worker round-robin between queues, so extraction
+        # progresses regardless of how deep the polling backlog is. It does NOT need a
+        # second worker to help — the starvation is FIFO ordering, not slot count.
+        #
+        # Only the HIGH-priority `.delay()` dispatches move here. The medium-priority
+        # sites pass `queue="crawl_low"` to apply_async explicitly, which outranks this
+        # route, so their publisher rate cap (concurrency=2) is untouched.
+        "workers.crawl_tasks.fetch_full_text": {"queue": "extract"},
         "workers.crawl_tasks.*": {"queue": "crawl"},
         "workers.feed_dispatch_tasks.*": {"queue": "dispatch"},
         "workers.feed_fetch_tasks.*": {"queue": "crawl"},
