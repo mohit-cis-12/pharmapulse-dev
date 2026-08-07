@@ -123,6 +123,14 @@ def main() -> int:
         _ = estimate_cost("zz-never-seen", 10, 10)
         check("an unpriced model is warned about exactly once (no silent mispricing)",
               "zz-never-seen" in _LM._warned_unknown, str(sorted(_LM._warned_unknown)))
+        # The live model bills cache-miss input 50x a cache hit, so the cached fraction --
+        # not the token count -- decides the cost. Prove the gap actually bites.
+        _LM._env_prices_cache = None
+        _os.environ["LLM_PRICE_PER_1K"] = "zz-flash:0.00014:0.00028:0.0000028"
+        _cold = estimate_cost("zz-flash", 2000, 0)
+        _warm = estimate_cost("zz-flash", 2000, 0, cache_hit_tokens=2000)
+        check("a 50x hit/miss gap survives into the cost estimate",
+              _cold > 0 and _warm > 0 and round(_cold / _warm) == 50, f"cold={_cold} warm={_warm}")
     finally:
         _os.environ.pop("LLM_PRICE_PER_1K", None)
         _LM._env_prices_cache = None
@@ -150,12 +158,22 @@ def main() -> int:
         before = db.execute(select(func.count()).select_from(LlmUsage)
                             .where(LlmUsage.workload == "zz_test")).scalar_one()
         record_llm_usage(db, "zz_test", model="gpt-4o-mini", prompt_tokens=2000,
-                         completion_tokens=500, indication="MASH")
+                         completion_tokens=500, cache_hit_tokens=1500,
+                         cache_miss_tokens=500, indication="MASH")
         row = db.execute(select(LlmUsage).where(LlmUsage.workload == "zz_test")
                         .order_by(LlmUsage.created_at.desc())).scalars().first()
         check("record_llm_usage wrote a row with tokens + computed cost",
               row is not None and row.prompt_tokens == 2000 and float(row.est_cost_usd) > 0
               and row.indication == "MASH", str(row))
+        check("the cached/uncached prompt split is PERSISTED, so cost is recomputable",
+              row is not None and row.cache_hit_tokens == 1500 and row.cache_miss_tokens == 500,
+              f"hit={getattr(row, 'cache_hit_tokens', None)} miss={getattr(row, 'cache_miss_tokens', None)}")
+        record_llm_usage(db, "zz_test", model="gpt-4o-mini", prompt_tokens=10,
+                         completion_tokens=5, indication="MASH")
+        nrow = db.execute(select(LlmUsage).where(LlmUsage.workload == "zz_test")
+                         .order_by(LlmUsage.created_at.desc())).scalars().first()
+        check("an unreported split stays NULL ('not recorded'), never 0 ('nothing cached')",
+              nrow is not None and nrow.cache_hit_tokens is None, str(getattr(nrow, "cache_hit_tokens", "?")))
         after = db.execute(select(func.count()).select_from(LlmUsage)
                           .where(LlmUsage.workload == "zz_test")).scalar_one()
         check("record_llm_usage is a real append", after == before + 1, f"{before}→{after}")

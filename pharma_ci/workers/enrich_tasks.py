@@ -369,7 +369,10 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                         model=enrichment.get("model"),
                         prompt_tokens=int(_u.get("prompt_tokens") or 0),
                         completion_tokens=int(_u.get("completion_tokens") or 0),
-                        cache_hit_tokens=int(_u.get("cache_hit_tokens") or 0),
+                        # None (not 0) when the provider reported nothing, so a NULL in the
+                        # ledger reads as "not recorded" rather than "nothing was cached".
+                        cache_hit_tokens=_u.get("cache_hit_tokens"),
+                        cache_miss_tokens=_u.get("cache_miss_tokens"),
                         indication=feed_key,
                         article_id=article.id,
                     )
