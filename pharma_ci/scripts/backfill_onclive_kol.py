@@ -102,7 +102,9 @@ def run(apply: bool, limit: int | None) -> int:
     if apply and to_enrich:
         from workers.enrich_tasks import enrich_article
         for aid in to_enrich:
-            enrich_article.delay(aid)
+            # force=True: these are filtered_out rows being deliberately rescued —
+            # enrich_article now refuses to resurrect a drop unless asked.
+            enrich_article.delay(aid, force=True)
 
     print(
         f"backfill_onclive_kol: matched={len(to_enrich)} filtered_out trusted-publisher "

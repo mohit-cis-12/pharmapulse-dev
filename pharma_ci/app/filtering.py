@@ -264,3 +264,68 @@ def is_stale(published_at: datetime | None, recency_hours: int) -> bool:
         published_at = published_at.replace(tzinfo=timezone.utc)
     cutoff = datetime.now(timezone.utc) - timedelta(hours=recency_hours)
     return published_at < cutoff
+
+
+def is_query_api_source(source_url: str | None) -> bool:
+    """True for the query-API connectors (CT.gov / PubMed / SEC / openFDA).
+
+    Their rows arrive already dated and already server-side filtered, so every
+    recency gate exempts them. Imports are function-local: ``crawler`` imports
+    ``app``, so a module-level import here would close the cycle.
+    """
+    if not source_url:
+        return False
+    from crawler.clinicaltrials import is_clinicaltrials_url
+    from crawler.openfda import is_openfda_url
+    from crawler.pubmed import is_pubmed_url
+    from crawler.sec_edgar import is_sec_url
+    return bool(
+        is_clinicaltrials_url(source_url) or is_openfda_url(source_url)
+        or is_sec_url(source_url) or is_pubmed_url(source_url)
+    )
+
+
+def source_recency_hours(
+    scrapegraph_config: dict | None,
+    url: str | None = None,
+    publisher: str | None = None,
+) -> int:
+    """The recency window (hours) a listing source's articles are held to.
+
+    Base is the source's own ``recency_hours``, falling back to
+    ``settings.default_source_recency_hours`` (48h) when it pins none. A trusted
+    KOL publisher widens it to ``settings.trusted_kol_recency_hours`` (~90d) —
+    that analysis is evergreen and must not be purged by the news window.
+    """
+    from app.config import settings
+    from app.materiality import is_trusted_kol_publisher
+    hours = int(
+        (scrapegraph_config or {}).get("recency_hours")
+        or settings.default_source_recency_hours
+    )
+    if is_trusted_kol_publisher(url, publisher):
+        hours = max(hours, int(settings.trusted_kol_recency_hours))
+    return hours
+
+
+def is_stale_for_source(
+    published_at: datetime | None,
+    scrapegraph_config: dict | None,
+    url: str | None = None,
+    publisher: str | None = None,
+) -> bool:
+    """The DATED half of the listing-source recency gate, in one place.
+
+    ``fetch_full_text`` owns the full gate (it alone holds the fetched page, so
+    it alone can resolve the *undated* case). But the dated case — a real
+    ``published_at`` outside the window — is unambiguous from the DB row alone,
+    so ``enrich_article`` re-checks it through this same helper. Both call sites
+    therefore compute one identical verdict, and an article that ``fetch_full_text``
+    dropped can never be re-admitted by a later enrich (2026-08-06: KRAS feeds
+    filled with 2010-2025 press releases exactly that way).
+    """
+    if published_at is None:
+        return False
+    return is_stale(
+        published_at, source_recency_hours(scrapegraph_config, url, publisher)
+    )
