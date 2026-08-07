@@ -1,0 +1,22 @@
+# ACC — content-routing vocabulary (Adenoid Cystic Carcinoma).
+# Verbatim from the client's 'ACC' sheet, row 2.
+# materiality.content_indications matches only terms of >= 4 chars, so
+# no term cannot route and is omitted rather than
+# emitted and silently dropped.
+adenoid cystic carcinoma
+adenoid cystic cancer
+adenoid-cystic carcinoma
+adenoid-cystic cancer
+adenocystic carcinoma
+adenocystic cancer
+adeno cystic carcinoma
+cystic carcinoma, adenoid
+cystic carcinomas, adenoid
+cylindroid adenocarcinoma
+adenocarcinoma, cylindroid
+cylindromatous carcinoma
+cylindroid carcinoma
+cylindroid bronchial adenoma
+bronchial adenoma, cylindroid
+adenoid cystic
+adcc

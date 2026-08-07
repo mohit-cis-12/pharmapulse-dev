@@ -1,0 +1,14 @@
+# MYB — content-routing vocabulary (MYB (target class)).
+# Verbatim from the client's 'MYB' sheet, row 2.
+# materiality.content_indications matches only terms of >= 4 chars, so
+# ['MYB'] cannot route and is omitted rather than
+# emitted and silently dropped.
+rna myb degrader
+myb inhibitor
+myb protein
+c-myb
+b-myb
+v-myb
+mybl1
+mybl2
+v- myb avian myeloblastosis
