@@ -156,6 +156,17 @@ _ALIAS_SPLITS_RAW: dict[str, list[str]] = {
 # dropping them costs zero recall and removes a term that can only mis-hit.
 _BOGUS_ALIASES = {"shr-1921", "immu0132", "sls-0009", "e-708", "e708"}
 
+# Row-2 vocabulary terms that must NOT become content-routing terms.
+#
+# "AdCC" is the client's shorthand for adenoid cystic carcinoma, but matching is
+# case-insensitive and ADCC is antibody-dependent cellular cytotoxicity — one of the most
+# common acronyms in oncology and antibody literature. As a routing term it would tag a
+# large share of all ADC/antibody coverage as adenoid cystic carcinoma. The disease has 16
+# other synonyms in the same cell, every one of them unambiguous, so dropping this costs
+# nothing real. (It also fails the loader's asset filter, so it was already absent from
+# the query side — this closes the routing side too.)
+_DROP_ROUTING_TERMS = {"adcc"}
+
 # Terms that would match far beyond the asset they belong to. IL-3 is the load-bearing one:
 # IL-3R-alpha IS CD123, and the AML sheet carries ~8 separate CD123-directed assets, so a
 # bare "IL-3" match term mis-attributes every one of them to a single row.
@@ -549,17 +560,25 @@ def build_assets(keywords_path: Path, outdir: Path) -> int:
         out.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
 
         terms_out = outdir / f"{feed.lower()}_keyword_terms.txt"
-        routable = [t for t in vocab if len(t) >= 4]
-        unroutable = [t for t in vocab if len(t) < 4]
-        terms_out.write_text(
-            f"# {feed} — content-routing vocabulary ({cfg['label']}).\n"
-            f"# Verbatim from the client's '{sheet}' sheet, row 2.\n"
-            f"# materiality.content_indications matches only terms of >= 4 chars, so\n"
-            f"# {unroutable or 'no term'} cannot route and is omitted rather than\n"
-            f"# emitted and silently dropped.\n"
-            + "\n".join(t.lower() for t in routable) + "\n",
-            encoding="utf-8",
-        )
+        routable = [t for t in vocab
+                    if len(t) >= 4 and t.strip().lower() not in _DROP_ROUTING_TERMS]
+        too_short = [t for t in vocab if len(t) < 4]
+        ambiguous = [t for t in vocab if t.strip().lower() in _DROP_ROUTING_TERMS]
+        header = [f"# {feed} — content-routing vocabulary ({cfg['label']}).",
+                  f"# Verbatim from the client's '{sheet}' sheet, row 2, except as noted."]
+        if too_short:
+            header.append(
+                f"# OMITTED as unroutable: {', '.join(too_short)} — "
+                f"materiality.content_indications matches only terms of >= 4 chars, so "
+                f"emitting these would add a term the scan silently drops.")
+        if ambiguous:
+            header.append(
+                f"# OMITTED as ambiguous: {', '.join(ambiguous)} — see _DROP_ROUTING_TERMS "
+                f"in build_remix_assets.py for why.")
+        terms_out.write_text("\n".join(header) + "\n"
+                             + "\n".join(t.lower() for t in routable) + "\n",
+                             encoding="utf-8")
+        unroutable = too_short + ambiguous
 
         n_co = len(by_company)
         print(f"build_remix_assets: {feed:4s} -> {len(records):4d} records "
