@@ -359,6 +359,13 @@ class Settings(BaseSettings):
     # of the source's short news window — so evergreen KOL interviews aren't purged after ~24h.
     trusted_kol_recency_hours: int = 2160  # ~90 days
 
+    # Crawl batch groups whose sources were hand-picked in a client handover rather than
+    # discovered by a query. Their undated articles are admitted to enrichment instead of
+    # being dropped at crawl time — see ``filtering.is_curated_source`` for the evidence.
+    # Kept as config (not a schema column) so it is reversible and so onboarding a client
+    # is still a data change; add the new pack's ``crawl_batch_group`` when it ships.
+    curated_crawl_groups: list[str] = ["remix_monitor"]
+
     # Oncology therapy-area keys — the feeds a trusted ONCOLOGY publisher's content may route into.
     # Kept as config (not a schema column) so it's reversible; extend when onboarding a new oncology
     # indication. Content routing still decides the exact feed(s) an item lands in by keyword match,

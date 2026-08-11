@@ -329,3 +329,58 @@ def is_stale_for_source(
     return is_stale(
         published_at, source_recency_hours(scrapegraph_config, url, publisher)
     )
+
+
+def is_curated_source(crawl_batch_group: str | None) -> bool:
+    """True for a source whose URL a human hand-picked in a client handover.
+
+    A *discovered* source (a Google-News query, a PubMed search) yields undated
+    rows when the row is junk — nav links, interstitials, listing furniture. A
+    *curated* source yields undated rows for a mundane structural reason: an
+    investor-relations events calendar and a newsroom index carry no per-item
+    date at all. Dropping those two cases with one rule discards the second to
+    protect against the first.
+
+    Measured on the Remix pack (2026-08-11): 214 of its articles were undated,
+    and every high-volume publisher among them was an IR events/presentations
+    page — Biomea Fusion, Aptevo, Molecular Partners, Xencor, AbbVie, Actinium.
+    That is the earnings-call and investor-day category the client's scope names
+    explicitly, so the gate was discarding 100% of a requested category.
+    """
+    from app.config import settings
+    if not crawl_batch_group:
+        return False
+    return crawl_batch_group in set(settings.curated_crawl_groups)
+
+
+def log_filter_drop(
+    db: Session,
+    article_id,
+    reason: str,
+    *,
+    stage=None,
+    llm_response: dict | None = None,
+) -> None:
+    """Record WHY an article was filtered out, into ``article_filter_log``.
+
+    Best-effort and non-committing, exactly like ``capture_corporate_catalyst``:
+    the caller's own commit flushes this row alongside the article-status write,
+    and an audit failure must never block or reverse a drop.
+
+    ``stage`` stays NULL for the two ingest-time gates. ``FilterLogStage`` only
+    models the three enrichment stages (a_keyword / b_ner / c_llm), and widening
+    a Postgres enum needs a migration for no gain — ``reason`` already carries
+    the precise cause and is what anyone actually queries.
+    """
+    from app.models.enrichment import ArticleFilterLog, FilterResult
+    try:
+        db.add(ArticleFilterLog(
+            article_id=article_id,
+            stage=stage,
+            result=FilterResult.failed,
+            reason=reason,
+            llm_response=llm_response,
+        ))
+    except Exception:  # noqa: BLE001 - an audit row must never block the drop
+        logger.warning("filter-log write failed for %s (%s)", article_id, reason,
+                       exc_info=True)
