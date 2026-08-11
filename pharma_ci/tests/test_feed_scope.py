@@ -44,13 +44,19 @@ def test_tnbc_dropped():
 
 
 def test_her2_positive_dropped():
+    # Explicitly HER2-POSITIVE disease now drops on the dedicated `her2-positive`
+    # rule (which runs before the generic subtype path so the HR+/ER+ half cannot
+    # rescue it); HER2-DIRECTED-therapy wording with no stated status still drops
+    # on the generic subtype path. Both are out of scope — assert the drop, and
+    # allow either reason rather than pinning the taxonomy.
     for t in [
         "Patient Navigation for HER2+ Metastatic Breast Cancer Treated With Tucatinib",
         "AI Model-Guided Neoadjuvant Anti-HER2 Targeted Therapy",
         "Dual HER2 TKI blockade with pyrotinib and lapatinib in advanced HER2-positive",
     ]:
         is_out, reason = bc_hrp_scope_verdict(t)
-        assert is_out is True and reason.startswith("subtype"), (t, reason)
+        assert is_out is True, (t, reason)
+        assert reason.startswith("subtype") or reason == "her2-positive", (t, reason)
 
 
 # ---- OUT-OF-SCOPE: non-therapeutic modality ----
@@ -141,6 +147,109 @@ def test_neuroendocrine_tumor_other_cancer_dropped():
          ["ITM-11", "Afinitor"], []),
     ]:
         is_out, reason = bc_hrp_scope_verdict(t, products=prods, molecules=mols)
+        assert is_out is True and reason.startswith("other-cancer"), (t, reason)
+
+
+def test_her2_positive_excluded_even_when_hormone_receptor_positive():
+    """Scope statement 2026-08-11: "Exclude HER2+". HR+/HER2+ is HER2-POSITIVE
+    disease, so the HR+/ER+ half must NOT re-admit it (reverses the earlier
+    _PAREN_RECEPTOR behaviour — workbook defect #7)."""
+    for t in [
+        "Trastuzumab plus ET in HR+/HER2+ metastatic breast cancer",
+        "ER+/HER2+ dual-positive breast cancer registry analysis",
+        "Outcomes in HR-positive HER2-positive early breast cancer",
+        "Triple-positive breast cancer treatment sequencing",
+    ]:
+        is_out, reason = bc_hrp_scope_verdict(t)
+        assert is_out is True and reason == "her2-positive", (t, reason)
+
+
+def test_her2_low_still_rescues_a_her2_positive_title():
+    """Only a HER2-NEGATIVE/HER2-low signal rescues a HER2-positive title — an
+    article spanning both populations is in scope (HER2-low IS HER2-negative)."""
+    for t in [
+        "T-Bren Activity Across HER2-Positive and HER2-Low Advanced BC",
+        "T-DXd in HER2-positive and HER2-negative breast cancer",
+    ]:
+        assert bc_hrp_scope_verdict(t)[0] is False, t
+
+
+def test_receptor_status_reported_separately_or_together():
+    """"including cases where HR+, ER+, and HER2- are reported either separately
+    or together" — each form alone must be in scope."""
+    for t in [
+        "Endocrine therapy advances in HR+ breast cancer",
+        "New data in ER+ breast cancer",
+        "Practice update in HER2-negative breast cancer",
+        "Ribociclib in HR+/HER2- advanced breast cancer",
+        "Outcomes in ER-positive, HER2-negative disease",
+    ]:
+        assert bc_hrp_scope_verdict(t)[0] is False, t
+
+
+def test_focus_mechanisms_are_never_dropped():
+    """The seven focus classes (KAT6, CDK4/6, SERD, PROTAC, CDK7, PI3K, PAM) are an
+    absolute in-scope signal — previously a KAT6/CDK7 story naming no legacy partner
+    drug was one bench word away from deletion (real regression: "Samuraciclib
+    monotherapy mechanism of action in cell lines" -> modality:cell line)."""
+    for t in [
+        "Samuraciclib monotherapy mechanism of action in cell lines",     # CDK7
+        "OP-3136, a KAT6 inhibitor, shows preclinical antitumor activity",  # KAT6
+        "Pfizer and Olema announce a KAT6 inhibitor collaboration",       # KAT6 partnership
+        "Prifetrastat (PF-07248144) enters phase 3",                      # KAT6 asset
+        "Palazestrant OPERA-01 topline results",                          # SERD/CERAN
+        "Vepdegestrant PROTAC degrader regulatory submission accepted",   # PROTAC
+        "Atirmociclib FOURLIGHT-3 enrollment complete",                   # CDK4/6
+        "RLY-2608 pan-mutant PI3K-alpha inhibitor data",                  # PI3K
+        "Ipatasertib pan-AKT inhibitor partnership announced",            # PAM
+        "Gedatolisib PI3K/AKT/mTOR inhibitor phase 3 readout",            # PAM
+    ]:
+        is_out, reason = bc_hrp_scope_verdict(t)
+        assert is_out is False, (t, reason)
+
+
+def test_franchise_event_for_tracked_asset_survives_population_filter():
+    """"no news about these mechanisms should be missed" — a REGULATORY / CORPORATE
+    event for a TRACKED asset is franchise news and survives the HER2+ / TNBC
+    population filters (a palbociclib label expansion moves the CDK4/6 picture)."""
+    for t in [
+        "FDA Approves Pfizer's IBRANCE for HR+/HER2+ Metastatic Breast Cancer",
+        "Palbociclib with trastuzumab regimen approved by the US FDA for HR+, HER2+ metastatic breast cancer",
+        "Lilly announces a licensing agreement for imlunestrant in HER2-positive disease",
+    ]:
+        is_out, reason = bc_hrp_scope_verdict(t)
+        assert is_out is False, (t, reason)
+
+
+def test_her2_positive_clinical_content_still_dropped_despite_carve_out():
+    """The carve-out is EVENT-scoped, not asset-scoped: ordinary HER2+ trial /
+    outcomes / bench content is still dropped even when a tracked asset appears."""
+    for t, prods in [
+        ("Targeting Aurora A Kinase to Overcome Treatment Resistance in Advanced HR+/HER2+ Breast Cancer", []),
+        ("Phase II study of trastuzumab-pkrb plus gedatolisib in HER2-positive metastatic breast cancer",
+         ["gedatolisib"]),
+        ("(Neo)adjuvant therapy patterns and outcomes in patients with HR+/HER2+ early breast cancer", []),
+    ]:
+        is_out, reason = bc_hrp_scope_verdict(t, products=prods)
+        assert is_out is True and reason == "her2-positive", (t, reason)
+
+
+def test_franchise_carve_out_requires_a_tracked_asset():
+    """An approval for an UNTRACKED asset in an excluded population stays dropped —
+    the carve-out is not a blanket 'any approval' exemption."""
+    is_out, reason = bc_hrp_scope_verdict(
+        "Hinova receives FDA Fast Track Designation for HP518 for AR+ Triple-negative Breast Cancer")
+    assert is_out is True and reason.startswith("subtype"), reason
+
+
+def test_focus_mechanism_in_another_cancer_still_dropped():
+    """The MoA rescue must not defeat the other-cancer hard-out — a CDK4/6 or PI3K
+    story in prostate/lung disease is still someone else's landscape."""
+    for t in [
+        "Atirmociclib in metastatic castration-resistant prostate cancer",
+        "Samuraciclib in small cell lung cancer",
+    ]:
+        is_out, reason = bc_hrp_scope_verdict(t)
         assert is_out is True and reason.startswith("other-cancer"), (t, reason)
 
 
