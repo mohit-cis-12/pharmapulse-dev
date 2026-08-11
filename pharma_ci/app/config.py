@@ -372,6 +372,19 @@ class Settings(BaseSettings):
         "KRAS_PDAC",
         "KRAS_NSCLC",
         "KRAS_CRC",
+        # ES-SCLC — added on the production box during that onboarding but never
+        # committed; carried into git here so a DR restore reproduces it.
+        "ES_SCLC",
+        # Remix Therapeutics. AML and ACC are oncology indications; MYB is the target
+        # class they compete in, and it takes content_indications tags from the union
+        # scan like any other key, so a trusted oncology publisher's item must be
+        # allowed to route into it under the same guardrail.
+        #
+        # SCZ is deliberately ABSENT: schizophrenia is not oncology, and this list is
+        # what decides whether an OncLive/Targeted-Oncology item may route to a feed.
+        "AML",
+        "ACC",
+        "MYB",
     ]
 
     # Trusted REGULATORY / agency domains (FDA / EMA / MHRA / PMDA / …). An official agency

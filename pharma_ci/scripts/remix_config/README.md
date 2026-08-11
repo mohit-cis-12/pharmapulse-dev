@@ -24,6 +24,19 @@ it matches, which is all three flat feeds need.
 
 422 records total → 422 Google monitors + 422 PubMed sources.
 
+## Regulator coverage — `remix_regulator_reuse.csv`
+
+The bookmark export contains **no regulator sources** (the one Drugs@FDA link sits in an
+unrouted root folder, and it is the bare `index.cfm` landing page rather than the
+`?event=report.page` form every shipped pack uses). So the three feeds would have had zero
+FDA/EMA/MHRA/PMDA coverage.
+
+This file re-points BC_HRP's 58 curated regulator sources at AML/ACC/MYB — the same trick
+`kras_config/kras_regulator_reuse.csv` uses. `import_sources_csv.py` is idempotent on
+`Source.url`, so the 58 URLs that already exist are **skipped**, and only the
+`source_feeds` links are added: **0 new Sources, 174 new links**. Zero curation cost, zero
+duplicate crawling — the page is fetched once and routed to every feed it is about.
+
 ## Regenerate
 
 ```sh
