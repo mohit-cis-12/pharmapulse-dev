@@ -1,0 +1,71 @@
+acronym,aliases,asset,company,feed,confidence
+AZTOUND,AZTOUND,ASTX030,Astex Pharmaceuticals,AML,high
+ASCERTAIN-V,ASCERTAIN V;ASCERTAIN-V;ASCERTAINV,ASTX727,Astex Pharmaceuticals,AML,high
+MOMENTUM,MOMENTUM,AZD3632,AstraZeneca,AML,high
+cAMeLot-2,cAMeLot 2;cAMeLot-2;cAMeLot2,Bleximenib,Johnson & Johnson,AML,high
+cAMeLot-1,cAMeLot 1;cAMeLot-1;cAMeLot1,Bleximenib,Johnson & Johnson,AML,high
+BRIGHT AML 1003,BRIGHT AML 1003;BRIGHT-AML-1003;BRIGHTAML1003,DAURISMO,Pfizer,AML,high
+EUCT:2023-505828-58-00,EUCT:2023 505828 58 00;EUCT:2023-505828-58-00;EUCT:20235058285800,Emavusertib,Curis,AML,high
+REGAL,REGAL,Galinpepimut-S,SELLAS Life Sciences,AML,high
+MO-TRANS,MO TRANS;MO-TRANS;MOTRANS,Mocravimod,Priothera,AML,high
+MYELOMATCH,MYELOMATCH,REZLIDHIA,Rigel Therapeutics,AML,high
+QuANTUM-First,QuANTUM First;QuANTUM-First;QuANTUMFirst,VANFLYTA,Daiichi Sankyo,AML,high
+QuANTUM-WILD,QuANTUM WILD;QuANTUM-WILD;QuANTUMWILD,VANFLYTA,Daiichi Sankyo,AML,high
+SAVE trial,SAVE REVUFORJ;SAVE study;SAVE trial,REVUFORJ,Syndax Pharmaceuticals,AML,low
+AUGMENT-101,AUGMENT 101;AUGMENT-101;AUGMENT101,REVUFORJ,Syndax Pharmaceuticals,AML,high
+AUGMENT-102,AUGMENT 102;AUGMENT-102;AUGMENT102,REVUFORJ,Syndax Pharmaceuticals,AML,high
+REVEAL-ND NPM1,REVEAL ND NPM1;REVEAL-ND NPM1;REVEAL-ND-NPM1;REVEALNDNPM1,REVUFORJ,Syndax Pharmaceuticals,AML,high
+RAVAN,RAVAN,REVUFORJ,Syndax Pharmaceuticals,AML,high
+RIVER-52,RIVER 52;RIVER-52;RIVER52,RVU120,Ryvu Therapeutics,AML,high
+RIVER-81,RIVER 81;RIVER-81;RIVER81,RVU120,Ryvu Therapeutics,AML,high
+AGILE trial,AGILE TIBSOVO;AGILE study;AGILE trial,TIBSOVO,Servier Pharmaceutical,AML,low
+VIALE-A,VIALE A;VIALE-A;VIALEA,VENCLEXTA,Abbvie,AML,high
+VIALE-C,VIALE C;VIALE-C;VIALEC,VENCLEXTA,Abbvie,AML,high
+QUAZAR AML-001,QUAZAR AML 001;QUAZAR AML-001;QUAZAR-AML-001;QUAZARAML001,Vidaza,Celgene,AML,high
+ADVANCE-II,ADVANCE II;ADVANCE-II;ADVANCEII,Vididencel,Mendus,AML,high
+HOVON 156 AML,HOVON 156 AML;HOVON-156-AML;HOVON156AML,XOSPATA,Astellas Pharma,AML,high
+FIT-AML,FIT AML;FIT-AML;FITAML,XOSPATA,Astellas Pharma,AML,high
+PASHA,PASHA,XOSPATA,Astellas Pharma,AML,high
+KOMET-001,KOMET 001;KOMET-001;KOMET001,KOMZIFTI,Kura Oncology,AML,high
+KOMET-008,KOMET 008;KOMET-008;KOMET008,KOMZIFTI,Kura Oncology,AML,high
+KOMET-007,KOMET 007;KOMET-007;KOMET007,KOMZIFTI,Kura Oncology,AML,high
+KO-MEN-017,KO MEN 017;KO-MEN-017;KOMEN017,KOMZIFTI,Kura Oncology,AML,high
+KO-MEN-J001,KO MEN J001;KO-MEN-J001;KOMENJ001,KOMZIFTI,Kura Oncology,AML,high
+BEXMAB,BEXMAB,Bexmarilimab,Faron Pharmaceuticals,AML,high
+AMpLify,AMpLify,CB-012,Caribou Biosciences,AML,high
+RESOLVE AML001,RESOLVE AML001;RESOLVE-AML001;RESOLVEAML001,CCTx-001,Advesya SAS,AML,high
+KNAN2001,KNAN2001,Ceramide NanoLiposome,Keystone Nano,AML,high
+ARO-021,ARO 021;ARO-021;ARO021,Crenolanib besylate,Arog Pharmaceuticals,AML,high
+RAPID trial,RAPID Zedenoleucel;RAPID study;RAPID trial,Zedenoleucel,Marker Therapeutics,AML,low
+ARTEMIS trial,ARTEMIS Zedenoleucel;ARTEMIS study;ARTEMIS trial,Zedenoleucel,Marker Therapeutics,AML,low
+ODYSSEY,ODYSSEY,ABD-3001,Advanced BioDesign,AML,high
+BHARAT-1,BHARAT 1;BHARAT-1;BHARAT1,AUR103,Aurigene Discovery Technologies Limited,AML,high
+BAH244,BAH244,CD123/CD33 CART cells,Essen Biotech,AML,high
+CertainT-1,CertainT 1;CertainT-1;CertainT1,CER-1236,CERo Therapeutics,AML,high
+CULMINATE trial,CULMINATE Cusatuzumab;CULMINATE study;CULMINATE trial,Cusatuzumab,OncoVerity,AML,low
+ELEVATE trial,ELEVATE Cusatuzumab;ELEVATE study;ELEVATE trial,Cusatuzumab,OncoVerity,AML,low
+FRIDA trial,FRIDA Iadademstat;FRIDA study;FRIDA trial,Iadademstat,Oryzon Genomics,AML,low
+ALICE-2,ALICE 2;ALICE-2;ALICE2,Iadademstat,Oryzon Genomics,AML,high
+EVICTION trial,EVICTION ICT01;EVICTION study;EVICTION trial,ICT01,ImCheck Therapeutics,AML,low
+Impress trial,Impress Imetelstat;Impress study;Impress trial,Imetelstat,GCP-Service International West GmbH,AML,low
+IMAGINE trial,IMAGINE Imetelstat;IMAGINE study;IMAGINE trial,Imetelstat,GCP-Service International West GmbH,AML,low
+LAUREL,LAUREL,INKmune,INmune Bio,AML,high
+MIRACLE,MIRACLE,Liposomal Annamycin,Moleculin Biotech,AML,high
+RAINIER,RAINIER,Mipletamig,Aptevo Therapeutics,AML,high
+AML-NET,AML NET;AML-NET;AMLNET,NP137,NETRIS Pharma,AML,high
+ACHIEVE trial,ACHIEVE OmnImmune;ACHIEVE study;ACHIEVE trial,OmnImmune,TC Biopharm,AML,low
+ACHIEVE2,ACHIEVE2,OmnImmune,TC Biopharm,AML,high
+PEMAZA,PEMAZA,Pembrolizumab,Merck & Co.,AML,high
+ALIVE trial,ALIVE Ruserontinib;ALIVE study;ALIVE trial,Ruserontinib,CSPC Pharmaceutical,AML,low
+PLAT-08,PLAT 08;PLAT-08;PLAT08,SC-DARIC33,2Seventy bio,AML,high
+TUSCANY,TUSCANY,Tuspetinib,Aptose Biosciences,AML,high
+ARIA trial,ARIA REM-422;ARIA study;ARIA trial,REM-422,Remix therapeutics,ACC,low
+EMBLEM trial,EMBLEM XMT-1660;EMBLEM study;EMBLEM trial,XMT-1660,Mersana Therapeutics,ACC,low
+I-MAC,I MAC;I-MAC;IMAC,Ivonescimab,Summit therapeutics,ACC,high
+ACC-LEN14,ACC LEN14;ACC-LEN14;ACCLEN14,Lenvatinib,Eisai,ACC,high
+ANTARES trial,ANTARES Nivolumab;ANTARES study;ANTARES trial,Nivolumab,BMS,ACC,low
+ZANACC,ZANACC,Zanzalintinib,UNICANCER,ACC,high
+Tumorad,Tumorad,177-Lu-SN201,Spago Nanomedical AB,ACC,high
+SH9H-2026-T295-2,SH9H 2026 T295 2;SH9H-2026-T295-2;SH9H2026T2952,Camrelizumab,Jiao Tong University,ACC,high
+TSEMPRMSGC,TSEMPRMSGC,MRG003,Fudan University,ACC,high
+FUSCC-SGC-001,FUSCC SGC 001;FUSCC-SGC-001;FUSCCSGC001,MRG003,Fudan University,ACC,high

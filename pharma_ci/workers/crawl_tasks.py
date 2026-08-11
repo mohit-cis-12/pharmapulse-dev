@@ -223,6 +223,25 @@ def crawl_source(self, source_id: str) -> dict:
             logger.warning("crawl_source: source %s not found", source_id)
             return {"source_id": source_id, "status": "not_found"}
 
+        # Re-read the pause flag AT RUN TIME, not just at dispatch time.
+        #
+        # Routing and status are both evaluated when a task is PUBLISHED, so pausing a
+        # source did nothing to the work already sitting in the queue — and that queue runs
+        # tens of thousands deep. On 2026-08-07 staging carried 23,278 queued crawl_source
+        # tasks; pausing a source would have kept billing DeepSeek for the articles those
+        # tasks produced for roughly a day. "Paused" has to mean paused now, not paused
+        # once the backlog clears.
+        #
+        # ONLY `paused` is skipped, deliberately — it is the one status that means an
+        # operator said "stop". `failed` and `degraded` are health states that
+        # remediate_sources.py legitimately re-crawls to test for recovery (it sets
+        # status=active before enqueueing, so it is unaffected either way), and the
+        # force-scrape API already rejects a paused source with a 400 before it ever
+        # dispatches. So no existing caller changes behaviour; only stale queued work does.
+        if source.status == SourceStatus.paused:
+            logger.info("crawl_source: %s is paused — skipping queued crawl", source_id)
+            return {"source_id": source_id, "status": "paused_skipped"}
+
         run = SourceCrawlRun(
             source_id=source.id,
             started_at=datetime.now(timezone.utc),

@@ -45,9 +45,24 @@ from app.models.feed_config import KeywordRule  # noqa: E402
 
 _SLUG_PREFIX = "trial-acro-"
 
+# A handful of verified trial acronyms are ALSO ordinary English words / common names
+# (2026-08-11: bare "EMBER" matched a Deadline.com movie-deal headline literally titled
+# "Ember Knight"; "OlympiA" case-insensitively matches the word "Olympia" — city, beer,
+# Greek ruins). Skipped ONLY here, at the bare-acronym term — every row below still has a
+# safe suffixed alias (EMBER-1/EMBER 1/EMBER1 etc., "OlympiA trial") that keeps matching,
+# so this costs zero discovery. Do NOT add a common-word acronym whose row has no other
+# alias (e.g. ELEGANT/ELEVATE/PETRA/ADELA/PALLAS/ELECTRA/EVANGELINE/ELCIN in
+# bc_trial_acronyms.csv) without first giving it one — denylisting those outright would
+# silently drop them from discovery entirely, not just narrow them.
+_COMMON_WORD_ACRONYMS = {"ember", "sonia", "olympia"}
+
 
 def _read_terms(csv_path: Path) -> list[str]:
-    """Flat, de-duplicated (order-preserving) list of acronym + alias match terms >= 4 chars."""
+    """Flat, de-duplicated (order-preserving) list of acronym + alias match terms >= 4 chars.
+
+    Skips a bare term that is a known common-word acronym (``_COMMON_WORD_ACRONYMS``) —
+    its safe suffixed alias forms (from the same or another split of ``cell``) still match.
+    """
     seen: set[str] = set()
     out: list[str] = []
     with csv_path.open(encoding="utf-8", newline="") as fh:
@@ -55,9 +70,10 @@ def _read_terms(csv_path: Path) -> list[str]:
             cell = f"{row.get('acronym', '')};{row.get('aliases', '')}"
             for raw in cell.split(";"):
                 t = raw.strip()
-                if len(t) >= 4 and t.lower() not in seen:
-                    seen.add(t.lower())
-                    out.append(t)
+                if len(t) < 4 or t.lower() in seen or t.lower() in _COMMON_WORD_ACRONYMS:
+                    continue
+                seen.add(t.lower())
+                out.append(t)
     return out
 
 

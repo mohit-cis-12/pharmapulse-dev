@@ -1,0 +1,19 @@
+# ACC — content-routing vocabulary (Adenoid Cystic Carcinoma).
+# Verbatim from the client's 'ACC' sheet, row 2, except as noted.
+# OMITTED as ambiguous: AdCC — see _DROP_ROUTING_TERMS in build_remix_assets.py for why.
+adenoid cystic carcinoma
+adenoid cystic cancer
+adenoid-cystic carcinoma
+adenoid-cystic cancer
+adenocystic carcinoma
+adenocystic cancer
+adeno cystic carcinoma
+cystic carcinoma, adenoid
+cystic carcinomas, adenoid
+cylindroid adenocarcinoma
+adenocarcinoma, cylindroid
+cylindromatous carcinoma
+cylindroid carcinoma
+cylindroid bronchial adenoma
+bronchial adenoma, cylindroid
+adenoid cystic

@@ -150,6 +150,8 @@ _OTHER_CANCER = re.compile("|".join([
     r"hepatocellular", r"renal cell", r"\brcc\b", r"esophageal", r"oesophageal",
     r"cervical", r"endometrial", r"sarcoma", r"nrg1", r"\baml\b", r"\bcll\b", r"\bmds\b",
     r"neuroblastoma", r"mesothelioma", r"thyroid cancer", r"merkel cell", r"skin cancer",
+    r"neuroendocrine tum", r"neuroendocrine carcinoma", r"neuroendocrine cancer",
+    r"carcinoid tumo", r"carcinoid syndrome", r"gep-net",
 ]), re.I)
 
 

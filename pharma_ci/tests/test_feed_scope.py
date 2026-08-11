@@ -128,6 +128,22 @@ def test_tracked_drug_in_other_cancer_dropped():
         assert is_out is True and reason.startswith("other-cancer"), (t, reason)
 
 
+def test_neuroendocrine_tumor_other_cancer_dropped():
+    # Afinitor (everolimus) is a tracked HR+/HER2- BC asset AND an approved
+    # neuroendocrine-tumor drug — a NET-titled item naming it as the study/
+    # comparator drug must not be rescued by the bare in-scope drug match
+    # (live prod cross-tag: "FDA rebuffs ITM's radiotherapeutic for
+    # neuroendocrine tumours", "ITM neuroendocrine tumor drug spurned by FDA").
+    for t, prods, mols in [
+        ("FDA rebuffs ITM's radiotherapeutic for neuroendocrine tumours",
+         ["ITM-11", "Afinitor"], ["everolimus"]),
+        ("ITM neuroendocrine tumor drug spurned by FDA over manufacturing qualms",
+         ["ITM-11", "Afinitor"], []),
+    ]:
+        is_out, reason = bc_hrp_scope_verdict(t, products=prods, molecules=mols)
+        assert is_out is True and reason.startswith("other-cancer"), (t, reason)
+
+
 def test_wrong_subtype_title_overrides_bare_drug_rescue():
     # A pure HER2+/TNBC-headlined item is NOT rescued by a cross-subtype ADC name...
     assert bc_hrp_scope_verdict(

@@ -1,0 +1,11 @@
+# AML — content-routing vocabulary (Acute Myeloid Leukemia).
+# Verbatim from the client's 'AML Monitoring' sheet, row 2, except as noted.
+# OMITTED as unroutable: AML — materiality.content_indications matches only terms of >= 4 chars, so emitting these would add a term the scan silently drops.
+acute myeloid leukemia
+aml leukemia
+acute myelogenous leukemia
+acute nonlymphocytic leukemia
+acute myeloblastic leukemias
+acute myelocytic leukemia
+acute non lymphoblastic leukemia
+acute granulocytic leukemia
