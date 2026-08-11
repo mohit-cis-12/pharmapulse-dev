@@ -39,7 +39,7 @@ import sys
 import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse
 
 # ---------------------------------------------------------------- feed topology
 
@@ -87,12 +87,25 @@ COL_ASSET, COL_INDICATION, COL_TRIAL, COL_COMPANY, COL_PRIORITY = 0, 1, 2, 3, 4
 # ---------------------------------------------------------------- bookmark routing
 
 # The client already partitioned their bookmarks by programme, so feed_key comes from
-# their own folder tree rather than a guess. Checked longest-first: "Social Media ACC"
-# must not be read as the "ACC" branch.
+# their own folder tree rather than a guess.
+#
+# WHAT ACTUALLY KEEPS THIS CORRECT is the LEADING SLASH in the last three needles, not the
+# ordering. An earlier comment here claimed the tuple was "checked longest-first" so that
+# "Social Media ACC" could not be read as the ACC branch — that was simply false (it is not
+# sorted by length: `clinical trial.gov (acc)` is 24 chars and sits behind `aml: high
+# priority` at 18). The real mechanism is that `_feed_for_folder` prepends "/" to the
+# folder path and matches "/acc", which cannot occur inside "social media acc". Anyone who
+# "simplifies" "/acc" to "acc" trusting that old comment silently re-routes 85 links.
+#
+# `social media/twitter` is included because 26 unmistakably-AML searches (VENCLEXTA,
+# XOSPATA, TIBSOVO, VANFLYTA, Ziftomenib) sit in that folder with no rule. They are
+# invisible today only because the social gate fires first — the moment the client files a
+# non-social link there it would vanish as unrouted.
 FOLDER_FEED: tuple[tuple[str, str], ...] = (
     ("aml: high priority", "AML"),
     ("social media acc", "ACC"),
     ("social media myb", "MYB"),
+    ("social media/twitter", "AML"),
     ("patents - acc", "ACC"),
     ("myb patents", "MYB"),
     ("clinical trial.gov (acc)", "ACC"),
@@ -103,8 +116,23 @@ FOLDER_FEED: tuple[tuple[str, str], ...] = (
 
 SOCIAL_HOSTS = {"x.com", "twitter.com", "linkedin.com", "youtube.com", "facebook.com",
                 "vimeo.com", "ispot.tv", "instagram.com", "t.co"}
-QUERY_HOSTS = {"google.com", "www.google.com", "news.google.com", "pubmed.ncbi.nlm.nih.gov",
-               "clinicaltrials.gov", "classic.clinicaltrials.gov", "www.clinicaltrials.gov"}
+QUERY_HOSTS = {"google.com", "www.google.com", "news.google.com", "pubmed.ncbi.nlm.nih.gov"}
+
+# ClinicalTrials.gov is NOT a query host, deliberately.
+#
+# `crawler/clinicaltrials.py` exists for exactly the `/search?term=...` shape — it reads the
+# bookmarked boolean through the official v2 API, `listing_spider.py` auto-detects it by
+# host, and the include gate is explicitly waived for it. `scripts/import_bookmarks.py`
+# already runs this pattern in production for MASH/ALD/AUD. Lumping ct.gov in with Google
+# threw away a registry-change monitor the platform is built to run — and it made this
+# file's own `("clinical trial.gov (acc)", "ACC")` folder rule permanently unreachable.
+#
+# A `/study/NCT…` page IS still excluded: it carries no query to translate, so the
+# connector degrades to `sort=LastUpdatePostDate&pageSize=50` — 50 arbitrary trials from
+# the whole corpus on every crawl, with the include gate off. That is a firehose, not a
+# source.
+CTGOV_HOSTS = {"clinicaltrials.gov", "classic.clinicaltrials.gov", "www.clinicaltrials.gov"}
+_CTGOV_STUDY_PATH = re.compile(r"^/(study|ct2/show)/", re.I)
 CTIS_HOSTS = {"euclinicaltrials.eu", "www.euclinicaltrials.eu"}
 
 # NEW vs the KRAS converter, which never met one: patent databases.
@@ -123,7 +151,11 @@ _PATENT_DOC_RE = re.compile(r"\b((?:WO|EP|US|CN|JP|KR)\s?\d{6,13}(?:[A-Z]\d?)?)\
 
 # Bookmarked junk that is not a source: an auth-walled tenant doc, the client's own admin
 # panel, a typo'd host whose correct spelling is ALSO bookmarked.
-JUNK_HOSTS = {"innoreader.com", "remix.eazeeview.com"}
+# `inoreader.com` (correctly spelled) is the analyst's own feed-reader inbox, not a source;
+# without it here the follow-up list hands the client their own tooling to file. Same for
+# the fivefilters feed-builder and the scispace ad landing page.
+JUNK_HOSTS = {"innoreader.com", "inoreader.com", "remix.eazeeview.com",
+              "createfeed.fivefilters.org", "scispace.com", "typeset.io"}
 JUNK_PATH = ("sharepoint.com", "/admin_panel", "/login", "accounts.google.com")
 
 INVESTOR_HINTS = ("investor", "investors", "/ir/", "ir.", "sec.gov", "q4cdn", "shareholder")
@@ -166,6 +198,34 @@ _BOGUS_ALIASES = {"shr-1921", "immu0132", "sls-0009", "e-708", "e708"}
 # nothing real. (It also fails the loader's asset filter, so it was already absent from
 # the query side — this closes the routing side too.)
 _DROP_ROUTING_TERMS = {"adcc"}
+
+# Routing vocabulary the WORKBOOK does not carry, harvested from the client's own dropped
+# search bookmarks and curated by hand.
+#
+# The MYB sheet's row-2 vocabulary is 10 generic terms. The client's "MYB google secondary"
+# bookmark carries 45, and the difference matters enormously: it includes NFIB. MYB::NFIB
+# is the pathognomonic fusion of adenoid cystic carcinoma and the precise lesion REM-422 is
+# designed to act on — and `NFIB` appeared NOWHERE in this repository, so an article
+# headlined "MYB-NFIB fusion" routed to no feed at all. Matching is `re.escape`d and
+# literal, so each punctuation spelling has to be listed separately.
+#
+# DELIBERATELY OMITTED: "MYB transcription factor". MYB is a large PLANT gene family and
+# that exact phrase is how maize/Arabidopsis papers describe it — over three days of live
+# staging traffic every single MYB mention was a plant paper (ZmMYB59, PmMYB30,
+# AtMYB11/12/111). Every term below is either fusion-, degrader- or oncology-specific.
+_EXTRA_ROUTING_TERMS: dict[str, tuple[str, ...]] = {
+    "MYB": (
+        "myb-nfib", "myb::nfib", "myb/nfib", "myb nfib fusion", "myb-nfib fusion",
+        "nfib fusion", "myb rearrangement", "myb translocation", "myb-driven",
+        "myb oncogene", "myb proto-oncogene", "myb dysregulation", "myb activation",
+        "myb overexpression", "myb dependent", "myb degrader", "myb inhibition",
+        "myb poison exon", "myb pre-mrna degrader", "myb mrna degrader",
+        "myb mrna degradation", "myb transcript degrader", "myb transcript degradation",
+        "myb rna degrader", "myb rna splicing", "myb rna-targeting",
+        "myb alternative splicing", "myb splicing modulator",
+        "myb nonsense-mediated decay", "myb protein reduction", "a-myb",
+    ),
+}
 
 # Terms that would match far beyond the asset they belong to. IL-3 is the load-bearing one:
 # IL-3R-alpha IS CD123, and the AML sheet carries ~8 separate CD123-directed assets, so a
@@ -355,23 +415,41 @@ _PRIORITY_RANK = {"high": 3, "medium": 2, "low": 1}
 def _merge_duplicates(rows: list[dict]) -> tuple[list[dict], list[str]]:
     """Collapse rows describing the same drug.
 
-    WIDER than the KRAS version, which keyed on the FIRST alias only and therefore left
-    real same-drug pairs unmerged whenever the client listed them under different lead
-    names — ACC r26 "AL-3818" vs r28 "Anlotinib" (same company, same NCT06145308), and
-    AML r4 "ASTX727" vs r14 "INQOVI" (same molecule, Astex/Otsuka). Keying on ANY shared
-    alias catches those. Union the aliases and companies, keep the strongest priority, so
-    a merge can only ever add terms."""
+    Two rows are the same drug only when one row's PRIMARY (first-listed) name appears in
+    the other's alias list. That is the rule, and it is narrower than it looks for a
+    reason.
+
+    The KRAS converter keyed on the first alias of BOTH rows, which missed real pairs the
+    client listed under different lead names — ACC "AL-3818" vs "Anlotinib" (same company,
+    same NCT06145308). Widening to ANY shared alias caught those, but over-merged the
+    moment the client added combination regimens: AML r34 "7+3 regimen" and r35
+    "Cladribine / CLIA" both legitimately list `Idarubicin` and `Idamycin`, because both
+    protocols CONTAIN idarubicin. They are different regimens and must stay separate; the
+    any-alias rule silently folded CLIA into 7+3 and lost it as a trackable asset.
+
+    Anchoring on the primary name gets every case right: `Anlotinib` IS r28's primary, so
+    that pair still merges; `idarubicin` is the primary of neither r34 nor r35, so those
+    stay apart. 11 rows in the AML sheet carry combination aliases, so this is not an edge
+    case — it is the shape of the data now."""
     merged: list[dict] = []
-    index: dict[str, int] = {}
+    primary: dict[str, int] = {}          # normalised PRIMARY name -> index in `merged`
+    aliases_of: list[set[str]] = []       # all normalised aliases, per merged row
     notes: list[str] = []
     for e in rows:
         keys = {_norm(a) for a in e["aliases"] if _norm(a)}
-        hit = next((index[k] for k in keys if k in index), None)
+        mine = _norm(e["aliases"][0]) if e["aliases"] else ""
+        # (a) my primary is already someone's alias, or (b) their primary is one of my aliases
+        hit = primary.get(mine)
+        if hit is None:
+            hit = next((i for i, al in enumerate(aliases_of) if mine and mine in al), None)
+        if hit is None:
+            hit = next((primary[k] for k in keys if k in primary), None)
         if hit is None:
             pos = len(merged)
             merged.append(e)
-            for k in keys:
-                index[k] = pos
+            aliases_of.append(set(keys))
+            if mine:
+                primary[mine] = pos
             continue
         prev = merged[hit]
         notes.append(f"{e['aliases'][0]} into {prev['aliases'][0]} "
@@ -384,8 +462,10 @@ def _merge_duplicates(rows: list[dict]) -> tuple[list[dict], list[str]]:
                 prev["companies"].append(c)
         if _PRIORITY_RANK.get(e["priority"], 0) > _PRIORITY_RANK.get(prev["priority"], 0):
             prev["priority"] = e["priority"]
-        for k in keys:
-            index.setdefault(k, hit)
+        # Fold the absorbed row's aliases into the survivor's alias set, but do NOT
+        # register them as primaries — only a first-listed name is ever a primary, which is
+        # what keeps a shared component like `Idarubicin` from becoming a merge anchor.
+        aliases_of[hit] |= keys
     return merged, notes
 
 
@@ -560,12 +640,20 @@ def build_assets(keywords_path: Path, outdir: Path) -> int:
         out.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
 
         terms_out = outdir / f"{feed.lower()}_keyword_terms.txt"
-        routable = [t for t in vocab
+        extra = [t for t in _EXTRA_ROUTING_TERMS.get(feed, ())
+                 if _norm(t) not in {_norm(v) for v in vocab}]
+        routable = [t for t in list(vocab) + extra
                     if len(t) >= 4 and t.strip().lower() not in _DROP_ROUTING_TERMS]
         too_short = [t for t in vocab if len(t) < 4]
         ambiguous = [t for t in vocab if t.strip().lower() in _DROP_ROUTING_TERMS]
         header = [f"# {feed} — content-routing vocabulary ({cfg['label']}).",
                   f"# Verbatim from the client's '{sheet}' sheet, row 2, except as noted."]
+        if extra:
+            header.append(
+                f"# PLUS {len(extra)} term(s) harvested from the client's own search "
+                f"bookmarks and curated by hand (see _EXTRA_ROUTING_TERMS) — the sheet's "
+                f"row 2 omits them. Includes the MYB::NFIB fusion spellings, without which "
+                f"the defining lesion of adenoid cystic carcinoma routed nowhere.")
         if too_short:
             header.append(
                 f"# OMITTED as unroutable: {', '.join(too_short)} — "
@@ -661,14 +749,47 @@ def _classify(url: str, folder: str) -> str:
     return "company"
 
 
+# Query parameters that carry NO meaning — analytics and click attribution only.
+# Everything else in a query string is treated as significant.
+_TRACKING_PARAMS = ("_gl", "_ga", "_gac", "_gcl_au", "gclid", "fbclid", "msclkid",
+                    "mc_cid", "mc_eid", "igshid", "ref_src", "ref_url")
+
+
 def _canon_url(url: str) -> str:
-    """Dedup key. Host+path only: the export carries the same page several times with
-    differing _gl / _ga / utm_ tracking params, which a raw-string compare treats as
-    distinct (the KRAS pack shipped one page twice for exactly that reason)."""
+    """Dedup key: host + path + the SIGNIFICANT query params.
+
+    Discarding the whole query string is what an earlier version did, and it silently
+    deleted a real source. The client bookmarked two Business Wire newsroom feeds that
+    differ only in `?keywords=` — one for AML, one for adenoid cystic carcinoma. Same host,
+    same path, so the ACC feed collided with the AML one and vanished: ACC ended up with
+    zero Business Wire coverage. The control case is in the same export — the client's
+    parallel GlobeNewswire pair BOTH survived, purely because GlobeNewswire puts the
+    keyword in the path instead. Identical intent, opposite outcome, decided by URL shape.
+    That is not a dedup rule, that is a coin toss.
+
+    So: strip only the tracking allowlist, keep the rest, and sort what remains so
+    parameter order never creates a false distinction."""
     p = urlparse(url)
     host = (p.netloc or "").lower()
     host = host[4:] if host.startswith("www.") else host
-    return f"{host}{(p.path or '/').rstrip('/').lower()}"
+    keep = sorted(
+        (k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
+        if k.lower() not in _TRACKING_PARAMS and not k.lower().startswith("utm_")
+    )
+    q = ("?" + urlencode(keep)) if keep else ""
+    return f"{host}{(p.path or '/').rstrip('/').lower()}{q}"
+
+
+def _better_url(a: str, b: str) -> str:
+    """Of two URLs sharing a canon key, the one worth actually storing.
+
+    Prefer https, then the fewest query params. First-seen ordering picked the INSECURE
+    variant for gzbiogene (5 rows shipped as plain http) and kept a `_gl`-tracked URL while
+    discarding the clean sibling — the exact opposite of the intent."""
+    def rank(u: str) -> tuple:
+        p = urlparse(u)
+        return (0 if p.scheme == "https" else 1, len(parse_qsl(p.query)), len(u))
+    return a if rank(a) <= rank(b) else b
 
 
 def build_sources(bookmarks_path: Path, outdir: Path) -> int:
@@ -676,10 +797,13 @@ def build_sources(bookmarks_path: Path, outdir: Path) -> int:
     p.feed(bookmarks_path.read_text(encoding="utf-8", errors="replace"))
 
     rows: list[dict] = []
-    seen: set[str] = set()
+    seen: dict[tuple[str, str], int] = {}     # (feed, canon) -> index into `rows`
     skipped = {"query": 0, "ctis": 0, "social": 0, "patent": 0, "junk": 0,
                "dupe": 0, "bad": 0, "unrouted": 0}
     patent_docs: list[str] = []
+    unrouted: list[tuple[str, str, str]] = []
+    harvest_urls: list[tuple[str, str]] = []   # search URLs whose TERMS are still useful
+    canon_url_of: dict[str, str] = {}          # canon -> the ONE url string we emit for it
 
     for url, title, folder in p.links:
         low = url.lower()
@@ -690,17 +814,35 @@ def build_sources(bookmarks_path: Path, outdir: Path) -> int:
         bare = host[4:] if host.startswith("www.") else host
         if bare in SOCIAL_HOSTS or host in SOCIAL_HOSTS:
             skipped["social"] += 1
+            # A social SEARCH url is unusable as a source but its query is a curated term
+            # list. 91 of these are saved searches, and terms exist in them that appear
+            # nowhere else in the handover. Keep the URL for the vocabulary harvest below.
+            if "search" in low or "q=" in low or "keywords=" in low:
+                harvest_urls.append((url, folder))
             continue
         if bare in PATENT_HOSTS or host in PATENT_HOSTS:
             skipped["patent"] += 1
-            m = _PATENT_DOC_RE.search(url) or _PATENT_DOC_RE.search(title or "")
+            # TITLE first, then URL. The URL carries WIPO's internal `docId`, which is not
+            # the publication number: searching it printed `EP459880219` where the title
+            # says `EP4587125`, and for the two USPTO links it matched nothing at all and
+            # fell back to a truncated JWT. The title is what a human can act on.
+            m = _PATENT_DOC_RE.search(title or "") or _PATENT_DOC_RE.search(url)
+            if not m and bare == "ppubs.uspto.gov":
+                m = re.search(r"/downloadPdf/(\d{7,11})", url)
             patent_docs.append(m.group(1).upper().replace(" ", "") if m else url[:70])
             continue
         if host in CTIS_HOSTS or bare in CTIS_HOSTS:
             skipped["ctis"] += 1
             continue
-        if host in QUERY_HOSTS or bare in QUERY_HOSTS or "/search?" in low:
+        is_ctgov = bare in CTGOV_HOSTS or host in CTGOV_HOSTS
+        if is_ctgov and _CTGOV_STUDY_PATH.match(urlparse(url).path or ""):
+            # A single-study page has no query for the connector to translate.
             skipped["query"] += 1
+            continue
+        if not is_ctgov and (host in QUERY_HOSTS or bare in QUERY_HOSTS
+                             or "/search?" in low):
+            skipped["query"] += 1
+            harvest_urls.append((url, folder))
             continue
         if bare in JUNK_HOSTS or any(j in low for j in JUNK_PATH):
             skipped["junk"] += 1
@@ -710,14 +852,28 @@ def build_sources(bookmarks_path: Path, outdir: Path) -> int:
             # Root-level and "To check" bookmarks the client never filed under a
             # programme. Reported, not guessed at — a wrong feed_key is worse than none.
             skipped["unrouted"] += 1
+            unrouted.append((url, title, folder))
             continue
-        key = _canon_url(url)
+        # Key on (feed, canon): a page filed under two programmes must keep BOTH tags.
+        canon = _canon_url(url)
+        key = (feed, canon)
         if key in seen:
+            # Same page, same feed. Keep the better URL string rather than first-seen.
+            prev = seen[key]
+            rows[prev]["url"] = _better_url(rows[prev]["url"], url)
+            canon_url_of[canon] = rows[prev]["url"]
             skipped["dupe"] += 1
             continue
-        seen.add(key)
+        # SAME page, DIFFERENT feed: emit the URL string already used, not this one.
+        # import_sources_csv matches Source.url EXACTLY, so `…/news/#events` and
+        # `…/news/#press-release` would insert two Sources for one page — a doubled crawl
+        # of an identical document, since a fragment never reaches the server. Reusing the
+        # first string makes the importer add a source_feeds link instead, which is the
+        # platform's actual N:M mechanism.
+        emit = canon_url_of.setdefault(canon, url)
+        seen[key] = len(rows)
         rows.append({
-            "url": url,
+            "url": emit,
             "name": (title or host)[:255],
             "feed_key": feed,
             "source_type": _classify(url, folder),
@@ -743,6 +899,49 @@ def build_sources(bookmarks_path: Path, outdir: Path) -> int:
     print(f"  by feed: {by_feed}")
     print(f"  by type: {by_type}")
     print(f"  skipped: {skipped}")
+    # ---- vocabulary harvest -------------------------------------------------------
+    #
+    # A dropped search URL is not a source, but its query IS a term list the client
+    # curated by hand. Discarding the URL threw the vocabulary away with it — and the
+    # single most important term in the whole handover was in there: the MYB google search
+    # carries NFIB, and MYB::NFIB is the pathognomonic fusion of adenoid cystic carcinoma,
+    # the exact lesion REM-422 targets. `NFIB` appears nowhere else in this repo, so an
+    # article headlined "MYB-NFIB fusion" routes to no feed at all.
+    #
+    # Report the residue rather than silently loading it: these are candidate terms for a
+    # human to approve into the keyword_terms files, not something to inject blind.
+    if harvest_urls:
+        emitted: set[str] = set()
+        for f in ("aml", "acc", "myb"):
+            tf = outdir / f"{f}_keyword_terms.txt"
+            if tf.exists():
+                emitted |= {_norm(t) for t in tf.read_text(encoding="utf-8").splitlines()
+                            if t and not t.startswith("#")}
+            af = outdir / f"{f}_assets.json"
+            if af.exists():
+                emitted |= {_norm(t) for t in re.findall(r'"([^"]+)"', af.read_text(encoding="utf-8"))}
+        novel: dict[str, str] = {}
+        for u, folder in harvest_urls:
+            qs = dict(parse_qsl(urlparse(u).query, keep_blank_values=True))
+            blob = " ".join(v for k, v in qs.items() if k.lower() in ("q", "term", "keywords"))
+            for t in re.findall(r'"([^"]{3,60})"', blob) or []:
+                t = t.strip()
+                if t and _norm(t) and _norm(t) not in emitted:
+                    novel.setdefault(_norm(t), t)
+        if novel:
+            print(f"  HARVEST {len(novel)} term(s) appear ONLY inside dropped search URLs "
+                  f"and are in NO keyword_terms file and NO assets.json. These are curated "
+                  f"client vocabulary — review and add by hand:")
+            for t in sorted(novel.values(), key=str.lower)[:60]:
+                print(f"       {t}")
+
+    if unrouted:
+        print(f"  NOTE {len(unrouted)} bookmarks are outside the AML/ACC/MYB folders. "
+              f"Listed rather than counted — the converter's own principle is that a "
+              f"category the client curated must not be erased silently:")
+        for u, t, folder in unrouted:
+            print(f"       [{folder or 'root'}] {(t or '')[:44]:46s} {u[:74]}")
+
     if patent_docs:
         print(f"  NOTE {len(patent_docs)} patent links are NOT loadable — there is no patent "
               f"connector in pharma_ci/crawler/, and 2 of these carry expired session "

@@ -1,5 +1,6 @@
 # MYB — content-routing vocabulary (MYB (target class)).
 # Verbatim from the client's 'MYB' sheet, row 2, except as noted.
+# PLUS 31 term(s) harvested from the client's own search bookmarks and curated by hand (see _EXTRA_ROUTING_TERMS) — the sheet's row 2 omits them. Includes the MYB::NFIB fusion spellings, without which the defining lesion of adenoid cystic carcinoma routed nowhere.
 # OMITTED as unroutable: MYB — materiality.content_indications matches only terms of >= 4 chars, so emitting these would add a term the scan silently drops.
 rna myb degrader
 myb inhibitor
@@ -10,3 +11,34 @@ v-myb
 mybl1
 mybl2
 v- myb avian myeloblastosis
+myb-nfib
+myb::nfib
+myb/nfib
+myb nfib fusion
+myb-nfib fusion
+nfib fusion
+myb rearrangement
+myb translocation
+myb-driven
+myb oncogene
+myb proto-oncogene
+myb dysregulation
+myb activation
+myb overexpression
+myb dependent
+myb degrader
+myb inhibition
+myb poison exon
+myb pre-mrna degrader
+myb mrna degrader
+myb mrna degradation
+myb transcript degrader
+myb transcript degradation
+myb rna degrader
+myb rna splicing
+myb rna-targeting
+myb alternative splicing
+myb splicing modulator
+myb nonsense-mediated decay
+myb protein reduction
+a-myb
