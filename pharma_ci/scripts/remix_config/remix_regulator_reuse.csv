@@ -1,0 +1,175 @@
+url,name,feed_key,source_type,trust_score,crawl_batch_group,recency_hours
+https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=report.page,Drugs@FDA: FDA-Approved Drugs,AML,regulator,9,remix_monitor,72
+https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters,Warning Letters | FDA,AML,regulator,9,remix_monitor,72
+https://www.fda.gov/advisory-committees/recently-updated-advisory-committee-materials,Recently Updated Advisory Committee Materials | FDA,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=orserdu&sortBy=postedDate&sortDirection=desc,Regulations.gov- Orserdu,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=ENHERTU,Regulations.gov - Enhertu,AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news,News | European Medicines Agency,AML,regulator,9,remix_monitor,72
+https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency,Medicines and Healthcare products Regulatory Agency - GOV.UK,AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-events/whats-new,What's new | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/medicines/therapeutic-areas-latest-updates/cancer,Cancer | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=INLURIYO,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Trodelvy&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Verzenio&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=kisqali&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Afinitor&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Ibrance&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Piqray&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Fulvestrant&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=ENHERTU&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/chmp/chmp-agendas-minutes-highlights,"CHMP: Agendas, minutes and highlights | European Medicines Agency",AML,regulator,9,remix_monitor,72
+https://www.fda.gov/about-fda/oncology-center-excellence/oce-meetings-and-workshops,OCE Meetings and Workshops | FDA,AML,regulator,9,remix_monitor,72
+https://ec.europa.eu/health/documents/community-register/html/reg_last.htm,Union Register of medicinal products - Public health - European Commission,AML,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/,Drug Safety-related Labeling Changes (SrLC),AML,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/rems/index.cfm,Approved Risk Evaluation and Mitigation Strategies (REMS),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/human-regulatory-overview/marketing-authorisation,Marketing authorisation | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-events/whats-new?f%5B0%5D=ema_whats_new_categories%3A83&f%5B1%5D=ema_whats_new_categories%3A86,What's new | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news.xml,Search | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/events/upcoming-events,Events | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-and-events/publications/newsletters,Newsletters | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/homepage,European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.fda.gov/news-events/fda-newsroom/press-announcements,Press Announcements | FDA,AML,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/index.cfm,Drug Safety-related Labeling Changes (SrLC),AML,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/warning-letters-and-notice-violation-letters-pharmaceutical-companies/untitled-letters,Untitled Letters | FDA,AML,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/cder-foia-electronic-reading-room/frequently-requested-or-proactively-posted-compliance-records,Frequently Requested or Proactively Posted Compliance Records | FDA,AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/signal-management/prac-recommendations-safety-signals,PRAC recommendations on safety signals | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp,Committee for Medicinal Products for Human Use (CHMP) | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac,Pharmacovigilance Risk Assessment Committee (PRAC) | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/medicines/medicines-human-use-under-evaluation,Medicines for human use under evaluation | European Medicines Agency (EMA),AML,regulator,9,remix_monitor,72
+https://www.gov.uk/government/publications/medicines-that-cannot-be-parallel-exported-from-the-uk,Medicines that you cannot export from the UK or hoard - GOV.UK,AML,regulator,9,remix_monitor,72
+https://www.gov.uk/search/guidance-and-regulation?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,Guidance and regulation - GOV.UK,AML,regulator,9,remix_monitor,72
+https://www.gov.uk/government/publications/marketing-authorisations-granted-in-2025,Marketing authorisations granted in 2025 - GOV.UK,AML,regulator,9,remix_monitor,72
+https://www.gov.uk/search/news-and-communications?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,News and communications - GOV.UK,AML,regulator,9,remix_monitor,72
+https://www.fdatracker.com/fda-calendar/,FDA Calendar – FDA Tracker,AML,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/auspmd,Australian prescription medicine decision summaries | Therapeutic Goods Administration (TGA),AML,regulator,9,remix_monitor,72
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/new-drug-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): New drug submissions under review - Canada.ca,AML,regulator,9,remix_monitor,72
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/supplemental-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): Supplemental submissions under review - Canada.ca,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=mounjaro&sortBy=postedDate&sortDirection=desc,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://www.nmpa.gov.cn/yaopin/ypjgdt/index.html,药品监管工作,AML,regulator,9,remix_monitor,72
+https://iris.ema.europa.eu/,Home  · IRIS,AML,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/alerts,Alerts | Therapeutic Goods Administration (TGA),AML,regulator,9,remix_monitor,72
+https://recalls-rappels.canada.ca/en?page=%2C0,"Find recalls, advisories and safety alerts - Canada.ca",AML,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/guidance?f%5B0%5D=guidance_product_type%3A1303&f%5B1%5D=guidance_product_type%3A1307&f%5B2%5D=guidance_product_type%3A1321&keywords=&sort_by=updated_date_sort&sort_field=updated_date_sort,Guidance | Therapeutic Goods Administration (TGA),AML,regulator,9,remix_monitor,72
+https://ec.europa.eu/transparency/documents-register/search?query=eyJjYXRlZ29yeU9iamVjdHMiOltdLCJjYXRlZ29yaWVzIjpbXSwidHlwZU9iamVjdHMiOltdLCJ0eXBlcyI6W10sImRlcGFydG1lbnRPYmplY3RzIjpbXSwiZGVwYXJ0bWVudHMiOltdLCJsYW5ndWFnZSI6ImVuIiwia2V5d29yZHNTZWFyY2hUeXBlIjoiQVRfTEVBU1RfT05FIiwidGFyZ2V0IjoiVElUTEVfQU5EX0NPTlRFTlQiLCJzb3J0QnkiOiJET0NVTUVOVF9EQVRFX0RFU0MiLCJpc1JlZ3VsYXIiOnRydWUsImtleXdvcmRzIjoidnJheWxhciIsInJlZmVyZW5jZSI6IiIsInBhZ2UiOjF9,Register of Commission Documents,AML,regulator,9,remix_monitor,72
+https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops,"FDA Meetings, Conferences and Workshops | FDA",AML,regulator,9,remix_monitor,72
+https://www.fda.gov/advisory-committees/advisory-committee-calendar,Advisory Committee Calendar | FDA,AML,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/resources-information-approved-drugs/oncology-cancerhematologic-malignancies-approval-notifications,Oncology (Cancer)/Hematologic Malignancies Approval Notifications | FDA,AML,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=VEPPANU,Regulations.gov,AML,regulator,9,remix_monitor,72
+https://app.bpiq.com/pdufa-calendar,"PDUFA Dates, FDA Approval Dates | BiopharmIQ",AML,regulator,10,remix_monitor,168
+https://www.ema.europa.eu/en/medicines/human/EPAR/etcamah,Etcamah | European Medicines Agency (EMA),AML,regulator,10,remix_monitor,168
+https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=report.page,Drugs@FDA: FDA-Approved Drugs,ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters,Warning Letters | FDA,ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/advisory-committees/recently-updated-advisory-committee-materials,Recently Updated Advisory Committee Materials | FDA,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=orserdu&sortBy=postedDate&sortDirection=desc,Regulations.gov- Orserdu,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=ENHERTU,Regulations.gov - Enhertu,ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news,News | European Medicines Agency,ACC,regulator,9,remix_monitor,72
+https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency,Medicines and Healthcare products Regulatory Agency - GOV.UK,ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-events/whats-new,What's new | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/medicines/therapeutic-areas-latest-updates/cancer,Cancer | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=INLURIYO,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Trodelvy&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Verzenio&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=kisqali&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Afinitor&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Ibrance&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Piqray&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Fulvestrant&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=ENHERTU&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/chmp/chmp-agendas-minutes-highlights,"CHMP: Agendas, minutes and highlights | European Medicines Agency",ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/about-fda/oncology-center-excellence/oce-meetings-and-workshops,OCE Meetings and Workshops | FDA,ACC,regulator,9,remix_monitor,72
+https://ec.europa.eu/health/documents/community-register/html/reg_last.htm,Union Register of medicinal products - Public health - European Commission,ACC,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/,Drug Safety-related Labeling Changes (SrLC),ACC,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/rems/index.cfm,Approved Risk Evaluation and Mitigation Strategies (REMS),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/human-regulatory-overview/marketing-authorisation,Marketing authorisation | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-events/whats-new?f%5B0%5D=ema_whats_new_categories%3A83&f%5B1%5D=ema_whats_new_categories%3A86,What's new | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news.xml,Search | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/events/upcoming-events,Events | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-and-events/publications/newsletters,Newsletters | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/homepage,European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/news-events/fda-newsroom/press-announcements,Press Announcements | FDA,ACC,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/index.cfm,Drug Safety-related Labeling Changes (SrLC),ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/warning-letters-and-notice-violation-letters-pharmaceutical-companies/untitled-letters,Untitled Letters | FDA,ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/cder-foia-electronic-reading-room/frequently-requested-or-proactively-posted-compliance-records,Frequently Requested or Proactively Posted Compliance Records | FDA,ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/signal-management/prac-recommendations-safety-signals,PRAC recommendations on safety signals | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp,Committee for Medicinal Products for Human Use (CHMP) | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac,Pharmacovigilance Risk Assessment Committee (PRAC) | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/medicines/medicines-human-use-under-evaluation,Medicines for human use under evaluation | European Medicines Agency (EMA),ACC,regulator,9,remix_monitor,72
+https://www.gov.uk/government/publications/medicines-that-cannot-be-parallel-exported-from-the-uk,Medicines that you cannot export from the UK or hoard - GOV.UK,ACC,regulator,9,remix_monitor,72
+https://www.gov.uk/search/guidance-and-regulation?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,Guidance and regulation - GOV.UK,ACC,regulator,9,remix_monitor,72
+https://www.gov.uk/government/publications/marketing-authorisations-granted-in-2025,Marketing authorisations granted in 2025 - GOV.UK,ACC,regulator,9,remix_monitor,72
+https://www.gov.uk/search/news-and-communications?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,News and communications - GOV.UK,ACC,regulator,9,remix_monitor,72
+https://www.fdatracker.com/fda-calendar/,FDA Calendar – FDA Tracker,ACC,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/auspmd,Australian prescription medicine decision summaries | Therapeutic Goods Administration (TGA),ACC,regulator,9,remix_monitor,72
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/new-drug-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): New drug submissions under review - Canada.ca,ACC,regulator,9,remix_monitor,72
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/supplemental-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): Supplemental submissions under review - Canada.ca,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=mounjaro&sortBy=postedDate&sortDirection=desc,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://www.nmpa.gov.cn/yaopin/ypjgdt/index.html,药品监管工作,ACC,regulator,9,remix_monitor,72
+https://iris.ema.europa.eu/,Home  · IRIS,ACC,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/alerts,Alerts | Therapeutic Goods Administration (TGA),ACC,regulator,9,remix_monitor,72
+https://recalls-rappels.canada.ca/en?page=%2C0,"Find recalls, advisories and safety alerts - Canada.ca",ACC,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/guidance?f%5B0%5D=guidance_product_type%3A1303&f%5B1%5D=guidance_product_type%3A1307&f%5B2%5D=guidance_product_type%3A1321&keywords=&sort_by=updated_date_sort&sort_field=updated_date_sort,Guidance | Therapeutic Goods Administration (TGA),ACC,regulator,9,remix_monitor,72
+https://ec.europa.eu/transparency/documents-register/search?query=eyJjYXRlZ29yeU9iamVjdHMiOltdLCJjYXRlZ29yaWVzIjpbXSwidHlwZU9iamVjdHMiOltdLCJ0eXBlcyI6W10sImRlcGFydG1lbnRPYmplY3RzIjpbXSwiZGVwYXJ0bWVudHMiOltdLCJsYW5ndWFnZSI6ImVuIiwia2V5d29yZHNTZWFyY2hUeXBlIjoiQVRfTEVBU1RfT05FIiwidGFyZ2V0IjoiVElUTEVfQU5EX0NPTlRFTlQiLCJzb3J0QnkiOiJET0NVTUVOVF9EQVRFX0RFU0MiLCJpc1JlZ3VsYXIiOnRydWUsImtleXdvcmRzIjoidnJheWxhciIsInJlZmVyZW5jZSI6IiIsInBhZ2UiOjF9,Register of Commission Documents,ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops,"FDA Meetings, Conferences and Workshops | FDA",ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/advisory-committees/advisory-committee-calendar,Advisory Committee Calendar | FDA,ACC,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/resources-information-approved-drugs/oncology-cancerhematologic-malignancies-approval-notifications,Oncology (Cancer)/Hematologic Malignancies Approval Notifications | FDA,ACC,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=VEPPANU,Regulations.gov,ACC,regulator,9,remix_monitor,72
+https://app.bpiq.com/pdufa-calendar,"PDUFA Dates, FDA Approval Dates | BiopharmIQ",ACC,regulator,10,remix_monitor,168
+https://www.ema.europa.eu/en/medicines/human/EPAR/etcamah,Etcamah | European Medicines Agency (EMA),ACC,regulator,10,remix_monitor,168
+https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=report.page,Drugs@FDA: FDA-Approved Drugs,MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters,Warning Letters | FDA,MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/advisory-committees/recently-updated-advisory-committee-materials,Recently Updated Advisory Committee Materials | FDA,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=orserdu&sortBy=postedDate&sortDirection=desc,Regulations.gov- Orserdu,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=ENHERTU,Regulations.gov - Enhertu,MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news,News | European Medicines Agency,MYB,regulator,9,remix_monitor,72
+https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency,Medicines and Healthcare products Regulatory Agency - GOV.UK,MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-events/whats-new,What's new | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/medicines/therapeutic-areas-latest-updates/cancer,Cancer | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=INLURIYO,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Trodelvy&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Verzenio&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=kisqali&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Afinitor&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Ibrance&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Piqray&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=Fulvestrant&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=ENHERTU&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/chmp/chmp-agendas-minutes-highlights,"CHMP: Agendas, minutes and highlights | European Medicines Agency",MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/about-fda/oncology-center-excellence/oce-meetings-and-workshops,OCE Meetings and Workshops | FDA,MYB,regulator,9,remix_monitor,72
+https://ec.europa.eu/health/documents/community-register/html/reg_last.htm,Union Register of medicinal products - Public health - European Commission,MYB,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/,Drug Safety-related Labeling Changes (SrLC),MYB,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/rems/index.cfm,Approved Risk Evaluation and Mitigation Strategies (REMS),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/human-regulatory-overview/marketing-authorisation,Marketing authorisation | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-events/whats-new?f%5B0%5D=ema_whats_new_categories%3A83&f%5B1%5D=ema_whats_new_categories%3A86,What's new | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news.xml,Search | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/events/upcoming-events,Events | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/news-and-events/publications/newsletters,Newsletters | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/homepage,European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/news-events/fda-newsroom/press-announcements,Press Announcements | FDA,MYB,regulator,9,remix_monitor,72
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/index.cfm,Drug Safety-related Labeling Changes (SrLC),MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/warning-letters-and-notice-violation-letters-pharmaceutical-companies/untitled-letters,Untitled Letters | FDA,MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/cder-foia-electronic-reading-room/frequently-requested-or-proactively-posted-compliance-records,Frequently Requested or Proactively Posted Compliance Records | FDA,MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/signal-management/prac-recommendations-safety-signals,PRAC recommendations on safety signals | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp,Committee for Medicinal Products for Human Use (CHMP) | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac,Pharmacovigilance Risk Assessment Committee (PRAC) | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.ema.europa.eu/en/medicines/medicines-human-use-under-evaluation,Medicines for human use under evaluation | European Medicines Agency (EMA),MYB,regulator,9,remix_monitor,72
+https://www.gov.uk/government/publications/medicines-that-cannot-be-parallel-exported-from-the-uk,Medicines that you cannot export from the UK or hoard - GOV.UK,MYB,regulator,9,remix_monitor,72
+https://www.gov.uk/search/guidance-and-regulation?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,Guidance and regulation - GOV.UK,MYB,regulator,9,remix_monitor,72
+https://www.gov.uk/government/publications/marketing-authorisations-granted-in-2025,Marketing authorisations granted in 2025 - GOV.UK,MYB,regulator,9,remix_monitor,72
+https://www.gov.uk/search/news-and-communications?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,News and communications - GOV.UK,MYB,regulator,9,remix_monitor,72
+https://www.fdatracker.com/fda-calendar/,FDA Calendar – FDA Tracker,MYB,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/auspmd,Australian prescription medicine decision summaries | Therapeutic Goods Administration (TGA),MYB,regulator,9,remix_monitor,72
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/new-drug-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): New drug submissions under review - Canada.ca,MYB,regulator,9,remix_monitor,72
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/supplemental-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): Supplemental submissions under review - Canada.ca,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=mounjaro&sortBy=postedDate&sortDirection=desc,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://www.nmpa.gov.cn/yaopin/ypjgdt/index.html,药品监管工作,MYB,regulator,9,remix_monitor,72
+https://iris.ema.europa.eu/,Home  · IRIS,MYB,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/alerts,Alerts | Therapeutic Goods Administration (TGA),MYB,regulator,9,remix_monitor,72
+https://recalls-rappels.canada.ca/en?page=%2C0,"Find recalls, advisories and safety alerts - Canada.ca",MYB,regulator,9,remix_monitor,72
+https://www.tga.gov.au/resources/guidance?f%5B0%5D=guidance_product_type%3A1303&f%5B1%5D=guidance_product_type%3A1307&f%5B2%5D=guidance_product_type%3A1321&keywords=&sort_by=updated_date_sort&sort_field=updated_date_sort,Guidance | Therapeutic Goods Administration (TGA),MYB,regulator,9,remix_monitor,72
+https://ec.europa.eu/transparency/documents-register/search?query=eyJjYXRlZ29yeU9iamVjdHMiOltdLCJjYXRlZ29yaWVzIjpbXSwidHlwZU9iamVjdHMiOltdLCJ0eXBlcyI6W10sImRlcGFydG1lbnRPYmplY3RzIjpbXSwiZGVwYXJ0bWVudHMiOltdLCJsYW5ndWFnZSI6ImVuIiwia2V5d29yZHNTZWFyY2hUeXBlIjoiQVRfTEVBU1RfT05FIiwidGFyZ2V0IjoiVElUTEVfQU5EX0NPTlRFTlQiLCJzb3J0QnkiOiJET0NVTUVOVF9EQVRFX0RFU0MiLCJpc1JlZ3VsYXIiOnRydWUsImtleXdvcmRzIjoidnJheWxhciIsInJlZmVyZW5jZSI6IiIsInBhZ2UiOjF9,Register of Commission Documents,MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops,"FDA Meetings, Conferences and Workshops | FDA",MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/advisory-committees/advisory-committee-calendar,Advisory Committee Calendar | FDA,MYB,regulator,9,remix_monitor,72
+https://www.fda.gov/drugs/resources-information-approved-drugs/oncology-cancerhematologic-malignancies-approval-notifications,Oncology (Cancer)/Hematologic Malignancies Approval Notifications | FDA,MYB,regulator,9,remix_monitor,72
+https://www.regulations.gov/search?filter=VEPPANU,Regulations.gov,MYB,regulator,9,remix_monitor,72
+https://app.bpiq.com/pdufa-calendar,"PDUFA Dates, FDA Approval Dates | BiopharmIQ",MYB,regulator,10,remix_monitor,168
+https://www.ema.europa.eu/en/medicines/human/EPAR/etcamah,Etcamah | European Medicines Agency (EMA),MYB,regulator,10,remix_monitor,168

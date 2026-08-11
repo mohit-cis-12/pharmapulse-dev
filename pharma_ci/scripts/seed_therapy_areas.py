@@ -127,6 +127,67 @@ DEFAULTS = [
         False,
         False,   # seeds DISABLED — see the note above
     ),
+    # ── ES-SCLC and SCZ ────────────────────────────────────────────────────────
+    # Both are LIVE on production. They were added to this file on the production box
+    # during their onboarding and never committed, so git did not reproduce them: a DR
+    # restore would have come back without either feed, and any PR touching this file
+    # would have conflicted with the working-tree edit on the next `git pull`. Carried
+    # into git here, unchanged from what production runs.
+    (
+        "ES_SCLC",
+        "ES-SCLC (Extensive-Stage Small Cell Lung Cancer)",
+        '"extensive-stage small cell lung cancer" OR "ES-SCLC" OR "ES SCLC" OR '
+        '"small cell lung cancer" OR SCLC OR "neuroendocrine carcinoma" OR NECs',
+        7,
+        None,
+        False,
+        False,   # seeds DISABLED — see the note above
+    ),
+    (
+        "SCZ",
+        "Schizophrenia (ITC)",
+        '"Schizophrenia" OR "Schizoaffective Disorder" OR "Schizophrenic" OR '
+        '"Schizoaffective" OR "Dementia Praecox"',
+        8,
+        None,
+        False,
+        False,   # seeds DISABLED — see the note above
+    ),
+    # ── Remix Therapeutics: AML / ACC / MYB ────────────────────────────────────
+    # Three FLAT feeds, no parent. AML and ACC are unrelated diseases sharing exactly
+    # one asset (REM-422, the client's own); MYB is the target class Remix competes in,
+    # and 9 of its 11 assets appear on no other sheet. The union scan in
+    # content_indications already routes an article to every feed whose vocabulary it
+    # matches, so no parent key and no broadcast gate are needed.
+    (
+        "AML",
+        "Acute Myeloid Leukemia",
+        "acute myeloid leukemia OR AML OR acute myelogenous leukemia OR "
+        "acute nonlymphocytic leukemia",
+        9,
+        None,
+        False,
+        False,   # seeds DISABLED — see the note above
+    ),
+    (
+        "ACC",
+        "Adenoid Cystic Carcinoma",
+        "adenoid cystic carcinoma OR adenoid cystic cancer OR adenocystic carcinoma "
+        "OR cylindroid adenocarcinoma",
+        10,
+        None,
+        False,
+        False,   # seeds DISABLED — see the note above
+    ),
+    (
+        "MYB",
+        "MYB (target class)",
+        "MYB OR c-MYB OR MYB inhibitor OR MYB degrader OR MYBL1",
+        11,
+        None,
+        False,
+        False,   # seeds DISABLED — see the note above
+    ),
 ]
 
 
