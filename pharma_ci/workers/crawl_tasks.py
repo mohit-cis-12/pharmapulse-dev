@@ -434,7 +434,11 @@ def fetch_full_text(raw_doc_id: str) -> dict:
             # query-API connectors (CT.gov/PubMed/SEC/openFDA) are exempt — already dated/filtered.
             if article.source_id is not None:
                 from datetime import timezone as _tz
-                from app.filtering import is_stale_for_source
+                from app.filtering import (
+                    is_curated_source,
+                    is_stale_for_source,
+                    log_filter_drop,
+                )
                 from app.materiality import (
                     is_trusted_kol_publisher,
                     is_trusted_regulatory_source,
@@ -466,8 +470,15 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                     _trusted_reg = bool(result) and is_trusted_regulatory_source(
                         article.url, article.publisher
                     )
+                    # Client-curated sources, same shape as the regulator carve-out above and
+                    # narrow in the same way: it requires ``result``, so a bot-block or a failed
+                    # fetch (both leave it None) is still dropped rather than imported as an
+                    # article, and it rescues ONLY the undated case — a curated page that IS
+                    # dated and outside its window is genuinely old news and still goes.
+                    _curated = bool(result) and is_curated_source(src.crawl_batch_group)
                     _undated_drop = (
-                        article.published_at is None and not _trusted and not _trusted_reg
+                        article.published_at is None
+                        and not _trusted and not _trusted_reg and not _curated
                     )
                     # The dated half now lives in ``is_stale_for_source`` (it folds in the
                     # per-source window and the trusted-KOL widening) so ``enrich_article``
@@ -478,6 +489,10 @@ def fetch_full_text(raw_doc_id: str) -> dict:
                     )
                     if _undated_drop or _stale_drop:
                         article.status = ArticleStatus.filtered_out
+                        log_filter_drop(
+                            db, article.id,
+                            "undated" if _undated_drop else "stale",
+                        )
                         article_id = None   # stale/undatable -> don't enrich; never reaches a feed
         db.commit()
 

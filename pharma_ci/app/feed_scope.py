@@ -57,6 +57,55 @@ _RECEPTOR_IN_SCOPE = re.compile("|".join([
     r"her2-low", r"her2 low", r"her2-ultralow", r"luminal",
 ]), re.I)
 
+# --- HER2-POSITIVE: out of scope even when the tumour is ALSO HR+/ER+ ---------
+# Scope statement (analyst, 2026-08-11): "Exclude HER2+ and TNBC." HR+/HER2+ is
+# HER2-POSITIVE disease — it is treated on a HER2-directed backbone and belongs to
+# a different competitive landscape — so the HR+ half must NOT re-admit it. This
+# deliberately REVERSES the earlier behaviour (a bare `HR+` in "HR+/HER2+" hit
+# _PAREN_RECEPTOR, which both defeated the HER2+ hard-drop and then rescued the
+# item as in-scope; workbook defect #7).
+#
+# Only a genuine HER2-NEGATIVE / HER2-low signal rescues a HER2-positive title —
+# never an HR+/ER+ one. So an article spanning BOTH populations ("HER2-Positive
+# and HER2-Low") is still kept, because HER2-low IS HER2-negative disease.
+_HER2_POSITIVE = re.compile("|".join([
+    r"her2-positive", r"her2 positive", r"her2-enriched", r"her2 enriched",
+    r"her2-amplified", r"her2 amplified", r"dual-positive", r"triple-positive",
+]), re.I)
+_HER2_POSITIVE_WB = re.compile(r"(?<![a-z0-9])her2\s*\(?\s*\+", re.I)
+# HER2-NEGATIVE-specific (the ONLY rescue for a HER2-positive title). Kept separate
+# from _RECEPTOR_IN_SCOPE, which also carries the HR+/ER+ terms that must not rescue.
+_HER2_NEGATIVE = re.compile("|".join([
+    r"her2-negative", r"her2 negative", r"her2-low", r"her2 low",
+    r"her2-ultralow", r"her2 ultralow", r"her2-null", r"her2 null",
+]), re.I)
+_HER2_NEG_SIGN = re.compile(r"(?<![a-z0-9])her2\s*\(?\s*[\-–−](?![a-z(])", re.I)
+
+# --- FRANCHISE CARVE-OUT: asset-level news is never lost to a population filter -
+# Scope statement: "Ensure that you capture any relevant updates related to clinical
+# trials, regulatory changes, pipelines, partnerships, or company developments that
+# pertain to these mechanisms" — i.e. NO news about a tracked asset may be missed.
+#
+# That collides with "Exclude HER2+" exactly once in practice: a REGULATORY or
+# CORPORATE event for an asset we track, in an adjacent population. "FDA Approves
+# Pfizer's IBRANCE for HR+/HER2+ Metastatic Breast Cancer" is a label expansion for a
+# tracked CDK4/6 drug — franchise news that moves the competitive picture — while
+# "Targeting Aurora A Kinase in Advanced HR+/HER2+" is somebody else's trial.
+#
+# The discriminator is EVENT TYPE, not population: a material event (approval, CRL,
+# designation, submission, deal) NAMING A TRACKED ASSET survives a population filter;
+# ordinary clinical / trial / bench content in that population does not. Requires the
+# event word in the TITLE (a real approval headline says so) — a passing "FDA" in a
+# body paragraph is not enough.
+_FRANCHISE_EVENT = re.compile("|".join([
+    r"\bapprov", r"\bauthoris", r"\bauthoriz", r"\bclearance\b",
+    r"complete response letter", r"\bcrl\b", r"priority review", r"breakthrough therapy",
+    r"fast track", r"orphan drug", r"label expansion", r"accepts?\b.{0,24}\bfiling",
+    r"\bsnda\b", r"\bbla\b", r"\bmaa\b", r"\bchmp\b", r"\bpdufa\b", r"\bwithdraw",
+    r"acquisition", r"acquires?\b", r"partnership", r"collaborat", r"licensing",
+    r"licence agreement", r"license agreement", r"merger", r"milestone payment",
+]), re.I)
+
 # parenthetical / sign receptor notation, SIGN-AWARE: hormone-receptor POSITIVE
 # (ER+, HR+, PR+, incl. "ER(+)") or HER2-NEGATIVE (HER2-, "HER2(-)") are in scope.
 # Must NOT treat "HER2+" (HER2-positive = out of scope) as an in-scope signal.
@@ -64,6 +113,48 @@ _RECEPTOR_IN_SCOPE = re.compile("|".join([
 # never the hyphen inside "HER2-positive" — so require a non-letter after it.
 _PAREN_RECEPTOR = re.compile(
     r"\b(?:er|hr|pr)\s*\(?\s*\+|\bher2\s*\(?\s*[\-–−](?![a-z(])", re.I)
+
+# --- IN-SCOPE: the mechanism classes this feed is specifically focused on ------
+# Scope statement (analyst, 2026-08-11): KAT6 · CDK4/6 · SERD · PROTAC · CDK7 ·
+# PI3K · PAM (PI3K/AKT/mTOR) — "do not miss any relevant clinical, regulatory,
+# trial, pipeline, partnership, or company updates related to these mechanisms".
+#
+# WHY THIS EXISTS: _IN_SCOPE above is a hand-curated ~40-term list that has drifted
+# far out of sync with the 333 assets in scripts/bc_config/assets.json. Discovery
+# (keyword_rules) knows every KAT6/CDK7 asset; the SCOPE GATE did not know one of
+# them. So these stories survived only by luck — "Samuraciclib plus fulvestrant"
+# was kept only because *fulvestrant* is listed, while "Samuraciclib monotherapy
+# mechanism of action in cell lines" was DROPPED as modality:cell line. A named
+# mechanism is now an absolute in-scope signal, exactly like a tracked asset.
+#
+# DELIBERATELY SPECIFIC — class names and clinical asset codes only. Bare pathway
+# words (`mtor`, `pten`, `akt`, `pi3k` alone) are NOT added as absolute rescues:
+# they appear constantly in cell-biology abstracts, and rescuing on them would
+# re-admit exactly the bench literature the July cleanup removed. Only qualified
+# forms ("mTOR inhibitor", "PAM pathway") and real drug names. Asset names below
+# were each verified present in assets.json, so this list tracks real programs.
+# NB `pi3k` / `pik3ca` / `akt inhibitor` already live in _IN_SCOPE — not repeated.
+_MOA_IN_SCOPE = re.compile("|".join([
+    # KAT6
+    r"kat6", r"kat 6", r"prifetrastat", r"pf-?07248144", r"op-?3136",
+    # CDK7
+    r"cdk7", r"cdk 7", r"samuraciclib", r"ct-?7001",
+    # CDK4/6 (beyond the three marketed drugs already in _IN_SCOPE)
+    r"cdk4/6 inhibitor", r"cdk 4/6 inhibitor", r"cdk6", r"atirmociclib",
+    r"pf-?07220060", r"dalpiciclib", r"shr-?6390", r"culmerciclib", r"tqb-?3616",
+    # SERD / oral SERD / CERAN (complete ER antagonist)
+    r"oral serd", r"selective estrogen receptor degrader", r"palazestrant",
+    r"op-?1250", r"amcenestrant", r"rintodestrant", r"borestrant", r"zn-?c5",
+    r"complete estrogen receptor antagonist",
+    # PROTAC / targeted protein degradation
+    r"protac", r"proteolysis[- ]targeting chimera", r"targeted protein degrad",
+    r"protein degrader",
+    # PI3K (pathway-selective assets; the bare pathway words stay out)
+    r"pi3k-?alpha", r"rly-?2608", r"zovegalisib", r"serabelisib",
+    # PAM pathway (PI3K/AKT/mTOR) — qualified forms + named assets only
+    r"pam pathway", r"pi3k/akt/mtor", r"pi3k-akt-mtor", r"mtor inhibitor",
+    r"pan-?akt", r"akt1 ", r"ipatasertib",
+]), re.I)
 
 # --- OUT-OF-SCOPE: other subtype (not HR+/HER2-) ------------------------------
 _SUBTYPE_OUT = re.compile("|".join([
@@ -155,6 +246,19 @@ _OTHER_CANCER = re.compile("|".join([
 ]), re.I)
 
 
+def _is_franchise_news(title: str, hay: str) -> bool:
+    """True for a material regulatory / corporate EVENT about a TRACKED asset.
+
+    Used to exempt franchise news from the POPULATION filters (HER2+ / wrong subtype)
+    so an approval or deal for an asset we track is never lost to the population it
+    happened in. Deliberately narrow: the event word must be in the TITLE, and the
+    item must name a tracked asset or focus mechanism."""
+    return bool(
+        _FRANCHISE_EVENT.search(title)
+        and (_IN_SCOPE.search(hay) or _IN_SCOPE_WB.search(hay) or _MOA_IN_SCOPE.search(hay))
+    )
+
+
 def bc_hrp_scope_verdict(
     title: str | None, products=None, molecules=None, body: str | None = None
 ) -> tuple[bool, str]:
@@ -190,6 +294,18 @@ def bc_hrp_scope_verdict(
         if m:
             return True, f"other-cancer:{m.group(0)}"
 
+    # HARD OUT (before EVERY rescue): HER2-POSITIVE disease. "Exclude HER2+" is
+    # unconditional — HR+/HER2+ is HER2-positive disease, so the HR+/ER+ half must not
+    # re-admit it. ONLY a genuine HER2-negative / HER2-low signal rescues, which keeps
+    # an article spanning both populations ("HER2-Positive and HER2-Low", where HER2-low
+    # IS HER2-negative disease) while dropping "HR+/HER2+".
+    if _HER2_POSITIVE.search(t) or _HER2_POSITIVE_WB.search(t):
+        if not (
+            _HER2_NEGATIVE.search(t) or _HER2_NEG_SIGN.search(t)
+            or _is_franchise_news(t, hay)     # tracked-asset approval / deal survives
+        ):
+            return True, "her2-positive"
+
     # HARD OUT (before the drug in-scope rescue): the TITLE explicitly names a WRONG
     # subtype (HER2-positive / TNBC) and carries NO HR+/HER2- receptor qualifier. A
     # tracked cross-subtype ADC in the drug fields (T-DXd, Dato-DXd) must not rescue a
@@ -199,6 +315,8 @@ def bc_hrp_scope_verdict(
     title_subtype = _SUBTYPE_OUT.search(t) or _SUBTYPE_OUT_WB.search(t)
     if title_subtype and not (
         _RECEPTOR_IN_SCOPE.search(t) or _PAREN_RECEPTOR.search(t)
+        or _is_franchise_news(t, hay)     # same carve-out: a tracked asset's approval
+                                          # / deal is franchise news in ANY population
     ):
         return True, f"subtype-title:{title_subtype.group(0)}"
 
@@ -209,8 +327,12 @@ def bc_hrp_scope_verdict(
     if m:
         return True, f"boilerplate:{m.group(0)}"
 
-    # IN-SCOPE keeps (HR+/HER2- receptor status or a tracked HR+/HER2- asset).
-    if _IN_SCOPE.search(in_hay) or _IN_SCOPE_WB.search(in_hay) or _PAREN_RECEPTOR.search(in_hay):
+    # IN-SCOPE keeps (HR+/HER2- receptor status, a tracked HR+/HER2- asset, or one of
+    # the mechanism classes the feed is specifically focused on — KAT6 / CDK4/6 / SERD /
+    # PROTAC / CDK7 / PI3K / PAM). The MoA signal is what stops a KAT6 or CDK7 story
+    # that names no legacy partner drug from being dropped by a bench/modality term.
+    if (_IN_SCOPE.search(in_hay) or _IN_SCOPE_WB.search(in_hay)
+            or _MOA_IN_SCOPE.search(in_hay) or _PAREN_RECEPTOR.search(in_hay)):
         return False, "in-scope"
     # Wrong subtype in the title/drug fields OR named in the clean abstract summary.
     # ``_SUBTYPE_OUT_SOFT`` (HER2-directed) only reaches here — a tracked-asset item

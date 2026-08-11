@@ -15,7 +15,7 @@ from app import feature_flags
 from app.config import settings
 from app.database import SessionLocal
 from app.entities import persist_article_entities
-from app.filtering import load_filter_config
+from app.filtering import load_filter_config, log_filter_drop
 from app.llm import enrich as llm_enrich
 from app.priority import load_weights, max_priority, score_article
 from app.models.alert import (
@@ -308,6 +308,7 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                             article.published_at, _src.scrapegraph_config,
                             article.url, article.publisher)):
                     article.status = ArticleStatus.filtered_out
+                    log_filter_drop(db, article.id, "stale")
                     db.commit()
                     return {
                         "article_id": article_id,
@@ -324,6 +325,7 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             from app.materiality import is_low_quality_title
             if is_low_quality_title(article.title) and not manual_ship:
                 article.status = ArticleStatus.filtered_out
+                log_filter_drop(db, article.id, "low_quality_title")
                 db.commit()
                 return {
                     "article_id": article_id,
@@ -459,6 +461,21 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 if article is None:
                     return {"article_id": article_id, "status": "not_found"}
                 article.status = ArticleStatus.filtered_out
+                # Keep the verdict that caused the drop. This one is worth storing in full
+                # because it is the only non-deterministic gate in the chain (~4/20 self-
+                # disagreement), so "why did this vanish?" is answerable only if we kept
+                # what the model actually said at the time.
+                from app.models.enrichment import FilterLogStage
+                log_filter_drop(
+                    db, article.id, "llm_relevance_false",
+                    stage=FilterLogStage.c_llm,
+                    llm_response={
+                        "relevant": enrichment.get("relevant"),
+                        "feed_topic": feed_key,
+                        "model": enrichment.get("model"),
+                        "priority_reasoning": enrichment.get("priority_reasoning"),
+                    },
+                )
                 db.commit()
                 return {
                     "article_id": article_id,
