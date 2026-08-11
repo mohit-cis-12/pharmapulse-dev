@@ -1,10 +1,10 @@
 [
   {
-    "asset": "Remix therapeutics (co-only)",
-    "company": "Remix therapeutics / RMTX",
+    "asset": "Remix Therapeutics (co-only)",
+    "company": "Remix Therapeutics / RMTX",
     "priority": "high",
-    "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Remix therapeutics\" OR \"RMTX\")",
-    "pubmed_string": "(\"Remix therapeutics\"[Affiliation] OR \"RMTX\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
+    "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Remix Therapeutics\" OR \"RMTX\")",
+    "pubmed_string": "(\"Remix Therapeutics\"[Affiliation] OR \"RMTX\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "",
     "biomarker": "",
     "esrm": "",
@@ -65,7 +65,7 @@
   {
     "asset": "Institute for Biochemistry, Westfälische-Wilhelms-Universität (co-only)",
     "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität / University of Munster / Institute for Biochemistry, Westfalische-Wilhelms-Universitat",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Institute for Biochemistry, Westfälische-Wilhelms-Universität\" OR \"University of Munster\" OR \"Institute for Biochemistry, Westfalische-Wilhelms-Universitat\")",
     "pubmed_string": "(\"Institute for Biochemistry, Westfälische-Wilhelms-Universität\"[Affiliation] OR \"University of Munster\"[Affiliation] OR \"Institute for Biochemistry, Westfalische-Wilhelms-Universitat\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -86,7 +86,7 @@
   {
     "asset": "UCL Great Ormond Street Institute of Child Health, London, UK (co-only)",
     "company": "UCL Great Ormond Street Institute of Child Health, London, UK",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"UCL Great Ormond Street Institute of Child Health, London, UK\")",
     "pubmed_string": "(\"UCL Great Ormond Street Institute of Child Health, London, UK\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -107,7 +107,7 @@
   {
     "asset": "Molecular Pharmacology Program, Sloan Kettering Institute (co-only)",
     "company": "Molecular Pharmacology Program, Sloan Kettering Institute",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Molecular Pharmacology Program, Sloan Kettering Institute\")",
     "pubmed_string": "(\"Molecular Pharmacology Program, Sloan Kettering Institute\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -128,7 +128,7 @@
   {
     "asset": "University of Münster (co-only)",
     "company": "University of Münster / University of Munster",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"University of Münster\" OR \"University of Munster\")",
     "pubmed_string": "(\"University of Münster\"[Affiliation] OR \"University of Munster\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -149,7 +149,7 @@
   {
     "asset": "Westfälische Wilhelms-Universität (co-only)",
     "company": "Westfälische Wilhelms-Universität / University of Munster / Westfalische Wilhelms-Universitat",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Westfälische Wilhelms-Universität\" OR \"University of Munster\" OR \"Westfalische Wilhelms-Universitat\")",
     "pubmed_string": "(\"Westfälische Wilhelms-Universität\"[Affiliation] OR \"University of Munster\"[Affiliation] OR \"Westfalische Wilhelms-Universitat\"[Affiliation]) AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -169,7 +169,7 @@
   },
   {
     "asset": "REM-422",
-    "company": "Remix therapeutics",
+    "company": "Remix Therapeutics / RMTX",
     "priority": "high",
     "google_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\")",
     "pubmed_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\")",
@@ -233,7 +233,7 @@
   {
     "asset": "Coban",
     "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Monensin\" OR \"A-3823A\" OR \"A3823A\" OR \"A 3823A\" OR \"Monensin Monosodium Salt\" OR \"Monensin-A-Sodium Complex\" OR \"Rumensin\")",
     "pubmed_string": "(\"Monensin\" OR \"A-3823A\" OR \"A3823A\" OR \"A 3823A\" OR \"Monensin Monosodium Salt\" OR \"Monensin-A-Sodium Complex\" OR \"Rumensin\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "(\"Monensin\" OR \"A-3823A\" OR \"A3823A\" OR \"A 3823A\" OR \"Monensin Monosodium Salt\" OR \"Monensin-A-Sodium Complex\" OR \"Rumensin\")",
@@ -254,7 +254,7 @@
   {
     "asset": "Salinomycin",
     "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Salinomycin\" OR \"SALINOMYCIN SODIUM\" OR \"NSC-751548\" OR \"NSC751548\" OR \"NSC 751548\" OR \"SALINOMYCIN SODIUM SALT\" OR \"SALINOMYCIN MONOSODIUM SALT\" OR \"SALINOPHARM-PREMIX\" OR \"SODIUM SALINOMYCIN\")",
     "pubmed_string": "(\"Salinomycin\" OR \"SALINOMYCIN SODIUM\" OR \"NSC-751548\" OR \"NSC751548\" OR \"NSC 751548\" OR \"SALINOMYCIN SODIUM SALT\" OR \"SALINOMYCIN MONOSODIUM SALT\" OR \"SALINOPHARM-PREMIX\" OR \"SODIUM SALINOMYCIN\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "(\"Salinomycin\" OR \"SALINOMYCIN SODIUM\" OR \"NSC-751548\" OR \"NSC751548\" OR \"NSC 751548\" OR \"SALINOMYCIN SODIUM SALT\" OR \"SALINOMYCIN MONOSODIUM SALT\" OR \"SALINOPHARM-PREMIX\" OR \"SODIUM SALINOMYCIN\")",
@@ -275,7 +275,7 @@
   {
     "asset": "Nigericin",
     "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Nigericin\" OR \"Nigericin sodium salt\" OR \"Nigericin monosodium salt\" OR \"Sodium nigericin\")",
     "pubmed_string": "(\"Nigericin\" OR \"Nigericin sodium salt\" OR \"Nigericin monosodium salt\" OR \"Sodium nigericin\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "(\"Nigericin\" OR \"Nigericin sodium salt\" OR \"Nigericin monosodium salt\" OR \"Sodium nigericin\")",
@@ -296,7 +296,7 @@
   {
     "asset": "Mebendazole",
     "company": "UCL Great Ormond Street Institute of Child Health, London, UK",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Mebendazole\" OR \"INGN 601\" OR \"INGN601\" OR \"INGN-601\")",
     "pubmed_string": "(\"Mebendazole\" OR \"INGN 601\" OR \"INGN601\" OR \"INGN-601\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "(\"Mebendazole\" OR \"INGN 601\" OR \"INGN601\" OR \"INGN-601\")",
@@ -317,10 +317,10 @@
   {
     "asset": "MYBMIM",
     "company": "Molecular Pharmacology Program, Sloan Kettering Institute",
-    "priority": "high",
-    "google_string": "(\"MYBMIM\")",
-    "pubmed_string": "(\"MYBMIM\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
-    "ct_keyword_string": "(\"MYBMIM\")",
+    "priority": "medium",
+    "google_string": "(\"MYBMIM\" OR \"MYB-MIM\" OR \"MYB-MIM protein\" OR \"MYB MIM protein\" OR \"MYBMIM inhibitor\" OR \"MYB-MIM inhibitor\")",
+    "pubmed_string": "(\"MYBMIM\" OR \"MYB-MIM\" OR \"MYB-MIM protein\" OR \"MYB MIM protein\" OR \"MYBMIM inhibitor\" OR \"MYB-MIM inhibitor\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
+    "ct_keyword_string": "(\"MYBMIM\" OR \"MYB-MIM\" OR \"MYB-MIM protein\" OR \"MYB MIM protein\" OR \"MYBMIM inhibitor\" OR \"MYB-MIM inhibitor\")",
     "biomarker": "",
     "esrm": "",
     "phase": "",
@@ -338,10 +338,10 @@
   {
     "asset": "Celastrol",
     "company": "University of Münster",
-    "priority": "high",
-    "google_string": "(\"Celastrol\" OR \"Tripterin\")",
-    "pubmed_string": "(\"Celastrol\" OR \"Tripterin\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
-    "ct_keyword_string": "(\"Celastrol\" OR \"Tripterin\")",
+    "priority": "medium",
+    "google_string": "(\"Celastrol\" OR \"Tripterin\" OR \"NSC 70931\" OR \"NSC-70931\" OR \"NSC70931\")",
+    "pubmed_string": "(\"Celastrol\" OR \"Tripterin\" OR \"NSC 70931\" OR \"NSC-70931\" OR \"NSC70931\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
+    "ct_keyword_string": "(\"Celastrol\" OR \"Tripterin\" OR \"NSC 70931\" OR \"NSC-70931\" OR \"NSC70931\")",
     "biomarker": "",
     "esrm": "",
     "phase": "",
@@ -359,7 +359,7 @@
   {
     "asset": "Naphthol AS-E Phosphate",
     "company": "University of Münster",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Naphthol AS-E Phosphate\" OR \"KG-501\" OR \"KG501\" OR \"KG 501\")",
     "pubmed_string": "(\"Naphthol AS-E Phosphate\" OR \"KG-501\" OR \"KG501\" OR \"KG 501\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "(\"Naphthol AS-E Phosphate\" OR \"KG-501\" OR \"KG501\" OR \"KG 501\")",
@@ -380,7 +380,7 @@
   {
     "asset": "Plumbagin",
     "company": "Westfälische Wilhelms-Universität",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Plumbagin\" OR \"NSC 236613\" OR \"NSC-236613\" OR \"NSC236613\" OR \"NSC 688284\" OR \"NSC-688284\" OR \"NSC688284\" OR \"5-Hydroxy-2-methyl-1,4-naphthoquinone\" OR \"5 Hydroxy 2 methyl 1,4 naphthoquinone\")",
     "pubmed_string": "(\"Plumbagin\" OR \"NSC 236613\" OR \"NSC-236613\" OR \"NSC236613\" OR \"NSC 688284\" OR \"NSC-688284\" OR \"NSC688284\" OR \"5-Hydroxy-2-methyl-1,4-naphthoquinone\" OR \"5 Hydroxy 2 methyl 1,4 naphthoquinone\") AND (\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\" OR \"Proto-Oncogene Proteins c-myb\"[MeSH Terms])",
     "ct_keyword_string": "(\"Plumbagin\" OR \"NSC 236613\" OR \"NSC-236613\" OR \"NSC236613\" OR \"NSC 688284\" OR \"NSC-688284\" OR \"NSC688284\" OR \"5-Hydroxy-2-methyl-1,4-naphthoquinone\" OR \"5 Hydroxy 2 methyl 1,4 naphthoquinone\")",

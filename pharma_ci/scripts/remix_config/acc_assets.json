@@ -1,10 +1,10 @@
 [
   {
-    "asset": "Remix therapeutics (co-only)",
-    "company": "Remix therapeutics / RMTX",
+    "asset": "Remix Therapeutics (co-only)",
+    "company": "Remix Therapeutics / RMTX",
     "priority": "high",
-    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Remix therapeutics\" OR \"RMTX\")",
-    "pubmed_string": "(\"Remix therapeutics\"[Affiliation] OR \"RMTX\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
+    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Remix Therapeutics\" OR \"RMTX\")",
+    "pubmed_string": "(\"Remix Therapeutics\"[Affiliation] OR \"RMTX\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
     "biomarker": "",
     "esrm": "",
@@ -84,11 +84,11 @@
     "notes": "Company-level monitor, ACC-guarded. Catches pipeline, financing and licensing news naming no tracked asset."
   },
   {
-    "asset": "Cellesta biotech (co-only)",
-    "company": "Cellesta biotech / Cellestia Biotech / Cellestia Biotech AG",
+    "asset": "Cellestia Biotech AG (co-only)",
+    "company": "Cellestia Biotech AG / Cellestia Biotech",
     "priority": "high",
-    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Cellesta biotech\" OR \"Cellestia Biotech\" OR \"Cellestia Biotech AG\")",
-    "pubmed_string": "(\"Cellesta biotech\"[Affiliation] OR \"Cellestia Biotech\"[Affiliation] OR \"Cellestia Biotech AG\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
+    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Cellestia Biotech AG\" OR \"Cellestia Biotech\")",
+    "pubmed_string": "(\"Cellestia Biotech AG\"[Affiliation] OR \"Cellestia Biotech\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
     "biomarker": "",
     "esrm": "",
@@ -210,11 +210,11 @@
     "notes": "Company-level monitor, ACC-guarded. Catches pipeline, financing and licensing news naming no tracked asset."
   },
   {
-    "asset": "Mersana Therapeutics (co-only)",
-    "company": "Mersana Therapeutics / MRSN",
+    "asset": "Servier (co-only)",
+    "company": "Servier",
     "priority": "high",
-    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Mersana Therapeutics\" OR \"MRSN\")",
-    "pubmed_string": "(\"Mersana Therapeutics\"[Affiliation] OR \"MRSN\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
+    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Servier\")",
+    "pubmed_string": "(\"Servier\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
     "biomarker": "",
     "esrm": "",
@@ -357,11 +357,11 @@
     "notes": "Company-level monitor, ACC-guarded. Catches pipeline, financing and licensing news naming no tracked asset."
   },
   {
-    "asset": "Jansen (co-only)",
-    "company": "Jansen / Janssen / Johnson & Johnson",
+    "asset": "Janssen (co-only)",
+    "company": "Janssen",
     "priority": "high",
-    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Jansen\" OR \"Janssen\" OR \"Johnson & Johnson\")",
-    "pubmed_string": "(\"Jansen\"[Affiliation] OR \"Janssen\"[Affiliation] OR \"Johnson & Johnson\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
+    "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Janssen\")",
+    "pubmed_string": "(\"Janssen\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
     "biomarker": "",
     "esrm": "",
@@ -380,7 +380,7 @@
   {
     "asset": "Fudan University (co-only)",
     "company": "Fudan University",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Fudan University\")",
     "pubmed_string": "(\"Fudan University\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -401,7 +401,7 @@
   {
     "asset": "National Cancer Institute (co-only)",
     "company": "National Cancer Institute",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"National Cancer Institute\")",
     "pubmed_string": "(\"National Cancer Institute\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -485,7 +485,7 @@
   {
     "asset": "Peking Union Medical College (co-only)",
     "company": "Peking Union Medical College",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Peking Union Medical College\")",
     "pubmed_string": "(\"Peking Union Medical College\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -527,7 +527,7 @@
   {
     "asset": "UNICANCER (co-only)",
     "company": "UNICANCER",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"UNICANCER\")",
     "pubmed_string": "(\"UNICANCER\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -569,7 +569,7 @@
   {
     "asset": "M.D. Anderson Cancer Center (co-only)",
     "company": "M.D. Anderson Cancer Center",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"M.D. Anderson Cancer Center\")",
     "pubmed_string": "(\"M.D. Anderson Cancer Center\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -611,7 +611,7 @@
   {
     "asset": "Jiao Tong University (co-only)",
     "company": "Jiao Tong University",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Jiao Tong University\")",
     "pubmed_string": "(\"Jiao Tong University\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -632,7 +632,7 @@
   {
     "asset": "Qingdao Central Hospital (co-only)",
     "company": "Qingdao Central Hospital",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\") AND (\"Qingdao Central Hospital\")",
     "pubmed_string": "(\"Qingdao Central Hospital\"[Affiliation]) AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "",
@@ -652,7 +652,7 @@
   },
   {
     "asset": "REM-422",
-    "company": "Remix therapeutics / RMTX",
+    "company": "Remix Therapeutics / RMTX",
     "priority": "high",
     "google_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\")",
     "pubmed_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\")",
@@ -736,7 +736,7 @@
   },
   {
     "asset": "CB-103",
-    "company": "Cellesta biotech",
+    "company": "Cellestia Biotech AG",
     "priority": "high",
     "google_string": "(\"CB-103\" OR \"CB103\" OR \"CB 103\" OR \"Limantrafin\")",
     "pubmed_string": "(\"CB-103\" OR \"CB103\" OR \"CB 103\" OR \"Limantrafin\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
@@ -862,7 +862,7 @@
   },
   {
     "asset": "XMT-1660",
-    "company": "Mersana Therapeutics / MRSN",
+    "company": "Servier",
     "priority": "high",
     "google_string": "(\"XMT-1660\" OR \"XMT1660\" OR \"XMT 1660\" OR \"Emiltatug-Ledadotin\" OR \"EmiltatugLedadotin\" OR \"Emiltatug Ledadotin\" OR \"B7-H4 ADC - Mersana Therapeutics\" OR \"B7-H4 targeting antibody drug conjugate - Mersana Therapeutics\" OR \"DAY-501\" OR \"Emi-Le\" OR \"DAY501\" OR \"DAY 501\")",
     "pubmed_string": "(\"XMT-1660\" OR \"XMT1660\" OR \"XMT 1660\" OR \"Emiltatug-Ledadotin\" OR \"EmiltatugLedadotin\" OR \"Emiltatug Ledadotin\" OR \"B7-H4 ADC - Mersana Therapeutics\" OR \"B7-H4 targeting antibody drug conjugate - Mersana Therapeutics\" OR \"DAY-501\" OR \"Emi-Le\" OR \"DAY501\" OR \"DAY 501\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
@@ -1009,7 +1009,7 @@
   },
   {
     "asset": "Amivantamab",
-    "company": "Jansen",
+    "company": "Janssen",
     "priority": "high",
     "google_string": "(\"Amivantamab\" OR \"Amivantamab-vmjw\" OR \"Bispecific EGFR-cMet antibody\" OR \"CNTO4424\" OR \"CNT-O4424\" OR \"CNT O4424\" OR \"EGFR-MET bispecific antibody\" OR \"EGFRxcMET bispecific antibody\" OR \"JNJ 6372\" OR \"JNJ-61186372\" OR \"JNJ 61186372\" OR \"JNJ6372\" OR \"JNJ-6372\" OR \"Liverivant\" OR \"RYBREVANT\" OR \"CNTO-4424\" OR \"CNTO 4424\")",
     "pubmed_string": "(\"Amivantamab\" OR \"Amivantamab-vmjw\" OR \"Bispecific EGFR-cMet antibody\" OR \"CNTO4424\" OR \"CNT-O4424\" OR \"CNT O4424\" OR \"EGFR-MET bispecific antibody\" OR \"EGFRxcMET bispecific antibody\" OR \"JNJ 6372\" OR \"JNJ-61186372\" OR \"JNJ 61186372\" OR \"JNJ6372\" OR \"JNJ-6372\" OR \"Liverivant\" OR \"RYBREVANT\" OR \"CNTO-4424\" OR \"CNTO 4424\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
@@ -1031,7 +1031,7 @@
   {
     "asset": "SHR-A1921",
     "company": "Fudan University",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"SHR-A1921\" OR \"SHRA1921\" OR \"SHR A1921\" OR \"SHRA-1921\" OR \"SHRA 1921\")",
     "pubmed_string": "(\"SHR-A1921\" OR \"SHRA1921\" OR \"SHR A1921\" OR \"SHRA-1921\" OR \"SHRA 1921\")",
     "ct_keyword_string": "(\"SHR-A1921\" OR \"SHRA1921\" OR \"SHR A1921\" OR \"SHRA-1921\" OR \"SHRA 1921\")",
@@ -1052,7 +1052,7 @@
   {
     "asset": "Talimogene-Laherparepvec",
     "company": "National Cancer Institute",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Talimogene-Laherparepvec\" OR \"Talimogene Laherparepvec\" OR \"IMLYGIC\" OR \"JS1/34.5- /47-/GM-CSF\" OR \"JS1/34.5  /47-/GM CSFOncoVEX\" OR \"OncoVEX GM-CSF\" OR \"T-VEC\")",
     "pubmed_string": "(\"Talimogene-Laherparepvec\" OR \"Talimogene Laherparepvec\" OR \"IMLYGIC\" OR \"JS1/34.5- /47-/GM-CSF\" OR \"JS1/34.5  /47-/GM CSFOncoVEX\" OR \"OncoVEX GM-CSF\" OR \"T-VEC\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "(\"Talimogene-Laherparepvec\" OR \"Talimogene Laherparepvec\" OR \"IMLYGIC\" OR \"JS1/34.5- /47-/GM-CSF\" OR \"JS1/34.5  /47-/GM CSFOncoVEX\" OR \"OncoVEX GM-CSF\" OR \"T-VEC\")",
@@ -1095,9 +1095,9 @@
     "asset": "Lenvatinib",
     "company": "Eisai",
     "priority": "high",
-    "google_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\")",
-    "pubmed_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
-    "ct_keyword_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\")",
+    "google_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\" OR \"ACC-LEN14\" OR \"ACCLEN14\" OR \"ACC LEN14\" OR \"ACCLEN-14\" OR \"ACCLEN 14\")",
+    "pubmed_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\" OR \"ACC-LEN14\" OR \"ACCLEN14\" OR \"ACC LEN14\" OR \"ACCLEN-14\" OR \"ACCLEN 14\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
+    "ct_keyword_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\" OR \"ACC-LEN14\" OR \"ACCLEN14\" OR \"ACC LEN14\" OR \"ACCLEN-14\" OR \"ACCLEN 14\")",
     "biomarker": "",
     "esrm": "",
     "phase": "",
@@ -1136,7 +1136,7 @@
   {
     "asset": "AL-3818",
     "company": "Peking Union Medical College",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"AL-3818\" OR \"AL3818\" OR \"AL 3818\" OR \"Anlotinib\" OR \"Anlotinib hydrochloride\" OR \"Catequentinib Hydrochloride\" OR \"FOCUS V\")",
     "pubmed_string": "(\"AL-3818\" OR \"AL3818\" OR \"AL 3818\" OR \"Anlotinib\" OR \"Anlotinib hydrochloride\" OR \"Catequentinib Hydrochloride\" OR \"FOCUS V\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "(\"AL-3818\" OR \"AL3818\" OR \"AL 3818\" OR \"Anlotinib\" OR \"Anlotinib hydrochloride\" OR \"Catequentinib Hydrochloride\" OR \"FOCUS V\")",
@@ -1157,7 +1157,7 @@
   {
     "asset": "Apatinib",
     "company": "Peking Union Medical College",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Apatinib\" OR \"YN-968D1\" OR \"YN968D1\" OR \"YN 968D1\")",
     "pubmed_string": "(\"Apatinib\" OR \"YN-968D1\" OR \"YN968D1\" OR \"YN 968D1\")",
     "ct_keyword_string": "(\"Apatinib\" OR \"YN-968D1\" OR \"YN968D1\" OR \"YN 968D1\")",
@@ -1199,7 +1199,7 @@
   {
     "asset": "Zanzalintinib",
     "company": "UNICANCER",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"Zanzalintinib\" OR \"UC-HNG-2607\" OR \"UC HNG 2607\" OR \"UCHNG2607\" OR \"UCHNG-2607\" OR \"UCHNG 2607\")",
     "pubmed_string": "(\"Zanzalintinib\" OR \"UC-HNG-2607\" OR \"UC HNG 2607\" OR \"UCHNG2607\" OR \"UCHNG-2607\" OR \"UCHNG 2607\")",
     "ct_keyword_string": "(\"Zanzalintinib\" OR \"UC-HNG-2607\" OR \"UC HNG 2607\" OR \"UCHNG2607\" OR \"UCHNG-2607\" OR \"UCHNG 2607\")",
@@ -1241,7 +1241,7 @@
   {
     "asset": "AL101",
     "company": "M.D. Anderson Cancer Center",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"AL101\" OR \"AL-101\" OR \"AL 101\")",
     "pubmed_string": "(\"AL101\" OR \"AL-101\" OR \"AL 101\")",
     "ct_keyword_string": "(\"AL101\" OR \"AL-101\" OR \"AL 101\")",
@@ -1283,10 +1283,10 @@
   {
     "asset": "Camrelizumab",
     "company": "Jiao Tong University",
-    "priority": "high",
-    "google_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\")",
-    "pubmed_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\")",
-    "ct_keyword_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\")",
+    "priority": "medium",
+    "google_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\" OR \"H9H-2026-T295-2\" OR \"SH9H 2026 T295 2\")",
+    "pubmed_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\" OR \"H9H-2026-T295-2\" OR \"SH9H 2026 T295 2\")",
+    "ct_keyword_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\" OR \"H9H-2026-T295-2\" OR \"SH9H 2026 T295 2\")",
     "biomarker": "",
     "esrm": "",
     "phase": "",
@@ -1304,10 +1304,10 @@
   {
     "asset": "EGFR-TK Inhibitor",
     "company": "Qingdao Central Hospital",
-    "priority": "high",
-    "google_string": "(\"EGFR-TK Inhibitor\")",
-    "pubmed_string": "(\"EGFR-TK Inhibitor\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
-    "ct_keyword_string": "(\"EGFR-TK Inhibitor\")",
+    "priority": "medium",
+    "google_string": "(\"EGFR-TK Inhibitor\" OR \"EGFR-TKI\" OR \"EEGFR tyrosine kinase inhibitor\" OR \"EGFR-targeting TKI\")",
+    "pubmed_string": "(\"EGFR-TK Inhibitor\" OR \"EGFR-TKI\" OR \"EEGFR tyrosine kinase inhibitor\" OR \"EGFR-targeting TKI\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
+    "ct_keyword_string": "(\"EGFR-TK Inhibitor\" OR \"EGFR-TKI\" OR \"EEGFR tyrosine kinase inhibitor\" OR \"EGFR-targeting TKI\")",
     "biomarker": "",
     "esrm": "",
     "phase": "",
@@ -1325,7 +1325,7 @@
   {
     "asset": "MRG003",
     "company": "Fudan University",
-    "priority": "high",
+    "priority": "medium",
     "google_string": "(\"MRG003\" OR \"MRG 003\" OR \"MRG-003\" OR \"Becotatug vedotin\")",
     "pubmed_string": "(\"MRG003\" OR \"MRG 003\" OR \"MRG-003\" OR \"Becotatug vedotin\") AND (\"Adenoid cystic carcinoma\" OR \"Adenoid cystic cancer\" OR \"Adenoid-cystic carcinoma\" OR \"Adenoid-cystic cancer\" OR \"Adenocystic carcinoma\" OR \"Adenocystic cancer\" OR \"Adeno cystic carcinoma\" OR \"Cystic carcinoma, adenoid\" OR \"Cystic carcinomas, adenoid\" OR \"Cylindroid adenocarcinoma\" OR \"Adenocarcinoma, cylindroid\" OR \"Cylindromatous carcinoma\" OR \"Cylindroid carcinoma\" OR \"Cylindroid bronchial adenoma\" OR \"Bronchial adenoma, cylindroid\" OR \"Adenoid cystic\" OR \"Carcinoma, Adenoid Cystic\"[MeSH Terms])",
     "ct_keyword_string": "(\"MRG003\" OR \"MRG 003\" OR \"MRG-003\" OR \"Becotatug vedotin\")",

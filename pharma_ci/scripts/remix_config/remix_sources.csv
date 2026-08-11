@@ -2,7 +2,7 @@ url,name,feed_key,source_type,trust_score,crawl_batch_group,recency_hours
 https://ir.syndax.com/press-releases,"Press Releases | Syndax Pharmaceuticals, Inc.",AML,investor,7,remix_monitor,72
 https://syndax.com/publications/,Publications & Meeting Presentations - Syndax,AML,company,7,remix_monitor,72
 https://kuraoncology.com/newsroom/#press-releases,Newsroom | Kura Oncology,AML,company,7,remix_monitor,72
-https://kuraoncology.com/pipeline/posters-and-presentations/#posters-and-presentations,Posters and Presentations | Kura Oncology,AML,company,7,remix_monitor,72
+https://kuraoncology.com/pipeline/posters-and-presentations/#scientific-manuscripts,Posters and Presentations | Kura Oncology,AML,company,7,remix_monitor,72
 https://www.delta-flypharma.co.jp/ir/news/,IR News List | Delta-Fly Pharma Inc.,AML,investor,7,remix_monitor,72
 https://investor.jazzpharma.com/news/press-release-archive,Press Release Archive | Jazz Pharmaceuticals plc,AML,investor,7,remix_monitor,72
 https://www.rigel.com/investors/news-events/press-releases,"Press Releases :: Rigel Pharmaceuticals, Inc. (RIGL)",AML,investor,7,remix_monitor,72
@@ -62,7 +62,7 @@ https://www.menarini.com/en-us/news.html,News - Menarini Group,AML,company,7,rem
 https://www.astrazeneca.com/media-centre/press-releases.html,Press Releases - AstraZeneca,AML,company,7,remix_monitor,72
 https://www.compvss.com/en/news.php,News-Zhejiang Carbiogene Therapeutics Co. Ltd,AML,company,7,remix_monitor,72
 https://investor.onconova.com/press-releases,Press Releases | Onconova Therapeutics,AML,investor,7,remix_monitor,72
-http://www.gzbiogene.com/english.php/News/index/cat_id/20,Industry Dynamics,AML,company,7,remix_monitor,72
+https://www.gzbiogene.com/english.php/News/index/cat_id/20,Industry Dynamics,AML,company,7,remix_monitor,72
 https://investor.incyte.com/press-releases,Press Releases | Incyte,AML,investor,7,remix_monitor,72
 https://www.boehringer-ingelheim.com/media-stories/press-releases,Press Releases | Boehringer Ingelheim,AML,company,7,remix_monitor,72
 https://www.glycostem.com/news/releases,glycostem,AML,company,7,remix_monitor,72
@@ -153,7 +153,7 @@ https://investors.in8bio.com/news-events/press-releases,"Press Releases | IN8bio
 https://www.oncoverity.com/news/,News - Oncoverity,AML,company,7,remix_monitor,72
 https://bluespherebio.com/news/,News | BlueSphere Bio,AML,company,7,remix_monitor,72
 https://www.eileanther.com/publications,Press Releases — Eilean Therapeutics,AML,company,7,remix_monitor,72
-https://www.nervianoms.com/news-events-publications/#events,News/Events & Publications - Nerviano Medical Sciences,AML,company,7,remix_monitor,72
+https://www.nervianoms.com/news-events-publications//#news,News/Events & Publications - Nerviano Medical Sciences,AML,company,7,remix_monitor,72
 https://www.edgewoodoncology.com/news,Edgewood Oncology,AML,company,7,remix_monitor,72
 https://aceatherapeutics.com/investors/press-releases/,Press Releases - ACEA,AML,investor,7,remix_monitor,72
 https://www.cullgen.com/news-press-releases,News & Press Releases — Cullgen,AML,company,7,remix_monitor,72
@@ -269,12 +269,14 @@ https://investors.amgen.com/news-and-events/events-calendar?_gl=1*dboff8*_gcl_au
 https://investors.abbvie.com/events-and-presentations/upcoming-events,Events | AbbVie,AML,investor,7,remix_monitor,72
 https://ir.geron.com/news-events/events-presentations,Events and Presentations | Geron Corporation,AML,investor,7,remix_monitor,72
 https://www.ipsen.com/investors/investor-events/,Investor Events at Ipsen | Engaging with Our Investor Community,AML,investor,7,remix_monitor,72
+https://www.remixtx.com/news/#events,News - Remix Therapeutics,ACC,company,7,remix_monitor,72
 https://elevartx.com/news/,Press Releases - Elevar Therapeutics,ACC,company,7,remix_monitor,72
+https://www.astrazeneca.com/media-centre/press-releases.html,Press Releases - AstraZeneca,ACC,company,7,remix_monitor,72
 https://www.venturelab.swiss/cellestia-biotech,Cellestia Biotech AG - Venturelab,ACC,company,7,remix_monitor,72
 https://www.rgentatx.com/news,"News, Press Releases and Events | Rgenta Therapeutics",ACC,company,7,remix_monitor,72
 https://www.biontech.com/int/en/home/media.html,BioNTech,ACC,company,7,remix_monitor,72
 https://www.eisai.com/news/index.html,"News Release：2024 | Eisai Co., Ltd.",ACC,company,7,remix_monitor,72
-https://ir.dayonebio.com/news-events/press-releases?_gl=1%2Ag9wz2h%2A_ga%2AOTYxODk4MzAzLjE3NzQ0Mjg5NDM.%2A_ga_XKN8MMFZZN%2AczE3NzU4MjUyMzMkbzE4JGcwJHQxNzc1ODI2Mzc5JGo2MCRsMCRoMA..,"Press Releases | Day One Biopharmaceuticals, Inc.",ACC,investor,7,remix_monitor,72
+https://ir.dayonebio.com/news-events/press-releases,"Press Releases | Day One Biopharmaceuticals, Inc.",ACC,investor,7,remix_monitor,72
 https://www.roche.com/media,Roche | Media,ACC,company,7,remix_monitor,72
 https://www.skyhawktx.com/news,News | Skyhawk Therapeutics,ACC,company,7,remix_monitor,72
 https://oncoc4.com/en/news-resources/news/,News | OncoC4,ACC,company,7,remix_monitor,72
@@ -285,12 +287,13 @@ https://www.prnewswire.com/search/all/?keyword=adenoid%20cystic%20carcinoma,All 
 https://www.tolremo.com/news,News & Events — TOLREMO therapeutics: Stopping Non-genetic Cancer Drug Resistance as it Emerges,ACC,company,7,remix_monitor,72
 https://www.globenewswire.com/search/organization/Elevar%2520Therapeutics,Press Release Distribution and Management,ACC,news,7,remix_monitor,72
 https://insilico.com/news,Press Releases | Insilico Medicine,ACC,company,7,remix_monitor,72
+https://www.businesswire.com/newsroom?keywords=ENTIRE_RELEASE%3Atrue%3AAdenoid+Cystic+carcinoma,Newsroom | Business Wire,ACC,news,7,remix_monitor,72
 https://www.pintherapeutics.com/eng/investment/news.html?ckattempt=2,Notice /<br>Press Release | News | Pin Therapeutics,ACC,company,7,remix_monitor,72
 https://ir.bioatla.com/news-and-events/news-releases,"News Releases | BioAtla, Inc",ACC,investor,7,remix_monitor,72
 https://www.gilead.com/media,Media | Gilead,ACC,company,7,remix_monitor,72
 https://ir.nextcure.com/news-releases,"News Releases - NextCure, Inc.",ACC,investor,7,remix_monitor,72
 https://newsroom.astellas.com/news,Global News | Astellas,ACC,company,7,remix_monitor,72
-https://ryvu.com/investors#latest-posts,Investors - RYVU,ACC,investor,7,remix_monitor,72
+https://ryvu.com/investors,Investors - RYVU,ACC,investor,7,remix_monitor,72
 https://smmttx.com/news/press-releases/,Summit Therapeutics Inc. - News - Press Releases,ACC,company,7,remix_monitor,72
 https://www.ascentage.com/news/press-releases/,Press Releases - Ascentage Pharma,ACC,company,7,remix_monitor,72
 https://servier.com/en/newsroom/news/,News - Servier,ACC,company,7,remix_monitor,72
@@ -319,5 +322,6 @@ https://www.venturelab.swiss/events,Events for startups and entrepreneurs in Swi
 https://investors.biomeafusion.com/news-events/events,Events - Biomea Fusion,MYB,investor,7,remix_monitor,72
 https://www.beyangtx.com/index.php?c=content&a=list&catid=37,"News & Events-Beyang Therapeutics Co., Ltd.",MYB,company,7,remix_monitor,72
 https://invivoscribe.com/newsroom/?_gl=1*1og5gch*_gcl_au*MTc1MDUzNTAxMS4xNzUwMjI2NzE5,"Newsroom - Best in Class Assays, Reagents and Clinical Lab Services - Invivoscribe",MYB,company,7,remix_monitor,72
+https://clinicaltrials.gov/search?term=%22REM-422%22%20OR%20%22REM422%22%20OR%20%22REM%20422%22&viewType=Card,"Search ClinicalTrials.gov for: Other terms: ""REM-422"" OR ""REM422"" OR ""REM 422"" | Card Results | ClinicalTrials.gov",ACC,company,7,remix_monitor,72
 "https://news.kaist.ac.kr/newsen/html/news/?mode=V&mng_no=42710#:~:text=KAIST%20(represented%20by%20President%20Kwang,a%20state%20resembling%20normal%20colon",KAIST NEWS CENTER,MYB,company,7,remix_monitor,72
 https://biorevert.com/pipelines,Pipelines - biorevert,MYB,company,7,remix_monitor,72
