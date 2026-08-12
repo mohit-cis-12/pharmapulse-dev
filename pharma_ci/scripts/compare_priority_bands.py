@@ -83,7 +83,13 @@ def run(feed_key: str | None, n_examples: int, limit: int | None) -> None:
 
         for an, art in rows:
             old = _old_band(db, an, art, weights)
-            rule = (_matched_rules_all_feeds(db, art.title, an.summary).get(art.feed_key)
+            # Match on the SAME text enrichment uses — the English full body, falling back to
+            # the summary. Matching on title+summary alone badly understates the hit rate (the
+            # rules carry long indication phrases that appear in the article, not the headline),
+            # which would make keyword coverage look far worse than it is.
+            body = getattr(art, "cleaned_text_en", None) or getattr(art, "cleaned_text", None) \
+                or an.summary
+            rule = (_matched_rules_all_feeds(db, art.title, body).get(art.feed_key)
                     if art.feed_key else None)
             new, why = _band_for_article(rule, art)
 
