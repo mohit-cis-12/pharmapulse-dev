@@ -31,6 +31,11 @@ from contextlib import redirect_stdout
 # Modules exposing main() -> int (0 = pass).
 SUITE = [
     "test_alert_cap",
+    # Every intra-project import resolves to a GIT-TRACKED module. Cheap, dependency-free,
+    # and the only gate that catches a file carried in from another branch that depends on
+    # that branch's feature — which took staging down with ModuleNotFoundError while the
+    # whole local suite was green.
+    "test_intra_project_imports",
     # The [topic x band] alert matrix. Gates the rule the redesign turns on: the band picks
     # the COLUMN, it is not a threshold — so a LOW article with a ticked Low cell alerts,
     # which criteria-mode made structurally impossible before. Also pins that the criteria
