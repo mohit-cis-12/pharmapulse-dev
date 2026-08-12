@@ -98,7 +98,8 @@ def run(feed_key: str | None, n_examples: int) -> None:
         return
 
     scope = feed_key or "ALL FEEDS"
-    print(f"\ncompare_priority_bands — {scope}: {total} enriched articles  (READ-ONLY)\n")
+    note = f"most recent {total}" if limit else f"all {total}"
+    print(f"\ncompare_priority_bands — {scope}: {note} enriched articles  (READ-ONLY)\n")
 
     print("  distribution")
     print(f"    {'band':<8} {'old':>8} {'new':>8} {'delta':>8}")
@@ -139,13 +140,21 @@ def run(feed_key: str | None, n_examples: int) -> None:
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:]]
-    n = 3
-    if "--examples" in args:
-        i = args.index("--examples")
-        n = int(args[i + 1])
-        del args[i:i + 2]
-    run(args[0].upper() if args else None, n)
+    argv = list(sys.argv[1:])
+    #: Sampled by default. Scoring one article is a regex pass over every keyword rule of every
+    #: feed, so an unbounded BC_HRP scan is 5,104 x 1,341 and runs over an hour at 100% of a
+    #: core. Pass --limit 0 when you genuinely want the whole corpus.
+    n, limit = 3, 400
+    if "--examples" in argv:
+        i = argv.index("--examples")
+        n = int(argv[i + 1])
+        del argv[i:i + 2]
+    if "--limit" in argv:
+        i = argv.index("--limit")
+        limit = int(argv[i + 1]) or None
+        del argv[i:i + 2]
+    args = [a for a in argv if not a.startswith("--")]
+    run(args[0].upper() if args else None, n, limit)
     return 0
 
 

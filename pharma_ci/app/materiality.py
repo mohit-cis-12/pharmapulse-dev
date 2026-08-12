@@ -219,7 +219,7 @@ def content_indications(db, title: str | None, text: str | None = None) -> list[
 
 
 def tag_indications(db, title: str | None, body: str | None = None,
-                    llm_labels=None) -> list[str]:
+                    llm_labels=None, rule_matches: dict | None = None) -> list[str]:
     """The single content -> enabled-key tagging brain (P1-D4).
 
     Union of (a) a keyword scan of title+body against each enabled indication's
@@ -255,8 +255,18 @@ def tag_indications(db, title: str | None, body: str | None = None,
     try:
         from app.config import settings
         if settings.strings_route_content:
-            from app.keyword_rules import feeds_for_text
-            for k in feeds_for_text(db, title, body):
+            # `rule_matches` lets a caller that ALREADY ran the keyword matcher hand the result
+            # in rather than paying for it twice. Matching one article costs a regex pass over
+            # every rule of every feed (1,341 rules on staging, ~140ms/article measured), and
+            # the enrich worker needs the same match a second time to read the band off the
+            # matched row — so without this the most expensive routing step runs twice per
+            # article for no gain.
+            if rule_matches is None:
+                from app.keyword_rules import feeds_for_text
+                matched_keys = feeds_for_text(db, title, body)
+            else:
+                matched_keys = list(rule_matches)
+            for k in matched_keys:
                 if k in enabled:
                     keys.append(k)
     except Exception:  # noqa: BLE001 - string routing optional; never break tagging

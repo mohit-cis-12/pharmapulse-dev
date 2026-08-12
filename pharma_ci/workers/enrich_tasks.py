@@ -52,20 +52,22 @@ _PRIORITY_FROM_KEYWORD = {
 _DEFAULT_PRIORITY = Priority.medium
 
 
-def _matched_rule_for(db, feed_key: str | None, title: str | None, body: str | None):
-    """The keyword row that claimed this article for ``feed_key``, or None.
+def _matched_rules_all_feeds(db, title: str | None, body: str | None) -> dict:
+    """``{feed_key: matched keyword rule}`` for this article, across every enabled feed.
+
+    Called ONCE per article and shared by content routing and the band, because the match is the
+    most expensive non-LLM step in enrichment — a regex pass over every rule of every feed.
 
     Best-effort by design: string routing is optional (``strings_route_content``) and must never
-    break enrichment, so any failure falls through to the ingest-stamp rung of the ladder.
+    break enrichment, so any failure returns {} and the band falls through to the ingest-stamp
+    rung of the ladder in :func:`_band_for_article`.
     """
-    if not feed_key:
-        return None
     try:
         from app.keyword_rules import rules_for_text
-        return rules_for_text(db, title, body).get(feed_key)
+        return rules_for_text(db, title, body)
     except Exception:  # noqa: BLE001 - routing is optional; never break enrichment
         db.rollback()
-        return None
+        return {}
 
 
 def _band_for_article(matched_rule, article) -> tuple[Priority, str]:
@@ -552,9 +554,16 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # P1-D4: one tagging brain — a registry keyword scan widened by ontology
             # resolution of both the keyword hits AND the LLM's free-text disease
             # labels (P1-D2), intersected with the enabled keys. Off-topic -> [].
+            # Match the analyst keyword rules ONCE. Two things downstream need it — content
+            # routing (which feeds this article belongs to) and the priority band (which row
+            # claimed it) — and matching is the most expensive non-LLM step in enrichment: a
+            # regex pass over every rule of every feed, ~140ms/article against staging's 1,341
+            # rules. Computing it here and handing it to both keeps that cost paid once.
+            rule_matches = _matched_rules_all_feeds(db, title_en, text_en)
             content_inds = tag_indications(
                 db, title_en, text_en,  # English text so CJK content keyword-matches tracked vocab
                 llm_labels=enrichment.get("indications"),
+                rule_matches=rule_matches,
             )
             # Feed-SCOPE gate: a keyword scan tags the feed an article is ABOUT, but
             # cannot express a feed's clinical SUB-scope. BC_HRP is HR+/HER2- disease
@@ -604,7 +613,7 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             #
             # `rules_for_text` returns the highest-priority matching row per feed for free — its
             # rule lists are pre-sorted high→medium→low and the matcher takes the first hit.
-            matched_rule = _matched_rule_for(db, feed_key, title_en, text_en)
+            matched_rule = rule_matches.get(feed_key) if feed_key else None
             priority, priority_basis = _band_for_article(matched_rule, article)
             score = _BAND_SCORE.get(priority, 0)  # legacy shim, see _BAND_SCORE
 
