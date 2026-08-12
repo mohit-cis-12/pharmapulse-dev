@@ -31,7 +31,7 @@ from app.database import SessionLocal  # noqa: E402
 from app.models.article import Article  # noqa: E402
 from app.models.enrichment import ArticleAIAnalysis, Priority  # noqa: E402
 from app.priority import load_weights, max_priority, score_article  # noqa: E402
-from workers.enrich_tasks import _band_for_article, _matched_rule_for  # noqa: E402
+from workers.enrich_tasks import _band_for_article, _matched_rules_all_feeds  # noqa: E402
 
 _KW = {"high": Priority.high, "medium": Priority.medium, "low": Priority.low}
 _ORDER = ("high", "medium", "low", "ignore")
@@ -59,7 +59,7 @@ def _old_band(db, an, art, weights) -> Priority:
     return max_priority(scored["priority"], kw_floor)
 
 
-def run(feed_key: str | None, n_examples: int) -> None:
+def run(feed_key: str | None, n_examples: int, limit: int | None) -> None:
     with SessionLocal() as db:
         weights = load_weights(db)
         stmt = select(ArticleAIAnalysis, Article).join(
@@ -67,6 +67,12 @@ def run(feed_key: str | None, n_examples: int) -> None:
         )
         if feed_key:
             stmt = stmt.where(Article.feed_key == feed_key)
+        # Sampling matters here: scoring one article is a regex pass over every keyword rule of
+        # every feed, so an unbounded BC_HRP scan is 5,104 x 1,341 and ran for over an hour at
+        # 100% of one core without finishing. A few hundred recent rows answer "did the
+        # distribution move?" just as well. Newest first, so the sample reflects the feed today.
+        if limit:
+            stmt = stmt.order_by(Article.scraped_at.desc()).limit(limit)
         rows = db.execute(stmt).all()
 
         matrix: Counter[tuple[str, str]] = Counter()
@@ -77,7 +83,8 @@ def run(feed_key: str | None, n_examples: int) -> None:
 
         for an, art in rows:
             old = _old_band(db, an, art, weights)
-            rule = _matched_rule_for(db, art.feed_key, art.title, an.summary)
+            rule = (_matched_rules_all_feeds(db, art.title, an.summary).get(art.feed_key)
+                    if art.feed_key else None)
             new, why = _band_for_article(rule, art)
 
             matrix[(old.value, new.value)] += 1

@@ -33,6 +33,9 @@ LOCAL_ROOTS = ("app", "workers", "crawler", "scripts")
 #: Directories that are not shipped code.
 SKIP_DIRS = {".venv", "__pycache__", "node_modules", ".git", "tests", "alembic"}
 
+#: (module, name, importing file, lineno) for every `from app.x import y`.
+SYMBOLS: list[tuple[str, str, 'Path', int]] = []
+
 
 def _tracked_files() -> set[str] | None:
     """Repo-relative paths git knows about, or None if git is unavailable.
@@ -75,6 +78,50 @@ def _module_exists(dotted: str) -> bool:
     return base.with_suffix(".py").is_file() or (base / "__init__.py").is_file() or base.is_dir()
 
 
+def _module_path(dotted: str) -> Path | None:
+    """The .py file backing ``a.b.c``, if it is a module (not a package)."""
+    p = ROOT.joinpath(*dotted.split(".")).with_suffix(".py")
+    return p if p.is_file() else None
+
+
+_NAMES_CACHE: dict[str, set[str] | None] = {}
+
+
+def _module_names(dotted: str) -> set[str] | None:
+    """Top-level names a module defines or re-exports, or None if it cannot be read.
+
+    Over-permissive on purpose: it walks the whole tree rather than module scope only, so a name
+    defined inside a ``try:`` or an ``if`` still counts. The goal is to catch a name that is
+    plainly absent — a rename that left a caller behind — not to police scoping.
+    """
+    if dotted in _NAMES_CACHE:
+        return _NAMES_CACHE[dotted]
+    path = _module_path(dotted)
+    if path is None:
+        _NAMES_CACHE[dotted] = None
+        return None
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except SyntaxError:
+        _NAMES_CACHE[dotted] = None
+        return None
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            for t in node.targets:
+                if isinstance(t, ast.Name):
+                    names.add(t.id)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                names.add(alias.asname or alias.name.split(".")[0])
+    _NAMES_CACHE[dotted] = names
+    return names
+
+
 def _imports(path: Path) -> list[tuple[str, int]]:
     """(dotted module, lineno) for every intra-project import in one file."""
     try:
@@ -88,6 +135,9 @@ def _imports(path: Path) -> list[tuple[str, int]]:
             # codebase uses absolute imports throughout, so they are simply not our concern.
             if node.level == 0 and node.module and node.module.split(".")[0] in LOCAL_ROOTS:
                 out.append((node.module, node.lineno))
+                for alias in node.names:
+                    if alias.name != "*":
+                        SYMBOLS.append((node.module, alias.name, path, node.lineno))
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.name.split(".")[0] in LOCAL_ROOTS:
@@ -113,8 +163,18 @@ def main() -> int:
                     f"{path.relative_to(ROOT)}:{lineno} imports {dotted!r} — no such module"
                 )
 
+    # Second pass: a module can exist while the NAME imported from it does not — which is what a
+    # rename leaves behind, and it fails at import time exactly like a missing module.
+    for module, name, path, lineno in SYMBOLS:
+        names = _module_names(module)
+        if names is not None and name not in names:
+            broken.append(
+                f"{path.relative_to(ROOT)}:{lineno} imports {name!r} from {module!r} — "
+                "module exists, name does not"
+            )
+
     src = "git-tracked files" if _TRACKED is not None else "the working tree (git unavailable)"
-    print(f"  scanned {len(files)} files, {checked} intra-project imports, resolved against {src}")
+    print(f"  scanned {len(files)} files, {checked} imports + {len(SYMBOLS)} names, resolved against {src}")
     if broken:
         print(f"\n  [FAIL] {len(broken)} unresolvable import(s):")
         for b in broken:
