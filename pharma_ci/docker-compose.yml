@@ -82,7 +82,6 @@ services:
              python scripts/seed_weights.py &&
              python scripts/seed_alert_topics.py &&
              python scripts/add_alert_criteria_band_column.py &&
-             python scripts/seed_alert_criteria_defaults.py &&
              python scripts/seed_keyword_rules.py &&
              python scripts/import_bookmarks.py &&
              python scripts/import_url_list.py &&

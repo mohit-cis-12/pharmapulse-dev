@@ -15,6 +15,12 @@ Two constraints it holds to, because this is an analyst's judgement and not ours
   Medium and Low are left empty on purpose: those columns are where alert volume explodes, and
   choosing to widen is a decision the analyst should make while looking at their own feed.
 
+NOT in the init chain, deliberately. The client ticks their own workbook and
+``import_alert_criteria_from_xlsx.py`` reads it back, so seeding our guesses would both
+pre-empt that decision and — because this script SKIPS any feed that already has ticks —
+silently win over the imported file if it ran first. Run it by hand only when you want a
+starting point on a feed nobody has configured.
+
 Run with:  python scripts/seed_alert_criteria_defaults.py
 """
 from __future__ import annotations
