@@ -44,12 +44,21 @@ _PRIORITY_FROM_KEYWORD = {
     "low": Priority.low,
 }
 
-# Band for an article no keyword row claimed. Reached only by content/ontology-routed and
-# scraped rows — Google-path articles always carry the stamp from the query that found them.
-# `medium` matches every other default in the system (KeywordRule.priority, the synthetic
-# include-keywords query, the Manage-Keywords new-row default), so a routing gap never
-# silently promotes or buries an article.
-_DEFAULT_PRIORITY = Priority.medium
+# Band for an article NO keyword row claimed and no ingest stamp reached.
+#
+# `ignore`, not `medium`. This was measured, not guessed: on 400 recent BC_HRP articles a
+# `medium` default moved 96% of the feed and promoted 368 rows, because 74% of articles are not
+# claimed by any rule. It emptied `ignore` (137 -> 0) and `low` (163 -> 3) into `medium`, taking
+# FDA towelette warning letters and mini-fan recalls with them, and it would have quadrupled both
+# the executive brief and the catalyst LLM spend, which read the band.
+#
+# The band vocabulary still has four values even though a keyword ROW can only carry three:
+# `ignore` is the bin for "no analyst asked for this". Losing it left nowhere to put the junk
+# that a feed inevitably accumulates from content/ontology routing, so every unclaimed article had
+# to land in a band a reader actually sees. An unclaimed article is not medium-importance news —
+# it is news nobody asked for, and the closest honest expression of the analyst-set model is to
+# say so rather than assign it a middle rank on the analyst's behalf.
+_DEFAULT_PRIORITY = Priority.ignore
 
 
 def _matched_rules_all_feeds(db, title: str | None, body: str | None) -> dict:

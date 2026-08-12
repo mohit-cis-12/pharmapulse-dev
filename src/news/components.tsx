@@ -117,7 +117,21 @@ export function PriorityPill({
 }
 
 function BandPill({ priority }: { priority: Priority }) {
-  if (!priority || priority === 'ignore') return null;
+  if (!priority) return null;
+  // `ignore` means no keyword rule claimed this article — nobody asked for it. It used to render
+  // nothing, which was survivable while a 0-100 badge sat beside it; with that badge gone a blank
+  // status row just reads as a bug. Say it plainly and mutedly instead: the reader can see the
+  // system placed the card rather than an analyst, which is exactly the distinction that matters.
+  if (priority === 'ignore') {
+    return (
+      <span
+        title="No keyword rule matched this article — it was routed here by content, not by a rule you set"
+        className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-dashed border-slate-300 text-slate-400 bg-white text-[11px] font-medium tracking-tight dark:border-slate-700 dark:text-slate-500"
+      >
+        Not tracked
+      </span>
+    );
+  }
   // UX overhaul slice A2 — colors now resolve through the unified
   // priorityTone accessor (high is rose app-wide; it was orange here).
   const outline: Partial<Record<Tone, string>> = {
