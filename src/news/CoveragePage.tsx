@@ -1,4 +1,4 @@
-// Coverage & Materiality console — the tick UI that defines what each feed
+// Coverage console — the tick UI that defines what each feed
 // shows. Edits the criteria of saved "lens" views (Phase 2). Single shared
 // config per feed (no per-user overlays in v1).
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -21,7 +21,7 @@ const RECENCY_OPTS: { label: string; value: number | null }[] = [
 
 const emptyCriteria: FeedCriteria = {
   content_types: [], event_types: [], source_tiers: [], priority: [],
-  min_materiality: 0, recency_hours: null, hide_undated: false,
+  recency_hours: null, hide_undated: false,
   exclude_mention_only: false,
 };
 
@@ -209,19 +209,7 @@ export function CoveragePage({
               />
             </Section>
 
-            <Section title="Materiality" hint={`Only show items scoring ≥ ${crit.min_materiality ?? 0}`}>
-              <div className="flex items-center gap-3">
-                <input
-                  type="range" min={0} max={100} step={5}
-                  value={crit.min_materiality ?? 0}
-                  onChange={(e) => patchCrit({ min_materiality: Number(e.target.value) })}
-                  className="flex-1 accent-brand"
-                />
-                <span className="text-[13px] font-bold tabular-nums text-slate-700 w-8">{crit.min_materiality ?? 0}</span>
-              </div>
-            </Section>
-
-            <Section title="Priority" hint="Enrichment's importance band">
+            <Section title="Priority" hint="The band set on the keyword rule that matched">
               <ChipRow
                 options={options.priorities.map((p) => ({ value: p, label: p }))}
                 selected={crit.priority ?? []}
@@ -290,11 +278,12 @@ function Shell({
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="max-w-4xl mx-auto px-8 py-8">
-        <Breadcrumb indication={indication} onHome={onHome} onOpenFeed={onOpenFeed} crumb="Coverage & materiality" />
-        <h1 className="text-2xl font-extrabold text-brand-dark tracking-tight mb-1">Coverage &amp; materiality — {indication}</h1>
+        <Breadcrumb indication={indication} onHome={onHome} onOpenFeed={onOpenFeed} crumb="Coverage" />
+        <h1 className="text-2xl font-extrabold text-brand-dark tracking-tight mb-1">Coverage — {indication}</h1>
         <p className="text-sm text-slate-500 mb-6 max-w-2xl">
-          Tick what each lens shows. The feed grades every item 0-100 for materiality and tags whether your
-          topic is the article's subject; these lenses turn that into what you see — no hardcoded rules.
+          Tick what each lens shows. Every item carries the priority band of the keyword rule that
+          surfaced it, plus whether your topic is the article's subject; these lenses turn that into
+          what you see — no hardcoded rules.
         </p>
         {children}
       </div>

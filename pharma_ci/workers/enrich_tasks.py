@@ -17,7 +17,6 @@ from app.database import SessionLocal
 from app.entities import persist_article_entities
 from app.filtering import load_filter_config, log_filter_drop
 from app.llm import enrich as llm_enrich
-from app.priority import load_weights, max_priority, score_article
 from app.models.alert import (
     Alert,
     AlertStatus,
@@ -36,8 +35,6 @@ from workers.celery_app import celery_app
 logger = logging.getLogger(__name__)
 
 PROMPT_VERSION = "v2-keyword-driven"
-# Articles scoring at or above this go straight into the review queue as alerts.
-ALERT_SCORE_THRESHOLD = 50
 
 # Map the keyword-rule priority label (set by the user in the Manage-Keywords
 # table) onto the canonical Priority enum used by the enrichment model.
@@ -47,7 +44,61 @@ _PRIORITY_FROM_KEYWORD = {
     "low": Priority.low,
 }
 
-# Numeric score we surface for each band when the LLM doesn't return its own.
+# Band for an article no keyword row claimed. Reached only by content/ontology-routed and
+# scraped rows — Google-path articles always carry the stamp from the query that found them.
+# `medium` matches every other default in the system (KeywordRule.priority, the synthetic
+# include-keywords query, the Manage-Keywords new-row default), so a routing gap never
+# silently promotes or buries an article.
+_DEFAULT_PRIORITY = Priority.medium
+
+
+def _matched_rule_for(db, feed_key: str | None, title: str | None, body: str | None):
+    """The keyword row that claimed this article for ``feed_key``, or None.
+
+    Best-effort by design: string routing is optional (``strings_route_content``) and must never
+    break enrichment, so any failure falls through to the ingest-stamp rung of the ladder.
+    """
+    if not feed_key:
+        return None
+    try:
+        from app.keyword_rules import rules_for_text
+        return rules_for_text(db, title, body).get(feed_key)
+    except Exception:  # noqa: BLE001 - routing is optional; never break enrichment
+        db.rollback()
+        return None
+
+
+def _band_for_article(matched_rule, article) -> tuple[Priority, str]:
+    """``(priority, why)`` — the analyst band, inherited verbatim, with an explicit ladder.
+
+    1. the keyword row that matched this article's text for this feed;
+    2. else ``article.keyword_priority``, the band stamped at ingest by the discovery query;
+    3. else :data:`_DEFAULT_PRIORITY`.
+
+    ``why`` is stored on ``priority_reasoning`` so every band on the screen is traceable.
+    """
+    if matched_rule is not None:
+        band = _PRIORITY_FROM_KEYWORD.get((matched_rule.priority or "").lower())
+        if band is not None:
+            terms = getattr(matched_rule, "terms", None) or {}
+            shape = " AND ".join(
+                f"{col}={'/'.join(str(v) for v in vals)}"
+                for col, vals in terms.items() if vals
+            ) or "rule"
+            return band, f"band={band.value} from keyword rule {matched_rule.id} [{shape}]"
+
+    stamped = _PRIORITY_FROM_KEYWORD.get((article.keyword_priority or "").lower())
+    if stamped is not None:
+        return stamped, f"band={stamped.value} from the ingest keyword stamp"
+
+    return _DEFAULT_PRIORITY, f"band={_DEFAULT_PRIORITY.value} (default — no keyword row matched)"
+
+
+# LEGACY SHIM. `priority_score` used to be the rule-weight sum that produced the band; now the
+# band is the analyst's and nothing computes a score. The column keeps seven readers and one of
+# them compares it numerically, so writing NULL would raise rather than degrade. Derive it FROM
+# the band instead, which keeps every threshold those readers use aligned with the band
+# boundaries they were chosen for. Retire the column by deleting its readers, not by nulling it.
 _BAND_SCORE = {
     Priority.high: 75,
     Priority.medium: 50,
@@ -495,7 +546,6 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 derive_source_tier,
                 is_administrative,
                 is_subject,
-                score as materiality_score,
                 tag_indications,
             )
 
@@ -542,34 +592,25 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 indication_source = "feed_prior"
                 indication_confidence = 0.3
 
-            # Priority — hybrid score (Plan.txt §4.7): sum the weights of
-            # every priority rule the article matches, then band it. The
-            # keyword-rule priority the user set on the surfacing feed is a
-            # floor — an article never ranks below what they asked for.
-            weights = load_weights(db)
-            scored = score_article(
-                enrichment, feed_topic=feed_key, weights=weights
-            )
-            score = scored["score"]
-            computed_priority = scored["priority"]
-            kw_priority = _PRIORITY_FROM_KEYWORD.get(
-                (article.keyword_priority or "").lower()
-            )
-            # The user's keyword priority floors visibility at MEDIUM, but only a
-            # real CI event (the rules score) earns HIGH — otherwise broad
-            # "high"-priority keyword rules would flag every match as HIGH and
-            # the band would lose all triage value.
-            if kw_priority == Priority.high:
-                kw_priority = Priority.medium
-            priority = max_priority(computed_priority, kw_priority)
+            # Priority — inherited VERBATIM from the analyst keyword row that matched.
+            #
+            # The band is a property of the whole AND-combination row, not of the event: a row
+            # `company=Roche AND asset=paracetamol` marked HIGH makes every article it surfaces
+            # HIGH, while `company=Roche AND asset=cyclopara` marked LOW makes an otherwise
+            # identical story LOW. Nothing is computed, capped or demoted. This replaced a
+            # weight-sum over `priority_rule_weights` plus a floor that silently downgraded a
+            # configured HIGH to MEDIUM; both are gone, and so is the notion that the system
+            # knows better than the person who wrote the rule.
+            #
+            # `rules_for_text` returns the highest-priority matching row per feed for free — its
+            # rule lists are pre-sorted high→medium→low and the matcher takes the first hit.
+            matched_rule = _matched_rule_for(db, feed_key, title_en, text_en)
+            priority, priority_basis = _band_for_article(matched_rule, article)
+            score = _BAND_SCORE.get(priority, 0)  # legacy shim, see _BAND_SCORE
 
-            # Debuggable reasoning: the rules that fired + the LLM's own take.
-            _rules_txt = ", ".join(scored["matched_rules"]) or "none"
-            _note = f"score {score} [rules: {_rules_txt}]"
-            if kw_priority is not None:
-                _note += f"; keyword floor={kw_priority.value}"
+            # Debuggable reasoning: which row decided the band, plus the LLM's own take.
             _llm_reason = enrichment.get("priority_reasoning") or ""
-            priority_reasoning = (f"{_llm_reason} | {_note}").strip(" |")
+            priority_reasoning = (f"{_llm_reason} | {priority_basis}").strip(" |")
 
             llm_signal_raw = (enrichment.get("llm_signal") or "low").lower()
             llm_signal = {
@@ -670,14 +711,11 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 if ov.get("affected_assets"):
                     _cur = list(analysis.affected_assets or [])
                     analysis.affected_assets = list(dict.fromkeys(_cur + list(ov["affected_assets"])))
-            analysis.materiality = materiality_score(
-                event_type=analysis.event_type,
-                priority=priority.value if priority else None,
-                source_tier=article.source_tier,
-                subject_match=analysis.subject_match,
-            )
-            if manual_ship and analysis_overrides and analysis_overrides.get("materiality_override") is not None:
-                analysis.materiality = int(analysis_overrides["materiality_override"])
+            # No materiality write. The 0-100 score is gone: it read as a second, competing
+            # importance number next to the band and nobody could say what it meant, so the
+            # card carries one signal now — the analyst's band. `subject_match` and
+            # `source_tier` are still derived above; they remain useful as filters and as
+            # alert-pass inputs.
             db.add(analysis)
             # PROMOTE (P2-2.4) then DERIVE (P2 cutover): write the content-derived membership
             # into the authoritative article_feeds plane, then cache it back into the
@@ -730,10 +768,11 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 confidence=enrichment.get("confidence_score"),
             )
             article.status = ArticleStatus.processed
-            # Auto-raise a review-queue alert for high-impact events (HIGH +
-            # alert-worthy event_type). Never auto-sent — a reviewer approves it,
-            # which delivers over email + Slack. Toggle via AUTO_ALERT_ENABLED.
-            alerted = _maybe_create_realtime_alert(db, article, analysis, priority)
+            # NO alert decision here any more. Alerting is a separate pass that runs AFTER the
+            # article has landed (workers/alert_tasks.decide_alert): it needs the article to be
+            # visible, it needs an LLM read of the article against the feed's ticked criteria
+            # labels, and deciding it inline meant the verdict was reached one statement before
+            # the only commit — against a feed_key that PROMOTE may since have rewritten.
             db.commit()
 
             # Fire any user-defined event-triggered workflows that match.
@@ -759,7 +798,6 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             return {
                 "article_id": article_id,
                 "priority_score": score,
-                "auto_alert": alerted,
             }
 
     except Exception as exc:  # noqa: BLE001
@@ -1055,12 +1093,4 @@ def run_newsletter_digest() -> dict:
 # score lives in app/priority.py; embeddings + dedup in app/embeddings.py
 # and app/dedup.py.
 # --------------------------------------------------------------------------
-def _priority_band(score: int) -> Priority:
-    """Map a numeric score onto a coarse priority band (legacy fallback)."""
-    if score >= 50:
-        return Priority.high
-    if score >= 25:
-        return Priority.medium
-    if score > 0:
-        return Priority.low
-    return Priority.ignore
+# The priority band is inherited from the matched keyword row by _band_for_article above.

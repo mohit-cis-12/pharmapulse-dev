@@ -1,8 +1,18 @@
 """Backfill the Phase-0 columns for existing articles.
 
 For every feed article: set event_date (= published_at or scraped_at),
-content_type + source_tier (from the URL), and on its AI analysis set
-subject_match + materiality.
+content_type + source_tier (from the URL), and on its AI analysis set subject_match.
+
+KNOWN ISSUE, not fixed here — this script is wired into the compose init chain, so it runs on
+EVERY deploy over the whole corpus with no already-done guard, and two of its writes contradict
+what enrichment deliberately did:
+  * `event_date = published_at or scraped_at` overwrites enrichment's deliberate NULL for an
+    undated article. event_date is the feed's ONLY sort key, so every undated row gains a
+    synthetic date and rises in the feed.
+  * `content_type = derive_content_type(url)` clobbers the SHIP `event_capture` passthrough that
+    enrichment sets for a CI-Scientists-Live capture.
+Both predate the priority/alert rework and are left alone on purpose so this change stays
+reviewable; fix them in their own commit.
 
 subject_match heuristic (the cleanup that demotes off-topic CT.gov trials
 without a hardcoded blocklist):
@@ -30,7 +40,6 @@ from app.materiality import (  # noqa: E402
     derive_content_type,
     derive_source_tier,
     is_subject,
-    score,
 )
 from app.models.article import Article  # noqa: E402
 from app.models.enrichment import ArticleAIAnalysis  # noqa: E402
@@ -60,15 +69,10 @@ def run() -> None:
             art.event_date = art.published_at or art.scraped_at
             updated_articles += 1
             if an is not None:
-                subj = is_subject(
+                # subject_match only. The materiality re-score that used to follow is gone
+                # with the column; the band is the analyst's and no bulk pass may touch it.
+                an.subject_match = is_subject(
                     db, art.feed_key or "", ctype, art.title, an.indications
-                )
-                an.subject_match = subj
-                an.materiality = score(
-                    event_type=an.event_type,
-                    priority=an.priority.value if an.priority else None,
-                    source_tier=art.source_tier,
-                    subject_match=subj,
                 )
                 updated_analysis += 1
         db.commit()

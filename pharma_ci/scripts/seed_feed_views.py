@@ -32,15 +32,14 @@ PRESETS = [
         "name": "Leadership brief",
         "is_default": False,
         "position": 0,
-        # Calibrated against real data: min_materiality 60 + hide_undated emptied
-        # the lens — the genuinely material on-topic items (e.g. Madrigal Rezdiffra
-        # data, materiality 91) carry no parsed publish date, while the dated
-        # high/medium items are off-topic trials (dropped by exclude_mention_only).
-        # Lower the bar to 45 and don't require a parsed date so the flagship lens
-        # surfaces material, on-topic developments instead of nothing.
+        # The materiality floor this lens carried (45) is gone with the score. The lens is now
+        # exactly "high or medium band, on-topic" — which under analyst-set priority is a
+        # sharper statement than the score ever was: an analyst put those rows at that band.
+        # hide_undated stays off deliberately: genuinely material on-topic items frequently
+        # carry no parsed publish date, and requiring one emptied this lens once already.
         "criteria": {
             "content_types": [], "event_types": [], "source_tiers": [],
-            "priority": ["high", "medium"], "min_materiality": 45,
+            "priority": ["high", "medium"],
             "recency_hours": None, "hide_undated": False,
             "exclude_mention_only": True,
         },
@@ -51,7 +50,7 @@ PRESETS = [
         "position": 1,
         "criteria": {
             "content_types": [], "event_types": [], "source_tiers": [],
-            "priority": [], "min_materiality": 0, "recency_hours": None,
+            "priority": [], "recency_hours": None,
             "hide_undated": False, "exclude_mention_only": True,
         },
     },

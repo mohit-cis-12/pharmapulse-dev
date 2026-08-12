@@ -58,7 +58,7 @@ def main() -> int:
             select(AlertTopic.slug, AlertTopic.label).where(AlertTopic.slug.isnot(None)).limit(1)
         ).first()
         db.add(ConfigTemplate(class_key=_CLASS, label="ZZ alert class", payload={
-            "alert_criteria": [{"topic_slug": slug, "group_no": 2}],
+            "alert_criteria": [{"topic_slug": slug, "band": "medium"}],
             "alert_filter": {"company": ["Acme"], "asset": []},
             "competition_groups": {"1": {"name": "G1", "members": ["Novo", " ", "Lilly"]},
                                    "3": {"name": "G3", "members": []}},
@@ -70,8 +70,8 @@ def main() -> int:
 
         settings.config_template_enabled = True
         crit = load_criteria(db, _FEED)
-        check("synthetic: cell maps topic_slug → (label, group_no)",
-              crit["cells"] == {(label, 2)}, str(crit["cells"]))
+        check("synthetic: cell maps topic_slug → (label, band)",
+              crit["cells"] == {(label, "medium")}, str(crit["cells"]))
         check("synthetic: filters come through whole-doc",
               crit["filters"] == {"company": ["Acme"], "asset": []}, str(crit["filters"]))
         grp = load_groups(db, _FEED)

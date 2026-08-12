@@ -1,13 +1,17 @@
-"""Transparent materiality scoring + content-type / source-tier derivation.
+"""Content classification: indication tagging, content-type / source-tier derivation, and the
+shared event vocabulary.
 
-A senior CI function grades the world by *materiality*, not volume. This module
-turns the fields we already extract (event_type, priority, source tier, whether
-the asset is the article's subject) into a 0-100 score using **visible, tunable
-rules** — no black-box model. The LLM only writes the prose "so-what" elsewhere;
-the number you can defend in a briefing comes from here.
+The module is named for a 0-100 "materiality" score it no longer computes. That score was
+removed: it rendered next to the priority band as a second importance number, was derived partly
+FROM that band (so the two were never independent evidence), and no reader could see how either
+was reached. Importance is now one thing — the band the analyst set on the keyword row that
+matched the article.
 
-The same scale grades trial changes (Phase 3) so the feed and alerts speak one
-materiality language.
+What remains is the classification work the rest of the pipeline depends on: ``tag_indications`` /
+``content_indications`` (what the article is ABOUT, including the scope gate and the sibling
+BROADCAST), ``is_subject``, the ``derive_*`` helpers, the title-quality and interstitial guards,
+and ``EVENT_WEIGHT`` — kept as the shared event vocabulary and the source of the Coverage
+console's event-type list, not as a weight table.
 """
 from __future__ import annotations
 
@@ -57,7 +61,6 @@ EVENT_WEIGHT: dict[str, int] = {
     # leadership brief or the agent.
     "administrative": 5,
 }
-_DEFAULT_EVENT_WEIGHT = 45  # unknown/unset event types land mid-low
 
 # Corporate-housekeeping filings that carry no competitive intelligence: Nasdaq
 # inducement-grant notices, routine equity/RSU awards, 10b5-1 trading plans.
@@ -75,14 +78,8 @@ def is_administrative(title: str | None) -> bool:
     t = (title or "").lower()
     return any(m in t for m in _ADMIN_MARKERS)
 
-# Priority multiplier — the enrichment's own read of importance.
-_PRIORITY_FACTOR = {"high": 1.0, "medium": 0.82, "low": 0.6, "ignore": 0.3}
 
-# Source-tier nudge — primary sources are more material than aggregators.
-_TIER_DELTA = {1: 6, 2: 0, 3: -10}
 
-# Passing/exclusion-criteria-only mentions are a big materiality cut.
-_MENTION_ONLY_DELTA = -45
 
 # --- Source-tier classification -------------------------------------------
 _TIER1_HOSTS = (
@@ -547,47 +544,15 @@ def derive_feed_category(
     return "news"
 
 
-def score(
-    *,
-    event_type: str | None,
-    priority: str | None,
-    source_tier: int | None = None,
-    subject_match: bool | None = None,
-) -> int:
-    """Return a 0-100 materiality score from transparent rules.
-
-    Composition: base(event_type) × priority_factor + tier_delta + mention_delta,
-    clamped to [0, 100]. ``subject_match is False`` (a passing/exclusion-criteria
-    mention) is the heaviest single cut — that is what demotes the off-topic
-    CT.gov trials without a hardcoded topical blocklist.
-    """
-    base = EVENT_WEIGHT.get((event_type or "").lower(), _DEFAULT_EVENT_WEIGHT)
-    factor = _PRIORITY_FACTOR.get((priority or "").lower(), 0.7)
-    s = base * factor
-    if source_tier in _TIER_DELTA:
-        s += _TIER_DELTA[source_tier]
-    if subject_match is False:
-        s += _MENTION_ONLY_DELTA
-    return max(0, min(100, round(s)))
-
-
-def explain(
-    *,
-    event_type: str | None,
-    priority: str | None,
-    source_tier: int | None = None,
-    subject_match: bool | None = None,
-) -> dict:
-    """Same as :func:`score` but returns the breakdown (for UI/debug)."""
-    base = EVENT_WEIGHT.get((event_type or "").lower(), _DEFAULT_EVENT_WEIGHT)
-    factor = _PRIORITY_FACTOR.get((priority or "").lower(), 0.7)
-    return {
-        "event_base": base,
-        "priority_factor": factor,
-        "tier_delta": _TIER_DELTA.get(source_tier or 2, 0),
-        "mention_delta": _MENTION_ONLY_DELTA if subject_match is False else 0,
-        "score": score(
-            event_type=event_type, priority=priority,
-            source_tier=source_tier, subject_match=subject_match,
-        ),
-    }
+# REMOVED: score() and explain().
+#
+# The 0-100 article materiality score is gone. It sat next to the priority band on every card as
+# a second, competing importance number, computed from four inputs the reader could not see —
+# one of which was the band itself, so the two were never independent evidence.
+#
+# EVENT_WEIGHT above is deliberately kept. It no longer feeds a score, but it is the only source
+# of the Coverage console's event-type option list (app/api/feed_views.py), and its keys are the
+# event vocabulary the enrichment prompt and the alert lane share.
+#
+# The trial-change score (trial_changes.materiality, app/trial_diff.py) is a DIFFERENT column
+# with its own per-field weight table and is untouched.

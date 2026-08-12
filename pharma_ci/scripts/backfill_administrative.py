@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import select  # noqa: E402
 
 from app.database import SessionLocal  # noqa: E402
-from app.materiality import is_administrative, score as materiality_score  # noqa: E402
+from app.materiality import is_administrative  # noqa: E402
 from app.models.article import Article  # noqa: E402
 from app.models.enrichment import ArticleAIAnalysis  # noqa: E402
 
@@ -32,13 +32,10 @@ def run() -> None:
         fixed = 0
         for an, art in rows:
             if is_administrative(art.title) and an.event_type != "administrative":
+                # Reclassify only. The re-score that used to follow is gone with the
+                # materiality column; `administrative` still excludes the row from the
+                # brief, the agent and RAG by event_type alone.
                 an.event_type = "administrative"
-                an.materiality = materiality_score(
-                    event_type="administrative",
-                    priority=getattr(an.priority, "value", an.priority),
-                    source_tier=art.source_tier,
-                    subject_match=an.subject_match,
-                )
                 fixed += 1
         db.commit()
         print(f"backfill_administrative: reclassified {fixed} administrative filing(s).")

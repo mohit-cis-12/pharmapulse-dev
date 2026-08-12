@@ -42,6 +42,7 @@ celery_app = Celery(
         "workers.onboarding_tasks",
         "workers.feed_fetch_tasks",
         "workers.freshrss_fetch_tasks",
+        "workers.alert_tasks",
         "workers.enrich_tasks",
         "workers.workflow_tasks",
         "workers.health_tasks",
@@ -192,6 +193,13 @@ celery_app.conf.update(
         "workers.feed_fetch_tasks.*": {"queue": "crawl"},
         "workers.freshrss_fetch_tasks.*": {"queue": "crawl"},
         "workers.enrich_tasks.*": {"queue": "enrich"},
+        # The post-landing alert pass. decide_alert is per-article LLM work, so it belongs on
+        # `enrich`; its sweep must NOT sit on the lane it feeds, or it cannot run at exactly
+        # the moment it is needed most — when that lane is backed up. Both queues are already
+        # served by celery_worker; a task routed to a queue no worker consumes never errors,
+        # it simply never runs.
+        "workers.alert_tasks.decide_alert": {"queue": "enrich"},
+        "workers.alert_tasks.sweep_alert_candidates": {"queue": "dispatch"},
         # P4-B2: the per-indication CT.gov sync fan-out runs on a dedicated low-concurrency lane so a
         # 3,000-wide chord is polite to CT.gov and never exhausts the DB pool / crawl fleet.
         "workers.intelligence_tasks.sync_one_indication": {"queue": "ctgov"},
@@ -382,6 +390,14 @@ celery_app.conf.beat_schedule = {
     # rules fire pending-review alerts, digest rules accumulate. The daily
     # digest flush at 07:00 UTC rolls each rule's items into one alert (after
     # the 04:40-06:10 intelligence syncs, so overnight changes make the cut).
+    # The post-landing alert pass (the "second AI run"): find articles that have LANDED in a
+    # feed and not yet been evaluated, and ask the model which of that feed's ticked criteria
+    # they satisfy. Every 15 min — the evaluation ledger makes re-scanning the same window
+    # free, so cadence trades alert latency against LLM spend, never correctness.
+    "alert-criteria-sweep": {
+        "task": "workers.alert_tasks.sweep_alert_candidates",
+        "schedule": crontab(minute="*/15"),
+    },
     "alert-rules-sweep-hourly": {
         "task": "workers.alert_rule_tasks.sweep_alert_rules",
         "schedule": crontab(minute=25),

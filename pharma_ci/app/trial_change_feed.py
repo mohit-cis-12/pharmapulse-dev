@@ -65,7 +65,6 @@ def _sidecar_from_rows(rows: list[TrialChange]) -> TrialChangeSidecar:
                 new_value=r.new_value,
                 magnitude=r.magnitude,
                 direction=r.direction,
-                materiality=r.materiality or 0,
                 so_what=r.so_what,
             )
             for r in rows

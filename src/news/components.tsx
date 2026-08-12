@@ -90,17 +90,33 @@ export function feedLabel(indication: string): string {
 
 // ── Pills & tags ────────────────────────────────────────────────────────────
 
-/** Priority / alert pill — Alert is solid red, the rest are tinted outlines. */
+/** Priority band + optional Alert — TWO chips, not one.
+ *
+ * Alert used to short-circuit and render INSTEAD of the band, so an alerted card never showed
+ * whether it was High or Low. They answer different questions now and both are meaningful:
+ * the band is what the analyst set on the keyword rule that surfaced the article, and Alert
+ * means a [topic x band] cell they ticked actually matched. Showing one and hiding the other
+ * threw away half the answer.
+ */
 export function PriorityPill({
   priority, isAlert,
 }: { priority?: Priority | null; isAlert?: boolean }) {
-  if (isAlert) {
-    return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-semibold tracking-tight">
+  const band = priority && priority !== 'ignore' ? <BandPill priority={priority} /> : null;
+  if (!isAlert) return band;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {band}
+      <span
+        title="Matched a criterion you ticked on this feed's alert matrix"
+        className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-semibold tracking-tight"
+      >
         Alert
       </span>
-    );
-  }
+    </span>
+  );
+}
+
+function BandPill({ priority }: { priority: Priority }) {
   if (!priority || priority === 'ignore') return null;
   // UX overhaul slice A2 — colors now resolve through the unified
   // priorityTone accessor (high is rose app-wide; it was orange here).

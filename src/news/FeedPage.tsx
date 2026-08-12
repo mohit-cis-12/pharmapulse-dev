@@ -28,11 +28,6 @@ function fmtRangeLabel(from: string, to: string): string {
   return `Until ${t}`;
 }
 
-// Rows fetched per request. The API caps `limit` at 200 (app/api/feed.py), and the feed
-// is paged rather than fetched whole — before this, the page asked for 100 with no offset
-// and silently dropped everything past row 100.
-const PAGE_SIZE = 100;
-
 export function FeedPage({
   indication, onOpenArticle, onHome, onSettings,
 }: {
@@ -42,11 +37,7 @@ export function FeedPage({
   onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources' | 'coverage' | 'muted' | 'trialchanges') => void;
 }) {
   const [data, setData] = useState<FeedNewsList | null>(null);
-  // Items accumulated across pages. `data.items` is only ever the LAST page fetched —
-  // render from here instead, or everything past the first page is invisible.
-  const [items, setItems] = useState<FeedNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState<Priority | ''>('');
@@ -81,44 +72,22 @@ export function FeedPage({
     return () => { alive = false; };
   }, [indication]);
 
-  const query = useCallback((offset: number) => newsApi.feed(indication, {
-    search: search || undefined,
-    priority: priority || undefined,
-    view: viewId || undefined,
-    categories: categoriesParam(categories),
-    date_from: dateFrom || undefined,
-    date_to: dateTo || undefined,
-    limit: PAGE_SIZE,
-    offset,
-  }), [indication, search, priority, viewId, categories, dateFrom, dateTo]);
-
-  // First page. Every filter change re-runs this (it is in the dep list), which also
-  // resets the accumulator — so a changed lens can never append onto the old lens's rows.
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    query(0)
-      .then((d) => { setData(d); setItems(d.items); })
+    newsApi.feed(indication, {
+      search: search || undefined,
+      priority: priority || undefined,
+      view: viewId || undefined,
+      categories: categoriesParam(categories),
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+      limit: 100,
+    })
+      .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [query]);
-
-  // Next page. De-duplicates on article_id: this is a live feed, so a crawl landing
-  // between two page fetches shifts the offset window and would otherwise repeat a row.
-  const loadMore = useCallback(() => {
-    if (loadingMore) return;
-    setLoadingMore(true);
-    query(items.length)
-      .then((d) => {
-        setData(d);
-        setItems((prev) => {
-          const seen = new Set(prev.map((x) => x.article_id));
-          return [...prev, ...d.items.filter((x) => !seen.has(x.article_id))];
-        });
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoadingMore(false));
-  }, [query, items.length, loadingMore]);
+  }, [indication, search, priority, viewId, categories, dateFrom, dateTo]);
 
   // Debounce search; react immediately to indication / priority changes.
   const first = useRef(true);
@@ -345,7 +314,7 @@ export function FeedPage({
       <div className="bg-white rounded-xl border border-slate-200">
         {loading && <Loading label="Loading news…" />}
         {error && <ErrorState message={error} />}
-        {data && !loading && items.length === 0 && (
+        {data && !loading && data.items.length === 0 && (
           <EmptyState
             title="No news matches this lens"
             hint={views.find((v) => v.id === viewId)?.name === 'Leadership brief'
@@ -353,7 +322,7 @@ export function FeedPage({
               : 'Try a broader lens or clear filters, or wait for the pipeline’s next crawl.'}
           />
         )}
-        {data && !loading && items.map((item, i) => (
+        {data && !loading && data.items.map((item, i) => (
           <div key={item.article_id}>
             {i > 0 && <div className="h-px bg-slate-100" />}
             <NewsRow
@@ -363,17 +332,6 @@ export function FeedPage({
             />
           </div>
         ))}
-        {data && !loading && items.length > 0 && items.length < data.total && (
-          <div className="border-t border-slate-100 p-3 text-center">
-            <button
-              onClick={loadMore}
-              disabled={loadingMore}
-              className="px-4 py-2 text-[13px] font-medium text-brand-dark bg-brand-50 border border-brand-100 rounded-lg hover:bg-brand-100 disabled:opacity-60"
-            >
-              {loadingMore ? 'Loading…' : `Load more (${items.length} of ${data.total})`}
-            </button>
-          </div>
-        )}
       </div>
       </div>
       <ScrollToTopButton visible={showTop} onClick={scrollToTop} />
@@ -489,7 +447,6 @@ export function NewsRow({
       )}
       <button onClick={onClick} className="w-full text-left block pr-6">
         <div className="flex items-start gap-2">
-          <MaterialityBadge score={item.materiality} />
           <p className="text-title font-bold text-slate-800 leading-snug group-hover:text-brand transition-colors line-clamp-2">
             {item.headline || item.title}
           </p>
@@ -595,24 +552,6 @@ export function NewsRow({
   );
 }
 
-// Materiality badge — a 0-100 CI importance score, colour-banded for triage.
-function MaterialityBadge({ score }: { score: number | null }) {
-  if (score == null) return null;
-  const band = score >= 75
-    ? 'bg-rose-100 text-rose-700'
-    : score >= 50
-      ? 'bg-amber-100 text-amber-700'
-      : 'bg-slate-100 text-slate-500';
-  return (
-    <span
-      title={`Materiality ${score}/100`}
-      className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums ${band}`}
-    >
-      {score}
-    </span>
-  );
-}
-
 // One row in the row-level mute menu.
 function MuteItem({ label, onClick }: { label: string; onClick: (e: React.MouseEvent) => void }) {
   return (
@@ -651,7 +590,7 @@ function FeedSettingsMenu({
     icon: typeof KeyRound; label: string;
     action?: Action; soon?: boolean;
   }[] = [
-    { icon: SlidersHorizontal, label: 'Coverage & materiality', action: 'coverage' },
+    { icon: SlidersHorizontal, label: 'Coverage', action: 'coverage' },
     { icon: Activity, label: 'Trial changes', action: 'trialchanges' },
     { icon: VolumeX, label: 'Muted shelf', action: 'muted' },
     { icon: KeyRound, label: 'Manage keywords', action: 'keywords' },

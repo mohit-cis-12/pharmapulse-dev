@@ -29,7 +29,11 @@ export interface DiffChange {
   new_value: string | null;
   magnitude: string | null;
   direction: string | null;
-  materiality: number;
+  // Optional on purpose. The inline sidecar carried on a NEWS card no longer sends it — the
+  // 0-100 score is gone from the feed — while the standalone Trial Changes page still does,
+  // because trial_changes.materiality is a different, per-field score that survives. One
+  // component, and the presence of the field decides whether the chip renders.
+  materiality?: number | null;
   so_what?: string | null;
   version_from?: number | null;
   version_to?: number | null;
@@ -90,7 +94,9 @@ export function TrialChangeFieldRow({
         {c.magnitude && (
           <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{c.magnitude}</span>
         )}
-        <span className={`ml-auto px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums ${matBand(c.materiality)}`}>m {c.materiality}</span>
+        {c.materiality != null && (
+          <span className={`ml-auto px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums ${matBand(c.materiality)}`}>m {c.materiality}</span>
+        )}
       </div>
       {showSoWhat && c.so_what && (
         <p className="text-[12.5px] text-brand-dark/80 italic mt-1 ml-5">

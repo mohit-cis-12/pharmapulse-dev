@@ -14,6 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -77,6 +78,11 @@ class AlertTopic(Base):
     id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     section = Column(String(128), nullable=False)
     label = Column(String(512), nullable=False)
+    #: "What triggers an alert" — the agreed definition of the topic's scope, verbatim from the
+    #: client tracker. It is what the criteria matcher is given at decision time: a bare label
+    #: like "Supply chain updates" is far too loose for a model (or a person) to apply
+    #: consistently, and this sentence is the thing the analyst and the client actually agreed.
+    trigger = Column(Text, nullable=True)
     position = Column(Integer, nullable=False, default=0)
     is_custom = Column(Boolean, nullable=False, default=False)
     # Stable topic reference (P3 slug-pinning) — the merge key for alert_criteria cells
@@ -87,12 +93,22 @@ class AlertTopic(Base):
 
 
 class FeedAlertCriterion(Base):
-    """A checked (topic, competition-group) cell for one feed."""
+    """A checked (topic, priority-band) cell for one feed.
+
+    The matrix columns are High / Medium / Low. An alert fires when the cell at
+    [the topic the AI read out of the article, the band the article inherited from its keyword
+    row] is ticked — so the analyst subscribes to a topic *at a level of importance*, not to a
+    topic outright.
+
+    ``group_no`` is the previous column dimension (Competition Group 1-4) and is retained,
+    nullable, only so pre-migration rows are not destroyed. Rows with ``band IS NULL`` are legacy
+    and are ignored by ``alert_criteria.load_criteria``.
+    """
 
     __tablename__ = "feed_alert_criteria"
     __table_args__ = (
         UniqueConstraint(
-            "feed_key", "topic_id", "group_no", name="uq_feed_alert_criterion"
+            "feed_key", "topic_id", "band", name="uq_feed_alert_criterion_band"
         ),
     )
 
@@ -103,7 +119,8 @@ class FeedAlertCriterion(Base):
         ForeignKey("alert_topics.id", ondelete="CASCADE"),
         nullable=False,
     )
-    group_no = Column(Integer, nullable=False)  # 1-4 competition categories
+    band = Column(String(8), nullable=True)      # 'high' | 'medium' | 'low'
+    group_no = Column(Integer, nullable=True)    # LEGACY competition category (1-4)
 
 
 class FeedCompetitionGroup(Base):

@@ -31,6 +31,11 @@ from contextlib import redirect_stdout
 # Modules exposing main() -> int (0 = pass).
 SUITE = [
     "test_alert_cap",
+    # The [topic x band] alert matrix. Gates the rule the redesign turns on: the band picks
+    # the COLUMN, it is not a threshold — so a LOW article with a ticked Low cell alerts,
+    # which criteria-mode made structurally impossible before. Also pins that the criteria
+    # matcher answers from a closed set and fails CLOSED on a provider outage.
+    "test_alert_criteria_band_matrix",
     "test_auto_skill_alerts_off",
     "test_catalyst_tier_weight",
     "test_cross_indication_dedup",
@@ -45,6 +50,10 @@ SUITE = [
     # half auto-skips unless a database is reachable.
     "test_member_feed_access",
     "test_monitor_cadence",
+    # Priority is inherited verbatim from the analyst keyword row. Gates the two properties
+    # that are easy to regress silently: a configured HIGH is no longer demoted, and the band
+    # comes from the STRONGEST matching row rather than whichever one the caller listed first.
+    "test_priority_from_keyword_row",
     # The scope + section COVERAGE invariant. It was written as the forcing function for
     # unscoped reads but was never registered in any suite, so it had never actually run
     # in CI — the gate existed and guarded nothing. Pure AST + one import, no DB.

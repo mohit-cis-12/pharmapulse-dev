@@ -1,4 +1,4 @@
-// Phase 2 deep test — Coverage & Materiality console + muted shelf.
+// Phase 2 deep test — Coverage console + muted shelf.
 // Drives the real UI: create a view, verify it filters the feed, edit it,
 // delete it; then mute an event type from a feed row, confirm it lands on the
 // muted shelf and disappears from the feed, un-mute, confirm it returns.
@@ -55,9 +55,9 @@ try {
   await page.getByText(/MASH Intelligence/i).first().click().catch(() => {});
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: /Feed settings/i }).click();
-  await page.getByText('Coverage & materiality', { exact: true }).click();
+  await page.getByText('Coverage', { exact: true }).click();
   await page.waitForTimeout(1200);
-  const consoleOk = await page.getByText(/Coverage & materiality — MASH/i).first().isVisible().catch(() => false);
+  const consoleOk = await page.getByText(/Coverage — MASH/i).first().isVisible().catch(() => false);
   check(consoleOk, 'Coverage console opens');
   await shot('p2-01-console');
 
@@ -109,7 +109,7 @@ try {
 
   // ---- Mute an event type from a feed row ----
   await page.getByRole('button', { name: /Feed settings/i }).click().catch(() => {});
-  await page.getByText('Coverage & materiality', { exact: true }).click().catch(() => {});
+  await page.getByText('Coverage', { exact: true }).click().catch(() => {});
   // go to the feed itself
   await page.getByRole('button', { name: /^News$/ }).click().catch(() => {});
   await page.waitForTimeout(600);

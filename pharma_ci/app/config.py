@@ -338,6 +338,14 @@ class Settings(BaseSettings):
     # in tag_indications — so a scraped article qualifying a feed's string is collated under that
     # feed. Off = strings drive discovery/RSS-matching only (legacy).
     strings_route_content: bool = True
+    # keyword_asset_short_circuit: legacy recall aid — a hit on a rule's `asset` column alone
+    # matched the rule, without the other columns. It existed because RSS *snippets* rarely carry
+    # the full company + indication context the Google-side query assumed. It is OFF by default
+    # now: a rule row is an AND-combination, the Manage-Keywords UI badges it as one, and the
+    # article inherits that ROW's priority verbatim — so `Roche AND paracetamol` firing on the
+    # asset alone would hand an article a band the analyst scoped to a narrower rule. Turn it back
+    # on only if snippet-sourced recall measurably drops.
+    keyword_asset_short_circuit: bool = False
 
     # Trusted KOL / expert-interview publishers (oncology trade press — the MJH Life Sciences
     # family + peers). Their KOL-interview / expert-discussion content is editorially valuable

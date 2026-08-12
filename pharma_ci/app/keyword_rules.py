@@ -12,7 +12,9 @@ duck-typed objects exposing ``.terms/.priority/.group_no/.id`` — the only attr
 matcher reads.
 
 ``feeds_for_text`` answers "which feeds' strings does this article qualify?" — the routing
-signal we union into ``app.materiality.tag_indications``.
+signal we union into ``app.materiality.tag_indications``. ``rules_for_text`` answers the same
+question but hands back the matched rule ROW, which is what carries the analyst's priority; the
+enrich worker inherits the band from it verbatim.
 """
 from __future__ import annotations
 
@@ -26,6 +28,16 @@ from app.models.feed_config import KeywordRule
 from app.query_builder import match_entry_to_all_feeds
 
 _PRANK = {"high": 0, "medium": 1, "low": 2}
+
+
+def band_rank(priority: str | None) -> int:
+    """Sort key ordering rule rows high → medium → low, unknown/unset last.
+
+    ``match_entry_to_all_feeds`` returns the FIRST rule that matches within each feed's list, so
+    this sort is what makes "the strongest matching row wins" true. Keep it as the one definition
+    — an unsorted list handed to the matcher silently makes list order decide an article's band.
+    """
+    return _PRANK.get((priority or "").lower(), 3)
 
 
 def _by_feed_plain(db: Session) -> dict[str, list[dict]]:
@@ -44,7 +56,7 @@ def _by_feed_plain(db: Session) -> dict[str, list[dict]]:
                 {"id": str(rid), "terms": terms or {}, "priority": prio, "group_no": grp}
             )
         for fk in out:
-            out[fk].sort(key=lambda r: _PRANK.get((r["priority"] or "low"), 3))
+            out[fk].sort(key=lambda r: band_rank(r["priority"]))
         return out
     return _cached("kwrules:by_feed", fetch)
 
@@ -58,16 +70,38 @@ def rules_by_feed(db: Session) -> dict[str, list[SimpleNamespace]]:
     }
 
 
-def feeds_for_text(db: Session, title: str | None, body: str | None = None) -> list[str]:
-    """The enabled feed keys whose keyword STRINGS this article qualifies (first match per feed,
-    via ``match_entry_to_all_feeds`` — honours the ``strict_topic_match`` precision gate). ``[]``
-    when nothing qualifies (off-topic → not routed)."""
+def rules_for_text(
+    db: Session, title: str | None, body: str | None = None
+) -> dict[str, SimpleNamespace]:
+    """``{feed_key: matched_rule}`` — the enabled feeds whose keyword STRINGS this article
+    qualifies, **and the rule row that qualified it**.
+
+    Because ``rules_by_feed`` sorts each feed's rules high→medium→low and
+    ``match_entry_to_all_feeds`` takes the FIRST match per feed, the rule returned here is always
+    the highest-priority row the article matched in that feed. That is what makes "the strongest
+    matching row wins" the natural semantics of analyst-set priority — it is the existing sort
+    order, not a new tie-break.
+
+    ``{}`` when nothing qualifies (off-topic → not routed, and under the analyst-priority model,
+    not surfaced at all).
+    """
     text = f"{title or ''} {body or ''}".strip()
     if not text:
-        return []
+        return {}
     rbf = rules_by_feed(db)
     if not rbf:
-        return []
+        return {}
+    # Re-assert the band sort here rather than trusting the cache layer to have done it. The
+    # matcher returns the first hit per feed, so an unsorted list would quietly let list order —
+    # not the analyst's priority — decide the article's band.
+    rbf = {fk: sorted(rs, key=lambda r: band_rank(r.priority)) for fk, rs in rbf.items()}
     matched = match_entry_to_all_feeds(text, rbf)
     enabled = set(get_enabled_keys(db))
-    return [fk for fk in matched if fk in enabled]
+    return {fk: rule for fk, rule in matched.items() if fk in enabled}
+
+
+def feeds_for_text(db: Session, title: str | None, body: str | None = None) -> list[str]:
+    """The enabled feed keys whose keyword STRINGS this article qualifies — the routing signal
+    unioned into ``app.materiality.tag_indications``. Thin view over :func:`rules_for_text`; use
+    that one when you also need the matched rule (e.g. to inherit its priority)."""
+    return list(rules_for_text(db, title, body))

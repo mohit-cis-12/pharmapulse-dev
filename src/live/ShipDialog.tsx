@@ -16,7 +16,6 @@ export function ShipDialog({ config, artifact, isReship, onClose, onShipped }: {
   const meta = (artifact.artifact.llm_meta ?? {}) as { summary?: { headline?: string } };
   const [headline, setHeadline] = useState(meta.summary?.headline || ev.title);
   const [feedKeys, setFeedKeys] = useState<string[]>(ev.feed_keys);
-  const [materiality, setMateriality] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +30,6 @@ export function ShipDialog({ config, artifact, isReship, onClose, onShipped }: {
         feed_keys: feedKeys,
         headline: headline.trim(),
         event_type: ev.event_type,
-        materiality_override: materiality ? Number(materiality) : null,
         artifact_version: artifact.artifact.version,
       };
       const r = isReship ? await liveApi.reship(ev.id, body) : await liveApi.ship(ev.id, body);
@@ -75,13 +73,6 @@ export function ShipDialog({ config, artifact, isReship, onClose, onShipped }: {
                 );
               })}
             </div>
-          </div>
-
-          <div>
-            <label className="text-meta font-semibold text-text-muted uppercase tracking-wide">Materiality override (optional)</label>
-            <input data-testid="ship-materiality" type="number" min={0} max={100} value={materiality}
-                   onChange={(e) => setMateriality(e.target.value)} placeholder="auto"
-                   className="mt-1 w-32 text-body border border-border-subtle rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400" />
           </div>
 
           {error && <div className="text-body text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}

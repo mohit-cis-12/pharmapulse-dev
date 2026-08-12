@@ -144,17 +144,17 @@ def match_entry_to_rules(
     Matching semantics — chosen so RSS *snippets* (not full articles) still
     fire reliably:
 
-    * **Asset short-circuit.** If the rule has any ``asset`` terms and the
-      text contains one of them, the rule MATCHES — without requiring the
-      other columns. Asset names (drug codes like ``BMS-986263``, generic
-      INNs like ``Resmetirom``) are unique enough that their presence is a
-      high-confidence signal on their own, and short RSS snippets rarely
-      contain the full company + mechanism + indication context that the
-      Google News search-side query was designed for.
-    * **Fallback AND-across-columns.** If the rule has no asset terms (or
-      none of them hit), every non-empty *other* column must have at least
-      one OR-hit. This preserves the old strict behaviour for rules that
-      rely purely on indication / company / mechanism.
+    * **AND across columns (the default).** Every non-empty column must have at
+      least one OR-hit — ``asset`` included. This is what the Manage-Keywords UI
+      promises with its AND badges, and it is what makes the rule's ``priority``
+      safe to inherit verbatim: ``Roche AND paracetamol`` marked HIGH must not fire
+      on an article that only says "paracetamol", because a *different* row
+      (``Roche AND cyclopara``, marked LOW) may be the one that really describes it.
+    * **Asset short-circuit (legacy, off by default).** Under
+      ``settings.keyword_asset_short_circuit`` a hit on any ``asset`` term matched
+      the rule on its own. It existed because RSS *snippets* rarely carry the full
+      company + mechanism + indication context the Google-side query assumed, so it
+      is a recall aid — re-enable it if snippet-sourced recall measurably drops.
 
     Returns the first matching rule. The caller passes rules pre-sorted by
     priority (high → medium → low) when it wants the highest-priority hit.
@@ -166,35 +166,43 @@ def match_entry_to_rules(
         if not isinstance(terms, dict) or not terms:
             continue
 
-        # Asset short-circuit — a hit on a specific drug code/INN is enough.
+        # Asset short-circuit — a hit on a specific drug code/INN alone matches the rule.
+        # OFF by default: a rule row is an AND-combination and the article now inherits that
+        # row's priority verbatim, so letting the asset column fire on its own would assign a
+        # band the analyst scoped to a narrower combination. Flag-gated rather than deleted
+        # because it exists for a real reason — see settings.keyword_asset_short_circuit.
+        from app.config import settings
         asset_terms = _clean_terms(terms.get("asset"))
-        if asset_terms and _term_hits(text, asset_terms):
+        if settings.keyword_asset_short_circuit and asset_terms and _term_hits(text, asset_terms):
             return rule
 
-        # Fallback: AND across the remaining non-empty columns.
-        all_other_columns_match = True
-        any_other_column_nonempty = False
-        topical_hit = False           # did a feed-SPECIFIC column (indication/trial) hit?
+        # AND across every non-empty column. With the short-circuit OFF the asset column takes
+        # part like any other — which is what keeps an asset-only rule matchable. (When the
+        # short-circuit is ON, asset is excluded here because it was already tried above, and a
+        # rule whose only populated column is asset simply cannot reach this branch.)
+        all_columns_match = True
+        any_column_nonempty = False
+        topical_hit = False           # did a feed-SPECIFIC column (asset/indication/trial) hit?
         for column, raw_values in terms.items():
-            if column == "asset":
+            if column == "asset" and settings.keyword_asset_short_circuit:
                 continue
             values = _clean_terms(raw_values)
             if not values:
                 continue
-            any_other_column_nonempty = True
+            any_column_nonempty = True
             if not _term_hits(text, values):
-                all_other_columns_match = False
+                all_columns_match = False
                 break
-            if column in ("indication", "trial_acronym"):
+            # An asset hit names a specific molecule, so it is as topical as an indication hit
+            # and satisfies strict_topic_match on its own — the role the short-circuit used to
+            # play for that gate.
+            if column in ("indication", "trial_acronym", "asset"):
                 topical_hit = True
-        # Skip rules whose only populated column was asset (we already missed
-        # it above) — without other columns to confirm, we won't match here.
-        if any_other_column_nonempty and all_other_columns_match:
+        if any_column_nonempty and all_columns_match:
             # strict_topic_match: a company/other column ALONE cannot qualify an article — a
-            # topical signal (the asset short-circuit above, or an indication/trial_acronym hit)
-            # is required. Stops a shared big-pharma name (e.g. "Roche") routing an off-topic
-            # article into a feed whose rule carries that company. (Cross-feed leak fix, C1.)
-            from app.config import settings
+            # topical signal (asset, indication or trial_acronym) is required. Stops a shared
+            # big-pharma name (e.g. "Roche") routing an off-topic article into a feed whose rule
+            # carries that company. (Cross-feed leak fix, C1.)
             if settings.strict_topic_match and not topical_hit:
                 continue
             return rule

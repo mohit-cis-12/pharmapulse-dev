@@ -708,7 +708,6 @@ class ShipRequest(BaseModel):
     feed_keys: list[str] = Field(..., min_length=1)
     headline: str = Field(..., min_length=1)
     event_type: str | None = None
-    materiality_override: int | None = None
     artifact_version: int | None = None
 
 
@@ -735,7 +734,7 @@ def ship_live_event(
     feed_keys = _validate_feed_keys(db, payload.feed_keys, visible)
     return live_ship.ship_event(
         db, ev, feed_keys=feed_keys, headline=payload.headline.strip(),
-        event_type=payload.event_type, materiality_override=payload.materiality_override,
+        event_type=payload.event_type,
         artifact_version=payload.artifact_version, user=user)
 
 
@@ -753,7 +752,7 @@ def reship_live_event(
     feed_keys = _validate_feed_keys(db, payload.feed_keys, visible)
     return live_ship.ship_event(
         db, ev, feed_keys=feed_keys, headline=payload.headline.strip(),
-        event_type=payload.event_type, materiality_override=payload.materiality_override,
+        event_type=payload.event_type,
         artifact_version=payload.artifact_version, user=user)
 
 

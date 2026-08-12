@@ -1,21 +1,22 @@
-"""Alert-criteria matching — decides if an enriched article should auto-alert.
+"""Alert-criteria matching — does this article satisfy a cell the analyst ticked?
 
-The Alert-criteria screen lets a user pick, per feed, which **Key Intelligence
-Topics** (47, in 6 sections) are alert-worthy — a grid of topic × 4 Competition
-Groups — plus an **Additional filters** set (company / asset / indication /
-trial id / …). This module turns those selections into an auto-alert decision.
+The Alert-criteria screen is a grid, per feed: rows are the **Key Intelligence Topics** (47, in 6
+sections, extensible), columns are **High / Medium / Low**. Ticking a cell says "alert me about
+this topic when it arrives at this level of importance".
 
-Decision (``should_auto_alert``):
+The decision is one lookup:
 
-* The additional filters always apply (empty list = "All", no restriction): the
-  article's entities must intersect any non-empty filter field.
-* If the feed has **topics checked**, criteria-mode is active: the article's
-  event must map to one of the checked topics, and priority must be ≥ medium.
-* If **no topics are checked**, fall back to the default gate (HIGH + an
-  alert-worthy event type) so auto-alerts work out of the box.
+    alert  <=>  cell[ topic the AI read , band the article inherited ]  is ticked
 
-NOTE on Competition Groups: there is no company→group mapping in the system, so
-a topic is treated as "enabled" when **any** of its 4 group cells is checked.
+The band comes from the keyword row that surfaced the article (``workers/enrich_tasks``), the
+topic from the LLM criteria matcher in the post-landing pass. Neither is computed here — this
+module owns only the matrix and the intersection. The **additional filters** (company / asset /
+indication / trial id / …) still apply as a pre-condition; an empty list means "All".
+
+The columns used to be 4 Competition Groups and an article picked one by company membership.
+That dimension is retired: ``FeedCompetitionGroup`` and :func:`article_group_nos` are kept for
+the migration window and for callers that still read group definitions, but they no longer decide
+anything. Cells written under the old model carry ``band IS NULL`` and are inactive.
 """
 from __future__ import annotations
 
@@ -42,8 +43,9 @@ ALERT_WORTHY_EVENTS = {
 def load_criteria(db: Session, feed_key: str | None) -> dict:
     """Return ``{cells: set[(topic_label, group_no)], filters: dict}`` for a feed.
 
-    ``cells`` are the checked matrix cells as ``(topic label, group number)``.
-    ``filters`` is the FeedAlertFilter dict (field -> list[str]; empty = "All").
+    ``cells`` are the checked matrix cells as ``(topic label, band)``. ``filters`` is the
+    FeedAlertFilter dict (field -> list[str]; empty = "All"). ``triggers`` maps a topic label to
+    its agreed "what triggers an alert" sentence — the scope definition the matcher applies.
 
     P3: when CONFIG_TEMPLATE_ENABLED and the feed has a class template, the checked cells and the
     additional-filters doc are read through config_resolver (alert_criteria stores cells by stable
@@ -51,7 +53,7 @@ def load_criteria(db: Session, feed_key: str | None) -> dict:
     read (tests/test_alert_criteria_consumer.py). A feed with no class keeps the legacy raw-row path.
     """
     if not feed_key:
-        return {"cells": set(), "filters": {}}
+        return {"cells": set(), "filters": {}, "triggers": {}}
 
     from app.config import settings
     if settings.config_template_enabled:
@@ -59,31 +61,45 @@ def load_criteria(db: Session, feed_key: str | None) -> dict:
         cells_doc = resolve(db, feed_key, "alert_criteria")
         if cells_doc is not None:
             slug_to_label = dict(db.execute(select(AlertTopic.slug, AlertTopic.label)).all())
-            cells: set[tuple[str, int]] = set()
+            cells: set[tuple[str, str]] = set()
             for c in cells_doc:
                 label = slug_to_label.get(c.get("topic_slug"))
-                if label:
-                    cells.add((label, c.get("group_no")))
-            return {"cells": cells, "filters": resolve(db, feed_key, "alert_filter") or {}}
+                band = c.get("band")
+                if label and band:
+                    cells.add((label, str(band).lower()))
+            return {"cells": cells, "filters": resolve(db, feed_key, "alert_filter") or {},
+                    "triggers": {}}
 
+    triggers: dict[str, str] = {}
     rows = db.execute(
-        select(FeedAlertCriterion.topic_id, FeedAlertCriterion.group_no).where(
-            FeedAlertCriterion.feed_key == feed_key
+        select(FeedAlertCriterion.topic_id, FeedAlertCriterion.band).where(
+            FeedAlertCriterion.feed_key == feed_key,
+            # Legacy Competition-Group cells carry band NULL. They mean something the new matrix
+            # cannot express, so they are inactive rather than silently reinterpreted.
+            FeedAlertCriterion.band.isnot(None),
         )
     ).all()
-    cells: set[tuple[str, int]] = set()
+    cells: set[tuple[str, str]] = set()
     if rows:
-        id_to_label = dict(db.execute(select(AlertTopic.id, AlertTopic.label)).all())
-        for topic_id, group_no in rows:
-            label = id_to_label.get(topic_id)
-            if label:
-                cells.add((label, group_no))
+        catalogue = {
+            tid: (label, trigger)
+            for tid, label, trigger in db.execute(
+                select(AlertTopic.id, AlertTopic.label, AlertTopic.trigger)
+            ).all()
+        }
+        for topic_id, band in rows:
+            entry = catalogue.get(topic_id)
+            if entry:
+                label, trigger = entry
+                cells.add((label, str(band).lower()))
+                if trigger:
+                    triggers[label] = trigger
 
     frow = db.execute(
         select(FeedAlertFilter).where(FeedAlertFilter.feed_key == feed_key)
     ).scalar_one_or_none()
     filters = (frow.filters if frow else {}) or {}
-    return {"cells": cells, "filters": filters}
+    return {"cells": cells, "filters": filters, "triggers": triggers}
 
 
 def load_groups(db: Session, feed_key: str | None) -> dict[int, list[str]]:
@@ -233,41 +249,42 @@ def passes_filters(analysis, article, filters: dict, feed_key: str | None) -> bo
     return True
 
 
-def should_auto_alert(db: Session, article, analysis, priority) -> bool:
-    """Decide whether ``article`` should auto-raise a review-queue alert.
+def matched_cells(db: Session, article, analysis, priority, topics) -> list[str]:
+    """The ticked cells this article satisfies: every topic in ``topics`` whose cell at the
+    article's OWN band is checked. Empty list = no alert.
 
-    * Additional filters always apply.
-    * If the feed has checked matrix cells (criteria-mode): the article's event
-      must map to a topic AND that topic must be checked for a Competition Group
-      the article belongs to. When groups have member companies, group matching
-      is strict (the article's company must be in a checked group); when no
-      group has companies yet, the group dimension is ignored (topic-only) so
-      the matrix still works before groups are populated. Priority must be ≥ medium.
-    * Otherwise (no cells checked): default gate — HIGH + alert-worthy event.
+    ``topics`` is what read the article — the LLM criteria matcher in the post-landing pass.
+    This function does not decide topics; it only intersects them with the matrix.
     """
-    crit = load_criteria(db, article.feed_key)
+    band = getattr(priority, "value", priority)
+    if not band or not topics:
+        return []
+    feed_key = getattr(article, "feed_key", None)
+    crit = load_criteria(db, feed_key)
+    if not passes_filters(analysis, article, crit["filters"], feed_key):
+        return []
+    return [t for t in topics if (t, str(band).lower()) in crit["cells"]]
 
-    if not passes_filters(analysis, article, crit["filters"], article.feed_key):
-        return False
 
-    if crit["cells"]:
-        topic = map_event_to_topic(analysis)
-        if topic is None:
-            return False
-        groups = load_groups(db, article.feed_key)
-        groups_have_companies = any(groups.values())
-        if groups_have_companies:
-            art_groups = article_group_nos(analysis, groups)
-            checked = any((topic, g) in crit["cells"] for g in art_groups)
-        else:
-            # Groups not populated yet — match the topic in any group column.
-            checked = any(label == topic for (label, _g) in crit["cells"])
-        if not checked:
-            return False
-        return priority in (Priority.high, Priority.medium)
+def should_auto_alert(db: Session, article, analysis, priority, topics=None) -> bool:
+    """Decide whether ``article`` should raise a review-queue alert.
 
-    # Default gate — no matrix cells checked for this feed.
-    return (
-        priority == Priority.high
-        and (analysis.event_type or "").lower() in ALERT_WORTHY_EVENTS
-    )
+    ONE rule: the cell at [a topic this article is about, the article's own band] is ticked.
+
+    Two things this deliberately no longer does:
+
+    * **It does not gate on priority.** The band selects the matrix COLUMN; it is not a
+      threshold. A LOW article whose Low cell is ticked alerts, and a HIGH article whose High
+      cell is empty does not. Previously criteria-mode ended in
+      ``priority in (high, medium)``, which silently made every Low cell unfirable — an analyst
+      could tick a box that could never fire and was never told.
+    * **It does not fall back.** With no ticked cells a feed raises nothing. The old fallback
+      (HIGH + an alert-worthy event type) meant an unconfigured feed alerted on the system's
+      judgement rather than the analyst's; under analyst-set bands "high" means "we watchlisted
+      this asset", not "something big happened", so that fallback would now fire far wider than
+      it ever did. No tick, no alert.
+
+    ``topics`` comes from the criteria matcher. Passing none means nothing read the article yet,
+    so nothing can match.
+    """
+    return bool(matched_cells(db, article, analysis, priority, topics))

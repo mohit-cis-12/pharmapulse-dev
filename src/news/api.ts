@@ -126,7 +126,8 @@ export interface TrialChangeField {
   new_value: string | null;
   magnitude: string | null;
   direction: string | null;
-  materiality: number;
+  // Not sent on the inline sidecar any more — no 0-100 score renders on a feed card. The
+  // standalone TrialChange (below) still carries it; that is a different endpoint.
   so_what?: string | null;
 }
 
@@ -177,7 +178,6 @@ export interface FeedNewsItem {
   // leaf). Always present ('news' is the fallback).
   feed_category: string | null;
   source_tier: number | null;
-  materiality: number | null;
   so_what: string | null;
   subject_match: boolean | null;
   is_alert: boolean;
@@ -193,7 +193,6 @@ export interface FeedCriteria {
   event_types?: string[];
   source_tiers?: number[];
   priority?: string[];
-  min_materiality?: number;
   recency_hours?: number | null;
   hide_undated?: boolean;
   exclude_mention_only?: boolean;
@@ -318,6 +317,11 @@ export interface ArticleDetail {
   primary: RelatedArticle | null;
   // For CT.gov trial-update articles: the exact version-to-version change.
   trial_change?: TrialChangeSidecar | null;
+  // Did a ticked [topic x band] criteria cell fire? Same predicate as the feed chip, so the
+  // detail page and the feed can no longer disagree about whether a story alerted.
+  is_alert?: boolean;
+  alert_topics?: string[];
+  alert_reasoning?: string | null;
 }
 
 // ── Feed-config types ───────────────────────────────────────────────────────
@@ -351,13 +355,16 @@ export interface AlertTopic {
   id: string;
   section: string;
   label: string;
+  /** "What triggers an alert" — the agreed scope definition for this topic. */
+  trigger?: string | null;
   position: number;
   is_custom: boolean;
 }
 
+/** One ticked matrix cell: this topic, at this priority band. */
 export interface CriterionCell {
   topic_id: string;
-  group_no: number;
+  band: 'high' | 'medium' | 'low';
 }
 
 export interface CompetitionGroup {

@@ -57,7 +57,7 @@ try {
     await page.getByRole('button', { name: /Feed settings/i }).click({ timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(800); await shot('05-feed-settings-menu'); await peek('FEED SETTINGS MENU');
   });
-  for (const [label, name] of [['Manage sources','06-sources'],['Coverage & materiality','07-coverage'],['News filter','08-filter'],['Trusted sources','09-allowlist'],['Manage keywords','10-keywords'],['Set alert criteria','11-criteria'],['Manage alert recipients','12-recipients'],['Trial changes','13-trialchanges'],['Muted shelf','14-muted']]) {
+  for (const [label, name] of [['Manage sources','06-sources'],['Coverage','07-coverage'],['News filter','08-filter'],['Trusted sources','09-allowlist'],['Manage keywords','10-keywords'],['Set alert criteria','11-criteria'],['Manage alert recipients','12-recipients'],['Trial changes','13-trialchanges'],['Muted shelf','14-muted']]) {
     await step('FEED ' + label, async () => {
       await page.getByText(/\bMASH\b/i).first().click({ timeout: 6000 }).catch(() => {}); await page.waitForTimeout(1500);
       await page.getByRole('button', { name: /Feed settings/i }).click({ timeout: 7000 }); await page.waitForTimeout(500);
