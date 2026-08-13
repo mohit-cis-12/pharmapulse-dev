@@ -177,3 +177,22 @@ hr+ metastatic breast
 hormone receptor-positive metastatic
 hr-positive metastatic
 endocrine-sensitive metastatic
+
+# -- Histology axis (2026-08-13) ------------------------------------------------
+# The list above is organised around receptor status, resistance state and treatment
+# setting, and had NO histology terms at all — so coverage written in histology language
+# ("Invasive Lobular Carcinoma: Diagnosis, Trials and What's Changing") matched nothing and
+# was classified a passing mention. ILC is ~10-15% of breast cancer and ~70% of it is
+# HR+/HER2-, i.e. disproportionately the endocrine-driven population we track.
+# NOTE: every term here is >=4 chars on purpose. The matcher silently skips anything
+# shorter, so ILC / IDC / eBC / mBC / ABC must NEVER be added to this file — they would
+# load, count toward the total, and never match. Their word-bounded forms live in
+# app/feed_scope.py:_IN_SCOPE_WB instead.
+invasive lobular carcinoma
+invasive lobular
+lobular carcinoma
+lobular breast cancer
+invasive ductal carcinoma
+invasive ductal
+ductal carcinoma in situ
+dcis

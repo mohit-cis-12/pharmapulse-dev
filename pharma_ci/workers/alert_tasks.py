@@ -65,7 +65,12 @@ def _pending(db, feed_key: str, since: datetime) -> list[tuple]:
             Article.status.notin_(("filtered_out", "duplicate")),
             Article.id.notin_(evaluated),
         )
-        .order_by(Article.scraped_at.desc())
+        # OLDEST FIRST. This ordering is load-bearing, not cosmetic. With newest-first the rows
+        # the cap discards are the OLDEST ones — which are precisely the rows about to fall out of
+        # the LOOKBACK_HOURS window, so they are lost permanently rather than deferred, and the
+        # "will be picked up next tick" warning below is simply untrue for them. Oldest-first makes
+        # the cap a genuine deferral: what it drops is the newest, which the next tick still sees.
+        .order_by(Article.scraped_at.asc())
         .limit(SCAN_CAP + 1)
     ).all()
 
