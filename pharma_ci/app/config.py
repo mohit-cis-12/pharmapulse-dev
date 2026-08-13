@@ -356,6 +356,23 @@ class Settings(BaseSettings):
     # without it the gate would correlate with fetch failure rather than with relevance).
     subject_gate_news: bool = False
 
+    # admission_requires_keyword: an article with a RETRIEVABLE FULL BODY enters a feed only when
+    # one of that feed's analyst keyword rows matched it. Where only the title is available the
+    # rules are tried against the title first and, failing that, the relevance AI decides — the
+    # analyst's own words: "if the AI is able to scrape out the whole article then the keyword
+    # match should be there, and that should be the only way the news gets into the feed; if it
+    # cannot fetch the whole article and has to decide on the title, then the AI should take the
+    # call."
+    #
+    # Today the dominant route in is the body-wide vocabulary scan in tag_indications, which needs
+    # no analyst rule at all; 52% of BC_HRP arrives that way, measured over 300 live articles.
+    #
+    # OFF by default and enabled per feed, because it is the most consequential gate in the
+    # pipeline: after it, a missing row in the sheet costs the STORY rather than the band. It must
+    # not be switched on until discovery coverage and sheet hygiene are closed and measured.
+    admission_requires_keyword: bool = False
+
+
     # Trusted KOL / expert-interview publishers (oncology trade press — the MJH Life Sciences
     # family + peers). Their KOL-interview / expert-discussion content is editorially valuable
     # ("Dr X on the FDA approval of ...") but the generic relevance prompt is written to reject
