@@ -668,18 +668,38 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # It stays dark until the discovery and sheet gaps are closed and measured.
             if feature_flags.flag("admission_requires_keyword") and not manual_ship:
                 _full_text = (article.word_count or 0) >= _MIN_ADMISSION_WORDS
+                # ADMISSION uses a weaker test than BANDING, deliberately.
+                #
+                # The band must keep the full AND — `Roche AND paracetamol` marked HIGH must not be
+                # inherited by an article that only says "paracetamol". Admission is a different
+                # question: "is this about something we track?"
+                #
+                # Measured on staging with the full AND as the admission test: "A Phase II Trial to
+                # Improve Safety of Capivasertib for HR+/HER2- Metastatic Breast Cancer" was
+                # REFUSED. Capivasertib is tracked, the scope phrase is in the title, the asset
+                # column hit on raw text — but the row also demands `AstraZeneca`, which a CT.gov
+                # registry listing never carries in its body, and the LLM extracted no companies at
+                # all from it. A perfect in-scope trial for a tracked drug, excluded for not naming
+                # the manufacturer. That is the opposite of the goal.
+                #
+                # So a TOPICAL hit (asset / indication / trial acronym) admits; only the complete
+                # row bands. An article admitted this way that no row claimed keeps `ignore`, which
+                # is the honest description of it.
+                from app.keyword_rules import topical_feeds_for_text
+                _ents = _entity_haystack(enrichment)
+                _topical = topical_feeds_for_text(db, title_en, text_en, entities=_ents)
                 _kept, _refused = [], {}
                 for _fk in content_inds:
-                    if rule_matches.get(_fk) is not None:
-                        _kept.append(_fk)                       # an analyst row claimed it
+                    if rule_matches.get(_fk) is not None or _fk in _topical:
+                        _kept.append(_fk)                       # an analyst term claimed it
                     elif not _full_text:
                         # Title-only. Try the analyst's own rules against the TITLE before handing
                         # the decision to the model — the rule is the same rule, it simply has less
                         # text to work with, and a title match is far better evidence than a
                         # verdict that self-disagrees ~4 times in 20.
-                        if _matched_rules_all_feeds(
-                                db, title_en, "",
-                                entities=_entity_haystack(enrichment)).get(_fk) is not None:
+                        if (_matched_rules_all_feeds(db, title_en, "",
+                                                     entities=_ents).get(_fk) is not None
+                                or _fk in topical_feeds_for_text(db, title_en, "", entities=_ents)):
                             _kept.append(_fk)
                         elif (enrichment.get("model") or "") == "heuristic-fallback":
                             # The model never actually ran — a provider outage returns
