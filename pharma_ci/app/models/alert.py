@@ -12,9 +12,10 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy.dialects.postgresql import UUID as PGUUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID as PGUUID
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -96,6 +97,24 @@ class Alert(Base):
         index=True,
     )
     confidence_threshold_passed = Column(Boolean, nullable=False, default=False)
+
+    # ── Provenance. Without these an alert records no reason, and "show only the alerts my
+    # checkboxes produced" is not expressible as a WHERE clause — which is why the feed's red
+    # chip used to be a bare EXISTS that lit up for digests and workflow fan-outs alike.
+    #: Who raised it: 'criteria' (the ticked [topic x band] cell), 'rule' (alert_rules engine),
+    #: 'workflow', 'digest', 'manual'. NULL = written before provenance existed.
+    origin = Column(String(16), nullable=True, index=True)
+    #: The feed whose matrix fired. An article can sit in several feeds; only the one whose
+    #: analyst ticked the cell should light up.
+    feed_key = Column(String(32), nullable=True, index=True)
+    #: Every ticked topic this article satisfied (one alert, all matched topics recorded).
+    matched_topics = Column(ARRAY(String), nullable=True)
+    #: The matcher's own sentence — the explain surface neither score ever had.
+    match_reasoning = Column(Text, nullable=True)
+    #: False when the full text could not be fetched and the verdict was reached on the headline
+    #: alone. A headline-only call must be visible, never silent.
+    body_available = Column(Boolean, nullable=True)
+
     approved_by = Column(
         PGUUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -109,6 +128,53 @@ class Alert(Base):
 
     def __repr__(self) -> str:
         return f"<Alert id={self.id} type={self.alert_type} status={self.status}>"
+
+
+class AlertEvaluation(Base):
+    """One (article, feed) decision by the post-landing alert pass — fired or not.
+
+    Three jobs in one table:
+
+    1. **Idempotency.** The old guard was a read-then-write EXISTS on ``alerts`` with no unique
+       index behind it. It held only because it shared a transaction with the uniquely-constrained
+       ``article_ai_analysis`` INSERT — an accident that disappears the moment the decision moves
+       into its own task. The worker is configured ``task_acks_late`` with retries, so redelivery
+       is routine, not hypothetical. The UNIQUE below is the real guard.
+       It is scoped ``(article_id, feed_key)`` rather than put on ``alerts`` directly because
+       ``workflows_runtime`` deliberately writes N alerts for one article, and a unique constraint
+       there would break it.
+    2. **The done-marker.** There is no "landed_at" and ``Article.updated_at`` cannot serve — the
+       stranded sweep stamps it as a dispatch claim. This row is how the sweep knows not to
+       re-evaluate.
+    3. **The audit surface.** A `no` verdict is as interesting as a `yes`: it is the answer to
+       "why didn't I get told about this", which is the question the matrix will actually be
+       judged on.
+    """
+
+    __tablename__ = "alert_evaluations"
+    __table_args__ = (
+        UniqueConstraint("article_id", "feed_key", name="uq_alert_evaluation"),
+    )
+
+    id = Column(PGUUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    article_id = Column(PGUUID(as_uuid=True), nullable=False, index=True)
+    feed_key = Column(String(32), nullable=False, index=True)
+    #: True when a ticked cell matched and an Alert row was written.
+    fired = Column(Boolean, nullable=False, default=False)
+    matched_topics = Column(ARRAY(String), nullable=True)
+    reasoning = Column(Text, nullable=True)
+    band = Column(String(8), nullable=True)
+    body_available = Column(Boolean, nullable=True)
+    alert_id = Column(PGUUID(as_uuid=True), nullable=True)
+    evaluated_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<AlertEvaluation article={self.article_id} feed={self.feed_key} "
+            f"fired={self.fired}>"
+        )
 
 
 class ArticleAlertOutput(Base):

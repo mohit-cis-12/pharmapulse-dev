@@ -1,9 +1,9 @@
 // Scrutiny + regression test for the feed redesign (Phase 0 + Phase 1).
 // P0: feed ordered by event_date (no out-of-order date prints), no {{template}}
-//     titles, materiality/content_type/so_what present.
+//     titles, priority/content_type/so_what present.
 // P1: three lens views per feed filter correctly — "Everything" keeps off-topic
 //     trials, "On-topic monitoring" (default) hides them, "Leadership brief" is
-//     materiality-gated.
+//     band-gated (high|medium).
 // Read-only against staging — no production file or data touched.
 import { chromium } from '@playwright/test';
 import fs from 'fs';
@@ -65,8 +65,11 @@ try {
     check(broken.length === 0, `${f}: no {{template}} titles`);
     const haveEventDate = everything.items.every((i) => i.event_date);
     check(haveEventDate, `${f}: every item has event_date`);
-    const scored = everything.items.filter((i) => typeof i.materiality === 'number').length;
-    check(scored === everything.items.length, `${f}: every item has a materiality score (${scored}/${everything.items.length})`);
+    // Every item carries a band. This replaced the 0-100 materiality score, and it must be
+    // TOTAL: post-removal a null band renders no chip at all, i.e. a blank status row.
+    const banded = everything.items.filter((i) => ['high', 'medium', 'low'].includes(i.priority)).length;
+    check(banded === everything.items.length, `${f}: every item has a priority band (${banded}/${everything.items.length})`);
+    check(everything.items.every((i) => i.materiality === undefined), `${f}: no materiality score on the wire`);
 
     // ---- P1: lens filtering ----
     check(ontopic.total <= everything.total, `${f}: On-topic (${ontopic.total}) <= Everything (${everything.total})`);
@@ -75,16 +78,15 @@ try {
     const offOnTopic = ontopic.items.filter((i) => OFFTOPIC.test(i.title || i.headline || '')).length;
     note(`  off-topic rows: Everything=${offEverywhere}  On-topic=${offOnTopic}`);
     check(offOnTopic === 0, `${f}: On-topic view hides off-topic trials`);
-    // Gate threshold comes from the system view's own criteria (45 at the
-    // time of writing) — asserting the live definition instead of a stale
-    // hardcoded 60 that only held while no 45-59 items existed.
-    const briefMin = byName['Leadership brief']?.criteria?.min_materiality ?? 45;
-    const briefOk = brief.items.every((i) => (i.materiality ?? 0) >= briefMin);
-    check(briefOk, `${f}: Leadership brief items all materiality >= ${briefMin} (${brief.total} items)`);
+    // The lens definition comes from the system view's own criteria, not a hardcoded copy.
+    // It is a band filter now — the materiality floor went with the score.
+    const briefBands = byName['Leadership brief']?.criteria?.priority ?? ['high', 'medium'];
+    const briefOk = brief.items.every((i) => briefBands.includes(i.priority));
+    check(briefOk, `${f}: Leadership brief items all in [${briefBands}] (${brief.total} items)`);
 
     note(`  totals  Everything=${everything.total}  On-topic=${ontopic.total}  Brief=${brief.total}`);
     everything.items.slice(0, 3).forEach((i, n) =>
-      note(`   ${n + 1}. [${(i.event_date || '').slice(0, 10)}] m=${i.materiality} ${(i.headline || i.title || '').slice(0, 58)}`));
+      note(`   ${n + 1}. [${(i.event_date || '').slice(0, 10)}] ${i.priority} ${(i.headline || i.title || '').slice(0, 58)}`));
   }
 
   // ---- UI screenshot: lens selector on the MASH feed ----

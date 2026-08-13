@@ -1,5 +1,5 @@
 // Feed detail — the full news list for one indication feed.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search, SlidersHorizontal, Settings, ChevronDown, ArrowLeft,
   KeyRound, Bell, Users, RefreshCw, Trash2, Funnel, ShieldCheck, Database,
@@ -28,9 +28,8 @@ function fmtRangeLabel(from: string, to: string): string {
   return `Until ${t}`;
 }
 
-// Rows fetched per request. The API caps `limit` at 200 (app/api/feed.py), and the feed
-// is paged rather than fetched whole — before this, the page asked for 100 with no offset
-// and silently dropped everything past row 100.
+//: Rows per request. The API caps at 200; 100 keeps the first paint fast and the rest is
+//: one click away.
 const PAGE_SIZE = 100;
 
 export function FeedPage({
@@ -41,10 +40,8 @@ export function FeedPage({
   onHome: () => void;
   onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources' | 'coverage' | 'muted' | 'trialchanges') => void;
 }) {
+  // `data.items` ACCUMULATES across pages; `data.total` is the true match count.
   const [data, setData] = useState<FeedNewsList | null>(null);
-  // Items accumulated across pages. `data.items` is only ever the LAST page fetched —
-  // render from here instead, or everything past the first page is invisible.
-  const [items, setItems] = useState<FeedNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,44 +78,46 @@ export function FeedPage({
     return () => { alive = false; };
   }, [indication]);
 
-  const query = useCallback((offset: number) => newsApi.feed(indication, {
+  // One page. The API pages on a deterministic total order (event date + a unique id
+  // tiebreaker), so every row is reachable at exactly one offset.
+  const params = useMemo(() => ({
     search: search || undefined,
     priority: priority || undefined,
     view: viewId || undefined,
     categories: categoriesParam(categories),
     date_from: dateFrom || undefined,
     date_to: dateTo || undefined,
-    limit: PAGE_SIZE,
-    offset,
-  }), [indication, search, priority, viewId, categories, dateFrom, dateTo]);
+  }), [search, priority, viewId, categories, dateFrom, dateTo]);
 
-  // First page. Every filter change re-runs this (it is in the dep list), which also
-  // resets the accumulator — so a changed lens can never append onto the old lens's rows.
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    query(0)
-      .then((d) => { setData(d); setItems(d.items); })
+    newsApi.feed(indication, { ...params, limit: PAGE_SIZE, offset: 0 })
+      .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [query]);
+  }, [indication, params]);
 
-  // Next page. De-duplicates on article_id: this is a live feed, so a crawl landing
-  // between two page fetches shifts the offset window and would otherwise repeat a row.
+  // Append the next page. Until this existed the feed sent no offset at all, so a feed
+  // truthfully reporting "800 items" could only ever display the newest 100 and the other
+  // 700 were unreachable from the UI — captured, banded, and invisible.
   const loadMore = useCallback(() => {
-    if (loadingMore) return;
-    setLoadingMore(true);
-    query(items.length)
-      .then((d) => {
-        setData(d);
-        setItems((prev) => {
-          const seen = new Set(prev.map((x) => x.article_id));
-          return [...prev, ...d.items.filter((x) => !seen.has(x.article_id))];
-        });
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoadingMore(false));
-  }, [query, items.length, loadingMore]);
+    setData((cur) => {
+      if (!cur || loadingMore || cur.items.length >= cur.total) return cur;
+      setLoadingMore(true);
+      newsApi.feed(indication, { ...params, limit: PAGE_SIZE, offset: cur.items.length })
+        .then((next) => setData((prev) => {
+          if (!prev) return next;
+          // De-dupe on append: a new article arriving between two page fetches shifts the
+          // window by one, which would otherwise repeat a row and collide on the React key.
+          const seen = new Set(prev.items.map((i) => i.article_id));
+          return { ...next, items: [...prev.items, ...next.items.filter((i) => !seen.has(i.article_id))] };
+        }))
+        .catch((e) => setError(e.message))
+        .finally(() => setLoadingMore(false));
+      return cur;
+    });
+  }, [indication, params, loadingMore]);
 
   // Debounce search; react immediately to indication / priority changes.
   const first = useRef(true);
@@ -235,8 +234,15 @@ export function FeedPage({
             )}
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
+          {/* Show "N of M" once the list is paged, so the count on screen and the count in the
+              header can never disagree — the old label showed the true total beside a list that
+              silently stopped at 100. */}
           <span className="text-[13px] text-slate-400">
-            {data ? `${data.total} item${data.total === 1 ? '' : 's'}` : ''}
+            {data
+              ? data.items.length < data.total
+                ? `Showing ${data.items.length} of ${data.total}`
+                : `${data.total} item${data.total === 1 ? '' : 's'}`
+              : ''}
           </span>
           {/* Active date-range pill — keeps an applied range visible (and clearable)
               even when the Filters panel is collapsed, so a narrowed feed is never
@@ -345,7 +351,7 @@ export function FeedPage({
       <div className="bg-white rounded-xl border border-slate-200">
         {loading && <Loading label="Loading news…" />}
         {error && <ErrorState message={error} />}
-        {data && !loading && items.length === 0 && (
+        {data && !loading && data.items.length === 0 && (
           <EmptyState
             title="No news matches this lens"
             hint={views.find((v) => v.id === viewId)?.name === 'Leadership brief'
@@ -353,7 +359,7 @@ export function FeedPage({
               : 'Try a broader lens or clear filters, or wait for the pipeline’s next crawl.'}
           />
         )}
-        {data && !loading && items.map((item, i) => (
+        {data && !loading && data.items.map((item, i) => (
           <div key={item.article_id}>
             {i > 0 && <div className="h-px bg-slate-100" />}
             <NewsRow
@@ -363,16 +369,21 @@ export function FeedPage({
             />
           </div>
         ))}
-        {data && !loading && items.length > 0 && items.length < data.total && (
-          <div className="border-t border-slate-100 p-3 text-center">
+        {/* Load more — the remaining count is stated explicitly so the reader can see there IS
+            more rather than assuming the feed ends here. */}
+        {data && !loading && data.items.length < data.total && (
+          <>
+            <div className="h-px bg-slate-100" />
             <button
               onClick={loadMore}
               disabled={loadingMore}
-              className="px-4 py-2 text-[13px] font-medium text-brand-dark bg-brand-50 border border-brand-100 rounded-lg hover:bg-brand-100 disabled:opacity-60"
+              className="w-full py-3 text-[13px] font-semibold text-brand hover:bg-brand-50 disabled:text-slate-400 disabled:hover:bg-transparent"
             >
-              {loadingMore ? 'Loading…' : `Load more (${items.length} of ${data.total})`}
+              {loadingMore
+                ? 'Loading…'
+                : `Load ${Math.min(PAGE_SIZE, data.total - data.items.length)} more (${data.total - data.items.length} remaining)`}
             </button>
-          </div>
+          </>
         )}
       </div>
       </div>
@@ -489,7 +500,6 @@ export function NewsRow({
       )}
       <button onClick={onClick} className="w-full text-left block pr-6">
         <div className="flex items-start gap-2">
-          <MaterialityBadge score={item.materiality} />
           <p className="text-title font-bold text-slate-800 leading-snug group-hover:text-brand transition-colors line-clamp-2">
             {item.headline || item.title}
           </p>
@@ -595,24 +605,6 @@ export function NewsRow({
   );
 }
 
-// Materiality badge — a 0-100 CI importance score, colour-banded for triage.
-function MaterialityBadge({ score }: { score: number | null }) {
-  if (score == null) return null;
-  const band = score >= 75
-    ? 'bg-rose-100 text-rose-700'
-    : score >= 50
-      ? 'bg-amber-100 text-amber-700'
-      : 'bg-slate-100 text-slate-500';
-  return (
-    <span
-      title={`Materiality ${score}/100`}
-      className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums ${band}`}
-    >
-      {score}
-    </span>
-  );
-}
-
 // One row in the row-level mute menu.
 function MuteItem({ label, onClick }: { label: string; onClick: (e: React.MouseEvent) => void }) {
   return (
@@ -651,7 +643,7 @@ function FeedSettingsMenu({
     icon: typeof KeyRound; label: string;
     action?: Action; soon?: boolean;
   }[] = [
-    { icon: SlidersHorizontal, label: 'Coverage & materiality', action: 'coverage' },
+    { icon: SlidersHorizontal, label: 'Coverage', action: 'coverage' },
     { icon: Activity, label: 'Trial changes', action: 'trialchanges' },
     { icon: VolumeX, label: 'Muted shelf', action: 'muted' },
     { icon: KeyRound, label: 'Manage keywords', action: 'keywords' },

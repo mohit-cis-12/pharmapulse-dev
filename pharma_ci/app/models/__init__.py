@@ -14,6 +14,7 @@ from app.models.alert import (
     ArticleAlertOutput,
     EmailLog,
     EmailStatus,
+    AlertEvaluation,
     PriorityRuleWeight,
     ReviewAction,
     ReviewActionType,
@@ -129,6 +130,7 @@ __all__ = [
     "PriorityLLMSignal",
     # alert
     "PriorityRuleWeight",
+    "AlertEvaluation",
     "Alert",
     "ArticleAlertOutput",
     "ReviewAction",

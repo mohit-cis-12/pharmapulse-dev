@@ -17,7 +17,7 @@ from app.database import get_db
 from app.dependencies import require_section
 from app.entitlements import ALL, get_visible_indications, require_indication_visible
 from app.indications import all_areas, is_valid_feed
-from app.models.alert import Alert
+from app.models.alert import Alert, AlertStatus
 from app.models.article import Article, ArticleStatus
 from app.models.enrichment import ArticleAIAnalysis, Priority
 from app.materiality import FEED_CATEGORY_VALUES
@@ -82,9 +82,10 @@ def _criteria_conditions(criteria: dict) -> list:
     prios = criteria.get("priority")
     if prios:
         conds.append(ArticleAIAnalysis.priority.in_(prios))
-    min_mat = criteria.get("min_materiality")
-    if min_mat:
-        conds.append(func.coalesce(ArticleAIAnalysis.materiality, 0) >= int(min_mat))
+    # `min_materiality` is deliberately no longer honoured: the 0-100 score it filtered on is
+    # gone. A stored view may still carry the key (the criteria doc is free-form JSONB), so it is
+    # ignored rather than rejected — silently dropping rows against a score nothing writes any
+    # more would empty a saved lens with no explanation. Filter on `priority` instead.
     if criteria.get("exclude_mention_only"):
         # null and true pass; only an explicit False (mention-only) is dropped.
         conds.append(ArticleAIAnalysis.subject_match.isnot(False))
@@ -160,10 +161,26 @@ def _feed_label_desc(ta) -> tuple[str, str]:
         "the competitive landscape.",
     )
 
-# An article is flagged as an alert when an Alert row exists for it.
-_ALERT_EXISTS = (
-    select(Alert.id).where(Alert.article_id == Article.id).exists()
-)
+def _alert_exists(feed_key: str):
+    """The red "Alert" chip predicate, scoped three ways.
+
+    It used to be a bare ``EXISTS(alerts WHERE article_id = …)`` — no origin, no feed, no status.
+    Three consequences, all live: a REJECTED alert kept the chip forever (rejection is a status
+    flip and nothing ever deletes an Alert row); the daily digest, which anchors itself to an
+    arbitrary article, and the workflow fan-out both lit innocent cards; and an alert raised for
+    one feed lit the article in every other feed it belonged to. So the analyst could not tell
+    whether a red chip came from a box they ticked. Now it means exactly that.
+    """
+    return (
+        select(Alert.id)
+        .where(
+            Alert.article_id == Article.id,
+            Alert.origin == "criteria",
+            Alert.feed_key == feed_key,
+            Alert.status != AlertStatus.rejected,
+        )
+        .exists()
+    )
 
 
 def _row_to_item(
@@ -202,7 +219,6 @@ def _row_to_item(
         content_type=article.content_type,
         feed_category=article.feed_category or "news",
         source_tier=article.source_tier,
-        materiality=analysis.materiality,
         so_what=so_what,
         subject_match=analysis.subject_match,
         is_alert=is_alert,
@@ -354,7 +370,7 @@ def _feed_rows(
     ).scalar_one()
 
     rows = db.execute(
-        select(Article, ArticleAIAnalysis, Source.name, _ALERT_EXISTS)
+        select(Article, ArticleAIAnalysis, Source.name, _alert_exists(indication))
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .outerjoin(Source, Source.id == Article.source_id)
         .where(*conditions)
@@ -411,7 +427,14 @@ def feed_home(
             select(func.count())
             .select_from(Alert)
             .join(Article, Article.id == Alert.article_id)
-            .where(membership.feed_membership_clause(Article, indication))
+            .where(
+                membership.feed_membership_clause(Article, indication),
+                # The SAME predicate as the card chip. This is a second, independently written
+                # query, so it drifted from the chip once already.
+                Alert.origin == "criteria",
+                Alert.feed_key == indication,
+                Alert.status != AlertStatus.rejected,
+            )
         ).scalar_one()
         feeds.append(
             FeedSummary(

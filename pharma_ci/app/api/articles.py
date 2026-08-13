@@ -10,7 +10,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user, require_section
 from app.entitlements import get_visible_indications, require_article_visible
-from app.models.alert import ArticleAlertOutput, ReviewAction, ReviewActionType
+from app.models.alert import (
+    Alert,
+    AlertStatus,
+    ArticleAlertOutput,
+    ReviewAction,
+    ReviewActionType,
+)
 from app.models.article import Article, ArticleEntity, ArticleStatus, FilterStage
 from app.models.enrichment import ArticleAIAnalysis, ArticleFilterLog
 from app.models.source import Source
@@ -128,6 +134,22 @@ def get_article(
         .all()
     )
     detail.entities = [ArticleEntityRead.model_validate(e) for e in entities]
+
+    # Criteria-origin alerts only, and never a rejected one — the same predicate the feed chip
+    # uses, so the two screens can no longer disagree about whether a story alerted.
+    fired = db.execute(
+        select(Alert)
+        .where(
+            Alert.article_id == article_id,
+            Alert.origin == "criteria",
+            Alert.status != AlertStatus.rejected,
+        )
+        .order_by(Alert.created_at.desc())
+    ).scalars().first()
+    if fired is not None:
+        detail.is_alert = True
+        detail.alert_topics = list(fired.matched_topics or [])
+        detail.alert_reasoning = fired.match_reasoning
 
     # For a CT.gov trial-update article, attach the exact version-to-version
     # change (matched by the trial's NCT) so the article page shows what changed.

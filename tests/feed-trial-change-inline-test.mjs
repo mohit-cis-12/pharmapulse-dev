@@ -51,7 +51,7 @@ try {
     it.content_type === 'trial_update' &&
     it.trial_change.nct_id &&
     it.trial_change.version_to != null &&
-    it.trial_change.changes.every((c) => c.field && (c.old_value != null || c.new_value != null) && typeof c.materiality === 'number'),
+    it.trial_change.changes.every((c) => c.field && (c.old_value != null || c.new_value != null) && c.materiality === undefined),
   );
   check(wellFormed, 'every inline change item has content_type, nct, version_to, and exact field deltas');
 

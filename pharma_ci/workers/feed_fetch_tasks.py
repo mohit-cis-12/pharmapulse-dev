@@ -322,17 +322,33 @@ def fetch_feed(self, feed_key: str) -> dict:
             for raw_doc_id, priority in rows:
                 priorities[str(raw_doc_id)] = (priority or "").lower()
 
+    # EVERY article gets a full-text attempt. Crawl DEPTH used to follow the analyst's band —
+    # 'low'/unset was skipped entirely and kept only its RSS snippet — which quietly meant that
+    # marking a keyword row LOW also decided the article would never be read in full. That was
+    # tolerable when the band was a computed triage score; it is not now that the band is an
+    # analyst's watchlist judgement and a second AI pass reads the body to match alert criteria.
+    # A LOW article can still be alert-worthy, so it must still be readable.
+    #
+    # The band now sets only the PACE, in three tiers rather than two. This matters because the
+    # change moves a whole cohort onto `crawl_low` that never used to be fetched at all — the
+    # low/unset rows. Sending those at the same 60-600s jitter as medium would have them compete
+    # head-on with the band an analyst actually flagged, on the same lane that the dispatcher
+    # backlog fix exists to keep drainable. So low/unset gets a wider, later window: everything
+    # is still read in full, but what the analyst marked up is read first.
+    #
+    # Where the fetch is blocked or fails the article keeps its snippet and the alert pass decides
+    # on the headline — recorded on the verdict so a headline-only call is visible, never silent.
     for raw_doc_id in counts["new_raw_doc_ids"]:
         priority = priorities.get(raw_doc_id, "")
         if priority == "high":
             fetch_full_text.delay(raw_doc_id)
-        elif priority == "medium":
+        else:
+            window = (60, 600) if priority == "medium" else (300, 1800)
             fetch_full_text.apply_async(
                 (raw_doc_id,),
-                countdown=random.randint(60, 600),
+                countdown=random.randint(*window),
                 queue="crawl_low",
             )
-        # 'low' / unset → skip; the RSS snippet is already on the article.
 
     # Stamp the fetch attempt so the UI's "Last fetch" stat advances every
     # tick — even when no articles passed the gates this run. channel="google"

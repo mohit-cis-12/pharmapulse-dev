@@ -90,18 +90,48 @@ export function feedLabel(indication: string): string {
 
 // ── Pills & tags ────────────────────────────────────────────────────────────
 
-/** Priority / alert pill — Alert is solid red, the rest are tinted outlines. */
+/** Priority band + optional Alert — TWO chips, not one.
+ *
+ * Alert used to short-circuit and render INSTEAD of the band, so an alerted card never showed
+ * whether it was High or Low. They answer different questions now and both are meaningful:
+ * the band is what the analyst set on the keyword rule that surfaced the article, and Alert
+ * means a [topic x band] cell they ticked actually matched. Showing one and hiding the other
+ * threw away half the answer.
+ */
 export function PriorityPill({
   priority, isAlert,
 }: { priority?: Priority | null; isAlert?: boolean }) {
-  if (isAlert) {
-    return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-semibold tracking-tight">
+  const band = priority && priority !== 'ignore' ? <BandPill priority={priority} /> : null;
+  if (!isAlert) return band;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {band}
+      <span
+        title="Matched a criterion you ticked on this feed's alert matrix"
+        className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-semibold tracking-tight"
+      >
         Alert
+      </span>
+    </span>
+  );
+}
+
+function BandPill({ priority }: { priority: Priority }) {
+  if (!priority) return null;
+  // `ignore` means no keyword rule claimed this article — nobody asked for it. It used to render
+  // nothing, which was survivable while a 0-100 badge sat beside it; with that badge gone a blank
+  // status row just reads as a bug. Say it plainly and mutedly instead: the reader can see the
+  // system placed the card rather than an analyst, which is exactly the distinction that matters.
+  if (priority === 'ignore') {
+    return (
+      <span
+        title="No keyword rule matched this article — it was routed here by content, not by a rule you set"
+        className="inline-flex items-center px-2.5 py-0.5 rounded-full border border-dashed border-slate-300 text-slate-400 bg-white text-[11px] font-medium tracking-tight dark:border-slate-700 dark:text-slate-500"
+      >
+        Not tracked
       </span>
     );
   }
-  if (!priority || priority === 'ignore') return null;
   // UX overhaul slice A2 — colors now resolve through the unified
   // priorityTone accessor (high is rose app-wide; it was orange here).
   const outline: Partial<Record<Tone, string>> = {

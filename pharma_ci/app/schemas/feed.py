@@ -30,8 +30,11 @@ class TrialChangeField(BaseModel):
     new_value: str | None = None
     magnitude: str | None = None
     direction: str | None = None
-    materiality: int = 0
     so_what: str | None = None
+    # NB: no `materiality`. `trial_changes.materiality` still exists and still gates which
+    # changes surface at all (app/trial_change_feed.py, DEFAULT_MIN_MATERIALITY), but it is no
+    # longer sent to the card. It rendered as an "m 95" chip INSIDE the feed row, so leaving it
+    # would have kept a 0-100 number on screen — the exact thing removing the badge was for.
 
 
 class TrialChangeSidecar(BaseModel):
@@ -85,15 +88,14 @@ class FeedNewsItem(BaseModel):
     published_at: datetime | None = None
     scraped_at: datetime | None = None
     # Feed redesign (Phase 0): the true development date the feed sorts/shows on,
-    # the content-type chip, source-trust tier, materiality score, the "so-what",
-    # and whether the topic is the article's subject.
+    # the content-type chip, source-trust tier, the "so-what", and whether the
+    # topic is the article's subject.
     event_date: datetime | None = None
     content_type: str | None = None
     # Reader-facing category bucket (Press&PR / Regulatory / Science / Conferences
     # leaf) the feed's category filter groups on. NULL = the 'news' fallback bucket.
     feed_category: str | None = None
     source_tier: int | None = None
-    materiality: int | None = None
     so_what: str | None = None
     subject_match: bool | None = None
     is_alert: bool = False

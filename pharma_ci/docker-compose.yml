@@ -81,6 +81,7 @@ services:
              python scripts/add_source_health_column.py &&
              python scripts/seed_weights.py &&
              python scripts/seed_alert_topics.py &&
+             python scripts/add_alert_criteria_band_column.py &&
              python scripts/seed_keyword_rules.py &&
              python scripts/import_bookmarks.py &&
              python scripts/import_url_list.py &&
@@ -95,6 +96,7 @@ services:
              python scripts/seed_feed_views.py &&
              python scripts/backfill_feed_phase0.py &&
              python scripts/backfill_feed_category.py &&
+             python scripts/create_alert_evaluation_tables.py &&
              python scripts/create_trial_change_tables.py &&
              python scripts/create_graph_tables.py &&
              python scripts/create_forecast_tables.py &&

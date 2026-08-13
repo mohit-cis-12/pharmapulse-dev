@@ -31,6 +31,16 @@ from contextlib import redirect_stdout
 # Modules exposing main() -> int (0 = pass).
 SUITE = [
     "test_alert_cap",
+    # Every intra-project import resolves to a GIT-TRACKED module. Cheap, dependency-free,
+    # and the only gate that catches a file carried in from another branch that depends on
+    # that branch's feature — which took staging down with ModuleNotFoundError while the
+    # whole local suite was green.
+    "test_intra_project_imports",
+    # The [topic x band] alert matrix. Gates the rule the redesign turns on: the band picks
+    # the COLUMN, it is not a threshold — so a LOW article with a ticked Low cell alerts,
+    # which criteria-mode made structurally impossible before. Also pins that the criteria
+    # matcher answers from a closed set and fails CLOSED on a provider outage.
+    "test_alert_criteria_band_matrix",
     "test_auto_skill_alerts_off",
     "test_catalyst_tier_weight",
     "test_cross_indication_dedup",
@@ -41,10 +51,20 @@ SUITE = [
     "test_feed_recency_gate",
     "test_landscape_fetch_indication",
     "test_live_merge_prompt",
+    # ABOUT-ness for news. `is_subject` returned True for every news article, which made
+    # `exclude_mention_only` — seeded ON in the default views and correctly wired in the feed
+    # API — a no-op for news since the day it shipped. This pins the replacement, and above all
+    # pins that the flag DEFAULTS OFF: it is the first gate that removes an article from a view,
+    # so a regression here means a deploy quietly starts hiding news.
+    "test_subject_gate_news",
     # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
     # half auto-skips unless a database is reachable.
     "test_member_feed_access",
     "test_monitor_cadence",
+    # Priority is inherited verbatim from the analyst keyword row. Gates the two properties
+    # that are easy to regress silently: a configured HIGH is no longer demoted, and the band
+    # comes from the STRONGEST matching row rather than whichever one the caller listed first.
+    "test_priority_from_keyword_row",
     # The scope + section COVERAGE invariant. It was written as the forcing function for
     # unscoped reads but was never registered in any suite, so it had never actually run
     # in CI — the gate existed and guarded nothing. Pure AST + one import, no DB.

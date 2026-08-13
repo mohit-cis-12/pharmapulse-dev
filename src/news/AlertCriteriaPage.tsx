@@ -1,11 +1,15 @@
-// Alert criteria — the Key-Intelligence-Topics × Competition-Categories matrix.
+// Alert criteria — the Key-Intelligence-Topics × Priority-band matrix.
+// Ticking a cell says: alert me on this topic WHEN IT ARRIVES AT THIS BAND. Both conditions
+// must hold, so the same story alerts or not depending on the band its keyword row gave it.
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { newsApi, type AlertCriteriaState, type AlertTopic, type CompetitionGroup } from './api';
 import { Loading, ErrorState, feedLabel } from './components';
 import { Breadcrumb } from './RecipientsPage';
 
-const GROUPS = [1, 2, 3, 4];
+const BANDS = ['high', 'medium', 'low'] as const;
+type Band = (typeof BANDS)[number];
+const BAND_LABEL: Record<Band, string> = { high: 'High', medium: 'Medium', low: 'Low' };
 const FILTER_FIELDS: { key: string; label: string }[] = [
   { key: 'asset', label: 'Asset' },
   { key: 'indication', label: 'Indication' },
@@ -17,7 +21,7 @@ const FILTER_FIELDS: { key: string; label: string }[] = [
   { key: 'news_source', label: 'News source' },
 ];
 
-const cellKey = (topicId: string, group: number) => `${topicId}:${group}`;
+const cellKey = (topicId: string, band: Band) => `${topicId}:${band}`;
 
 export function AlertCriteriaPage({
   indication, onHome, onOpenFeed,
@@ -42,7 +46,7 @@ export function AlertCriteriaPage({
 
   const apply = useCallback((d: AlertCriteriaState) => {
     setTopics(d.topics);
-    setChecked(new Set(d.selections.map((s) => cellKey(s.topic_id, s.group_no))));
+    setChecked(new Set(d.selections.map((s) => cellKey(s.topic_id, s.band))));
     setFilters(d.filters ?? {});
     setGroups(
       [1, 2, 3, 4].map((n) =>
@@ -50,11 +54,6 @@ export function AlertCriteriaPage({
       ),
     );
   }, []);
-
-  const groupLabel = (n: number) => {
-    const nm = groups.find((g) => g.group_no === n)?.name?.trim();
-    return nm ? nm : `Group ${n}`;
-  };
 
   const load = useCallback(() => {
     setLoading(true);
@@ -68,10 +67,10 @@ export function AlertCriteriaPage({
 
   useEffect(() => { load(); }, [load]);
 
-  const toggle = (topicId: string, group: number) => {
+  const toggle = (topicId: string, band: Band) => {
     setChecked((prev) => {
       const next = new Set(prev);
-      const k = cellKey(topicId, group);
+      const k = cellKey(topicId, band);
       next.has(k) ? next.delete(k) : next.add(k);
       return next;
     });
@@ -83,8 +82,8 @@ export function AlertCriteriaPage({
     setError(null);
     try {
       const selections = [...checked].map((k) => {
-        const [topic_id, g] = k.split(':');
-        return { topic_id, group_no: Number(g) };
+        const [topic_id, band] = k.split(':');
+        return { topic_id, band: band as Band };
       });
       const res = await newsApi.saveAlertCriteria(indication, { selections, filters, groups });
       apply(res);
@@ -170,15 +169,15 @@ export function AlertCriteriaPage({
                 <th className="text-left px-4 py-3 bg-brand-50 text-[13px] font-bold text-brand-dark border-b border-slate-200">
                   Key Intelligence Topics
                 </th>
-                <th colSpan={4} className="px-4 py-2 bg-brand-50 text-center text-[13px] font-bold text-brand-dark border-b border-l border-slate-200">
-                  Competition Categories
+                <th colSpan={BANDS.length} className="px-4 py-2 bg-brand-50 text-center text-[13px] font-bold text-brand-dark border-b border-l border-slate-200">
+                  Priority
                 </th>
               </tr>
               <tr>
                 <th className="bg-brand-50/50 border-b border-slate-200" />
-                {GROUPS.map((g) => (
-                  <th key={g} className="px-3 py-2 bg-brand-50/50 text-center text-[11px] font-semibold text-slate-600 border-b border-l border-slate-200 w-28">
-                    {groupLabel(g)}
+                {BANDS.map((b) => (
+                  <th key={b} className="px-3 py-2 bg-brand-50/50 text-center text-[11px] font-semibold text-slate-600 border-b border-l border-slate-200 w-28">
+                    {BAND_LABEL[b]}
                   </th>
                 ))}
               </tr>
@@ -306,7 +305,7 @@ function SectionRows({
 }: {
   section: { name: string; items: AlertTopic[] };
   checked: Set<string>;
-  onToggle: (topicId: string, group: number) => void;
+  onToggle: (topicId: string, band: Band) => void;
 }) {
   return (
     <>
@@ -317,13 +316,21 @@ function SectionRows({
       </tr>
       {section.items.map((t) => (
         <tr key={t.id} className="border-b border-slate-100 hover:bg-brand-50/30">
-          <td className="px-4 py-2.5 text-[13px] text-slate-700">{t.label}</td>
-          {GROUPS.map((g) => (
-            <td key={g} className="text-center border-l border-slate-100">
+          <td className="px-4 py-2.5 text-[13px] text-slate-700">
+            <div className="font-medium">{t.label}</div>
+            {t.trigger && (
+              <div className="text-[11.5px] text-slate-500 mt-0.5 leading-snug max-w-2xl">
+                {t.trigger}
+              </div>
+            )}
+          </td>
+          {BANDS.map((b) => (
+            <td key={b} className="text-center border-l border-slate-100">
               <input
                 type="checkbox"
-                checked={checked.has(cellKey(t.id, g))}
-                onChange={() => onToggle(t.id, g)}
+                aria-label={`${t.label} at ${BAND_LABEL[b]} priority`}
+                checked={checked.has(cellKey(t.id, b))}
+                onChange={() => onToggle(t.id, b)}
                 className="w-4 h-4 accent-brand cursor-pointer"
               />
             </td>

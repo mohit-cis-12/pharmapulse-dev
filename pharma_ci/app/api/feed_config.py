@@ -31,6 +31,7 @@ from app.schemas.feed_config import (
     AlertTopicCreate,
     AlertTopicRead,
     CompetitionGroup,
+    CRITERIA_BANDS,
     CriterionCell,
     KeywordRuleInput,
     KeywordRuleRead,
@@ -219,11 +220,14 @@ def get_alert_criteria(feed_key: str, db: Session = Depends(get_db)) -> AlertCri
     ]
     return AlertCriteriaState(
         topics=[AlertTopicRead.model_validate(t) for t in topics],
+        # band IS NULL == a legacy Competition-Group cell. Not returned: the screen would render
+        # it as a tick in a column that no longer exists, and the next save would delete it.
         selections=[
-            CriterionCell(topic_id=s.topic_id, group_no=s.group_no)
-            for s in selections
+            CriterionCell(topic_id=s.topic_id, band=str(s.band).lower())
+            for s in selections if s.band
         ],
         filters=(filt.filters if filt else {}),
+        bands=list(CRITERIA_BANDS),
         groups=groups,
     )
 
@@ -238,16 +242,20 @@ def save_alert_criteria(
 ) -> AlertCriteriaState:
     """Replace a feed's checked criteria cells and its additional filters."""
     key = _feed(db, feed_key)
-    db.execute(delete(FeedAlertCriterion).where(FeedAlertCriterion.feed_key == key))
-    seen: set[tuple[uuid.UUID, int]] = set()
+    # Replace only the band-keyed cells. Legacy group-keyed rows (band NULL) are left alone —
+    # a save from the new screen must not quietly delete ticks it never showed the analyst.
+    db.execute(delete(FeedAlertCriterion).where(
+        FeedAlertCriterion.feed_key == key,
+        FeedAlertCriterion.band.isnot(None),
+    ))
+    seen: set[tuple[uuid.UUID, str]] = set()
     for cell in payload.selections:
-        sig = (cell.topic_id, cell.group_no)
+        band = str(cell.band).lower()
+        sig = (cell.topic_id, band)
         if sig in seen:
             continue
         seen.add(sig)
-        db.add(FeedAlertCriterion(
-            feed_key=key, topic_id=cell.topic_id, group_no=cell.group_no,
-        ))
+        db.add(FeedAlertCriterion(feed_key=key, topic_id=cell.topic_id, band=band))
     filt = db.execute(
         select(FeedAlertFilter).where(FeedAlertFilter.feed_key == key)
     ).scalar_one_or_none()

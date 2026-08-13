@@ -338,6 +338,23 @@ class Settings(BaseSettings):
     # in tag_indications — so a scraped article qualifying a feed's string is collated under that
     # feed. Off = strings drive discovery/RSS-matching only (legacy).
     strings_route_content: bool = True
+    # keyword_asset_short_circuit: legacy recall aid — a hit on a rule's `asset` column alone
+    # matched the rule, without the other columns. It existed because RSS *snippets* rarely carry
+    # the full company + indication context the Google-side query assumed. It is OFF by default
+    # now: a rule row is an AND-combination, the Manage-Keywords UI badges it as one, and the
+    # article inherits that ROW's priority verbatim — so `Roche AND paracetamol` firing on the
+    # asset alone would hand an article a band the analyst scoped to a narrower rule. Turn it back
+    # on only if snippet-sourced recall measurably drops.
+    keyword_asset_short_circuit: bool = False
+    # subject_gate_news: judge ABOUT-ness for NEWS, not just for trials. `materiality.is_subject`
+    # returned True unconditionally for news, which made `exclude_mention_only` — seeded ON in the
+    # default views and correctly wired in app/api/feed.py — a no-op for every news article ever
+    # processed. With this on, a news item is subject-true only when the feed's disease vocabulary
+    # is in its TITLE or it names an asset/trial-acronym the analyst tracks. OFF by default: this is
+    # the first gate that removes articles from a view, so it ships dark and is enabled per feed
+    # only after the distribution has been measured on live traffic (see the short-body carve-out —
+    # without it the gate would correlate with fetch failure rather than with relevance).
+    subject_gate_news: bool = False
 
     # Trusted KOL / expert-interview publishers (oncology trade press — the MJH Life Sciences
     # family + peers). Their KOL-interview / expert-discussion content is editorially valuable

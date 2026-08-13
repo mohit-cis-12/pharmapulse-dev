@@ -76,7 +76,7 @@ def finalize_artifact(db, event, artifact_version: int | None = None) -> dict:
 
 def ship_event(
     db, event, *, feed_keys: list[str], headline: str,
-    event_type: str | None = None, materiality_override: int | None = None,
+    event_type: str | None = None,
     artifact_version: int | None = None, user=None, enqueue: bool = True,
 ) -> dict:
     """Steps A+B of 09. Returns ``{article_id, feed_keys, url}``. Raises HTTPException
@@ -137,7 +137,6 @@ def ship_event(
         "competitive_implications": summ.get("so_what"),
         "companies": [event.company] if event.company else None,
         "affected_assets": _assets_from_artifact(art) or None,
-        "materiality_override": materiality_override,
     }
     overrides = {k: v for k, v in overrides.items() if v is not None}
 

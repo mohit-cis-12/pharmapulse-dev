@@ -1,13 +1,17 @@
-"""Transparent materiality scoring + content-type / source-tier derivation.
+"""Content classification: indication tagging, content-type / source-tier derivation, and the
+shared event vocabulary.
 
-A senior CI function grades the world by *materiality*, not volume. This module
-turns the fields we already extract (event_type, priority, source tier, whether
-the asset is the article's subject) into a 0-100 score using **visible, tunable
-rules** — no black-box model. The LLM only writes the prose "so-what" elsewhere;
-the number you can defend in a briefing comes from here.
+The module is named for a 0-100 "materiality" score it no longer computes. That score was
+removed: it rendered next to the priority band as a second importance number, was derived partly
+FROM that band (so the two were never independent evidence), and no reader could see how either
+was reached. Importance is now one thing — the band the analyst set on the keyword row that
+matched the article.
 
-The same scale grades trial changes (Phase 3) so the feed and alerts speak one
-materiality language.
+What remains is the classification work the rest of the pipeline depends on: ``tag_indications`` /
+``content_indications`` (what the article is ABOUT, including the scope gate and the sibling
+BROADCAST), ``is_subject``, the ``derive_*`` helpers, the title-quality and interstitial guards,
+and ``EVENT_WEIGHT`` — kept as the shared event vocabulary and the source of the Coverage
+console's event-type list, not as a weight table.
 """
 from __future__ import annotations
 
@@ -57,7 +61,6 @@ EVENT_WEIGHT: dict[str, int] = {
     # leadership brief or the agent.
     "administrative": 5,
 }
-_DEFAULT_EVENT_WEIGHT = 45  # unknown/unset event types land mid-low
 
 # Corporate-housekeeping filings that carry no competitive intelligence: Nasdaq
 # inducement-grant notices, routine equity/RSU awards, 10b5-1 trading plans.
@@ -75,14 +78,8 @@ def is_administrative(title: str | None) -> bool:
     t = (title or "").lower()
     return any(m in t for m in _ADMIN_MARKERS)
 
-# Priority multiplier — the enrichment's own read of importance.
-_PRIORITY_FACTOR = {"high": 1.0, "medium": 0.82, "low": 0.6, "ignore": 0.3}
 
-# Source-tier nudge — primary sources are more material than aggregators.
-_TIER_DELTA = {1: 6, 2: 0, 3: -10}
 
-# Passing/exclusion-criteria-only mentions are a big materiality cut.
-_MENTION_ONLY_DELTA = -45
 
 # --- Source-tier classification -------------------------------------------
 _TIER1_HOSTS = (
@@ -119,28 +116,74 @@ INDICATION_TERMS: dict[str, tuple[str, ...]] = {
 }
 
 
-def is_subject(db, feed_key: str, content_type: str, title: str | None, indications=None) -> bool:
-    """True when the feed's topic is the article's SUBJECT.
+#: Below this many words the stored text is an RSS snippet, not the article body, and there is
+#: simply not enough text to judge about-ness. Mirrors ``workers.crawl_tasks.MIN_FULL_TEXT_WORDS``
+#: (duplicated rather than imported: ``app/`` must not import from ``workers/``).
+_MIN_JUDGEABLE_WORDS = 90
 
-    News (from topical keyword-rule queries) is always subject-true. A trial is
-    subject-true only if an indication phrase for that feed appears in its TITLE —
-    otherwise it is a passing/exclusion-criteria mention (e.g. semaglutide-for-PAD
-    in MASH, or a myeloma trial that merely excludes "alcohol abuse" in AUD).
 
-    P1-C5: the per-indication phrase list now comes from the registry
-    (``indications.keyword_terms_for``, falling back to the seeded terms), so a
-    newly-onboarded indication's trials are subject-detected with no code edit.
+def is_subject(db, feed_key: str, content_type: str, title: str | None, indications=None,
+               *, body: str | None = None, word_count: int | None = None) -> bool:
+    """True when the feed's topic is the article's SUBJECT (rather than a passing mention).
 
-    NB: the LLM's ``indications`` field is deliberately ignored — enrichment runs
-    feed-scoped, so it tags the feed_key onto essentially every row (a myeloid-
-    cancer trial comes back as ``indications=[AUD]``), which makes it useless as
-    a relevance signal. The trial's own title is the trustworthy signal.
+    A trial is subject-true only if an indication phrase for that feed appears in its TITLE —
+    otherwise it is a passing/exclusion-criteria mention (e.g. semaglutide-for-PAD in MASH, or a
+    myeloma trial that merely excludes "alcohol abuse" in AUD).
+
+    NEWS used to return True unconditionally, on the reasoning that news arrives from topical
+    keyword-rule queries and is therefore about the feed by construction. That stopped being true
+    once ``content_indications`` began routing on a body-wide registry-vocabulary scan: a page whose
+    global nav menu lists "Breast Cancer", or an article that name-drops the disease once in a
+    market round-up, routes into the feed with no analyst rule involved. Because this function
+    always said True for news, ``exclude_mention_only`` — which IS seeded on in the default views
+    (``scripts/seed_feed_views.py``) and IS wired at ``app/api/feed.py`` — has never once filtered a
+    news article. The filter existed, was switched on, and was a no-op.
+
+    So under ``settings.subject_gate_news`` news is judged too. It is the article's subject when
+    EITHER the feed's disease vocabulary appears in the TITLE (the same trustworthy title signal the
+    trial branch uses and ``content_indications``' subject-gate uses), OR the article names a
+    TRACKED ENTITY for this feed anywhere — an asset or trial acronym the analyst actually wrote
+    into a keyword rule (``keyword_rules.topical_terms_for``). The second arm is what keeps
+    "Pfizer's atirmociclib misses in FOURLIGHT-1" subject-true even when the headline never says
+    "breast cancer".
+
+    Two carve-outs, both load-bearing:
+
+    * **Short body.** A blocked or failed full-text fetch leaves only the RSS snippet, which
+      mechanically yields few term hits and often no title subject. Without this carve-out the gate
+      would correlate with FETCH FAILURE rather than with relevance and would systematically bury
+      every article whose extraction failed, whatever it was about.
+    * **Flag-gated, default OFF.** This is the first thing in the pipeline that removes articles
+      from a view, so it ships dark and is enabled only after the lane distribution has been
+      measured on live traffic.
+
+    NB: the LLM's ``indications`` field is deliberately ignored — enrichment runs feed-scoped, so it
+    tags the feed_key onto essentially every row (a myeloid-cancer trial comes back as
+    ``indications=[AUD]``), which makes it useless as a relevance signal.
     """
-    if content_type != "trial_update":
-        return True
     from app import indications as _ind
-    t = (title or "").lower()
-    return any(term in t for term in _ind.keyword_terms_for(db, (feed_key or "").upper()))
+    from app.query_builder import _term_pattern
+    fk = (feed_key or "").upper()
+    ttl = (title or "").lower()
+
+    if content_type == "trial_update":
+        return any(term in ttl for term in _ind.keyword_terms_for(db, fk))
+
+    from app.config import settings
+    if not settings.subject_gate_news:
+        return True                      # legacy behaviour: news is always its own subject
+    # Too little text to judge — never let an extraction failure read as "off topic".
+    if word_count is not None and word_count < _MIN_JUDGEABLE_WORDS:
+        return True
+
+    # (a) the disease itself is in the title -> unambiguously the subject.
+    if any(_term_pattern(t).search(ttl) for t in _ind.keyword_terms_for(db, fk) if t and len(t) >= 4):
+        return True
+    # (b) it names something the analyst TRACKS (asset / trial acronym) anywhere in the article.
+    #     Scoped to this feed's own rules, so a BC asset cannot make an article subject-true in MASH.
+    from app.keyword_rules import topical_terms_for
+    hay = f"{title or ''} {body or ''}"
+    return any(_term_pattern(t).search(hay) for t in topical_terms_for(db, fk))
 
 
 # A non-subject indication (its name NOT in the title) whose ONLY evidence is this
@@ -222,7 +265,7 @@ def content_indications(db, title: str | None, text: str | None = None) -> list[
 
 
 def tag_indications(db, title: str | None, body: str | None = None,
-                    llm_labels=None) -> list[str]:
+                    llm_labels=None, rule_matches: dict | None = None) -> list[str]:
     """The single content -> enabled-key tagging brain (P1-D4).
 
     Union of (a) a keyword scan of title+body against each enabled indication's
@@ -258,8 +301,18 @@ def tag_indications(db, title: str | None, body: str | None = None,
     try:
         from app.config import settings
         if settings.strings_route_content:
-            from app.keyword_rules import feeds_for_text
-            for k in feeds_for_text(db, title, body):
+            # `rule_matches` lets a caller that ALREADY ran the keyword matcher hand the result
+            # in rather than paying for it twice. Matching one article costs a regex pass over
+            # every rule of every feed (1,341 rules on staging, ~140ms/article measured), and
+            # the enrich worker needs the same match a second time to read the band off the
+            # matched row — so without this the most expensive routing step runs twice per
+            # article for no gain.
+            if rule_matches is None:
+                from app.keyword_rules import feeds_for_text
+                matched_keys = feeds_for_text(db, title, body)
+            else:
+                matched_keys = list(rule_matches)
+            for k in matched_keys:
                 if k in enabled:
                     keys.append(k)
     except Exception:  # noqa: BLE001 - string routing optional; never break tagging
@@ -547,47 +600,15 @@ def derive_feed_category(
     return "news"
 
 
-def score(
-    *,
-    event_type: str | None,
-    priority: str | None,
-    source_tier: int | None = None,
-    subject_match: bool | None = None,
-) -> int:
-    """Return a 0-100 materiality score from transparent rules.
-
-    Composition: base(event_type) × priority_factor + tier_delta + mention_delta,
-    clamped to [0, 100]. ``subject_match is False`` (a passing/exclusion-criteria
-    mention) is the heaviest single cut — that is what demotes the off-topic
-    CT.gov trials without a hardcoded topical blocklist.
-    """
-    base = EVENT_WEIGHT.get((event_type or "").lower(), _DEFAULT_EVENT_WEIGHT)
-    factor = _PRIORITY_FACTOR.get((priority or "").lower(), 0.7)
-    s = base * factor
-    if source_tier in _TIER_DELTA:
-        s += _TIER_DELTA[source_tier]
-    if subject_match is False:
-        s += _MENTION_ONLY_DELTA
-    return max(0, min(100, round(s)))
-
-
-def explain(
-    *,
-    event_type: str | None,
-    priority: str | None,
-    source_tier: int | None = None,
-    subject_match: bool | None = None,
-) -> dict:
-    """Same as :func:`score` but returns the breakdown (for UI/debug)."""
-    base = EVENT_WEIGHT.get((event_type or "").lower(), _DEFAULT_EVENT_WEIGHT)
-    factor = _PRIORITY_FACTOR.get((priority or "").lower(), 0.7)
-    return {
-        "event_base": base,
-        "priority_factor": factor,
-        "tier_delta": _TIER_DELTA.get(source_tier or 2, 0),
-        "mention_delta": _MENTION_ONLY_DELTA if subject_match is False else 0,
-        "score": score(
-            event_type=event_type, priority=priority,
-            source_tier=source_tier, subject_match=subject_match,
-        ),
-    }
+# REMOVED: score() and explain().
+#
+# The 0-100 article materiality score is gone. It sat next to the priority band on every card as
+# a second, competing importance number, computed from four inputs the reader could not see —
+# one of which was the band itself, so the two were never independent evidence.
+#
+# EVENT_WEIGHT above is deliberately kept. It no longer feeds a score, but it is the only source
+# of the Coverage console's event-type option list (app/api/feed_views.py), and its keys are the
+# event vocabulary the enrichment prompt and the alert lane share.
+#
+# The trial-change score (trial_changes.materiality, app/trial_diff.py) is a DIFFERENT column
+# with its own per-field weight table and is untouched.

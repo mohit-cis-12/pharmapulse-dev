@@ -282,7 +282,7 @@ export interface ArtifactPatchBody {
 }
 export interface ShipBody {
   feed_keys: string[]; headline: string; event_type?: string | null;
-  materiality_override?: number | null; artifact_version?: number | null;
+  artifact_version?: number | null;
 }
 export interface ShipResult { article_id: string; feed_keys: string[]; url: string; }
 

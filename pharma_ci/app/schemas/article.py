@@ -110,6 +110,14 @@ class ArticleDetail(ArticleRead):
     # For CT.gov trial-update articles: the exact version-to-version change
     # (status / dates / enrollment / locations …), matched by the trial's NCT.
     trial_change: TrialChangeSidecar | None = None
+    #: Did a ticked [topic x band] criteria cell fire for this article, on any feed it belongs
+    #: to? The detail page used to hardcode this false because the field did not exist, so a
+    #: story showing a red Alert chip in the feed showed a plain band on its own page.
+    is_alert: bool = False
+    #: The topics that matched, and the matcher's sentence — the explain surface the platform
+    #: has never had for either of its old scores.
+    alert_topics: list[str] = []
+    alert_reasoning: str | None = None
 
 
 class ArticleList(BaseModel):
