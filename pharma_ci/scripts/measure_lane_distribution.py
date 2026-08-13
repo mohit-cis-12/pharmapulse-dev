@@ -40,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select  # noqa: E402
 
+from app import membership  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 from app.feed_scope import apply_scope_gates  # noqa: E402
 from app.keyword_rules import rules_for_text, topical_terms_for  # noqa: E402
@@ -71,12 +72,23 @@ def run(feed_key: str, limit: int, n_examples: int) -> None:
 
 def _measure(feed_key: str, limit: int, n_examples: int) -> None:
     with SessionLocal() as db:
-        # The feed as a reader sees it: enriched, not dropped, not a duplicate.
+        # THE POPULATION MUST BE THE ONE THE FEED DISPLAYS.
+        #
+        # The obvious query — `Article.feed_key == feed_key` — is wrong, and wrong by more than
+        # half. That column is the SURFACING scalar: the feed whose keyword query discovered the
+        # article. What the feed READS is the article_feeds plane filtered to is_content, via
+        # `membership.feed_membership_clause` (app/api/feed.py). Measured on staging: the scalar
+        # matches 3,283 BC_HRP articles while the feed shows 1,462 — so 1,821 articles that the
+        # content router had ALREADY excluded would be counted as feed noise, and a Health-Canada
+        # mini-fan recall would be presented as evidence that the feed is full of junk.
+        #
+        # Reuse the app's own clause rather than restating it: a measurement that computes
+        # membership its own way is measuring something other than the product.
         rows = db.execute(
             select(Article, ArticleAIAnalysis)
             .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
             .where(
-                Article.feed_key == feed_key,
+                membership.feed_membership_clause(Article, feed_key),
                 Article.status != ArticleStatus.filtered_out,
                 Article.status != ArticleStatus.duplicate,
             )
