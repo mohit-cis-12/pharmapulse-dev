@@ -44,20 +44,27 @@ def check(name: str, cond: bool, detail: str = "") -> None:
 
 
 def admit(content_inds, rule_matches, word_count, *, title_rules=None,
-          model="deepseek", relevant=True, enabled=True) -> list[str]:
+          model="deepseek", relevant=True, enabled=True, opted_in=None) -> list[str]:
     """The admission decision, mirroring workers/enrich_tasks.py.
 
     Kept as a faithful transcription rather than an import because the real block sits mid-way
     through a 400-line task that needs a database, an LLM and a live article row. The fixtures
     below are about the DECISION TABLE; `test_intra_project_imports` guards the wiring.
     """
+    # Per-feed opt-in. A single global switch would be destructive: measured on staging,
+    # KRAS_NSCLC / KRAS_CRC / KRAS_PDAC have ZERO keyword rules (they are fed by the parent's
+    # rules plus the sibling broadcast) and MASH/AUD/ALD have 2-3 against 1,148 articles. A
+    # global flip would empty the first three entirely and collapse the rest.
+    opted = set(content_inds) if opted_in is None else set(opted_in)
     if not enabled:
         return list(content_inds)
     title_rules = title_rules or {}
     full_text = word_count >= _MIN_ADMISSION_WORDS
     kept = []
     for fk in content_inds:
-        if rule_matches.get(fk) is not None:
+        if fk not in opted:
+            kept.append(fk)                 # feed has not opted in — unchanged behaviour
+        elif rule_matches.get(fk) is not None:
             kept.append(fk)
         elif not full_text:
             if title_rules.get(fk) is not None:
@@ -111,6 +118,16 @@ def main() -> int:
           admit(["BC_HRP"], {}, _MIN_ADMISSION_WORDS, relevant=True) == [])
     check(f"{_MIN_ADMISSION_WORDS + 1} words counts as full text",
           admit(["BC_HRP"], {}, _MIN_ADMISSION_WORDS + 1, relevant=True) == [])
+
+    print("\n-- per-feed OPT-IN: a feed with no rules must never be emptied --")
+    check("a feed that has NOT opted in is untouched",
+          admit(["KRAS_NSCLC"], {}, 5000, opted_in=[]) == ["KRAS_NSCLC"],
+          "KRAS_NSCLC has ZERO keyword rules — a global switch would empty it")
+    check("opted-in and not-opted-in feeds coexist on one article",
+          admit(["BC_HRP", "MASH"], {}, 5000, opted_in=["BC_HRP"]) == ["MASH"],
+          "BC_HRP enforces, MASH untouched")
+    check("opting a rule-less feed IN would empty it — the reason this is opt-in",
+          admit(["KRAS_NSCLC"], {}, 5000, opted_in=["KRAS_NSCLC"]) == [])
 
     print("\n-- admission is PER FEED --")
     check("a BC rule admits BC and not MASH",
