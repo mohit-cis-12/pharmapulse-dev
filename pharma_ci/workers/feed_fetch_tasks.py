@@ -20,6 +20,7 @@ from sqlalchemy import select
 from app.config import settings
 from app.database import SessionLocal
 from app.models.article import Article, ArticleStatus
+from app.models.feed_fetch_state import FeedFetchState
 from app.models.document import (
     ExtractionMethod,
     ExtractionStatus,
@@ -147,6 +148,30 @@ def fetch_feed(self, feed_key: str) -> dict:
         # from trusted publishers are ingested.
         allow = load_allowlist(db)
 
+        # RESUME WHERE THE LAST SWEEP STOPPED.
+        #
+        # The circuit breaker below is correct — plowing through 200 more queries while
+        # soft-blocked only deepens the block. But the queries are ordered `tab, position` and the
+        # sweep always started at index 0, so the rules the abort skipped were THE SAME ONES every
+        # single run. BC_HRP has ~226 rules and sweeps for ~25 min at 12 req/60s, so its tail could
+        # go unfetched indefinitely with nothing reporting it — and under admission-by-keyword a
+        # rule that never fetches is a permanent, silent blind spot.
+        #
+        # Rotating by a persisted cursor makes the abort a genuine DEFERRAL: whatever was cut off
+        # is fetched first next time. `feed_fetch_state.cursor` is a JSONB column that already
+        # exists per (feed, channel) for exactly this, so no migration.
+        state = db.get(FeedFetchState, (feed_key, "google"))
+        resume_at = 0
+        if state is not None and isinstance(state.cursor, dict):
+            try:
+                resume_at = int(state.cursor.get("resume_at") or 0) % len(queries)
+            except (TypeError, ValueError):
+                resume_at = 0
+        if resume_at:
+            queries = queries[resume_at:] + queries[:resume_at]
+            logger.info("fetch_feed %s: resuming at rule %d/%d (previous sweep was cut short)",
+                        feed_key, resume_at, len(queries))
+
         consecutive_blocks = 0   # circuit breaker for Google rate-limiting (429/503)
         for idx, q in enumerate(queries):
             # Pace every Google News RSS hit through the shared human-pacing
@@ -184,10 +209,15 @@ def fetch_feed(self, feed_key: str) -> dict:
                 counts["queries_failed"] += 1
                 consecutive_blocks += 1
                 if consecutive_blocks >= _MAX_CONSECUTIVE_BLOCKS:
+                    # Record where we stopped, in ABSOLUTE rule terms, so the next sweep picks up
+                    # the rules this one never reached instead of starting from the top again.
+                    counts["resume_at"] = (resume_at + idx) % len(queries)
+                    counts["queries_skipped"] = len(queries) - (idx + 1)
                     logger.warning(
-                        "fetch_feed %s: Google rate-limited (%d consecutive %s) — "
-                        "aborting sweep after %d/%d queries",
+                        "fetch_feed %s: Google rate-limited (%d consecutive %s) — aborting after "
+                        "%d/%d queries; %d rules NOT fetched this run, next sweep resumes at %d",
                         feed_key, consecutive_blocks, resp.status_code, idx + 1, len(queries),
+                        counts["queries_skipped"], counts["resume_at"],
                     )
                     counts["rate_limited"] = True
                     break
@@ -356,6 +386,22 @@ def fetch_feed(self, feed_key: str) -> dict:
     # google cadence (must be separate from the publisher stamp).
     with SessionLocal() as db:
         record_fetch_attempt(db, feed_key, channel="google")
+        # Persist (or clear) the resume point. A sweep that RAN TO COMPLETION resets to 0 so the
+        # next one starts at the top; one that was cut short leaves the index of the first rule it
+        # never reached, which the next sweep rotates to. Written after record_fetch_attempt
+        # because that call is what creates the row when it does not exist yet.
+        state = db.get(FeedFetchState, (feed_key, "google"))
+        if state is not None:
+            cur = dict(state.cursor or {})
+            cur["resume_at"] = int(counts.get("resume_at") or 0)
+            state.cursor = cur
+            db.commit()
+
+    if counts.get("queries_skipped"):
+        # Never let a truncated sweep look like a quiet one. Under admission-by-keyword these
+        # rules produce no articles at all, so silence here reads as "nothing was published".
+        logger.warning("fetch_feed %s: %d keyword rules were NOT searched this run",
+                       feed_key, counts["queries_skipped"])
 
     logger.info(
         "fetch_feed %s: queries=%s found=%s new=%s dup=%s blocked=%s "
