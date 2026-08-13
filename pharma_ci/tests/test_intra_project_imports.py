@@ -245,6 +245,102 @@ def _unbound_names(path: Path) -> list[tuple[str, str, int]]:
     return out
 
 
+#: Comprehensions carry their own scope AND bind their targets before the element expression is
+#: evaluated — so `{fk: f(rs) for fk, rs in items}` lexically READS fk/rs on the line above the
+#: one that WRITES them, while being perfectly correct. Treating them as ordinary statements
+#: produced 131 false positives on this codebase, every one of them this exact shape.
+_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _own_scope_nodes(fn: ast.AST):
+    """Nodes in this function's OWN scope, for line-ordering analysis.
+
+    Stops at nested defs/lambdas (a name they read resolves when THEY run) and at
+    comprehensions (their own scope, and their binding order is not their line order). The cost
+    is that a genuine use-before-assign *inside* a comprehension goes unreported; that is the
+    right trade for a gate, where one false positive costs more than one missed catch.
+    """
+    def walk(node):
+        for child in ast.iter_child_nodes(node):
+            yield child
+            if not isinstance(child, _SCOPES + _COMPREHENSIONS):
+                yield from walk(child)
+    return list(walk(fn))
+
+
+def _use_before_assign(path: Path) -> list[tuple[str, str, int, int]]:
+    """(function, name, load_line, first_store_line) for a local READ before its first write.
+
+    The pass above only catches names bound *nowhere*, which is a strictly weaker check than it
+    looks: a name assigned forty lines further down the same function satisfies it and still
+    raises ``NameError`` at runtime. That gap bit immediately — a drop-audit call was written to
+    reference ``rule_matches``, which is real, is local, and is assigned well after the line that
+    read it.
+
+    Conservative by construction, because a noisy gate gets switched off:
+      * parameters, globals/nonlocals, closure and module names are never flagged;
+      * a read inside a nested def/lambda is skipped (deferred execution);
+      * a read inside a loop that also writes the name is skipped — that is the legitimate
+        "use the previous iteration's value" shape.
+    """
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except SyntaxError:
+        return []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names):
+            return []
+    module_names = _module_scope_names(tree)
+    out: list[tuple[str, str, int, int]] = []
+
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        own = _own_scope_nodes(fn)
+        skip = _args_of(fn) | module_names | _ALWAYS_BOUND
+        for n in own:
+            if isinstance(n, (ast.Global, ast.Nonlocal)):
+                skip.update(n.names)
+        # Every enclosing def contributes its names (closures read them legitimately).
+        for outer in ast.walk(tree):
+            if isinstance(outer, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) \
+                    and outer is not fn and any(d is fn for d in ast.walk(outer)):
+                skip |= _bound_names(outer)
+
+        stores: dict[str, int] = {}
+        loads: dict[str, int] = {}
+        for n in own:
+            if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+                stores[n.id] = min(stores.get(n.id, 10**9), n.lineno)
+            elif isinstance(n, (ast.Import, ast.ImportFrom)):
+                for alias in n.names:
+                    nm = alias.asname or alias.name.split(".")[0]
+                    stores[nm] = min(stores.get(nm, 10**9), n.lineno)
+            elif isinstance(n, ast.ExceptHandler) and n.name:
+                stores[n.name] = min(stores.get(n.name, 10**9), n.lineno)
+            elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+                loads[n.id] = min(loads.get(n.id, 10**9), n.lineno)
+
+        # Loops that write a name: any read lexically inside one is legitimate.
+        looped: dict[str, list[tuple[int, int]]] = {}
+        for n in own:
+            if isinstance(n, (ast.For, ast.AsyncFor, ast.While)):
+                span = (n.lineno, getattr(n, "end_lineno", n.lineno))
+                for inner in ast.walk(n):
+                    if isinstance(inner, ast.Name) and isinstance(inner.ctx, ast.Store):
+                        looped.setdefault(inner.id, []).append(span)
+
+        for name, load_line in loads.items():
+            if name in skip or name not in stores:
+                continue
+            if load_line >= stores[name]:
+                continue
+            if any(lo <= load_line <= hi for lo, hi in looped.get(name, ())):
+                continue
+            out.append((fn.name, name, load_line, stores[name]))
+    return out
+
+
 def _imports(path: Path) -> list[tuple[str, int]]:
     """(dotted module, lineno) for every intra-project import in one file."""
     try:
@@ -304,6 +400,13 @@ def main() -> int:
         for fn_name, name, lineno in _unbound_names(path):
             unbound.append(
                 f"{path.relative_to(ROOT)}:{lineno} {fn_name}() reads {name!r} — nothing binds it"
+            )
+        # Fourth pass: bound, but not YET. "Nothing binds it" is weaker than it looks — a name
+        # assigned further down the same function passes that check and still raises NameError.
+        for fn_name, name, load_line, store_line in _use_before_assign(path):
+            unbound.append(
+                f"{path.relative_to(ROOT)}:{load_line} {fn_name}() reads {name!r} before it is "
+                f"assigned (first assignment is line {store_line})"
             )
 
     src = "git-tracked files" if _TRACKED is not None else "the working tree (git unavailable)"

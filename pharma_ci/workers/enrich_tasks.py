@@ -487,13 +487,20 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # .is_content) still decides where, if anywhere, it appears, exactly as for the
             # trusted-KOL and regulator carve-outs. Worst case it sits in the corpus,
             # searchable and dedup-able, showing in no feed.
-            _rule_matched = bool(db.execute(
-                select(ArticleFeed.id).where(
-                    ArticleFeed.article_id == article.id,
-                    ArticleFeed.routing_basis == "keyword_rule",
-                    ArticleFeed.matched_rule_id.isnot(None),
-                ).limit(1)
-            ).scalar_one_or_none())
+            # Collect the feed KEYS rather than a bare exists(): the carve-out only needs the
+            # boolean, but the drop-audit below needs to say WHICH curated rules claimed the
+            # article. `rule_matches` (the full text match) is not computed until ~40 lines
+            # after the drop, so this query is the only rule evidence available at that point.
+            _rule_feeds = sorted({
+                fk for (fk,) in db.execute(
+                    select(ArticleFeed.feed_key).where(
+                        ArticleFeed.article_id == article.id,
+                        ArticleFeed.routing_basis == "keyword_rule",
+                        ArticleFeed.matched_rule_id.isnot(None),
+                    )
+                ).all()
+            })
+            _rule_matched = bool(_rule_feeds)
             fcfg = load_filter_config(db, feed_key)
             if (
                 fcfg["ai_relevance_enabled"]
@@ -536,6 +543,23 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                         "feed_topic": feed_key,
                         "model": enrichment.get("model"),
                         "priority_reasoning": enrichment.get("priority_reasoning"),
+                    },
+                    # The EVIDENCE behind the drop, not just the verdict. `matched_keywords`
+                    # holds the FEED KEYS whose curated keyword rules already claimed this
+                    # article: empty means no analyst rule wanted it and the drop is
+                    # uncontroversial; non-empty means the model dropped something a curated
+                    # rule had claimed, which is exactly the set worth reviewing. All-empty
+                    # entities alongside model='heuristic-fallback' is the fingerprint of a
+                    # provider outage rather than a judgement — invisible at the decision
+                    # point until now.
+                    matched_keywords=_rule_feeds or None,
+                    entities_found={
+                        "companies": enrichment.get("companies") or [],
+                        "products": enrichment.get("products") or [],
+                        "molecules": enrichment.get("molecules") or [],
+                        "trial_ids": enrichment.get("trial_ids") or [],
+                        "event_type": enrichment.get("event_type"),
+                        "word_count": article.word_count,
                     },
                 )
                 db.commit()

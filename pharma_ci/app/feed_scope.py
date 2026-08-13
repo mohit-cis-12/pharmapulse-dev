@@ -372,20 +372,35 @@ _SCOPE_GATES = {
 
 
 def apply_scope_gates(indications, title, products=None, molecules=None,
-                      body: str | None = None) -> list[str]:
+                      body: str | None = None, dropped: dict | None = None) -> list[str]:
     """Drop any feed key from ``indications`` whose scope gate says the article is
     out of that feed's scope. Feeds with no gate pass through unchanged.
 
     ``body`` should be the CLEAN LLM summary/key-facts (not raw scraped text).
     Returns the filtered list (order preserved). Pure/deterministic — no DB, no
-    network — so it is safe to call inside the enrichment transaction."""
+    network — so it is safe to call inside the enrichment transaction.
+
+    ``dropped`` is an optional dict the caller may pass in to RECEIVE ``{key: reason}``
+    for every key this call rejected. The gates have always computed a precise reason
+    ("her2-positive", "subtype-title:TNBC", "modality:mammograph", "bench:xenograft",
+    "other-cancer:melanoma", "boilerplate:PRAC meeting") and this function threw every one
+    of them away — so "why is this article not in my feed?" had no answer anywhere in the
+    system, and the only way to find out was to re-run the gate by hand.
+
+    Nothing is written to the database here. Because the gates are pure, a read-only
+    diagnostic can recompute every historical verdict exactly (see
+    ``scripts/measure_lane_distribution.py``), which is a strictly better audit trail than
+    stored rows that could drift from the code that produced them.
+    """
     out = []
     for key in indications or []:
         gate = _SCOPE_GATES.get(key)
         if gate is None:
             out.append(key)
             continue
-        is_out, _reason = gate(title, products, molecules, body)
+        is_out, reason = gate(title, products, molecules, body)
         if not is_out:
             out.append(key)
+        elif dropped is not None:
+            dropped[key] = reason
     return out
