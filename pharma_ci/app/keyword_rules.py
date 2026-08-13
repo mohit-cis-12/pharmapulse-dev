@@ -71,7 +71,7 @@ def rules_by_feed(db: Session) -> dict[str, list[SimpleNamespace]]:
 
 
 def rules_for_text(
-    db: Session, title: str | None, body: str | None = None
+    db: Session, title: str | None, body: str | None = None, entities=None
 ) -> dict[str, SimpleNamespace]:
     """``{feed_key: matched_rule}`` — the enabled feeds whose keyword STRINGS this article
     qualifies, **and the rule row that qualified it**.
@@ -95,7 +95,7 @@ def rules_for_text(
     # matcher returns the first hit per feed, so an unsorted list would quietly let list order —
     # not the analyst's priority — decide the article's band.
     rbf = {fk: sorted(rs, key=lambda r: band_rank(r.priority)) for fk, rs in rbf.items()}
-    matched = match_entry_to_all_feeds(text, rbf)
+    matched = match_entry_to_all_feeds(text, rbf, entities=entities)
     enabled = set(get_enabled_keys(db))
     return {fk: rule for fk, rule in matched.items() if fk in enabled}
 
@@ -138,8 +138,9 @@ def topical_terms_for(db: Session, feed_key: str) -> tuple[str, ...]:
     return _cached(f"kwrules:topical:{fk}", fetch)
 
 
-def feeds_for_text(db: Session, title: str | None, body: str | None = None) -> list[str]:
+def feeds_for_text(db: Session, title: str | None, body: str | None = None,
+                   entities=None) -> list[str]:
     """The enabled feed keys whose keyword STRINGS this article qualifies — the routing signal
     unioned into ``app.materiality.tag_indications``. Thin view over :func:`rules_for_text`; use
     that one when you also need the matched rule (e.g. to inherit its priority)."""
-    return list(rules_for_text(db, title, body))
+    return list(rules_for_text(db, title, body, entities=entities))

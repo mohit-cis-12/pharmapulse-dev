@@ -123,6 +123,48 @@ def _term_pattern(term: str) -> re.Pattern:
     )
 
 
+def _entity_hits(entities, terms: list[str]) -> bool:
+    """True if any EXTRACTED ENTITY satisfies one of ``terms`` by token containment.
+
+    The second matching channel, and the reason it cannot simply reuse :func:`_term_hits`:
+    an analyst writes the legal name, a journalist writes the short one. Measured on a live
+    staging article — a 284-word piece titled "Supporting a Standard of Care: Trodelvy for
+    Appropriate Patients with 1L mTNBC and Pretreated HR+/HER2-" — the asset column HIT on
+    "Trodelvy" and the company column MISSED, because the rule says ``Gilead Sciences`` and the
+    article says ``Gilead``. Word-boundary matching for the full phrase can never bridge that,
+    and under admission-by-keyword it costs the whole story about a HIGH-priority tracked asset.
+
+    The enrichment LLM had already extracted ``companies: ['Gilead']`` on that same article and
+    written it to the database. This channel is free: no new call, no new prompt.
+
+    Containment is on TOKENS and in both directions, because either side can be the short form:
+    ``Gilead`` ⊂ ``Gilead Sciences``, and ``AstraZeneca Pharmaceuticals`` ⊃ ``AstraZeneca``.
+    Requiring a token SUBSEQUENCE rather than a bare substring keeps ``Lilly`` from matching
+    ``Eli Lilly`` only by accident, and stops single common tokens like ``Pharmaceuticals``
+    matching everything — a one-token entity must equal a one-token term, or be the first token
+    of a longer one.
+    """
+    if not entities:
+        return False
+    ents = []
+    for e in entities:
+        toks = [t for t in re.split(r"[^a-z0-9]+", str(e).lower()) if t]
+        if toks:
+            ents.append(toks)
+    if not ents:
+        return False
+    for term in terms:
+        t_toks = [t for t in re.split(r"[^a-z0-9]+", str(term).lower()) if t]
+        if not t_toks or len("".join(t_toks)) < 4:
+            continue
+        for e_toks in ents:
+            # one is a leading token-run of the other
+            short, long_ = (e_toks, t_toks) if len(e_toks) <= len(t_toks) else (t_toks, e_toks)
+            if long_[:len(short)] == short:
+                return True
+    return False
+
+
 def _term_hits(text: str, terms: list[str]) -> bool:
     """True if any of ``terms`` appears in ``text`` as a word-bounded match.
 
@@ -136,7 +178,7 @@ def _term_hits(text: str, terms: list[str]) -> bool:
 
 
 def match_entry_to_rules(
-    text: str, rules: list[KeywordRule]
+    text: str, rules: list[KeywordRule], entities=None
 ) -> KeywordRule | None:
     """Return the first KeywordRule whose ``terms`` match ``text``.
 
@@ -186,6 +228,7 @@ def match_entry_to_rules(
         # rule whose only populated column is asset simply cannot reach this branch.)
         all_columns_match = True
         any_column_nonempty = False
+        any_raw_hit = False   # entity evidence may COMPLETE an AND, never constitute one
         topical_hit = False           # did a feed-SPECIFIC column (asset/indication/trial) hit?
         for column, raw_values in terms.items():
             if column == "asset" and settings.keyword_asset_short_circuit:
@@ -194,15 +237,18 @@ def match_entry_to_rules(
             if not values:
                 continue
             any_column_nonempty = True
-            if not _term_hits(text, values):
+            _raw = _term_hits(text, values)
+            if not _raw and not _entity_hits(entities, values):
                 all_columns_match = False
                 break
+            if _raw:
+                any_raw_hit = True
             # An asset hit names a specific molecule, so it is as topical as an indication hit
             # and satisfies strict_topic_match on its own — the role the short-circuit used to
             # play for that gate.
             if column in ("indication", "trial_acronym", "asset"):
                 topical_hit = True
-        if any_column_nonempty and all_columns_match:
+        if any_column_nonempty and all_columns_match and any_raw_hit:
             # strict_topic_match: a company/other column ALONE cannot qualify an article — a
             # topical signal (asset, indication or trial_acronym) is required. Stops a shared
             # big-pharma name (e.g. "Roche") routing an off-topic article into a feed whose rule
@@ -214,7 +260,7 @@ def match_entry_to_rules(
 
 
 def match_entry_to_all_feeds(
-    text: str, rules_by_feed: "dict[str, list[KeywordRule]]"
+    text: str, rules_by_feed: "dict[str, list[KeywordRule]]", entities=None
 ) -> "dict[str, KeywordRule]":
     """Match one entry against the rule sets of MANY feeds at once (P2-B1).
 
@@ -231,7 +277,7 @@ def match_entry_to_all_feeds(
     if not text:
         return out
     for feed_key, rules in rules_by_feed.items():
-        matched = match_entry_to_rules(text, rules)
+        matched = match_entry_to_rules(text, rules, entities=entities)
         if matched is not None:
             out[feed_key] = matched
     return out
