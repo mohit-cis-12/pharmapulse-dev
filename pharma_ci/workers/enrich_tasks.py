@@ -666,7 +666,7 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # FLAG-GATED, DEFAULT OFF, and per feed. This is the single most consequential change
             # in the pipeline: afterwards a missing sheet row costs the STORY, not just the label.
             # It stays dark until the discovery and sheet gaps are closed and measured.
-            if settings.admission_requires_keyword and not manual_ship:
+            if feature_flags.flag("admission_requires_keyword") and not manual_ship:
                 _full_text = (article.word_count or 0) >= _MIN_ADMISSION_WORDS
                 _kept, _refused = [], {}
                 for _fk in content_inds:
