@@ -143,3 +143,31 @@ def effective_flags(db) -> list[dict]:
         out.append({**f, "enabled": enabled, "env_default": env_default, "source": source,
                     "updated_by": ub, "updated_at": str(ua) if ua else None})
     return out
+
+#: Per-feed opt-in key for the admission rule: ``admission_requires_keyword:BC_HRP``.
+_ADMISSION_KEY = "admission_requires_keyword"
+
+
+def admission_enabled(feed_key: str) -> bool:
+    """Is admission-by-keyword on for THIS feed?
+
+    Deliberately per feed, and deliberately opt-in, because a single global switch is destructive
+    here. Measured on staging, keyword rules per feed:
+
+        AML 372 · KRAS 361 · ES_SCLC 239 · BC_HRP 226 · ACC 64 · SCZ 53 · MYB 19
+        MASH 3 · ALD 2 · AUD 2
+        KRAS_NSCLC 0 · KRAS_CRC 0 · KRAS_PDAC 0
+
+    The three KRAS child feeds have NO keyword rules at all — they are populated by the parent's
+    rules plus the sibling broadcast — so a global switch would admit nothing and empty 586 live
+    articles out of them. MASH/AUD/ALD carry 2-3 rules against 1,148 articles and would collapse
+    to almost nothing. Only a feed whose sheet has actually been built can carry this rule, and
+    only its owner knows when that is true.
+
+    Requires BOTH: the master switch (a single kill-switch for every feed at once) and a per-feed
+    row. Turning the master off disables everything instantly; turning one feed off leaves the
+    rest running.
+    """
+    if not flag(_ADMISSION_KEY):
+        return False
+    return bool(_overrides().get(f"{_ADMISSION_KEY}:{(feed_key or '').upper()}"))

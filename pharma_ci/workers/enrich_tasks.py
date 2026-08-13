@@ -666,7 +666,10 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # FLAG-GATED, DEFAULT OFF, and per feed. This is the single most consequential change
             # in the pipeline: afterwards a missing sheet row costs the STORY, not just the label.
             # It stays dark until the discovery and sheet gaps are closed and measured.
-            if feature_flags.flag("admission_requires_keyword") and not manual_ship:
+            _admit_feeds = [] if manual_ship else [
+                _fk for _fk in content_inds if feature_flags.admission_enabled(_fk)
+            ]
+            if _admit_feeds:
                 _full_text = (article.word_count or 0) >= _MIN_ADMISSION_WORDS
                 # ADMISSION uses a weaker test than BANDING, deliberately.
                 #
@@ -690,7 +693,9 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 _topical = topical_feeds_for_text(db, title_en, text_en, entities=_ents)
                 _kept, _refused = [], {}
                 for _fk in content_inds:
-                    if rule_matches.get(_fk) is not None or _fk in _topical:
+                    if _fk not in _admit_feeds:
+                        _kept.append(_fk)      # this feed has not opted in
+                    elif rule_matches.get(_fk) is not None or _fk in _topical:
                         _kept.append(_fk)                       # an analyst term claimed it
                     elif not _full_text:
                         # Title-only. Try the analyst's own rules against the TITLE before handing
