@@ -259,6 +259,44 @@ def match_entry_to_rules(
     return None
 
 
+#: Columns that identify WHAT the article is about, as opposed to who is behind it. Same set
+#: `strict_topic_match` uses.
+_TOPICAL_COLUMNS = ("asset", "indication", "trial_acronym")
+
+
+def topical_hit(text: str, rules, entities=None) -> bool:
+    """True when any rule's ASSET / INDICATION / TRIAL-ACRONYM column hits — ignoring the AND.
+
+    ADMISSION and BANDING are different questions and must not share a threshold.
+
+    The band must keep the full AND: `Roche AND paracetamol` marked HIGH cannot be inherited by an
+    article that only says "paracetamol", because a different row (`Roche AND cyclopara`, LOW) may
+    be the one that really describes it. That is the analyst's model and it is correct.
+
+    Admission is a weaker question — "is this about something we track?" — and the full AND is the
+    wrong test for it. Measured on staging: "A Phase II Trial to Improve Safety of Capivasertib for
+    HR+/HER2- Metastatic Breast Cancer" was refused. Capivasertib is tracked, the scope phrase is
+    in the title, and the asset column hit on raw text — but the row also demands `AstraZeneca`,
+    which a CT.gov registry listing never carries in its body, and the LLM extracted no companies
+    at all from it. A perfectly in-scope trial for a tracked drug, excluded for not naming the
+    manufacturer.
+
+    So: a topical hit ADMITS; only the complete row BANDS. An article admitted this way and claimed
+    by no row keeps the `ignore` band, which is the honest description of it.
+    """
+    if not text:
+        return False
+    for rule in rules:
+        terms = getattr(rule, "terms", None) or {}
+        if not isinstance(terms, dict):
+            continue
+        for column in _TOPICAL_COLUMNS:
+            values = _clean_terms(terms.get(column))
+            if values and (_term_hits(text, values) or _entity_hits(entities, values)):
+                return True
+    return False
+
+
 def match_entry_to_all_feeds(
     text: str, rules_by_feed: "dict[str, list[KeywordRule]]", entities=None
 ) -> "dict[str, KeywordRule]":

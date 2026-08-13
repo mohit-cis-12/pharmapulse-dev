@@ -138,6 +138,23 @@ def topical_terms_for(db: Session, feed_key: str) -> tuple[str, ...]:
     return _cached(f"kwrules:topical:{fk}", fetch)
 
 
+def topical_feeds_for_text(db: Session, title: str | None, body: str | None = None,
+                           entities=None) -> set[str]:
+    """Feeds where a TOPICAL column (asset / indication / trial acronym) hit, ignoring the AND.
+
+    The ADMISSION test. Deliberately weaker than :func:`rules_for_text`, which stays the BAND test —
+    see ``query_builder.topical_hit`` for why the two must differ.
+    """
+    from app.query_builder import topical_hit
+    text = f"{title or ''} {body or ''}".strip()
+    if not text:
+        return set()
+    return {
+        fk for fk, rules in rules_by_feed(db).items()
+        if topical_hit(text, rules, entities=entities)
+    }
+
+
 def feeds_for_text(db: Session, title: str | None, body: str | None = None,
                    entities=None) -> list[str]:
     """The enabled feed keys whose keyword STRINGS this article qualifies — the routing signal
