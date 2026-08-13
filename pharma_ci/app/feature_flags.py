@@ -58,6 +58,15 @@ FLAG_REGISTRY: list[dict] = [
      "description": "OFF (default): a CI skill runs only when someone presses Run Skill — no branded "
                     ".docx is generated in the background. ON: an auto-alert also auto-routes to a "
                     "skill, generates its .docx and uses its house voice as the alert body."},
+    {"key": "admission_requires_keyword", "label": "Keyword match required for admission",
+     "group": "Feed quality", "restart_required": False,
+     "description": "An article whose FULL BODY was retrieved enters a feed only when one of that "
+                    "feed's analyst keyword rows matched it. Where only the title is available the "
+                    "rows are tried against the title first, then the relevance AI decides. OFF: "
+                    "the body-wide vocabulary scan can admit an article with no analyst rule at "
+                    "all, which is how 52%% of BC_HRP arrives today and why an article can appear "
+                    "carrying no band. Turn ON per feed, and read what it excludes before trusting "
+                    "it — afterwards a missing sheet row costs the STORY, not the band."},
 ]
 _KEYS = {f["key"] for f in FLAG_REGISTRY}
 
