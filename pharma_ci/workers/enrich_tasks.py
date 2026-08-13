@@ -67,7 +67,25 @@ _MIN_ADMISSION_WORDS = 90
 _DEFAULT_PRIORITY = Priority.ignore
 
 
-def _matched_rules_all_feeds(db, title: str | None, body: str | None) -> dict:
+def _entity_haystack(enrichment: dict | None) -> list[str]:
+    """The entities the enrichment LLM already extracted, as a flat list for the matcher.
+
+    Free evidence: these are written to ``article_ai_analysis`` on every article, at no extra
+    call. Returns [] when the model never actually ran — ``_fallback_enrich`` yields
+    ``relevant: True`` with empty lists on any exception including a DeepSeek 402, and letting a
+    provider outage silently change what matches is how an outage becomes a data problem.
+    """
+    if not enrichment or (enrichment.get("model") or "") == "heuristic-fallback":
+        return []
+    out: list[str] = []
+    for key in ("companies", "products", "molecules", "affected_assets"):
+        vals = enrichment.get(key)
+        if isinstance(vals, (list, tuple)):
+            out.extend(str(v) for v in vals if v)
+    return out
+
+
+def _matched_rules_all_feeds(db, title: str | None, body: str | None, entities=None) -> dict:
     """``{feed_key: matched keyword rule}`` for this article, across every enabled feed.
 
     Called ONCE per article and shared by content routing and the band, because the match is the
@@ -79,7 +97,7 @@ def _matched_rules_all_feeds(db, title: str | None, body: str | None) -> dict:
     """
     try:
         from app.keyword_rules import rules_for_text
-        return rules_for_text(db, title, body)
+        return rules_for_text(db, title, body, entities=entities)
     except Exception:  # noqa: BLE001 - routing is optional; never break enrichment
         db.rollback()
         return {}
@@ -598,7 +616,8 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
             # claimed it) — and matching is the most expensive non-LLM step in enrichment: a
             # regex pass over every rule of every feed, ~140ms/article against staging's 1,341
             # rules. Computing it here and handing it to both keeps that cost paid once.
-            rule_matches = _matched_rules_all_feeds(db, title_en, text_en)
+            rule_matches = _matched_rules_all_feeds(
+                db, title_en, text_en, entities=_entity_haystack(enrichment))
             content_inds = tag_indications(
                 db, title_en, text_en,  # English text so CJK content keyword-matches tracked vocab
                 llm_labels=enrichment.get("indications"),
@@ -658,7 +677,9 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                         # the decision to the model — the rule is the same rule, it simply has less
                         # text to work with, and a title match is far better evidence than a
                         # verdict that self-disagrees ~4 times in 20.
-                        if _matched_rules_all_feeds(db, title_en, "").get(_fk) is not None:
+                        if _matched_rules_all_feeds(
+                                db, title_en, "",
+                                entities=_entity_haystack(enrichment)).get(_fk) is not None:
                             _kept.append(_fk)
                         elif (enrichment.get("model") or "") == "heuristic-fallback":
                             # The model never actually ran — a provider outage returns
