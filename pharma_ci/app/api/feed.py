@@ -370,7 +370,7 @@ def _feed_rows(
     ).scalar_one()
 
     rows = db.execute(
-        select(Article, ArticleAIAnalysis, Source.name, _alert_exists(feed_key))
+        select(Article, ArticleAIAnalysis, Source.name, _alert_exists(indication))
         .join(ArticleAIAnalysis, ArticleAIAnalysis.article_id == Article.id)
         .outerjoin(Source, Source.id == Article.source_id)
         .where(*conditions)

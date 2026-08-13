@@ -51,6 +51,12 @@ SUITE = [
     "test_feed_recency_gate",
     "test_landscape_fetch_indication",
     "test_live_merge_prompt",
+    # ABOUT-ness for news. `is_subject` returned True for every news article, which made
+    # `exclude_mention_only` — seeded ON in the default views and correctly wired in the feed
+    # API — a no-op for news since the day it shipped. This pins the replacement, and above all
+    # pins that the flag DEFAULTS OFF: it is the first gate that removes an article from a view,
+    # so a regression here means a deploy quietly starts hiding news.
+    "test_subject_gate_news",
     # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
     # half auto-skips unless a database is reachable.
     "test_member_feed_access",

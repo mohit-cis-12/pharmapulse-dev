@@ -116,28 +116,74 @@ INDICATION_TERMS: dict[str, tuple[str, ...]] = {
 }
 
 
-def is_subject(db, feed_key: str, content_type: str, title: str | None, indications=None) -> bool:
-    """True when the feed's topic is the article's SUBJECT.
+#: Below this many words the stored text is an RSS snippet, not the article body, and there is
+#: simply not enough text to judge about-ness. Mirrors ``workers.crawl_tasks.MIN_FULL_TEXT_WORDS``
+#: (duplicated rather than imported: ``app/`` must not import from ``workers/``).
+_MIN_JUDGEABLE_WORDS = 90
 
-    News (from topical keyword-rule queries) is always subject-true. A trial is
-    subject-true only if an indication phrase for that feed appears in its TITLE —
-    otherwise it is a passing/exclusion-criteria mention (e.g. semaglutide-for-PAD
-    in MASH, or a myeloma trial that merely excludes "alcohol abuse" in AUD).
 
-    P1-C5: the per-indication phrase list now comes from the registry
-    (``indications.keyword_terms_for``, falling back to the seeded terms), so a
-    newly-onboarded indication's trials are subject-detected with no code edit.
+def is_subject(db, feed_key: str, content_type: str, title: str | None, indications=None,
+               *, body: str | None = None, word_count: int | None = None) -> bool:
+    """True when the feed's topic is the article's SUBJECT (rather than a passing mention).
 
-    NB: the LLM's ``indications`` field is deliberately ignored — enrichment runs
-    feed-scoped, so it tags the feed_key onto essentially every row (a myeloid-
-    cancer trial comes back as ``indications=[AUD]``), which makes it useless as
-    a relevance signal. The trial's own title is the trustworthy signal.
+    A trial is subject-true only if an indication phrase for that feed appears in its TITLE —
+    otherwise it is a passing/exclusion-criteria mention (e.g. semaglutide-for-PAD in MASH, or a
+    myeloma trial that merely excludes "alcohol abuse" in AUD).
+
+    NEWS used to return True unconditionally, on the reasoning that news arrives from topical
+    keyword-rule queries and is therefore about the feed by construction. That stopped being true
+    once ``content_indications`` began routing on a body-wide registry-vocabulary scan: a page whose
+    global nav menu lists "Breast Cancer", or an article that name-drops the disease once in a
+    market round-up, routes into the feed with no analyst rule involved. Because this function
+    always said True for news, ``exclude_mention_only`` — which IS seeded on in the default views
+    (``scripts/seed_feed_views.py``) and IS wired at ``app/api/feed.py`` — has never once filtered a
+    news article. The filter existed, was switched on, and was a no-op.
+
+    So under ``settings.subject_gate_news`` news is judged too. It is the article's subject when
+    EITHER the feed's disease vocabulary appears in the TITLE (the same trustworthy title signal the
+    trial branch uses and ``content_indications``' subject-gate uses), OR the article names a
+    TRACKED ENTITY for this feed anywhere — an asset or trial acronym the analyst actually wrote
+    into a keyword rule (``keyword_rules.topical_terms_for``). The second arm is what keeps
+    "Pfizer's atirmociclib misses in FOURLIGHT-1" subject-true even when the headline never says
+    "breast cancer".
+
+    Two carve-outs, both load-bearing:
+
+    * **Short body.** A blocked or failed full-text fetch leaves only the RSS snippet, which
+      mechanically yields few term hits and often no title subject. Without this carve-out the gate
+      would correlate with FETCH FAILURE rather than with relevance and would systematically bury
+      every article whose extraction failed, whatever it was about.
+    * **Flag-gated, default OFF.** This is the first thing in the pipeline that removes articles
+      from a view, so it ships dark and is enabled only after the lane distribution has been
+      measured on live traffic.
+
+    NB: the LLM's ``indications`` field is deliberately ignored — enrichment runs feed-scoped, so it
+    tags the feed_key onto essentially every row (a myeloid-cancer trial comes back as
+    ``indications=[AUD]``), which makes it useless as a relevance signal.
     """
-    if content_type != "trial_update":
-        return True
     from app import indications as _ind
-    t = (title or "").lower()
-    return any(term in t for term in _ind.keyword_terms_for(db, (feed_key or "").upper()))
+    from app.query_builder import _term_pattern
+    fk = (feed_key or "").upper()
+    ttl = (title or "").lower()
+
+    if content_type == "trial_update":
+        return any(term in ttl for term in _ind.keyword_terms_for(db, fk))
+
+    from app.config import settings
+    if not settings.subject_gate_news:
+        return True                      # legacy behaviour: news is always its own subject
+    # Too little text to judge — never let an extraction failure read as "off topic".
+    if word_count is not None and word_count < _MIN_JUDGEABLE_WORDS:
+        return True
+
+    # (a) the disease itself is in the title -> unambiguously the subject.
+    if any(_term_pattern(t).search(ttl) for t in _ind.keyword_terms_for(db, fk) if t and len(t) >= 4):
+        return True
+    # (b) it names something the analyst TRACKS (asset / trial acronym) anywhere in the article.
+    #     Scoped to this feed's own rules, so a BC asset cannot make an article subject-true in MASH.
+    from app.keyword_rules import topical_terms_for
+    hay = f"{title or ''} {body or ''}"
+    return any(_term_pattern(t).search(hay) for t in topical_terms_for(db, fk))
 
 
 # A non-subject indication (its name NOT in the title) whose ONLY evidence is this

@@ -108,11 +108,21 @@ def _rederive_one(db: Session, *, primary_id) -> None:
     """Single-row DERIVE: re-cache the primary's ``content_indications`` from its (now-unioned)
     ``article_feeds`` membership, so the zero-diff invariant holds for the primary right after
     a fold (r4 §2f-C single-row carve-out). Mirrors the N1.05 reconciler's set+order exactly
-    (``array_agg DISTINCT … ORDER BY feed_key``); only touches the row if its array changed."""
+    (``array_agg DISTINCT … ORDER BY feed_key`` WHERE ``is_content``); only touches the row if
+    its array changed.
+
+    ``is_content`` is REQUIRED here, not an optimisation — the same reason ``reconcile.py`` gives.
+    ``content_indications`` is the ABOUT-ness cache (and the tenant visibility key, see
+    ``app/entitlements.py``), while ``article_feeds`` also holds SURFACING-only rows a feed's
+    keyword query merely discovered the article through. Without the filter this statement folded
+    every surfacing feed of BOTH copies into the survivor's content set, so each dedup merge
+    silently widened cross-feed membership and the article began showing in feeds it was never
+    about. That drift also breaks the zero-diff invariant this function exists to preserve,
+    because the bulk reconciler computes the is_content subset and this row would not match it."""
     db.execute(text(
         "UPDATE article_ai_analysis a SET content_indications = d.keys "
         "FROM (SELECT array_agg(DISTINCT feed_key ORDER BY feed_key) AS keys "
-        "      FROM article_feeds WHERE article_id = :pid) d "
+        "      FROM article_feeds WHERE article_id = :pid AND is_content) d "
         "WHERE a.article_id = :pid AND d.keys IS NOT NULL "
         "  AND a.content_indications IS DISTINCT FROM d.keys"
     ), {"pid": str(primary_id)})

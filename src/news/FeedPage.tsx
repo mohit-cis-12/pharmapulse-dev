@@ -1,5 +1,5 @@
 // Feed detail — the full news list for one indication feed.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search, SlidersHorizontal, Settings, ChevronDown, ArrowLeft,
   KeyRound, Bell, Users, RefreshCw, Trash2, Funnel, ShieldCheck, Database,
@@ -28,6 +28,10 @@ function fmtRangeLabel(from: string, to: string): string {
   return `Until ${t}`;
 }
 
+//: Rows per request. The API caps at 200; 100 keeps the first paint fast and the rest is
+//: one click away.
+const PAGE_SIZE = 100;
+
 export function FeedPage({
   indication, onOpenArticle, onHome, onSettings,
 }: {
@@ -36,8 +40,10 @@ export function FeedPage({
   onHome: () => void;
   onSettings: (screen: 'keywords' | 'criteria' | 'recipients' | 'filter' | 'allowlist' | 'sources' | 'coverage' | 'muted' | 'trialchanges') => void;
 }) {
+  // `data.items` ACCUMULATES across pages; `data.total` is the true match count.
   const [data, setData] = useState<FeedNewsList | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState<Priority | ''>('');
@@ -72,22 +78,46 @@ export function FeedPage({
     return () => { alive = false; };
   }, [indication]);
 
+  // One page. The API pages on a deterministic total order (event date + a unique id
+  // tiebreaker), so every row is reachable at exactly one offset.
+  const params = useMemo(() => ({
+    search: search || undefined,
+    priority: priority || undefined,
+    view: viewId || undefined,
+    categories: categoriesParam(categories),
+    date_from: dateFrom || undefined,
+    date_to: dateTo || undefined,
+  }), [search, priority, viewId, categories, dateFrom, dateTo]);
+
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    newsApi.feed(indication, {
-      search: search || undefined,
-      priority: priority || undefined,
-      view: viewId || undefined,
-      categories: categoriesParam(categories),
-      date_from: dateFrom || undefined,
-      date_to: dateTo || undefined,
-      limit: 100,
-    })
+    newsApi.feed(indication, { ...params, limit: PAGE_SIZE, offset: 0 })
       .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [indication, search, priority, viewId, categories, dateFrom, dateTo]);
+  }, [indication, params]);
+
+  // Append the next page. Until this existed the feed sent no offset at all, so a feed
+  // truthfully reporting "800 items" could only ever display the newest 100 and the other
+  // 700 were unreachable from the UI — captured, banded, and invisible.
+  const loadMore = useCallback(() => {
+    setData((cur) => {
+      if (!cur || loadingMore || cur.items.length >= cur.total) return cur;
+      setLoadingMore(true);
+      newsApi.feed(indication, { ...params, limit: PAGE_SIZE, offset: cur.items.length })
+        .then((next) => setData((prev) => {
+          if (!prev) return next;
+          // De-dupe on append: a new article arriving between two page fetches shifts the
+          // window by one, which would otherwise repeat a row and collide on the React key.
+          const seen = new Set(prev.items.map((i) => i.article_id));
+          return { ...next, items: [...prev.items, ...next.items.filter((i) => !seen.has(i.article_id))] };
+        }))
+        .catch((e) => setError(e.message))
+        .finally(() => setLoadingMore(false));
+      return cur;
+    });
+  }, [indication, params, loadingMore]);
 
   // Debounce search; react immediately to indication / priority changes.
   const first = useRef(true);
@@ -204,8 +234,15 @@ export function FeedPage({
             )}
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
+          {/* Show "N of M" once the list is paged, so the count on screen and the count in the
+              header can never disagree — the old label showed the true total beside a list that
+              silently stopped at 100. */}
           <span className="text-[13px] text-slate-400">
-            {data ? `${data.total} item${data.total === 1 ? '' : 's'}` : ''}
+            {data
+              ? data.items.length < data.total
+                ? `Showing ${data.items.length} of ${data.total}`
+                : `${data.total} item${data.total === 1 ? '' : 's'}`
+              : ''}
           </span>
           {/* Active date-range pill — keeps an applied range visible (and clearable)
               even when the Filters panel is collapsed, so a narrowed feed is never
@@ -332,6 +369,22 @@ export function FeedPage({
             />
           </div>
         ))}
+        {/* Load more — the remaining count is stated explicitly so the reader can see there IS
+            more rather than assuming the feed ends here. */}
+        {data && !loading && data.items.length < data.total && (
+          <>
+            <div className="h-px bg-slate-100" />
+            <button
+              onClick={loadMore}
+              disabled={loadingMore}
+              className="w-full py-3 text-[13px] font-semibold text-brand hover:bg-brand-50 disabled:text-slate-400 disabled:hover:bg-transparent"
+            >
+              {loadingMore
+                ? 'Loading…'
+                : `Load ${Math.min(PAGE_SIZE, data.total - data.items.length)} more (${data.total - data.items.length} remaining)`}
+            </button>
+          </>
+        )}
       </div>
       </div>
       <ScrollToTopButton visible={showTop} onClick={scrollToTop} />

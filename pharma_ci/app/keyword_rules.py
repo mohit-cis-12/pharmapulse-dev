@@ -100,6 +100,44 @@ def rules_for_text(
     return {fk: rule for fk, rule in matched.items() if fk in enabled}
 
 
+def topical_terms_for(db: Session, feed_key: str) -> tuple[str, ...]:
+    """Every ``asset`` / ``trial_acronym`` term the analyst has written for one feed — that feed's
+    TRACKED-ENTITY vocabulary, flattened across all its rules.
+
+    This is deliberately the same column set ``query_builder.match_entry_to_rules`` calls topical
+    for ``strict_topic_match`` (``indication`` is excluded here because it is the disease vocabulary
+    ``indications.keyword_terms_for`` already supplies — this accessor answers the complementary
+    question "does the article name something we TRACK?", not "does it mention the disease?").
+
+    Used by :func:`app.materiality.is_subject` to tell a genuine article about a tracked drug from a
+    passing mention of the disease. Cached on the same registry-versioned key as the rules
+    themselves, so an analyst's keyword edit invalidates it within ~1s.
+    """
+    fk = (feed_key or "").strip().upper()
+    if not fk:
+        return ()
+
+    def fetch() -> tuple[str, ...]:
+        from app.query_builder import _clean_terms
+        out: list[str] = []
+        for rule in _by_feed_plain(db).get(fk, []):
+            terms = rule.get("terms") or {}
+            if not isinstance(terms, dict):
+                continue
+            for column in ("asset", "trial_acronym"):
+                out.extend(_clean_terms(terms.get(column)))
+        # De-dupe case-insensitively, keep first spelling. The >=4-char floor is the matcher's
+        # (query_builder._term_pattern) — a shorter term can never hit, so carrying it here would
+        # only inflate the loop.
+        seen: dict[str, str] = {}
+        for t in out:
+            if t and len(t) >= 4:
+                seen.setdefault(t.lower(), t)
+        return tuple(seen.values())
+
+    return _cached(f"kwrules:topical:{fk}", fetch)
+
+
 def feeds_for_text(db: Session, title: str | None, body: str | None = None) -> list[str]:
     """The enabled feed keys whose keyword STRINGS this article qualifies — the routing signal
     unioned into ``app.materiality.tag_indications``. Thin view over :func:`rules_for_text`; use

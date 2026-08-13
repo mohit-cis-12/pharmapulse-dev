@@ -71,8 +71,15 @@ def run() -> None:
             if an is not None:
                 # subject_match only. The materiality re-score that used to follow is gone
                 # with the column; the band is the analyst's and no bulk pass may touch it.
+                # Pass the SAME evidence the enrich path passes. This script runs in the init
+                # chain on every deploy, so calling it with body=None/word_count=None would let a
+                # bulk pass judge the whole corpus on weaker evidence than the live path did and
+                # silently re-classify articles as mention-only — a stricter verdict reached only
+                # because the caller withheld the text.
                 an.subject_match = is_subject(
-                    db, art.feed_key or "", ctype, art.title, an.indications
+                    db, art.feed_key or "", ctype, art.title, an.indications,
+                    body=(art.cleaned_text_en or art.cleaned_text),
+                    word_count=art.word_count,
                 )
                 updated_analysis += 1
         db.commit()

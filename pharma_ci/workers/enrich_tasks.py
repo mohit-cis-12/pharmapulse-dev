@@ -699,8 +699,12 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 # scraped_at, which would lift undated items to the top of the feed as if fresh).
                 article.event_date = article.published_at
             # (manual_ship keeps the ship-set event_date = live_events.starts_at, 09 §2)
+            # Judged on the SAME English text routing and the relevance gate used, so the three
+            # cannot disagree about what the article says. word_count drives the short-body
+            # carve-out: a blocked full-text fetch must never read as "off topic".
             analysis.subject_match = is_subject(
-                db, feed_key, ctype, article.title, indications
+                db, feed_key, ctype, article.title, indications,
+                body=text_en, word_count=article.word_count,
             )
             # DERIVE (P2 CUTOVER, decision B): content_indications[] is now a derived CACHE
             # of the authoritative article_feeds membership plane, not a direct content-scan
@@ -772,7 +776,8 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                     else:
                         subj = [
                             k for k in content
-                            if is_subject(db, k, ctype, article.title, indications)
+                            if is_subject(db, k, ctype, article.title, indications,
+                                          body=text_en, word_count=article.word_count)
                         ]
                         primary = min(subj or content, key=lambda k: order.get(k, 1_000))
                     if primary and article.feed_key != primary:

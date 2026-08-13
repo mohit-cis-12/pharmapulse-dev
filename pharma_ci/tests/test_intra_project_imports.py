@@ -122,6 +122,129 @@ def _module_names(dotted: str) -> set[str] | None:
     return names
 
 
+#: Names that are always available even though nothing in the file binds them.
+_ALWAYS_BOUND = frozenset(dir(__builtins__) if isinstance(__builtins__, dict) is False else __builtins__) | {
+    "__name__", "__file__", "__doc__", "__package__", "__spec__", "__loader__", "__builtins__",
+}
+
+
+#: Nodes that open a new Python scope. Their BODY is not part of the enclosing scope.
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+
+
+def _args_of(node: ast.AST) -> set[str]:
+    """Parameter names of a def or a lambda."""
+    a = getattr(node, "args", None)
+    if not isinstance(a, ast.arguments):
+        return set()
+    return {
+        arg.arg
+        for arg in [*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg]
+        if arg is not None
+    }
+
+
+def _bound_names(node: ast.AST) -> set[str]:
+    """Every name bound anywhere in a subtree — assignments, params (including `lambda` params),
+    imports, `for`/`with`/`except` targets, walrus, comprehension targets, and nested def/class
+    names.
+
+    Deliberately OVER-permissive for the FUNCTION-level pass: it does not model scoping, it just
+    asks "is this name bound *somewhere* in here?". A gate that reports a name Python would
+    actually resolve is a gate someone switches off, so ambiguity resolves in favour of "bound".
+    Missing `lambda` params here was worth 39 false positives on the first run — every one of them
+    a `key=lambda t: …` sort key.
+    """
+    out: set[str] = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            out.add(n.id)
+        elif isinstance(n, _SCOPES):
+            out.add(getattr(n, "name", ""))      # Lambda has no .name
+            out |= _args_of(n)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            for alias in n.names:
+                out.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(n, (ast.Global, ast.Nonlocal)):
+            out.update(n.names)
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            out.add(n.name)
+    out.discard("")
+    return out
+
+
+def _iter_same_scope(node: ast.AST):
+    """Walk a subtree WITHOUT descending into nested scopes. A nested scope is yielded (so its
+    name is visible) but its body and parameters are not."""
+    for child in ast.iter_child_nodes(node):
+        yield child
+        if not isinstance(child, _SCOPES):
+            yield from _iter_same_scope(child)
+
+
+def _module_scope_names(tree: ast.Module) -> set[str]:
+    """Names bound at MODULE scope only.
+
+    This must be strict, unlike :func:`_bound_names`. The first version of this gate reused the
+    permissive walk for the module too, which swept in every function's parameters as though they
+    were globals — and that is precisely why it failed to catch the bug it was written for:
+    ``feed_key`` is a parameter of ``_alert_exists``, so a permissive module scan declares it bound
+    and the unbound read three functions away goes unreported.
+    """
+    out: set[str] = set()
+    for n in _iter_same_scope(tree):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            out.add(n.id)
+        elif isinstance(n, _SCOPES):
+            out.add(getattr(n, "name", ""))      # the def's NAME is global; its params are not
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            for alias in n.names:
+                out.add(alias.asname or alias.name.split(".")[0])
+        elif isinstance(n, ast.Global):
+            out.update(n.names)
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            out.add(n.name)
+    out.discard("")
+    return out
+
+
+def _unbound_names(path: Path) -> list[tuple[str, str, int]]:
+    """(function, name, lineno) for names a function READS but nothing binds.
+
+    This is the check that would have caught the ``NameError`` at ``app/api/feed.py:373`` —
+    ``_alert_exists(feed_key)`` inside a function whose parameter is named ``indication``.
+    ``feed_key`` is a parameter of the *called* function, so it reads fine and resolves to nothing.
+    The import gates above could not see it: the module imported cleanly and the name was not an
+    import. It surfaced only as a 500 on every feed request, on a branch whose deploy we had
+    already called green because we verified it with database scripts instead of a browser.
+    """
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except SyntaxError:
+        return []
+    # A star-import can inject arbitrary names; the file is unanalysable, so skip it entirely.
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names):
+            return []
+    module_names = _module_scope_names(tree)
+    out: list[tuple[str, str, int]] = []
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        # Enclosing-scope names: a closure legitimately reads its parent function's locals, so
+        # every ancestor def contributes. Cheap over-approximation — all defs that CONTAIN this one.
+        enclosing: set[str] = set()
+        for outer in ast.walk(tree):
+            if isinstance(outer, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) \
+                    and outer is not fn and any(d is fn for d in ast.walk(outer)):
+                enclosing |= _bound_names(outer)
+        bound = _bound_names(fn) | enclosing | module_names | _ALWAYS_BOUND
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in bound:
+                out.append((fn.name, n.id, n.lineno))
+    return out
+
+
 def _imports(path: Path) -> list[tuple[str, int]]:
     """(dotted module, lineno) for every intra-project import in one file."""
     try:
@@ -173,6 +296,16 @@ def main() -> int:
                 "module exists, name does not"
             )
 
+    # Third pass: a name a function READS that nothing anywhere binds. Same failure mode as the
+    # two above — it explodes at runtime on a branch the local suite called green — but it needs
+    # no import to be involved at all.
+    unbound: list[str] = []
+    for path in sorted(files):
+        for fn_name, name, lineno in _unbound_names(path):
+            unbound.append(
+                f"{path.relative_to(ROOT)}:{lineno} {fn_name}() reads {name!r} — nothing binds it"
+            )
+
     src = "git-tracked files" if _TRACKED is not None else "the working tree (git unavailable)"
     print(f"  scanned {len(files)} files, {checked} imports + {len(SYMBOLS)} names, resolved against {src}")
     if broken:
@@ -181,8 +314,16 @@ def main() -> int:
             print(f"    {b}")
         print("\n  A module referenced here does not exist on this branch. The usual cause is a\n"
               "  file carried over from another branch that depends on that branch's feature.")
+    if unbound:
+        print(f"\n  [FAIL] {len(unbound)} unbound name(s):")
+        for u in unbound:
+            print(f"    {u}")
+        print("\n  This name resolves to nothing at runtime and raises NameError on the line that\n"
+              "  reads it. The usual cause is a rename, or a copied call site whose surrounding\n"
+              "  function names its parameter differently.")
+    if broken or unbound:
         return 1
-    print("  [PASS] every intra-project import resolves")
+    print("  [PASS] every intra-project import resolves, and no function reads an unbound name")
     return 0
 
 
