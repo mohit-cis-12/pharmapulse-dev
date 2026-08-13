@@ -99,7 +99,11 @@ def google_news_rss_url(query: str, recency_days: int | None = DEFAULT_RECENCY_D
     return f"{_GNEWS_BASE}?q={quote_plus(q)}&{_GNEWS_LOCALE}"
 
 
-@lru_cache(maxsize=2048)
+#: Sized above the real term count, not below it. BC_HRP alone carries ~226 rules and the fleet
+#: ~1,341, each with several terms per column — comfortably more than 2,048 distinct terms. Once
+#: the cache thrashes, every article recompiles every regex it touches, which is invisible as a
+#: bug and shows up only as the matcher getting slower as the watchlist grows.
+@lru_cache(maxsize=32768)
 def _term_pattern(term: str) -> re.Pattern:
     """Compile a case-insensitive word-bounded regex for ``term``.
 

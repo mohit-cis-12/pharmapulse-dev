@@ -57,6 +57,12 @@ SUITE = [
     # pins that the flag DEFAULTS OFF: it is the first gate that removes an article from a view,
     # so a regression here means a deploy quietly starts hiding news.
     "test_subject_gate_news",
+    # The BC_HRP scope statement as an executable acceptance test. Every clause of the analyst's
+    # written scope is one fixture, so a future edit to feed_scope.py cannot silently violate the
+    # agreed scope. Caught a live defect on its first run: the franchise carve-out tested for a
+    # "tracked asset" using a pattern that also contains receptor status, so a bare HR+ inside
+    # HR+/HER2+ rescued ANY competitor's HER2-positive approval past the exclusion.
+    "test_bc_scope_statement",
     # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
     # half auto-skips unless a database is reachable.
     "test_member_feed_access",

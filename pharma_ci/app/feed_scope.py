@@ -43,10 +43,42 @@ _IN_SCOPE = re.compile("|".join([
     r"imlunestrant", r"giredestrant", r"lasofoxifene", r"everolimus", r"afinitor",
     r"gedatolisib", r"taselisib", r"lerociclib", r"tucidinostat", r"datopotamab",
     r"dato-dxd", r"trastuzumab deruxtecan", r"enhertu",
+    # HISTOLOGY (analyst decision 2026-08-13). The scope statement is written in RECEPTOR
+    # language, but a large class of coverage is written in HISTOLOGY language and never states
+    # receptor status at all — "Invasive Lobular Carcinoma: Diagnosis, Trials and What's Changing"
+    # carried no in-scope signal, so the modality/bench lists were free to drop it. Roughly 70% of
+    # invasive lobular carcinoma is HR+/HER2-, which makes it disproportionately the
+    # endocrine-driven population the seven focus mechanisms target: keeping the majority that is
+    # ours is the right trade against admitting the minority that is not.
+    # SAFE because the HER2-positive and wrong-subtype hard-outs are evaluated BEFORE this list
+    # (verdict steps 2-3 vs step 5), so a HER2+ or triple-negative lobular article still drops.
+    r"invasive lobular", r"lobular carcinoma", r"lobular breast",
+    r"invasive ductal", r"ductal carcinoma",
 ]), re.I)
 # short/ambiguous in-scope tokens need a word boundary
+# ILC/IDC/DCIS are the histology abbreviations; they are 3-4 chars and would collide as bare
+# substrings ("ilc" inside "silcon", "idc" inside "midcycle"), so they live here rather than above.
 _IN_SCOPE_WB = re.compile(
-    r"(?<![a-z0-9])(er\+|hr\+|t-dxd|serds?)(?![a-z0-9])", re.I)
+    r"(?<![a-z0-9])(er\+|hr\+|t-dxd|serds?|ilc|idc|dcis)(?![a-z0-9])", re.I)
+# ASSET/CLASS-only in-scope — the drug names and drug classes from _IN_SCOPE, with the receptor
+# and histology terms deliberately excluded. This is what "names a tracked asset" means for the
+# franchise carve-out: a receptor status ("HR+") or a histology ("invasive lobular") describes a
+# POPULATION, and a population can never be the thing that exempts an article FROM a population
+# filter. Using the full _IN_SCOPE there let any HER2+ approval headline through.
+_FRANCHISE_ASSET = re.compile("|".join([
+    r"endocrine therap", r"endocrine[- ]resistan", r"cdk4/6", r"cdk4", r"cdk 4/6",
+    r"aromatase inhibitor", r"estrogen receptor degrader", r"selective estrogen receptor",
+    r"pik3ca", r"pi3k", r"akt inhibitor",
+    r"elacestrant", r"orserdu", r"ribociclib", r"kisqali", r"palbociclib", r"ibrance",
+    r"abemaciclib", r"verzenio", r"fulvestrant", r"faslodex", r"letrozole", r"anastrozole",
+    r"exemestane", r"tamoxifen", r"endoxifen", r"capivasertib", r"truqap", r"alpelisib",
+    r"piqray", r"inavolisib", r"camizestrant", r"vepdegestrant", r"arv-471", r"arv471",
+    r"imlunestrant", r"giredestrant", r"lasofoxifene", r"everolimus", r"afinitor",
+    r"gedatolisib", r"taselisib", r"lerociclib", r"tucidinostat", r"datopotamab",
+    r"dato-dxd", r"trastuzumab deruxtecan", r"enhertu",
+]), re.I)
+_FRANCHISE_ASSET_WB = re.compile(r"(?<![a-z0-9])(t-dxd|serds?)(?![a-z0-9])", re.I)
+
 # RECEPTOR-only in-scope (subtype status, NOT drug names) — the qualifier that
 # rescues an item whose title names a wrong subtype (e.g. "HER2-Positive and
 # HER2-Low" or "HR+/HER2+"), distinct from a bare tracked-drug name which must NOT.
@@ -184,7 +216,11 @@ _MODALITY_OUT = re.compile("|".join([
     r"radiotherap", r"radiation therap", r"radiation technique", r"radiation-induced",
     r"irradiation", r"brachytherap", r"stereotactic",
     r"partial breast irradiation", r"mammograph", r"ultrasound", r"tomosynthesis", r"radiomics",
-    r"breast density", r"cryoablation", r"screening", r"elastography", r"gadolinium",
+    r"breast density", r"cryoablation", r"elastography", r"gadolinium",
+    # `screening` REMOVED (2026-08-13): it is ordinary trial-enrolment vocabulary — "screening
+    # failure rate", "screened 1,200 patients" — so it dropped in-scope trial coverage. The
+    # genuine screening/diagnostic sense is already carried by mammograph / tomosynthesis /
+    # breast density / ultrasound above.
     r"survivor", r"quality of life", r"psychosocial", r"physical activity", r"lymphedema",
     r"patient navigation", r"neuropath", r"financial toxicity", r"palliativ", r"menopausal symptom",
     r"ferroptosis", r"in vitro", r"in silico", r"nanoparticle", r"nanodrug", r"nanomedicine",
@@ -195,8 +231,12 @@ _MODALITY_OUT = re.compile("|".join([
     r"methylation", r"autophagy", r"apoptosis", r"signaling pathway", r"immunohistochem",
     r"deubiquitinase", r"green-synthesized", r"prodrug micelle", r"tca cycle", r"glutamine",
     r"epithelial-to-mesenchymal", r"peptide inhibitor", r"chemical probe",
-    r"disparities", r"mortality", r"epidemiolog", r"nomogram", r"socioeconomic", r"prevalence",
+    r"disparities", r"epidemiolog", r"nomogram", r"socioeconomic",
     r"bibliometric", r"knowledge domains",
+    # `mortality` and `prevalence` REMOVED (2026-08-13): both are ordinary commercial-intelligence
+    # vocabulary, not modality signals. Every overall-survival readout discusses mortality, and
+    # market-sizing inside a company development discusses prevalence. `epidemiolog` and
+    # `socioeconomic` still carry the genuine health-services sense.
 ]), re.I)
 _MODALITY_OUT_WB = re.compile(
     r"(?<![a-z0-9])(mri|pet/ct|pet-ct|pet/mr|68ga|18f|177lu|seer|cipn|diet|fasting|yoga|"
@@ -216,9 +256,12 @@ _BENCH_OUT = re.compile("|".join([
     r"prognostic biomarker", r"prognostic marker", r"prognostic signature",
     r"prognostic gene", r"prognostic model", r"prognostic value", r"prognostic nomogram",
     r"molecular mechanism", r"signalling", r"signaling pathway", r"gene expression",
-    r"overexpression", r"knockdown", r"knockout", r"bone metastasis", r"lung metastasis",
+    r"overexpression", r"knockdown", r"knockout",
     r"epithelial-mesenchymal", r"stemness", r"proliferation and migration", r"tumorigenesis",
     r"tumour growth", r"tumor growth", r"drug resistance mechanism", r"chemoresistance",
+    # `bone metastasis` / `lung metastasis` REMOVED (2026-08-13): metastatic HR+/HER2- trial
+    # coverage names these routinely — they describe the PATIENT POPULATION, not bench science.
+    # The bench sense is already carried by xenograft / in mice / cell line above.
     r"microbiota", r"microbiome", r"osteocyte", r"m5c", r"m6a", r"non-coding rna",
     r"long non-coding", r"enterocolitis",
 ]), re.I)
@@ -252,10 +295,18 @@ def _is_franchise_news(title: str, hay: str) -> bool:
     Used to exempt franchise news from the POPULATION filters (HER2+ / wrong subtype)
     so an approval or deal for an asset we track is never lost to the population it
     happened in. Deliberately narrow: the event word must be in the TITLE, and the
-    item must name a tracked asset or focus mechanism."""
+    item must name a tracked ASSET or focus MECHANISM.
+
+    The asset test must NOT be `_IN_SCOPE`. That pattern also carries receptor status and (since
+    2026-08-13) histology, so a bare `HR+` inside `HR+/HER2+` satisfied it and **any** approval
+    headline in HER2-positive disease was rescued, whether or not it involved an asset we track —
+    which is the "Exclude HER2+" clause being defeated by a competitor's news. This is the same
+    defect the module header records as workbook defect #7, reappearing on a different path:
+    a receptor token is not an asset. `_FRANCHISE_ASSET` is the drug/class subset only."""
     return bool(
         _FRANCHISE_EVENT.search(title)
-        and (_IN_SCOPE.search(hay) or _IN_SCOPE_WB.search(hay) or _MOA_IN_SCOPE.search(hay))
+        and (_FRANCHISE_ASSET.search(hay) or _FRANCHISE_ASSET_WB.search(hay)
+             or _MOA_IN_SCOPE.search(hay))
     )
 
 
