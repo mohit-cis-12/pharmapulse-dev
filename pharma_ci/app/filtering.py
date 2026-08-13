@@ -360,6 +360,8 @@ def log_filter_drop(
     *,
     stage=None,
     llm_response: dict | None = None,
+    matched_keywords: list[str] | None = None,
+    entities_found: dict | None = None,
 ) -> None:
     """Record WHY an article was filtered out, into ``article_filter_log``.
 
@@ -371,6 +373,14 @@ def log_filter_drop(
     models the three enrichment stages (a_keyword / b_ner / c_llm), and widening
     a Postgres enum needs a migration for no gain — ``reason`` already carries
     the precise cause and is what anyone actually queries.
+
+    ``matched_keywords`` and ``entities_found`` fill two columns that have existed on
+    ``article_filter_log`` since the initial schema and have never once been written. They
+    turn a drop from an assertion into evidence: "dropped as irrelevant" is impossible to
+    argue with, while "dropped as irrelevant, and here is the entity list the model
+    extracted" is reviewable — and an empty entity list on a drop is the fingerprint of a
+    fallback enrichment (a DeepSeek 402 rather than a real judgement), which is otherwise
+    invisible at the point of the decision.
     """
     from app.models.enrichment import ArticleFilterLog, FilterResult
     try:
@@ -380,6 +390,8 @@ def log_filter_drop(
             result=FilterResult.failed,
             reason=reason,
             llm_response=llm_response,
+            matched_keywords=matched_keywords,
+            entities_found=entities_found,
         ))
     except Exception:  # noqa: BLE001 - an audit row must never block the drop
         logger.warning("filter-log write failed for %s (%s)", article_id, reason,
