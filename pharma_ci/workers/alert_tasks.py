@@ -128,7 +128,23 @@ def decide_alert(self, article_id: str, feed_key: str) -> dict:
         if str(getattr(article.status, "value", article.status)) in ("filtered_out", "duplicate"):
             return {"article_id": article_id, "status": "not_visible"}
 
-        band = getattr(analysis.priority, "value", analysis.priority)
+        # THE BAND FOR *THIS* FEED, not the article's single scalar.
+        #
+        # `analysis.priority` is inherited from the one feed that surfaced the article. This task
+        # runs per feed, so using the scalar meant feed B's alert matrix was indexed at feed A's
+        # column: an article a BC_HRP rule banded HIGH was evaluated against MASH's High column
+        # even where MASH's own analyst had banded it Low. `article_feeds.keyword_priority` now
+        # carries the per-feed band, written by enrich after PROMOTE.
+        #
+        # Falls back to the scalar when NULL, which means "written before this existed" — every
+        # article enriched since carries an explicit value, including 'ignore'.
+        band = db.execute(
+            select(ArticleFeed.keyword_priority).where(
+                ArticleFeed.article_id == article_id, ArticleFeed.feed_key == feed_key
+            )
+        ).scalar_one_or_none()
+        if not band:
+            band = getattr(analysis.priority, "value", analysis.priority)
         crit = load_criteria(db, feed_key)
 
         # Only the labels ticked at THIS article's band can fire, so only those are offered to

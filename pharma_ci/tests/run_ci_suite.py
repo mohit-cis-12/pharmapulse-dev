@@ -63,6 +63,12 @@ SUITE = [
     # "tracked asset" using a pattern that also contains receptor status, so a bare HR+ inside
     # HR+/HER2+ rescued ANY competitor's HER2-positive approval past the exclusion.
     "test_bc_scope_statement",
+    # The admission rule: a full article needs a keyword match, a headline lets the AI decide.
+    # Pins the flag default (OFF — after this rule is on, a missing sheet row costs the STORY, not
+    # the band), the 90-word boundary, and that a provider outage is UNDECIDED rather than
+    # relevant — _fallback_enrich returns relevant=True on any exception, so without that the
+    # title-only branch would turn a billing lapse into a flood.
+    "test_admission_rule",
     # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
     # half auto-skips unless a database is reachable.
     "test_member_feed_access",

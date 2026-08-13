@@ -58,6 +58,12 @@ _PRIORITY_FROM_KEYWORD = {
 # to land in a band a reader actually sees. An unclaimed article is not medium-importance news —
 # it is news nobody asked for, and the closest honest expression of the analyst-set model is to
 # say so rather than assign it a middle rank on the analyst's behalf.
+#: Below this many words the stored text is an RSS snippet, not the article body — the same
+#: threshold crawl_tasks uses to call an extraction successful. It is the line between "the
+#: keyword rules had the whole article to work with" and "they only ever saw a headline", which
+#: is exactly the distinction the admission rule turns on.
+_MIN_ADMISSION_WORDS = 90
+
 _DEFAULT_PRIORITY = Priority.ignore
 
 
@@ -611,12 +617,65 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 enrichment.get("summary"),
                 " ".join(_kf) if isinstance(_kf, list) else (_kf or ""),
             ]))
+            _scope_dropped: dict = {}
             content_inds = apply_scope_gates(
                 content_inds, title_en,
                 products=enrichment.get("products"),
                 molecules=enrichment.get("molecules"),
                 body=_scope_body,
+                dropped=_scope_dropped,
             )
+            if _scope_dropped:
+                # The gates always computed a precise reason and apply_scope_gates threw every one
+                # away, so "why is this not in my feed?" had no answer anywhere. Now it is at least
+                # in the log, keyed by article, and countable.
+                logger.info("scope gate dropped %s for %s: %s", list(_scope_dropped),
+                            article_id, _scope_dropped)
+
+            # ── ADMISSION (analyst rule, 2026-08-13) ──────────────────────────────────────
+            # "If the AI is able to scrape out the whole article, then the keyword match should be
+            #  there, and that should be the only way the news gets into the feed. If it is not
+            #  able to fetch the whole article and has to decide on the title itself, then the AI
+            #  should take the call."
+            #
+            # Today the dominant route in is the body-wide vocabulary scan inside tag_indications:
+            # any tracked phrase anywhere in the text admits the article, with no analyst rule
+            # involved. Measured on 300 live BC_HRP articles, 52% arrives that way — the article
+            # appears with no band, because no row claimed it. This makes the analyst's sheet the
+            # gate it was always meant to be.
+            #
+            # FLAG-GATED, DEFAULT OFF, and per feed. This is the single most consequential change
+            # in the pipeline: afterwards a missing sheet row costs the STORY, not just the label.
+            # It stays dark until the discovery and sheet gaps are closed and measured.
+            if settings.admission_requires_keyword and not manual_ship:
+                _full_text = (article.word_count or 0) >= _MIN_ADMISSION_WORDS
+                _kept, _refused = [], {}
+                for _fk in content_inds:
+                    if rule_matches.get(_fk) is not None:
+                        _kept.append(_fk)                       # an analyst row claimed it
+                    elif not _full_text:
+                        # Title-only. Try the analyst's own rules against the TITLE before handing
+                        # the decision to the model — the rule is the same rule, it simply has less
+                        # text to work with, and a title match is far better evidence than a
+                        # verdict that self-disagrees ~4 times in 20.
+                        if _matched_rules_all_feeds(db, title_en, "").get(_fk) is not None:
+                            _kept.append(_fk)
+                        elif (enrichment.get("model") or "") == "heuristic-fallback":
+                            # The model never actually ran — a provider outage returns
+                            # relevant=True with empty entities. Undecided is NOT relevant; a
+                            # billing lapse must not admit everything it could not read.
+                            _refused[_fk] = "title-only, enrichment unavailable"
+                        elif bool(enrichment.get("relevant", True)):
+                            _kept.append(_fk)                   # the AI takes the call
+                        else:
+                            _refused[_fk] = "title-only, AI said not relevant"
+                    else:
+                        _refused[_fk] = "full text, no keyword rule matched"
+                if _refused:
+                    logger.info("admission refused %s for %s: %s", list(_refused),
+                                article_id, _refused)
+                content_inds = _kept
+
             vocab = _indication_vocabulary(db)
             valid_content_inds = [i for i in content_inds if i in vocab]
             if valid_content_inds:
@@ -781,6 +840,25 @@ def enrich_article(self, article_id: str, manual_ship: bool = False,
                 # (the cross-feed leak fix; B2). Surfacing membership still lives on article_feeds.
                 content = content_feed_keys_for(db, article.id)
                 analysis.content_indications = content
+                # PER-FEED BAND. `analysis.priority` is a single scalar taken from the article's
+                # ONE surfacing feed, but `rule_matches` already holds the matched row for EVERY
+                # feed and the rest was being discarded. That mattered twice: an article in three
+                # feeds showed two of them a band set by a different feed's rule, and
+                # `decide_alert` — which runs per feed — indexed the alert matrix with that same
+                # scalar, so feed B's matrix was read at feed A's column.
+                #
+                # Written AFTER promote_article_feeds, because its step (3) DELETEs demoted rows
+                # and would otherwise take these updates with it. Written explicitly as 'ignore'
+                # rather than left NULL, so "no row claimed it here" stays distinguishable from
+                # "never computed".
+                from sqlalchemy import text as _sql
+                for _fk in content:
+                    _band, _ = _band_for_article(rule_matches.get(_fk), article)
+                    db.execute(_sql(
+                        "UPDATE article_feeds SET keyword_priority = :b "
+                        "WHERE article_id = :a AND feed_key = :f "
+                        "  AND keyword_priority IS DISTINCT FROM :b"),
+                        {"b": _band.value, "a": str(article.id), "f": _fk})
                 # Keep the scalar Article.feed_key consistent with the content routing — readers
                 # that still use the scalar (alert_criteria auto-alert gate, dedup, and the
                 # relevance re-enrich topic) must point at a feed the article is actually ABOUT.
