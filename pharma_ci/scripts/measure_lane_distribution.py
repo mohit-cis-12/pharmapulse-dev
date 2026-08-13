@@ -96,7 +96,17 @@ def _measure(feed_key: str, limit: int, n_examples: int) -> None:
         scope_reasons: Counter[str] = Counter()
         examples: dict[str, list[str]] = {"A": [], "B": [], "C": []}
 
-        for art, an in rows:
+        # Progress, flushed. Classifying one article is a regex pass over every keyword rule of
+        # every feed (~1,341 rules on staging, ~140ms/article measured by the sibling band
+        # comparison), so a few hundred articles is minutes, not seconds. Printing only at the end
+        # makes a healthy run indistinguishable from a hung one — which is exactly how the first
+        # run of this script looked.
+        print(f"  classifying {len(rows)} articles against every keyword rule "
+              f"(~140ms each, so roughly {len(rows) * 0.14 / 60:.0f}-{len(rows) * 0.3 / 60:.0f} min)…",
+              flush=True)
+        for n_done, (art, an) in enumerate(rows, 1):
+            if n_done % 50 == 0:
+                print(f"    …{n_done}/{len(rows)}", flush=True)
             title = art.title or ""
             body = art.cleaned_text_en or art.cleaned_text or an.summary or ""
             wc = art.word_count or 0
@@ -186,7 +196,9 @@ def _measure(feed_key: str, limit: int, n_examples: int) -> None:
 
 def main() -> int:
     argv = list(sys.argv[1:])
-    limit, n = 600, 4
+    #: 300 answers "did the distribution move, and by how much?" as well as 600 does, at half the
+    #: wall-clock. Raise it when a specific reading looks marginal, not by default.
+    limit, n = 300, 4
     for flag, setter in (("--limit", "limit"), ("--examples", "examples")):
         if flag in argv:
             i = argv.index(flag)
