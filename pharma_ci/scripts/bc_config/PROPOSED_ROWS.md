@@ -1,69 +1,105 @@
-# Proposed BC_HRP keyword rows — awaiting analyst decision
+# BC_HRP sheet findings — analyst decisions required
 
-**Status: PROPOSAL. Nothing here is loaded, and `assets.json` has not been modified.**
-The analyst's asset/company/priority sheet is authoritative and is edited only by the analyst.
-This file exists so the findings are not lost in a chat log.
+**Status: FINDINGS ONLY. `assets.json` is untouched and stays the analyst's to edit.**
+Every number below was measured against the live file and the live matcher, not estimated.
 
-## Why these two
-
-With admission-by-keyword enforced on BC_HRP (a full-text article enters the feed only if one of
-the analyst's keyword rows matches it), a gap in the sheet stops costing a *band* and starts
-costing the *story*. A manual read of the articles the rule excluded on staging found two that
-look like real in-scope news refused for no reason other than that no row claims them.
-
-Each proposal below was checked against the exact article that was refused: the row matches it.
+> **Correction to the first version of this file.** It claimed Tamoxifen was *absent* from the
+> sheet. It is not — it is present and BROKEN, which is a different and more important problem.
+> The gap was inferred from an article being refused, without opening the entry. The corrected
+> finding is below.
 
 ---
 
-### 1 · Tamoxifen
+## The headline: 45 rows cannot match anything
 
-| Column | Value |
+This matters far more since admission-by-keyword went on for BC_HRP. Before it, a broken row cost
+a *band*. Now it costs the *story* — the article never enters the feed at all.
+
+| | count |
 |---|---|
-| ASSET | `Tamoxifen;Nolvadex;Soltamox;Tamoxifen citrate` |
-| PRIORITY | `low` *(suggested)* |
+| entries in `assets.json` | 333 |
+| carrying `priority: "Unspecified"` → loader silently makes them **medium** | **58** |
+| …of those, also with an **empty `google_string`** → no synonyms at all, just the bare name | **49** |
+| …of those, also carrying a **COMPANY**, so the row is a two-term AND with zero aliases | **45** |
 
-Refused article: *"Adjuvant tamoxifen shows sustained benefit in ER-positive early breast cancer"*
+A row in that last state needs **both exact strings present in the same article**, with no
+alternative spelling for either. For a generic drug whose coverage rarely names a manufacturer,
+that is close to unmatchable.
 
-Tamoxifen is not in the sheet at all. It is the oldest endocrine therapy in HR+ disease and still
-the comparator arm in a great many trials, so it turns up constantly in exactly the population the
-feed is scoped to. **`low` is a guess** — it is long-established standard of care rather than a
-competitive threat, which is the argument for low; the counter-argument is that comparator-arm
-readouts are how competitors frame their own data. Analyst's call.
+### The worked example
+
+```
+asset         : Tamoxifen
+company       : Astrazeneca
+priority      : Unspecified          → silently becomes medium
+google_string : (empty)              → 0 OR-groups, so no Nolvadex / Soltamox / Tamoxifen citrate
+```
+
+Staging refused *"Adjuvant tamoxifen shows sustained benefit in ER-positive early breast cancer"*
+— not because tamoxifen is untracked, but because **the row demands "AstraZeneca" appear in a
+story about a fifty-year-old generic.** Same failure shape as the Capivasertib CT.gov listing
+refused for not naming AstraZeneca.
+
+### A second, compounding defect: the company name is misspelled 4 times
+
+| spelling | count | matches? |
+|---|---|---|
+| `AstraZeneca` | 8 | yes |
+| `Astrazeneca` | 10 | yes — matching is case-insensitive |
+| **`Astrazenca`** | **4** | **NO — missing the `e`** |
+
+Four rows require a company string that does not exist. Note this was nearly missed by an
+automated check that assumed a misspelling would be *rare*: it is used four times. **Frequency
+does not make a spelling correct.**
 
 ---
 
-### 2 · Invasive lobular carcinoma
+## Why this is not fixed here
 
-| Column | Value |
-|---|---|
-| INDICATION | `invasive lobular carcinoma;invasive lobular;lobular carcinoma;lobular breast cancer` |
-| PRIORITY | `medium` *(suggested)* |
+Correcting `Astrazenca` → `AstraZeneca` makes those 4 rows *matchable*, but they would then match
+on `Anastrozole AND AstraZeneca` — and anastrozole is a generic that most coverage never
+attributes. That converts "never matches" into "matches almost never" and calls it fixed.
 
-Refused article: *"Invasive Lobular Carcinoma: Diagnosis, Trials and What's Changing"*
+**The real question is whether these rows should carry a company at all**, and that is a judgement
+about the competitive landscape, not a typo fix. A wrong guess here is invisible: the row still
+looks correct in the UI and still matches nothing.
 
-This is an INDICATION row, not an asset row — it describes a population. The scope gate was already
-taught that lobular is in scope (`app/feed_scope.py`, 2026-08-13), and the disease vocabulary was
-given histology terms, but neither of those is a keyword *rule*, so under admission-by-keyword a
-lobular article that names no tracked drug still has nothing to claim it.
+## The fix, per row — analyst decisions
 
-ILC is roughly 10–15% of breast cancer and around 70% of it is HR+/HER2−, which makes it
-disproportionately the endocrine-driven population the seven focus mechanisms target.
+1. **Drop the COMPANY where the drug is generic.** Tamoxifen, Anastrozole, Capecitabine,
+   Exemestane, Letrozole. The molecule name is specific enough alone; requiring a manufacturer
+   re-creates the exact AND failure. *(Highest impact.)*
+2. **Fix `Astrazenca` → `AstraZeneca`** on its 4 rows. *(Mechanical, safe.)*
+3. **Add synonyms to the 49 empty `google_string` entries** — `Nolvadex`, `Arimidex`, `Xeloda`,
+   `Femara`, `Aromasin` are all currently invisible.
+4. **Set a real priority on the 58.** Blank is not neutral; it becomes medium, and the band
+   selects which column of the alert matrix is read.
+
+Sanity checks after editing: every term ≥4 characters (shorter is silently skipped); no asset at
+two priorities; then run `python scripts/lint_keyword_workbook.py scripts/bc_config/assets.json`.
 
 ---
 
-## Notes before adding either
+## Separately: one genuine absence
 
-* Both were verified with `match_entry_to_rules` against the refused article text — they match.
-* Every term is ≥4 characters, so none is silently skipped by the matcher.
-* Neither duplicates an asset already in `assets.json` (checked).
-* An INDICATION-only row is deliberately broad. That is appropriate as a safety net, but it will
-  admit more than an asset row does — worth watching the volume for a week after adding.
-* Run `scripts/lint_keyword_workbook.py` on the sheet after editing, as with any change.
+**Invasive lobular carcinoma** has no keyword rule. This one really is missing, and it is a
+different mechanism from everything above — it is an INDICATION, and `assets.json` only produces
+*asset* rules (`load_keyword_rules_from_assets` builds `terms = {"asset": …}`).
 
-## Still open, separately
+Adding it needs the single-indication-rule path. `scripts/load_kras_moa_rule.py` is the working
+template, and its docstring explains why the `indication` column is the right home: `asset` terms
+are filtered by `_is_asset_like`, which would delete plain-language phrases.
 
-The linter also found **58 of 333 entries in `bc_config/assets.json` carrying
-`priority: "Unspecified"`**, which the loader silently turns into `medium` — among them
-Anastrozole, Capecitabine, Dasatinib, Amcenestrant and Entinostat. That is 17% of the watchlist
-carrying a band nobody chose, and it matters more now that the band selects which column of the
-alert matrix is consulted. Those are data decisions for the analyst, not code.
+Suggested terms, verified against the refused article
+*"Invasive Lobular Carcinoma: Diagnosis, Trials and What's Changing"*:
+
+```
+indication: invasive lobular carcinoma; invasive lobular; lobular carcinoma; lobular breast cancer
+priority  : medium        (suggestion only)
+```
+
+ILC is roughly 10–15% of breast cancer and around 70% of it is HR+/HER2−, so it is
+disproportionately the endocrine-driven population the seven focus mechanisms target. The scope
+gate and the disease vocabulary were both taught about lobular on 2026-08-13 — but neither is a
+keyword *rule*, so under admission a lobular article naming no tracked drug still has nothing to
+claim it.
