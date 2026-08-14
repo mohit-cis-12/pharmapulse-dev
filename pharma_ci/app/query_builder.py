@@ -29,7 +29,33 @@ from app.models.feed_config import KeywordRule
 # Google News RSS Search endpoint. ``hl/gl/ceid`` pin English/US results; this
 # is the form Google itself emits when you click the RSS link in a search.
 _GNEWS_BASE = "https://news.google.com/rss/search"
+#: Default Google News locale. Overridable per feed via `settings.google_news_locales`, because
+#: hardcoding en-US/US makes the whole platform blind to non-English coverage of the same event —
+#: a Chinese biotech's NMPA approval or a Japanese sponsor's readout is frequently reported in the
+#: local press days before an English outlet picks it up, and several tracked assets in the KRAS
+#: and breast-cancer sheets are developed by companies whose home press is not English.
 _GNEWS_LOCALE = "hl=en-US&gl=US&ceid=US:en"
+
+
+def _locale_params(feed_key: str | None = None) -> list[str]:
+    """Google News hl/gl/ceid parameter strings to fan a query across.
+
+    Returns one entry per configured locale, so a rule compiles to N URLs rather than one. Keep
+    the list SHORT: every extra locale multiplies the sweep, which is already paced at ~12
+    requests/minute and aborts after 3 consecutive rate-limit responses.
+    """
+    from app.config import settings
+    conf = getattr(settings, "google_news_locales", None) or {}
+    locales = conf.get((feed_key or "").upper()) or conf.get("*") or []
+    if not locales:
+        return [_GNEWS_LOCALE]
+    out = []
+    for loc in locales:
+        hl = loc.get("hl") or "en-US"
+        gl = loc.get("gl") or "US"
+        ceid = loc.get("ceid") or f"{gl}:{hl.split('-')[0]}"
+        out.append(f"hl={hl}&gl={gl}&ceid={ceid}")
+    return out
 
 # Default recency window — Google News' ``when:Nd`` operator caps results to
 # the last N days. 1d is the tightest practical setting (Google rejects sub-day
@@ -84,7 +110,8 @@ def build_query(terms: dict[str, list[str]]) -> str:
     return " ".join(groups)
 
 
-def google_news_rss_url(query: str, recency_days: int | None = DEFAULT_RECENCY_DAYS) -> str:
+def google_news_rss_url(query: str, recency_days: int | None = DEFAULT_RECENCY_DAYS,
+                        locale: str | None = None) -> str:
     """Wrap a query in the Google News RSS Search URL.
 
     ``recency_days`` adds the ``when:Nd`` operator so we only fetch fresh items.
@@ -96,7 +123,7 @@ def google_news_rss_url(query: str, recency_days: int | None = DEFAULT_RECENCY_D
         return ""
     if recency_days is not None and recency_days > 0:
         q = f"{q} when:{int(recency_days)}d"
-    return f"{_GNEWS_BASE}?q={quote_plus(q)}&{_GNEWS_LOCALE}"
+    return f"{_GNEWS_BASE}?q={quote_plus(q)}&{locale or _GNEWS_LOCALE}"
 
 
 #: Sized above the real term count, not below it. BC_HRP alone carries ~226 rules and the fleet
@@ -165,6 +192,35 @@ def _entity_hits(entities, terms: list[str]) -> bool:
     return False
 
 
+#: Short ALL-CAPS disease/target acronyms that are real topical signals but fall under the
+#: 4-character floor. AML, ACC and MYB are each 3 characters, which means the three feeds named
+#: after them could not match their own names — every rule built on the bare acronym was inert.
+#:
+#: They are matched CASE-SENSITIVELY and word-bounded, which is what makes this safe: press
+#: writes "AML" and "ACC", not "aml" or "Acc", so the case requirement rejects the collisions the
+#: 4-char floor exists to prevent (`acc` inside "account", `aml` inside a surname) while still
+#: catching the real usage. They are also NEVER topical on their own — see `_short_token_hits`.
+_SHORT_ACRONYMS = frozenset({"AML", "ACC", "MYB", "ALL", "CML", "CLL", "AKI", "IPF", "SLE"})
+
+
+def _short_token_hits(text: str, terms: list[str]) -> bool:
+    """True if a permitted short ALL-CAPS acronym appears, case-sensitively and word-bounded.
+
+    Deliberately separate from :func:`_term_hits` so the caller can treat the result differently.
+    A hit here satisfies a COLUMN but must not, on its own, satisfy ``strict_topic_match`` — a
+    bare "ACC" in an article is far weaker evidence than a drug name, and the whole point of the
+    4-character floor is that short tokens collide. Requiring the rest of the row's AND to carry
+    the topical weight keeps the acronym useful without reopening the collision it was banned for.
+    """
+    for t in terms:
+        t = (t or "").strip()
+        if t in _SHORT_ACRONYMS and re.search(
+            r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])", text
+        ):
+            return True
+    return False
+
+
 def _term_hits(text: str, terms: list[str]) -> bool:
     """True if any of ``terms`` appears in ``text`` as a word-bounded match.
 
@@ -229,6 +285,8 @@ def match_entry_to_rules(
         all_columns_match = True
         any_column_nonempty = False
         any_raw_hit = False   # entity evidence may COMPLETE an AND, never constitute one
+        short_topical = False # a short acronym is topical only WITH another matched column
+        matched_columns = 0
         topical_hit = False           # did a feed-SPECIFIC column (asset/indication/trial) hit?
         for column, raw_values in terms.items():
             if column == "asset" and settings.keyword_asset_short_circuit:
@@ -238,16 +296,41 @@ def match_entry_to_rules(
                 continue
             any_column_nonempty = True
             _raw = _term_hits(text, values)
-            if not _raw and not _entity_hits(entities, values):
+            # A permitted short ALL-CAPS acronym (AML / ACC / MYB) satisfies the column but is
+            # NOT counted as a topical signal below — the rest of the row's AND has to carry
+            # that weight. Without this the three feeds named after 3-character acronyms could
+            # not match their own names at all.
+            _short = False if _raw else _short_token_hits(text, values)
+            if not _raw and not _short and not _entity_hits(entities, values):
                 all_columns_match = False
                 break
-            if _raw:
+            if _raw or _short:
                 any_raw_hit = True
+            matched_columns += 1
             # An asset hit names a specific molecule, so it is as topical as an indication hit
             # and satisfies strict_topic_match on its own — the role the short-circuit used to
             # play for that gate.
-            if column in ("indication", "trial_acronym", "asset"):
-                topical_hit = True
+            #
+            # `trial_id` belongs here too, and its absence was a silent bug: the Keywords UI
+            # offers a "Trial ID" tab whose columns are ['trial_id', 'other']
+            # (src/news/KeywordsPage.tsx TAB_COLUMNS), so every rule an analyst built there wrote
+            # a `trial_id` column that strict_topic_match did not recognise. Those rows matched
+            # nothing at all, with no error shown — the UI accepted them, listed them, and they
+            # were inert. A registry identifier like NCT06500676 is the single most specific
+            # topical signal there is; it names one trial and cannot collide with anything.
+            if column in ("indication", "trial_acronym", "trial_id", "asset"):
+                if _raw:
+                    topical_hit = True
+                elif _short:
+                    # CONTEXTUAL topical signal. A bare "AML" is far weaker evidence than a drug
+                    # name — it is why the 4-char floor exists. So it counts as topical only when
+                    # ANOTHER populated column also matched, i.e. the row's AND supplies the
+                    # context the acronym cannot supply itself. "AML" alone stays refused;
+                    # "AML AND Kura Oncology" qualifies.
+                    short_topical = True
+        # A short acronym becomes topical once the row's AND supplied real context.
+        if short_topical and matched_columns >= 2:
+            topical_hit = True
         if any_column_nonempty and all_columns_match and any_raw_hit:
             # strict_topic_match: a company/other column ALONE cannot qualify an article — a
             # topical signal (asset, indication or trial_acronym) is required. Stops a shared
@@ -380,21 +463,29 @@ def feed_queries(
         hours = fc_recency or (DEFAULT_RECENCY_DAYS * 24)
         recency_days = max(1, math.ceil(hours / 24))
 
+    # One entry per (rule x locale). With no locale configured this is exactly one URL per rule,
+    # byte-identical to before; a feed that configures extra locales fans out so non-English
+    # coverage of the same event is reachable at all. The sweep is paced and aborts on repeated
+    # rate-limiting, so every added locale multiplies an already ~25-minute run — this is why the
+    # setting is per feed and defaults to empty rather than being on for everyone.
+    locales = _locale_params(feed_key)
     out: list[dict] = []
     for rule_id, tab, terms, priority, group_no in rule_items:
         query = build_query(terms)
         if not query:
             continue
-        out.append(
-            {
-                "rule_id": rule_id,
-                "tab": tab,
-                "query": query,
-                "rss_url": google_news_rss_url(query, recency_days=recency_days),
-                "priority": priority,
-                "group_no": group_no,
-            }
-        )
+        for loc in locales:
+            out.append(
+                {
+                    "rule_id": rule_id,
+                    "tab": tab,
+                    "query": query,
+                    "rss_url": google_news_rss_url(query, recency_days=recency_days, locale=loc),
+                    "priority": priority,
+                    "group_no": group_no,
+                    "locale": loc,
+                }
+            )
 
     # Supplementary query from the feed's flat include-keyword list.
     include_kws = _clean_terms(include_src)

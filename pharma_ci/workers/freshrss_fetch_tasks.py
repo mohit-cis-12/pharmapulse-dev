@@ -463,15 +463,27 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
                 select(Article).where(Article.raw_doc_id == raw_doc_id)
             ).scalar_one_or_none()
             priority = (article.keyword_priority if article else "") or "medium"
+        # EVERY article gets a full-text attempt. This path used to skip 'low'/unset entirely and
+        # keep only the RSS snippet, which quietly meant that marking a keyword row LOW also
+        # decided the article would never be read in full. That was survivable when the band was a
+        # computed triage score. It is not now: the band is the analyst's watchlist judgement, and
+        # under admission-by-keyword an article without a body is judged on its HEADLINE — so the
+        # keyword rules never get the text they need, the article falls through to the AI branch,
+        # and the analyst's own sheet stops deciding for a third of the watchlist. The Google path
+        # was fixed for this; FreshRSS was missed.
+        #
+        # The band now sets only the PACE, in three tiers: high fires immediately, medium waits
+        # 1-10 min, and low/unset gets a wider 5-30 min window so the cohort that never used to be
+        # fetched at all cannot crowd out the band an analyst actually flagged on the same lane.
         if priority == "high":
             fetch_full_text.delay(raw_doc_id)
-        elif priority == "medium":
+        else:
+            window = (60, 600) if priority == "medium" else (300, 1800)
             fetch_full_text.apply_async(
                 (raw_doc_id,),
-                countdown=random.randint(60, 600),
+                countdown=random.randint(*window),
                 queue="crawl_low",
             )
-        # "low" or unset → snippet-only, no fetch
 
     # Stamp the fetch attempt so the UI's "Last fetch" stat advances every
     # tick — even when no articles passed the gates this run. channel="publisher"

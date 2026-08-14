@@ -69,6 +69,12 @@ SUITE = [
     # relevant — _fallback_enrich returns relevant=True on any exception, so without that the
     # title-only branch would turn a billing lapse into a flood.
     "test_admission_rule",
+    # Two defects an external audit found, both the same shape: a rule the UI accepts, lists,
+    # and never matches. trial_id was missing from the topical column set, so every rule built on
+    # the Trial ID tab was inert; and AML/ACC/MYB are each 3 chars, so the three feeds named after
+    # them could not match their own names. Pins the case-sensitivity that keeps 'account' from
+    # matching ACC, and that a bare acronym is still refused without other context.
+    "test_short_acronym_and_trial_id",
     # Member feed access. The pure-logic half runs anywhere (no DB); the route-wiring
     # half auto-skips unless a database is reachable.
     "test_member_feed_access",

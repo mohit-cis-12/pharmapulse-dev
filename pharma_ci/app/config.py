@@ -355,6 +355,14 @@ class Settings(BaseSettings):
     # only after the distribution has been measured on live traffic (see the short-body carve-out —
     # without it the gate would correlate with fetch failure rather than with relevance).
     subject_gate_news: bool = False
+    # google_news_locales: per-feed Google News locale fan-out, e.g.
+    #   {"KRAS": [{"hl": "en-US", "gl": "US"}, {"hl": "zh-CN", "gl": "CN"}]}
+    # Keyed by feed, with "*" as a fleet-wide default. Empty = today's behaviour, en-US/US only.
+    # Non-English coverage routinely breaks a story days before the English press: an NMPA
+    # approval or a Japanese sponsor's readout appears in the local outlet first, and several
+    # tracked assets are developed by companies whose home press is not English. Keep the list
+    # short — each locale multiplies an already 25-minute sweep that aborts on rate limiting.
+    google_news_locales: dict = {}
 
     # admission_requires_keyword: an article with a RETRIEVABLE FULL BODY enters a feed only when
     # one of that feed's analyst keyword rows matched it. Where only the title is available the
