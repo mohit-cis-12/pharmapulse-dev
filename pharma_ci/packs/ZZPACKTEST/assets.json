@@ -1,0 +1,6 @@
+[
+ {"asset": "Zzpacktestib", "company": "Selftest Pharma", "priority": "high",
+  "google_string": "(\"Zzpacktestib\" OR \"ZZP-001\") AND (\"Selftest Pharma\")"},
+ {"asset": "Zzpacktestamab", "company": "Selftest Pharma", "priority": "low",
+  "google_string": "(\"Zzpacktestamab\") AND (\"Selftest Pharma\")"}
+]

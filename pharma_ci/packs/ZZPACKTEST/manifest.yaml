@@ -1,0 +1,4 @@
+feed_key: ZZPACKTEST
+pack_version: 1
+# A THROWAWAY pack. Its only job is to prove the runner end-to-end against a real
+# database without touching a feed anyone depends on. Deleted after the run.

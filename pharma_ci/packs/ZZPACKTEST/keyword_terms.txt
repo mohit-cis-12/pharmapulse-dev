@@ -1,0 +1,3 @@
+pack runner self test
+zzpacktest vocabulary
+synthetic indication term
