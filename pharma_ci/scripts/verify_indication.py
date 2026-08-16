@@ -271,9 +271,15 @@ def verify_feed(db, feed: str) -> Report:
         """, k=feed)
         if dark > 0:
             share = (100 * dark) // max(n_src, 1)
-            # A few dead links in a large roster is maintenance; most of the roster dark is a
-            # coverage outage. WARN below a third, FAIL above it.
-            r.add("this feed's sources are reachable", share < 34,
+            # OK only when the number is ZERO. A first version passed `ok=share < 34` AND
+            # `warn=share < 34`, which makes the WARN branch unreachable — anything under a third
+            # reported OK and stayed invisible, defeating the entire point of the check. On
+            # staging that hid 57 dark publishers on ES_SCLC, 38 on SCZ and 35 on AML, because
+            # each is only 5-8% of a large roster.
+            #
+            # A few dead links in a big roster is ordinary maintenance, so it warns; a third of
+            # the roster dark is a coverage outage, so it fails.
+            r.add("this feed's sources are reachable", False,
                   f"{dark} of {n_src} linked source(s) have not succeeded once in 30 days "
                   f"({share}%) — each is a permanent blind spot for that publisher",
                   warn=share < 34)
