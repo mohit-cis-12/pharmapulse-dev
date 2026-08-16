@@ -1,0 +1,18 @@
+# Indication pack — KRAS
+#
+# This pack is the REPLAY TARGET. KRAS is already correctly onboarded by hand, so applying this
+# pack must reproduce its current configuration exactly. That equivalence is the only honest proof
+# the runner is correct: unit tests can only show it does what it was told, not that what it was
+# told matches a feed an analyst actually validated.
+#
+# Flat key: value on purpose — an analyst must be able to read and edit this in any text editor,
+# and the container has no PyYAML. Everything structured lives in its own file, which also keeps
+# each artefact independently diffable in a pull request.
+
+feed_key: KRAS
+label: KRAS
+pack_version: 1
+generated_at: 2026-08-14
+source: scripts/kras_config (hand-curated; not workbook-derived)
+source_workbook_sha256:
+notes: parent feed. KRAS_PDAC / KRAS_NSCLC / KRAS_CRC inherit family news by sibling broadcast and deliberately carry no rules of their own.

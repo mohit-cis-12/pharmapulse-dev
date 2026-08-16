@@ -82,6 +82,13 @@ SUITE = [
     # MASH/AUD/ALD got nothing — and it self-corrected on the SECOND boot, which is why it
     # survived. Static read of docker-compose.yml; no DB, no container.
     "test_init_chain_order",
+    # An indication pack plans safely. Pins the properties whose absence would make the runner
+    # dangerous rather than merely wrong: dry-run is the DEFAULT; a missing required artefact
+    # fails CLOSED rather than partially applying (a half-applied pack produces a feed that looks
+    # configured); alert criteria need a SECOND opt-in beyond --apply, because a client's alert
+    # policy is never a side effect of onboarding; and the trial_indications propagation ALWAYS
+    # runs — the hand-run path skips it and the feed then shows zero trials after a good sync.
+    "test_indication_pack",
     # Two defects an external audit found, both the same shape: a rule the UI accepts, lists,
     # and never matches. trial_id was missing from the topical column set, so every rule built on
     # the Trial ID tab was inert; and AML/ACC/MYB are each 3 chars, so the three feeds named after
