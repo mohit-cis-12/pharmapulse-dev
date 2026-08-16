@@ -153,10 +153,21 @@ def verify_feed(db, feed: str) -> Report:
           f"{', '.join(dead[:5])}" if dead else "")
 
     # ── 6. feed views ──────────────────────────────────────────────────────────────────────
+    # A WARN, not a FAIL — and the distinction is the point. `seed_feed_views` still cannot cover
+    # a feed registered after container start, but `app/api/feed_views.list_views` now LAZY-CREATES
+    # the system presets on the first read, importing them from the seeder so the two cannot drift.
+    # Verified on staging 2026-08-16 against a feed built by a pack: 0 rows before the first read,
+    # 3 after ('Leadership brief', 'On-topic monitoring', 'Everything').
+    #
+    # So zero rows means "nobody has opened this feed yet", not "this feed is broken". Reporting it
+    # as a FAIL would be a false alarm about a condition that self-heals — and a verifier that
+    # cries wolf is one nobody reads, which costs more than the check is worth.
     n_views = _scalar(db, "SELECT count(*) FROM feed_views WHERE feed_key=:k", k=feed)
     r.add("feed views exist", n_views > 0,
           f"{n_views} views" if n_views > 0 else
-          "ZERO — seed_feed_views runs before the registry seed and never re-runs for a new feed")
+          "none yet — list_views lazy-creates the system presets on first read, so this "
+          "self-heals the moment the feed is opened",
+          warn=True)
 
     # ── 7. filter config ───────────────────────────────────────────────────────────────────
     n_filter = _scalar(db, "SELECT count(*) FROM feed_filter_configs WHERE feed_key=:k", k=feed)
