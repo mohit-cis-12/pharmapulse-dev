@@ -56,28 +56,68 @@ def _is_dead(vals: list[str]) -> bool:
     return bool(vals) and all(len(v) < _MIN and v not in _SHORT_ACRONYMS for v in vals)
 
 
-def learn_expansions(rows) -> dict[str, list[str]]:
-    """short token -> the longer spellings that appear ALONGSIDE it elsewhere.
+#: Corporate-form words that carry no acronym letter. "Bristol-Myers Squibb Inc" is still BMS.
+_NOISE_WORDS = {"inc", "inc.", "ltd", "ltd.", "llc", "plc", "co", "co.", "corp", "corp.",
+                "sa", "ag", "nv", "as", "ab", "oy", "kk", "gmbh", "spa", "pharma",
+                "pharmaceuticals", "pharmaceutical", "therapeutics", "biosciences",
+                "sciences", "the", "and", "of", "for"}
 
-    Evidence only. A rule that writes `["BMS", "Bristol-Myers Squibb", "BMY"]` is the analyst
-    telling us, in their own data, what BMS expands to. Two different long spellings for the same
-    token are both kept — "Bristol-Myers Squibb" and "Bristol Myers Squibb" differ by a hyphen and
-    press uses both, so keeping both is recall, not noise.
+
+def _initials(long_form: str) -> str:
+    """The acronym a long name would produce. 'Bristol-Myers Squibb' -> 'BMS'."""
+    import re as _re
+    words = [w for w in _re.split(r"[^A-Za-z0-9]+", long_form) if w]
+    keep = [w for w in words if w.lower() not in _NOISE_WORDS]
+    return "".join(w[0].upper() for w in (keep or words))
+
+
+def learn_expansions(rows) -> dict[str, list[str]]:
+    """short token -> longer spellings, accepted only on EVIDENCE THAT THEY ARE THE SAME ENTITY.
+
+    An earlier version of this learned by co-occurrence: any long term sharing a cell with a short
+    one. The dry run immediately showed why that is wrong — BC_HRP has a PARTNERSHIP row reading
+    `["Sichuan Baili", "BMS", "Bristol Myers Squibb", "SystImmune"]`, so co-occurrence proposed
+    adding "Sichuan Baili" and "SystImmune" to KRAS's BMS rule. That would have made a
+    BMS-scoped rule fire on unrelated Sichuan Baili news — WIDENING it, the exact failure this
+    script argues against when it refuses to simply drop the dead column.
+
+    Two evidence rules replace it, both checkable rather than statistical:
+
+    1. **Parenthetical** — a term containing "(ABC)" declares its own abbreviation. "National
+       Cancer Institute (NCI)" is unambiguous evidence for NCI, and it needs no second rule.
+    2. **Initials** — the long form's significant-word initials spell the token, ignoring
+       corporate-form noise. "Bristol-Myers Squibb" -> BMS. "Sichuan Baili" -> SB, so it is
+       rejected for BMS no matter how often the two appear together.
+
+    Both spellings of a genuine match are kept: "Bristol-Myers Squibb" and "Bristol Myers Squibb"
+    differ only by a hyphen and the press uses both, so keeping both is recall, not noise.
     """
+    import re as _re
     seen: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    longs_all: set[str] = set()
     for _fk, _slug, terms in rows:
         if not isinstance(terms, dict):
             continue
         for _col, vals in terms.items():
-            real = _real(vals)
-            shorts = [v for v in real if len(v) < _MIN]
-            longs = [v for v in real if len(v) >= _MIN]
-            if not shorts or not longs:
-                continue
-            for s in shorts:
-                for lg in longs:
-                    seen[s][lg] += 1
-    return {s: [lg for lg, _n in sorted(d.items(), key=lambda x: -x[1])] for s, d in seen.items()}
+            for v in _real(vals):
+                if len(v) >= _MIN:
+                    longs_all.add(v)
+
+    for lg in longs_all:
+        # 1. self-declared: "... (NCI)"
+        for m in _re.finditer(r"\(([A-Za-z0-9]{2,6})\)", lg):
+            tok = m.group(1)
+            bare = _re.sub(r"\s*\([^)]*\)\s*", " ", lg).strip()
+            seen[tok][lg] += 2
+            if bare and len(bare) >= _MIN:
+                seen[tok][bare] += 2
+        # 2. initials
+        ini = _initials(lg)
+        if 2 <= len(ini) <= 6:
+            seen[ini][lg] += 1
+
+    return {s: [lg for lg, _n in sorted(d.items(), key=lambda x: (-x[1], x[0]))]
+            for s, d in seen.items()}
 
 
 def plan(db, feed: str | None) -> tuple[list[dict], dict[str, list[str]]]:
