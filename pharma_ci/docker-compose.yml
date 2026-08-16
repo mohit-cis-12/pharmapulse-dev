@@ -71,7 +71,6 @@ services:
              python scripts/seed_ontology.py &&
              python scripts/create_feed_tables.py &&
              python scripts/add_keyword_alert_slug_columns.py &&
-             python scripts/setup_competition_groups.py &&
              python scripts/create_allowlist_table.py &&
              python scripts/add_article_columns.py &&
              python scripts/add_indication_provenance_columns.py &&
@@ -82,18 +81,15 @@ services:
              python scripts/seed_weights.py &&
              python scripts/seed_alert_topics.py &&
              python scripts/add_alert_criteria_band_column.py &&
-             python scripts/seed_keyword_rules.py &&
              python scripts/import_bookmarks.py &&
              python scripts/import_url_list.py &&
              python scripts/seed_official_api_sources.py &&
              python scripts/seed_entity_aliases.py &&
-             python scripts/seed_filter_config.py &&
              python scripts/seed_include_keywords.py &&
              python scripts/add_feed_phase0_columns.py &&
              python scripts/add_feed_category_column.py &&
              python scripts/add_content_indication_column.py &&
              python scripts/create_feed_view_tables.py &&
-             python scripts/seed_feed_views.py &&
              python scripts/backfill_feed_phase0.py &&
              python scripts/backfill_feed_category.py &&
              python scripts/create_alert_evaluation_tables.py &&
@@ -114,6 +110,10 @@ services:
              python scripts/add_therapy_area_scaling_columns.py &&
              python scripts/add_therapy_area_lifecycle_columns.py &&
              python scripts/add_therapy_area_routing_columns.py &&
+             python scripts/setup_competition_groups.py &&
+             python scripts/seed_keyword_rules.py &&
+             python scripts/seed_filter_config.py &&
+             python scripts/seed_feed_views.py &&
              python scripts/create_tenant_tables.py &&
              python scripts/create_source_feeds_table.py &&
              python scripts/add_source_feeds_link_columns.py &&

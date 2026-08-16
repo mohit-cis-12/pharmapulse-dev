@@ -85,6 +85,35 @@ def _key(db: Session, indication: str) -> str:
 
 
 # ------------------------------ views --------------------------------------
+def _seed_system_views(db: Session, feed_key: str) -> None:
+    """Create the system preset lenses for a feed that has none.
+
+    The presets are imported from `scripts.seed_feed_views` rather than restated, so the seeder
+    and this fallback can never drift into producing different lenses for feeds onboarded before
+    and after container start — which is exactly the class of divergence that made this necessary.
+
+    Best-effort: a feed with no views is a degraded feed, but failing the whole list endpoint over
+    it would be worse than returning what is there.
+    """
+    try:
+        from scripts.seed_feed_views import PRESETS
+    except Exception:  # noqa: BLE001 — scripts/ is not importable in every context
+        return
+    try:
+        for preset in PRESETS:
+            db.add(FeedView(
+                feed_key=feed_key,
+                name=preset["name"],
+                criteria=preset["criteria"],
+                is_default=bool(preset.get("is_default")),
+                position=int(preset.get("position") or 0),
+                is_system=True,
+            ))
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
+
+
 @router.get("/{indication}/views", response_model=list[ViewOut])
 def list_views(indication: str, db: Session = Depends(get_db)) -> list[ViewOut]:
     key = _key(db, indication)
@@ -93,6 +122,23 @@ def list_views(indication: str, db: Session = Depends(get_db)) -> list[ViewOut]:
         .where(FeedView.feed_key == key)
         .order_by(FeedView.position.asc(), FeedView.created_at.asc())
     ).scalars().all()
+    if not rows:
+        # LAZY-CREATE the system presets. `scripts/seed_feed_views.py` builds them at container
+        # start, but it runs at docker-compose line 96 — BEFORE `seed_therapy_areas.py` at 113 —
+        # and it iterates the registry, so on a fresh database it sees an empty table and falls
+        # back to MASH/AUD/ALD. Worse, it never runs again: any feed registered AFTER boot, which
+        # is every feed the onboarding wizard creates, gets ZERO views and this endpoint returned
+        # an empty list forever. The feed then renders with no lens at all.
+        #
+        # Reordering the init chain fixes the fresh-database case but cannot fix the post-boot
+        # one, so the durable answer belongs here, at the read. Idempotent by construction: it
+        # only fires when the feed genuinely has none.
+        _seed_system_views(db, key)
+        rows = db.execute(
+            select(FeedView)
+            .where(FeedView.feed_key == key)
+            .order_by(FeedView.position.asc(), FeedView.created_at.asc())
+        ).scalars().all()
     return [ViewOut(**_view_dict(v)) for v in rows]
 
 

@@ -342,9 +342,15 @@ def match_entry_to_rules(
     return None
 
 
-#: Columns that identify WHAT the article is about, as opposed to who is behind it. Same set
-#: `strict_topic_match` uses.
-_TOPICAL_COLUMNS = ("asset", "indication", "trial_acronym")
+#: Columns that identify WHAT the article is about, as opposed to who is behind it.
+#:
+#: This tuple and the inline check inside `match_entry_to_rules` are THE SAME SET and must stay
+#: that way — they had drifted, with `trial_id` present in the banding path and absent here. The
+#: effect was a rule built on the Trial ID tab that could BAND an article but never ADMIT one, so
+#: an exact registry identifier — the least ambiguous signal the platform has — was weaker
+#: evidence of about-ness than a drug name. `strict_topic_match` reads the inline check; admission
+#: reads this one; a divergence between them is invisible because each path works in isolation.
+_TOPICAL_COLUMNS = ("asset", "indication", "trial_acronym", "trial_id")
 
 
 def topical_hit(text: str, rules, entities=None) -> bool:

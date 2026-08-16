@@ -75,6 +75,13 @@ SUITE = [
     # DIFFERENT rule. slug is the merge key the config resolver and every indication pack depend
     # on, so that silently transplants per-rule attributes onto the wrong row, with no error.
     "test_keyword_slug_integrity",
+    # The init chain seeds the registry BEFORE the scripts that iterate it. Several seeders do
+    # `get_enabled_keys(db) or FALLBACK_FEEDS`, and that fallback is a silent wrong answer when it
+    # fires because the registry is not seeded yet rather than because the DB is down. On a fresh
+    # database seed_feed_views ran at step 96 and seed_therapy_areas at 113, so every feed but
+    # MASH/AUD/ALD got nothing — and it self-corrected on the SECOND boot, which is why it
+    # survived. Static read of docker-compose.yml; no DB, no container.
+    "test_init_chain_order",
     # Two defects an external audit found, both the same shape: a rule the UI accepts, lists,
     # and never matches. trial_id was missing from the topical column set, so every rule built on
     # the Trial ID tab was inert; and AML/ACC/MYB are each 3 chars, so the three feeds named after
