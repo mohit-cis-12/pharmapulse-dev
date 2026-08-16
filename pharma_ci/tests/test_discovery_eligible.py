@@ -51,6 +51,15 @@ def src(rel: str) -> str:
     return (_ROOT / rel).read_text(encoding="utf-8")
 
 
+#: The frontend tree is NOT shipped into the api image — `/app` is the pharma_ci root and there is
+#: no sibling `src/`. These checks therefore run on a developer checkout and are SKIPPED in the
+#: container, loudly. Crashing the suite in the environment it is meant to run in is worse than
+#: not checking, and silently passing would be worse still: the round-trip they guard is the one
+#: that re-slugs every pack-owned rule.
+_WEB = _ROOT.parent / "src"
+_HAS_WEB = _WEB.is_dir()
+
+
 def web(rel: str) -> str:
     return (_ROOT.parent / rel).read_text(encoding="utf-8")
 
@@ -150,17 +159,22 @@ def main() -> int:
           "a column the mirror drops reverts to its default the moment a feed is templated")
 
     print("\n-- the save ROUND-TRIPS slug and discovery_eligible (full replace) --")
-    page = web("src/news/KeywordsPage.tsx")
-    save = page[page.index("const save = async"):page.index("const exportTable")]
-    check("the save payload sends slug back", "slug: r.slug" in save,
-          "the API mints from TERMS, a pack mints from the ASSET NAME — they disagree by "
-          "construction, so a dropped slug re-slugs every pack-owned row in the tab")
-    check("the save payload sends discovery_eligible back",
-          "discovery_eligible: r.discovery_eligible" in save)
-    api_ts = web("src/news/api.ts")
-    check("the client type declares discovery_eligible",
-          "discovery_eligible?: boolean" in api_ts)
-    check("the client type declares slug", "slug?: string | null" in api_ts)
+    if not _HAS_WEB:
+        print(f"  [SKIP] no frontend tree at {_WEB} — these 4 checks need a developer checkout, "
+              "not the api image. Run them with: PYTHONPATH=. python tests/"
+              + Path(__file__).name)
+    else:
+        page = web("src/news/KeywordsPage.tsx")
+        save = page[page.index("const save = async"):page.index("const exportTable")]
+        check("the save payload sends slug back", "slug: r.slug" in save,
+              "the API mints from TERMS, a pack mints from the ASSET NAME — they disagree by "
+              "construction, so a dropped slug re-slugs every pack-owned row in the tab")
+        check("the save payload sends discovery_eligible back",
+              "discovery_eligible: r.discovery_eligible" in save)
+        api_ts = web("src/news/api.ts")
+        check("the client type declares discovery_eligible",
+              "discovery_eligible?: boolean" in api_ts)
+        check("the client type declares slug", "slug?: string | null" in api_ts)
 
     print("\n-- the two slug minters are documented as DIFFERENT, not 'mirrored' --")
     fc = src("app/api/feed_config.py")
