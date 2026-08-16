@@ -254,6 +254,30 @@ def _short_token_hits(text: str, terms: list[str]) -> bool:
     return False
 
 
+def column_is_unmatchable(terms) -> bool:
+    """True if NO term in this column could ever hit — so the column can never be satisfied.
+
+    Because columns AND together, one such column makes the whole rule inert: it looks perfectly
+    configured in Manage Keywords and matches nothing, with no error anywhere.
+
+    THE one definition, exported so the authoring and audit tools cannot drift from the runtime.
+    They had already drifted four ways: `_term_hits` here allows a term via either acronym set;
+    `verify_indication` exempted NEITHER set (so a legitimate `indication: ["AML"]` column would
+    have been reported dead); `repair_unmatchable_columns` and `compile_workbook_to_pack` knew
+    only the disease set, so both still called a repaired `["BGI"]` column broken after the
+    matcher had started accepting it. A tool that disagrees with the runtime about what is
+    loadable is worse than no tool — it sends people to fix things that work, and passes things
+    that do not.
+    """
+    real = [str(t).strip() for t in (terms or []) if str(t).strip()]
+    if not real:
+        return False          # an EMPTY column is absent, not unmatchable; it never blocks the AND
+    return all(
+        len(t) < 4 and t not in _SHORT_ACRONYMS and t not in _SHORT_COMPANY_ACRONYMS
+        for t in real
+    )
+
+
 def _term_hits(text: str, terms: list[str]) -> bool:
     """True if any of ``terms`` appears in ``text`` as a word-bounded match.
 

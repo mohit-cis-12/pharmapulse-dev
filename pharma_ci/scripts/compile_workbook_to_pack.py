@@ -416,7 +416,7 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str],
         dead_cols = {
             col: terms for col in _RULE_TERM_COLUMNS
             if (terms := [t.strip() for t in (cells.get(col) or []) if t.strip()])
-            and all(len(t) < 4 and t.upper() not in _SHORT_OK for t in terms)
+            and _unmatchable(terms)
         }
         if dead_cols:
             errs.append(
@@ -560,9 +560,10 @@ def compile_terms(name: str, rows, key: str) -> tuple[list[str], list[str]]:
     for n, cells in rows:
         for t in cells.get(key) or []:
             t = t.strip()
-            if len(t) < 4 and t.upper() not in _SHORT_OK:
+            if len(t) < 4 and t not in _SHORT_OK:
                 errs.append(f"{name} row {n}: {t!r} is under the matcher's 4-character floor and "
-                            "can never match. Add it to query_builder._SHORT_ACRONYMS if it is a "
+                            "can never match. Add it to query_builder._SHORT_ACRONYMS (disease) or "
+                            "_SHORT_COMPANY_ACRONYMS (organisation) if it is a "
                             "real acronym that needs contextual handling.")
                 continue
             if t.lower() not in seen:
@@ -571,13 +572,22 @@ def compile_terms(name: str, rows, key: str) -> tuple[list[str], list[str]]:
     return out, errs
 
 
-# Short tokens the matcher already handles contextually. Sourced from query_builder at run time so
-# the two can never drift; the literal fallback keeps this module importable without a DSN.
+# The runtime's OWN definition of "a column that can never match", imported rather than restated.
+# Four different versions of this predicate had already drifted apart across the codebase; the
+# authoring tool disagreeing with the matcher about what is loadable is worse than not checking.
+# The literal fallback keeps this module importable without a DSN (app.query_builder pulls in
+# app.config), and is deliberately conservative: it only ever refuses MORE.
 try:  # pragma: no cover - exercised implicitly
-    from app.query_builder import _SHORT_ACRONYMS as _SHORT_OK  # type: ignore
-    _SHORT_OK = {s.upper() for s in _SHORT_OK}
+    from app.query_builder import column_is_unmatchable as _unmatchable  # type: ignore
+    from app.query_builder import _SHORT_ACRONYMS as _DIS  # type: ignore
+    from app.query_builder import _SHORT_COMPANY_ACRONYMS as _CO  # type: ignore
+    _SHORT_OK = set(_DIS) | set(_CO)
 except Exception:  # noqa: BLE001
-    _SHORT_OK = {"AML", "ACC", "MYB", "ALD", "AUD", "MASH", "KRAS", "ILC", "IDC", "DCIS"}
+    _SHORT_OK = {"AML", "ACC", "MYB", "ALL", "CML", "CLL", "AKI", "IPF", "SLE", "BGI"}
+
+    def _unmatchable(terms) -> bool:  # type: ignore[misc]
+        real = [str(t).strip() for t in (terms or []) if str(t).strip()]
+        return bool(real) and all(len(t) < 4 and t not in _SHORT_OK for t in real)
 
 
 # ----------------------------------------------------------------- compile

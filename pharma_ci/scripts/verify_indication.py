@@ -38,7 +38,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import text  # noqa: E402
 
-from app.database import SessionLocal  # noqa: E402
+from app.database import SessionLocal
+from app.query_builder import column_is_unmatchable as _unmatchable  # noqa: E402
 
 #: Below this, a term is invisible to `query_builder._term_hits` and contributes nothing.
 _MIN_TERM_CHARS = 4
@@ -171,8 +172,11 @@ def verify_feed(db, feed: str) -> Report:
         if not isinstance(terms, dict):
             continue
         for col, vals in terms.items():
-            real = [str(v).strip() for v in (vals or []) if str(v).strip()]
-            if real and all(len(v) < _MIN_TERM_CHARS for v in real):
+            # query_builder's OWN predicate, not a restatement. This check previously exempted
+            # NEITHER acronym set, so a legitimate `indication: ["AML"]` column would have been
+            # reported dead, and a repaired `["BGI"]` column stayed reported dead after the
+            # matcher began accepting it.
+            if _unmatchable(vals):
                 dead.append(f"{str(rid)[:8]}:{col}")
     r.add("no column is entirely unmatchable", not dead,
           f"{len(dead)} column(s) whose every term is under {_MIN_TERM_CHARS} chars: "

@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import text  # noqa: E402
 
 from app.database import SessionLocal  # noqa: E402
-from app.query_builder import _SHORT_ACRONYMS  # noqa: E402
+from app.query_builder import column_is_unmatchable  # noqa: E402
 
 _MIN = 4
 
@@ -52,8 +52,11 @@ def _real(vals) -> list[str]:
 
 
 def _is_dead(vals: list[str]) -> bool:
-    """True if every term is under the floor and none is a permitted short acronym."""
-    return bool(vals) and all(len(v) < _MIN and v not in _SHORT_ACRONYMS for v in vals)
+    """Delegates to query_builder.column_is_unmatchable — the runtime's own definition.
+
+    Restating the predicate here is how this script came to disagree with the matcher about
+    ["BGI"] after the matcher started accepting it."""
+    return column_is_unmatchable(vals)
 
 
 #: Corporate-form words that carry no acronym letter. "Bristol-Myers Squibb Inc" is still BMS.
