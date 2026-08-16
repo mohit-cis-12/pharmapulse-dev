@@ -1,0 +1,603 @@
+"""Compile a client keyword workbook into an indication pack. Nothing is guessed.
+
+A client hands over a spreadsheet. Today that becomes a bespoke project: somebody reads the
+sheets, decides what each one means, and hand-loads them. Every judgement made in that step is
+invisible afterwards — which is how a sheet of BC_HRP breast-cancer assets nearly got merged into
+a KRAS feed, and how a sheet of trial IDs nearly became keyword rules.
+
+So this compiler makes exactly one structural promise: **it decides nothing.** A mapping file,
+written by a person, declares which sheet is which artefact, which columns carry what, and which
+feed the rows target. Anything not declared is IGNORED and REPORTED — never inferred, never
+defaulted. Run it once with ``--emit-mapping`` and it proposes a skeleton from the real sheet
+names with every ``artefact`` left null, so the file cannot be used until a human has filled the
+semantics in.
+
+    python scripts/compile_workbook_to_pack.py client.xlsx --emit-mapping > mapping.json
+    #   ... a human fills in feed_key and each sheet's artefact ...
+    python scripts/compile_workbook_to_pack.py client.xlsx --mapping mapping.json --out packs/AML
+
+It writes FILES, never rows. `apply_indication_pack.py` is the only thing that touches a database,
+and it runs against the pack — so the workbook's semantics stop here and never reach the runtime.
+
+**It fails CLOSED.** Every one of these refuses the whole pack rather than emitting a partial one:
+
+* a declared sheet that is not in the workbook, or a declared column not in its header row — this
+  is the shifted-column trap, and it is not hypothetical: a misaligned paste once put Abbott's
+  ``Absorb`` coronary stent into an oncology feed's asset terms, where it word-boundary-matched
+  the ordinary English word "absorb" and cross-routed cardiology articles for weeks;
+* any term that lands in ``load_keyword_rules_from_assets._META_STOP``. The loader treats that set
+  as a runtime FILTER and silently drops the term; at 1,611 rules a silent drop is invisible, so
+  here it is an ASSERTION that fails the pack with a sheet and row number;
+* a row whose asset terms all clean away to nothing — the loader counts these as ``no_terms`` and
+  exits 0, so the rows vanish with a successful-looking load;
+* two rows that produce the same slug — the loader ``skip``s the second one, silently;
+* a priority value that is not high/medium/low. Priority is the client's own landscape judgement
+  and is inherited verbatim by every article the rule bands. Guessing one is not a small error.
+
+**The 2-row banner.** Client workbooks routinely carry a title/date banner above the real header,
+so ``header_row`` is a required, explicit number per sheet — never sniffed. Reading the banner as
+the header is what makes a parse report exactly two extra rows per sheet and every column name
+wrong at once.
+
+**Cell semantics**, matching the runtime: ``;`` inside a cell is OR; separate populated columns
+AND together. That is `query_builder`'s existing contract, restated here so the compiler and the
+matcher cannot drift.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+#: Artefacts a sheet may be declared as. Deliberately a closed set — an unrecognised artefact name
+#: is a typo, and a typo that fell through to "ignore" would drop a whole sheet silently.
+ARTEFACTS = ("keyword_rules", "watchlist", "keyword_terms", "trial_acronyms", "sources", "ignore")
+
+#: Trial-registry namespaces. An ID that matches none of these fails the pack rather than being
+#: coerced into an NCT — `landscape_trials.nct_id` is NCT-hardcoded today (Phase 7), so a coerced
+#: EU CTIS number would be stored as though it were an NCT and never resolve.
+_REGISTRIES = (
+    ("NCT",   re.compile(r"^NCT\d{8}$", re.I)),
+    ("CTIS",  re.compile(r"^\d{4}-\d{6}-\d{2}(-\d{2})?$")),
+    # China CDE (chinadrugtrials.org.cn) issues CTR + 8 digits. Present in real client rosters —
+    # five rows of the first workbook this compiler was run against — and NOT the same thing as
+    # ChiCTR, which is the WHO-affiliated academic registry with its own numbering.
+    ("CTR",   re.compile(r"^CTR\d{8}$", re.I)),
+    ("ICTRP", re.compile(r"^(ISRCTN\d+|ChiCTR[A-Z0-9-]+|JPRN-[A-Za-z0-9]+|EUCTR[\d-]+[A-Z]{2}"
+                         r"|CTRI/\d{4}/\d{2,3}/\d+|ACTRN\d+|NL\d+|DRKS\d+|KCT\d+|TCTR\d+)$", re.I)),
+    ("JRCT",  re.compile(r"^jRCT[0-9a-z]+$", re.I)),
+)
+
+_VALID_PRIORITY = {"high", "medium", "low"}
+_FEED_KEY = re.compile(r"^[A-Z][A-Z0-9_]{0,31}$")
+
+#: Logical column names a keyword_rules sheet may declare. Exactly the runtime's term columns
+#: (`query_builder._TOPICAL_COLUMNS` plus `company`) and the two scalar attributes. A declaration
+#: naming anything else is REFUSED rather than ignored — a column mapped to a name the compiler
+#: does not understand would be read out of the sheet and then quietly dropped, which is the
+#: precise failure mode this whole tool exists to make impossible.
+_RULE_TERM_COLUMNS = ("asset", "indication", "company", "trial_acronym", "trial_id")
+_RULE_SCALARS = ("priority", "group")
+_ARTEFACT_COLUMNS = {
+    "keyword_rules": set(_RULE_TERM_COLUMNS) | set(_RULE_SCALARS),
+    "watchlist": {"trial_id"},
+    "keyword_terms": {"term"},
+    "trial_acronyms": {"trial_acronym"},
+    "sources": {"url", "name", "source_type"},
+}
+
+#: Names that are a PLACEHOLDER, not an asset. A client roster legitimately contains programs whose
+#: compound name is not public; the row's real identity is its company. They must never be collapsed
+#: into one rule by slug (which is what happens when they all mint from the same literal string),
+#: and the compiler must not pick the replacement itself — that is the client's call.
+_PLACEHOLDER = {
+    "name undisclosed", "undisclosed", "not disclosed", "n/a", "na", "tbd", "unknown",
+    "confidential", "not applicable", "-", "--",
+}
+
+
+# ----------------------------------------------------------------- I/O boundary
+def read_sheets(path: Path) -> dict[str, list[list]]:
+    """Every sheet as a list of raw rows. The ONLY function here that touches openpyxl.
+
+    Kept separate so the whole compile path is testable with plain lists — the validation logic is
+    where the defects live, and it must not be reachable only through a binary file format.
+    """
+    try:
+        from openpyxl import load_workbook
+    except ImportError:  # pragma: no cover — declared in requirements.txt, present in the image
+        raise SystemExit(
+            "compile_workbook_to_pack: openpyxl is required to READ a workbook.\n"
+            "It is in requirements.txt, so run this inside the api container:\n"
+            "  docker compose -p pharmaci_staging run --rm --no-deps api "
+            "python scripts/compile_workbook_to_pack.py ...")
+    wb = load_workbook(path, read_only=True, data_only=True)
+    return {
+        name: [list(r) for r in wb[name].iter_rows(values_only=True)]
+        for name in wb.sheetnames
+    }
+
+
+# ----------------------------------------------------------------- mapping
+def emit_mapping_skeleton(sheets: dict[str, list[list]]) -> dict:
+    """Propose a mapping from the workbook's real shape, deciding NOTHING.
+
+    ``feed_key`` is null and every ``artefact`` is null, so the skeleton is unusable until a human
+    fills them in — which is the point. ``header_row`` is proposed as the first row that looks like
+    a header (several non-empty text cells, no long prose), and the rows above it are echoed back
+    as ``_banner_preview`` so the person editing the file can SEE what they are skipping rather
+    than trusting a heuristic they cannot inspect.
+    """
+    out: dict = {
+        "_README": "Fill in feed_key and every sheet's artefact. Nothing is inferred. "
+                   f"artefact must be one of: {', '.join(ARTEFACTS)}",
+        "feed_key": None,
+        "pack_version": 1,
+        "sheets": [],
+    }
+    for name, rows in sheets.items():
+        guess = _propose_header_row(rows)
+        header = rows[guess - 1] if 0 < guess <= len(rows) else []
+        out["sheets"].append({
+            "sheet": name,
+            "artefact": None,
+            "header_row": guess,
+            "_banner_preview": [
+                [str(c) for c in r[:6] if c is not None] for r in rows[:max(0, guess - 1)]
+            ],
+            "_detected_columns": [str(c).strip() for c in header if c is not None and str(c).strip()],
+            "columns": {},
+            "_row_count": max(0, len(rows) - guess),
+        })
+    return out
+
+
+def _propose_header_row(rows: list[list]) -> int:
+    """1-indexed best guess at the header row. A PROPOSAL for a human to confirm, never a default.
+
+    A header row has several short non-empty text cells. A banner is typically one or two populated
+    cells of longer prose. Looks only at the first eight rows — a header further down than that is
+    a workbook whose shape a person needs to look at anyway.
+    """
+    best, best_score = 1, -1.0
+    for i, row in enumerate(rows[:8], start=1):
+        cells = [str(c).strip() for c in row if c is not None and str(c).strip()]
+        if len(cells) < 2:
+            continue
+        short = sum(1 for c in cells if len(c) <= 40)
+        score = len(cells) + short - (sum(len(c) for c in cells) / 200.0)
+        if score > best_score:
+            best, best_score = i, score
+    return best
+
+
+def validate_mapping(mapping: dict, sheets: dict[str, list[list]]) -> list[str]:
+    """Everything wrong with the mapping, before a single cell is read. Empty list = usable."""
+    errs: list[str] = []
+    feed = (mapping.get("feed_key") or "")
+    if not feed:
+        errs.append("feed_key is not set — the mapping must say which feed these rows target. "
+                    "This is the question that must never be answered by inference.")
+    elif not _FEED_KEY.match(str(feed)):
+        errs.append(f"feed_key {feed!r} is not a valid registry key ([A-Z][A-Z0-9_]{{0,31}})")
+
+    decls = mapping.get("sheets")
+    if not isinstance(decls, list) or not decls:
+        errs.append("mapping has no 'sheets' list")
+        return errs
+
+    seen: set[str] = set()
+    for d in decls:
+        name = d.get("sheet")
+        if not name:
+            errs.append("a sheet declaration has no 'sheet' name")
+            continue
+        if name in seen:
+            errs.append(f"sheet {name!r} is declared twice")
+        seen.add(name)
+        if name not in sheets:
+            errs.append(f"sheet {name!r} is declared but not in the workbook "
+                        f"(workbook has: {', '.join(sorted(sheets))})")
+            continue
+        art = d.get("artefact")
+        if art is None:
+            errs.append(f"sheet {name!r} has artefact: null — a human must say what it is")
+            continue
+        if art not in ARTEFACTS:
+            errs.append(f"sheet {name!r} declares unknown artefact {art!r} "
+                        f"(one of: {', '.join(ARTEFACTS)})")
+            continue
+        if art == "ignore":
+            continue
+        hr = d.get("header_row")
+        if not isinstance(hr, int) or hr < 1:
+            errs.append(f"sheet {name!r} needs an explicit integer header_row (1-indexed). "
+                        "Client workbooks carry banner rows above the header; sniffing it is how "
+                        "every column name comes out wrong at once.")
+            continue
+        rows = sheets[name]
+        if hr > len(rows):
+            errs.append(f"sheet {name!r} header_row={hr} is past the end ({len(rows)} rows)")
+            continue
+        header = [str(c).strip() if c is not None else "" for c in rows[hr - 1]]
+        cols = d.get("columns") or {}
+        if not cols:
+            errs.append(f"sheet {name!r} declares no column mapping")
+        known = _ARTEFACT_COLUMNS.get(art, set())
+        for logical, actual in cols.items():
+            if logical not in known:
+                errs.append(
+                    f"sheet {name!r}: {logical!r} is not a column a {art!r} sheet understands "
+                    f"(one of: {', '.join(sorted(known))}). It would be read out of the sheet and "
+                    "then dropped — exactly the silent loss this compiler exists to prevent.")
+                continue
+            if actual not in header:
+                errs.append(
+                    f"sheet {name!r}: column {actual!r} (for {logical!r}) is not in header row "
+                    f"{hr}. Found: {[h for h in header if h][:12]}")
+    # Every sheet in the workbook must be accounted for — silence about a sheet is the one thing
+    # this tool must never do.
+    for name in sheets:
+        if name not in seen:
+            errs.append(f"sheet {name!r} exists in the workbook but is not declared. Declare it "
+                        "with artefact 'ignore' if it is genuinely not needed.")
+    return errs
+
+
+# ----------------------------------------------------------------- cells
+def split_cell(value) -> list[str]:
+    """One cell -> its OR-terms. ``;`` is the separator, matching the runtime's contract."""
+    if value is None:
+        return []
+    return [t.strip() for t in str(value).split(";") if t.strip()]
+
+
+def _rows_of(sheet_rows: list[list], decl: dict) -> list[tuple[int, dict[str, list[str]]]]:
+    """(1-indexed sheet row number, {logical column: [terms]}) for every data row."""
+    hr = decl["header_row"]
+    header = [str(c).strip() if c is not None else "" for c in sheet_rows[hr - 1]]
+    idx = {logical: header.index(actual) for logical, actual in (decl.get("columns") or {}).items()}
+    out = []
+    for n, raw in enumerate(sheet_rows[hr:], start=hr + 1):
+        cells = {
+            logical: split_cell(raw[i] if i < len(raw) else None)
+            for logical, i in idx.items()
+        }
+        if any(v for v in cells.values()):
+            out.append((n, cells))
+    return out
+
+
+# ----------------------------------------------------------------- artefacts
+def _slugify(text: str, prefix: str = "asset") -> str:
+    """Byte-identical to ``load_keyword_rules_from_assets._slugify``.
+
+    Restated rather than imported because that module imports ``app.database`` at module scope and
+    therefore needs a live DSN, which a pure file-to-file compiler must not. The two MUST agree —
+    the slug a pack owns its rows by is minted here and re-minted there — so a fixture pins them
+    equal rather than trusting this comment.
+    """
+    base = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:40] or "x"
+    return f"{prefix}-{base}-{hashlib.md5((text or '').encode('utf-8')).hexdigest()[:6]}"
+
+
+def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[dict], list[str]]:
+    """Rows -> assets.json entries. Every silent drop in the loader becomes an error here."""
+    out: list[dict] = []
+    errs: list[str] = []
+    slugs: dict[str, int] = {}
+    for n, cells in rows:
+        assets = cells.get("asset") or []
+        companies = cells.get("company") or []
+        prio_cell = cells.get("priority") or []
+        all_terms = [t for col in _RULE_TERM_COLUMNS for t in (cells.get(col) or [])]
+        if not all_terms:
+            errs.append(f"{name} row {n}: no term in any column. A rule must name something.")
+            continue
+
+        held = [t for t in assets if t.strip().lower() in _PLACEHOLDER]
+        if held:
+            errs.append(
+                f"{name} row {n}: asset {held[0]!r} is a PLACEHOLDER, not a compound name. Every "
+                "row carrying it mints the same slug, so the loader would keep the first and "
+                "silently skip the rest — one rule where the client wrote many. Decide per row: "
+                "drop it, or key the rule on the company instead. The compiler will not choose.")
+            continue
+
+        bad = [t for t in all_terms if t.strip().lower() in meta_stop]
+        if bad:
+            errs.append(
+                f"{name} row {n}: term(s) {bad} are in the meta/common-word stop set. The loader "
+                "would DROP them silently; at workbook scale that is invisible. Almost always a "
+                "shifted column — check that the header row is right.")
+            continue
+
+        short = [t for t in all_terms if len(t.strip()) < 4 and t.strip().upper() not in _SHORT_OK]
+        if short:
+            errs.append(
+                f"{name} row {n}: asset term(s) {short} are under the matcher's 4-character floor "
+                "(query_builder._term_pattern) and can never match anything. A rule built on them "
+                "would look configured and match nothing.")
+            continue
+
+        prio = (prio_cell[0].strip().lower() if prio_cell else "")
+        if prio and prio not in _VALID_PRIORITY:
+            errs.append(
+                f"{name} row {n}: priority {prio_cell[0]!r} is not high/medium/low. Priority is "
+                "the client's landscape judgement and is inherited verbatim as the article's "
+                "band — it is never inferred here.")
+            continue
+
+        display = (assets or all_terms)[0]
+        slug = _slugify(display)
+        if slug in slugs:
+            errs.append(f"{name} row {n}: asset {display!r} duplicates row {slugs[slug]} — both "
+                        f"mint the slug {slug!r}. The loader would silently skip the second.")
+            continue
+        slugs[slug] = n
+
+        # Populated columns AND together; terms inside one column OR. This is `query_builder`'s
+        # contract, and the ORDER of the AND-groups is the runtime's column order rather than the
+        # spreadsheet's, so two workbooks that list the same columns differently still compile to
+        # the same query string.
+        groups = [(col, cells.get(col) or []) for col in _RULE_TERM_COLUMNS]
+        google = " AND ".join(
+            "(" + " OR ".join(f'"{t}"' for t in terms) + ")"
+            for _col, terms in groups if terms
+        )
+        entry = {"asset": display, "company": "; ".join(companies), "google_string": google}
+        if prio:
+            entry["priority"] = prio
+        grp = cells.get("group") or []
+        if grp:
+            try:
+                entry["group_no"] = int(str(grp[0]).strip())
+            except ValueError:
+                errs.append(f"{name} row {n}: group {grp[0]!r} is not a number. group_no ties the "
+                            "rule to the feed's competition group of the same number.")
+                continue
+        out.append(entry)
+    return out, errs
+
+
+def compile_watchlist(name: str, rows) -> tuple[list[str], list[str]]:
+    """Rows -> registry-namespaced trial IDs (``NCT:NCT01234567``)."""
+    out: list[str] = []
+    errs: list[str] = []
+    seen: set[str] = set()
+    for n, cells in rows:
+        for raw in cells.get("trial_id") or []:
+            tid = raw.strip()
+            ns = next((reg for reg, pat in _REGISTRIES if pat.match(tid)), None)
+            if ns is None:
+                errs.append(
+                    f"{name} row {n}: {tid!r} matches no known trial registry "
+                    f"({', '.join(r for r, _ in _REGISTRIES)}). Coercing it to an NCT would store "
+                    "it in an NCT-only column where it can never resolve.")
+                continue
+            line = f"{ns}:{tid.upper() if ns == 'NCT' else tid}"
+            if line not in seen:
+                seen.add(line)
+                out.append(line)
+    return out, errs
+
+
+def compile_terms(name: str, rows, key: str) -> tuple[list[str], list[str]]:
+    """Rows -> a flat vocabulary list (keyword_terms / trial_acronyms)."""
+    out: list[str] = []
+    errs: list[str] = []
+    seen: set[str] = set()
+    for n, cells in rows:
+        for t in cells.get(key) or []:
+            t = t.strip()
+            if len(t) < 4 and t.upper() not in _SHORT_OK:
+                errs.append(f"{name} row {n}: {t!r} is under the matcher's 4-character floor and "
+                            "can never match. Add it to query_builder._SHORT_ACRONYMS if it is a "
+                            "real acronym that needs contextual handling.")
+                continue
+            if t.lower() not in seen:
+                seen.add(t.lower())
+                out.append(t)
+    return out, errs
+
+
+# Short tokens the matcher already handles contextually. Sourced from query_builder at run time so
+# the two can never drift; the literal fallback keeps this module importable without a DSN.
+try:  # pragma: no cover - exercised implicitly
+    from app.query_builder import _SHORT_ACRONYMS as _SHORT_OK  # type: ignore
+    _SHORT_OK = {s.upper() for s in _SHORT_OK}
+except Exception:  # noqa: BLE001
+    _SHORT_OK = {"AML", "ACC", "MYB", "ALD", "AUD", "MASH", "KRAS", "ILC", "IDC", "DCIS"}
+
+
+# ----------------------------------------------------------------- compile
+def compile_pack(sheets: dict[str, list[list]], mapping: dict, *,
+                 meta_stop: set[str] | None = None) -> tuple[dict[str, str], dict]:
+    """(files to write, report). PURE — no I/O, no database, no openpyxl.
+
+    Returns ``({}, report)`` with ``report["ok"] is False`` if anything failed closed. A partial
+    pack is never returned: half a client's roster loaded successfully is worse than none of it,
+    because it looks like it worked.
+    """
+    if meta_stop is None:
+        meta_stop = _load_meta_stop()
+    report: dict = {"feed_key": mapping.get("feed_key"), "sheets": [], "errors": [], "counts": {}}
+    report["errors"].extend(validate_mapping(mapping, sheets))
+
+    files: dict[str, str] = {}
+    if report["errors"]:
+        report["ok"] = False
+        return {}, report
+
+    rules: list[dict] = []
+    watch: list[str] = []
+    terms: list[str] = []
+    acronyms: list[str] = []
+    for decl in mapping["sheets"]:
+        name, art = decl["sheet"], decl["artefact"]
+        if art == "ignore":
+            report["sheets"].append({"sheet": name, "artefact": "ignore", "rows": 0,
+                                     "note": "declared not needed"})
+            continue
+        rows = _rows_of(sheets[name], decl)
+        if art == "keyword_rules":
+            got, errs = compile_keyword_rules(name, rows, meta_stop)
+            rules.extend(got)
+        elif art == "watchlist":
+            got, errs = compile_watchlist(name, rows)
+            watch.extend(got)
+        elif art == "keyword_terms":
+            got, errs = compile_terms(name, rows, "term")
+            terms.extend(got)
+        elif art == "trial_acronyms":
+            got, errs = compile_terms(name, rows, "trial_acronym")
+            acronyms.extend(got)
+        else:  # sources
+            got, errs = [], [f"{name}: artefact 'sources' is not implemented in this compiler yet; "
+                             "hand the CSV to the pack directly."]
+        report["errors"].extend(errs)
+        report["sheets"].append({"sheet": name, "artefact": art,
+                                 "rows": len(rows), "emitted": len(got)})
+
+    if report["errors"]:
+        report["ok"] = False
+        return {}, report
+
+    if rules:
+        files["assets.json"] = json.dumps(rules, indent=1, ensure_ascii=False)
+    if watch:
+        files["watchlist.txt"] = "\n".join(watch) + "\n"
+    if terms:
+        files["keyword_terms.txt"] = "\n".join(terms) + "\n"
+    if acronyms:
+        files["trial_acronyms.csv"] = "trial_acronym\n" + "\n".join(acronyms) + "\n"
+    report["counts"] = {"keyword_rules": len(rules), "watchlist": len(watch),
+                        "keyword_terms": len(terms), "trial_acronyms": len(acronyms)}
+    report["ok"] = True
+    return files, report
+
+
+def _load_meta_stop() -> set[str]:
+    """``_META_STOP`` read from the loader's SOURCE, not re-declared.
+
+    Parsed rather than imported because that module needs a DSN at import time. A copy of the set
+    would drift, and the whole point of asserting on it is that it is the SAME set the loader
+    would have silently filtered by.
+    """
+    import ast
+    src = (Path(__file__).resolve().parent / "load_keyword_rules_from_assets.py").read_text(
+        encoding="utf-8")
+    for node in ast.walk(ast.parse(src)):
+        if (isinstance(node, ast.Assign) and node.targets
+                and getattr(node.targets[0], "id", None) == "_META_STOP"):
+            return {str(v) for v in ast.literal_eval(node.value)}
+    raise RuntimeError("_META_STOP not found in load_keyword_rules_from_assets.py")
+
+
+# ----------------------------------------------------------------- CLI
+#: Report headings, matched against an error's text. Ordered — first match wins.
+_ERROR_KINDS = (
+    ("PLACEHOLDER asset name — the client must say what these rows are", "is a PLACEHOLDER"),
+    ("DUPLICATE asset — two rows mint the same slug", "duplicates row"),
+    ("UNKNOWN trial registry", "no known trial registry"),
+    ("META/COMMON word in a term — usually a shifted column", "stop set"),
+    ("UNDER the matcher's 4-character floor", "4-character floor"),
+    ("PRIORITY is not high/medium/low", "not high/medium/low"),
+    ("MAPPING is incomplete or wrong", "artefact"),
+)
+
+
+def _error_kind(err: str) -> str:
+    for label, needle in _ERROR_KINDS:
+        if needle.lower() in err.lower():
+            return label
+    return "OTHER"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("workbook")
+    ap.add_argument("--mapping", help="the mapping JSON a human filled in")
+    ap.add_argument("--emit-mapping", action="store_true",
+                    help="print a skeleton mapping for this workbook and exit. Every artefact is "
+                         "null: the file is unusable until a person fills the semantics in.")
+    ap.add_argument("--out", help="pack directory to write (required unless --emit-mapping)")
+    ap.add_argument("--json", action="store_true", help="emit the report as JSON")
+    args = ap.parse_args()
+
+    wb_path = Path(args.workbook)
+    if not wb_path.is_file():
+        print(f"compile_workbook_to_pack: no such workbook: {wb_path}")
+        return 2
+    sheets = read_sheets(wb_path)
+
+    if args.emit_mapping:
+        print(json.dumps(emit_mapping_skeleton(sheets), indent=2, ensure_ascii=False))
+        return 0
+
+    if not args.mapping or not args.out:
+        print("compile_workbook_to_pack: --mapping and --out are both required.\n"
+              "Start with:  --emit-mapping > mapping.json")
+        return 2
+
+    mapping = json.loads(Path(args.mapping).read_text(encoding="utf-8"))
+    files, report = compile_pack(sheets, mapping)
+    report["source_workbook"] = str(wb_path)
+    report["source_workbook_sha256"] = hashlib.sha256(wb_path.read_bytes()).hexdigest()
+
+    if not report["ok"]:
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(f"\ncompile_workbook_to_pack — REFUSED ({len(report['errors'])} problems)\n")
+            # Group by the KIND of problem. A roster with thirty rows sharing one placeholder name
+            # produces thirty near-identical lines, and a report that scrolls is a report nobody
+            # reads to the end — which would hide the two DIFFERENT problems underneath.
+            groups: dict[str, list[str]] = {}
+            for e in report["errors"]:
+                groups.setdefault(_error_kind(e), []).append(e)
+            for kind, es in groups.items():
+                print(f"  {kind}  ({len(es)})")
+                for e in es[:3]:
+                    print(f"    - {e}")
+                if len(es) > 3:
+                    rows = [m.group(0) for m in (re.search(r"row \d+", x) for x in es[3:]) if m]
+                    print(f"    ... and {len(es) - 3} more: {', '.join(rows[:14])}"
+                          + (" ..." if len(rows) > 14 else ""))
+                print()
+            print("No pack was written. Every one of these would otherwise have become a "
+                  "silent drop at load time.\n")
+        return 1
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for fname, content in files.items():
+        (out / fname).write_text(content, encoding="utf-8")
+    manifest = [
+        f"feed_key: {report['feed_key']}",
+        f"pack_version: {mapping.get('pack_version', 1)}",
+        f"source_workbook: {wb_path.name}",
+        f"source_workbook_sha256: {report['source_workbook_sha256']}",
+        "# compiled by scripts/compile_workbook_to_pack.py — see mapping for sheet semantics",
+    ]
+    (out / "manifest.yaml").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"\ncompile_workbook_to_pack — {report['feed_key']} -> {out}\n")
+        for s in report["sheets"]:
+            print(f"  {s['sheet']:<28} {s['artefact']:<16} {s.get('rows', 0):>5} rows"
+                  f" -> {s.get('emitted', 0)}")
+        print(f"\n  wrote {len(files) + 1} files. Review, commit, then:")
+        print(f"    python scripts/apply_indication_pack.py {out}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

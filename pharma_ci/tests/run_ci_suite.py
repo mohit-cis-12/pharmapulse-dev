@@ -97,6 +97,15 @@ SUITE = [
     # replace, and a pack mints slugs from the ASSET NAME while the API mints from the TERMS
     # PAYLOAD, so a dropped slug re-slugs every pack-owned row in the tab.
     "test_discovery_eligible",
+    # The workbook compiler decides nothing and fails closed. A client workbook's real hazard is
+    # not parsing — it is the row of judgement calls a person makes while parsing, which leaves no
+    # trace afterwards. Pins that the sheet -> artefact -> feed mapping is DECLARED (artefact:null
+    # and a missing feed_key both refuse; an undeclared sheet refuses), that header_row is explicit
+    # so the banner trap cannot fire, and that every silent drop in the loader — meta-word terms
+    # from a shifted column, duplicate slugs, sub-4-char terms, an unrecognised priority — fails
+    # the whole pack with a row number instead. A refusal writes zero files: half a client's
+    # roster loaded is worse than none, because it looks like it worked.
+    "test_workbook_compiler",
     # Two defects an external audit found, both the same shape: a rule the UI accepts, lists,
     # and never matches. trial_id was missing from the topical column set, so every rule built on
     # the Trial ID tab was inert; and AML/ACC/MYB are each 3 chars, so the three feeds named after
