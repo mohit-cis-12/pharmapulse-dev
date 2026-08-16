@@ -153,6 +153,32 @@ def list_keyword_rules(
     )
 
 
+def _mint_slug(tab: str, terms: dict) -> str:
+    """A deterministic, collision-free slug derived from a rule's own TERMS.
+
+    Content-derived, not position-derived. `scripts/seed_keyword_rules._pin_slugs` assigns
+    `{tab}-{position}`, which is unstable under exactly the operation an analyst performs most —
+    reordering rows — so the same slug moves to a different rule and any per-slug attribute
+    follows it onto the wrong one. Hashing the terms means a rule keeps its identity wherever it
+    sits in the list, and two different rules can never collide on a truncated base.
+
+    Mirrors `scripts/load_keyword_rules_from_assets._slugify` so a rule created in the UI and a
+    rule created by an indication pack are indistinguishable to every downstream consumer.
+    """
+    import hashlib
+    import re as _re
+    parts = []
+    for col in sorted(terms or {}):
+        vals = terms.get(col) or []
+        if isinstance(vals, (list, tuple)):
+            kept = "|".join(str(v).strip() for v in vals if str(v).strip())
+            if kept:
+                parts.append(f"{col}:{kept}")
+    payload = ";".join(parts) or "empty"
+    base = _re.sub(r"[^a-z0-9]+", "-", payload.lower()).strip("-")[:40] or "x"
+    return f"{tab}-{base}-{hashlib.md5(payload.encode('utf-8')).hexdigest()[:6]}"
+
+
 @router.put(
     "/{feed_key}/keyword-rules",
     response_model=KeywordRulesList,
@@ -168,16 +194,37 @@ def save_keyword_rules(
     key = _feed(db, feed_key)
     if tab not in VALID_TABS:
         raise HTTPException(status_code=422, detail=f"Unknown tab: {tab}")
+    # PRESERVE THE SLUG. This is still a full replace of the tab — the UI sends the complete list
+    # and rows the analyst deleted must go — but every surviving row keeps its identity.
+    #
+    # Before this, the re-insert below omitted `slug=` entirely, so every "Save changes" nulled
+    # every slug in the tab. That matters far more than it looks: `slug` is the merge key the
+    # config resolver is built on (`config_resolver.MERGE_SPEC` merges keyword_rules by slug) and
+    # the key an indication pack owns its rows by. Worse, `_pin_slugs` then re-derives
+    # `{tab}-{position}` — so after an analyst REORDERED the rows, the same slug landed on a
+    # DIFFERENT rule, silently transplanting any per-slug attribute onto the wrong one.
+    #
+    # A row arriving without a slug is genuinely new (added in the UI), so it gets a
+    # content-derived one: deterministic from its own terms, stable across re-saves, and
+    # collision-free via a hash — the same scheme the asset loader uses, so a UI-created rule and a
+    # pack-created rule are indistinguishable downstream.
     db.execute(
         delete(KeywordRule).where(
             KeywordRule.feed_key == key, KeywordRule.tab == tab
         )
     )
+    seen_slugs: set[str] = set()
     for i, rule in enumerate(payload.rules):
+        slug = (rule.slug or "").strip() or _mint_slug(tab, rule.terms or {})
+        # A duplicate slug would make the merge key ambiguous, so disambiguate rather than reject —
+        # the analyst is mid-edit and losing their work to a 422 is the worse outcome.
+        if slug in seen_slugs:
+            slug = f"{slug}-{i}"
+        seen_slugs.add(slug)
         db.add(KeywordRule(
             feed_key=key, tab=tab, terms=rule.terms or {},
             priority=rule.priority or "medium",
-            group_no=rule.group_no or 1, position=i,
+            group_no=rule.group_no or 1, position=i, slug=slug,
         ))
     db.commit()
     # Drop the cached rules_by_feed read (app.keyword_rules) fleet-wide so string-routing picks up

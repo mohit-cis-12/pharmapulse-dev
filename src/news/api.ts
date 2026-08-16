@@ -339,6 +339,12 @@ export type KeywordTab = 'asset' | 'company' | 'trial_id';
 
 export interface KeywordRule {
   id?: string;
+  /** Stable identity across a save. `id` is NOT stable — saving a tab deletes and re-inserts
+   *  every row, so each UUID churns. The server preserves whatever slug it receives and mints a
+   *  content-derived one for a genuinely new row, so this must be round-tripped untouched:
+   *  read it in the GET, send it back in the PUT, never edit or reorder it. Dropping it is what
+   *  used to null a whole tab's slugs on every "Save changes". */
+  slug?: string | null;
   terms: Record<string, string[]>;
   priority: string;
   group_no: number;

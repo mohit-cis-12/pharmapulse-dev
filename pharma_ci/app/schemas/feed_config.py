@@ -40,10 +40,19 @@ class KeywordRuleRead(BaseModel):
     priority: str
     group_no: int
     position: int
+    # The STABLE identity of a rule across a save. `id` is not stable: the save path deletes and
+    # re-inserts a whole tab, so every UUID churns on every "Save changes". `slug` is the key the
+    # config resolver merges on and the key an indication pack owns its rows by — but until it was
+    # returned here the UI never received it, so it could not send it back, so every save silently
+    # nulled a whole tab's slugs.
+    slug: str | None = None
 
 
 class KeywordRuleInput(BaseModel):
     terms: dict = Field(default_factory=dict)
+    # Round-tripped so an edit preserves the rule's identity. Absent (a genuinely new row added in
+    # the UI) means "mint one from the terms" — see app/api/feed_config.py.
+    slug: str | None = None
     # Constrained, not free-form. The article inherits this value verbatim as its band, so a typo
     # ("Hgih") no longer degrades gracefully — it maps to no Priority member, and with the
     # materiality badge gone the card would render with a completely empty status row. Reject it

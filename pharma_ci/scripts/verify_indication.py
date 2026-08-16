@@ -1,0 +1,244 @@
+"""READ-ONLY: is this indication actually onboarded, or does it only look onboarded?
+
+The gate every onboarding phase is measured by. Onboarding today is a hand-run sequence of ~15
+scripts whose only complete ordering lives in one README, and its failure mode is not an error —
+it is a feed that has a registry row, a name in the UI, a green health check, and shows nothing.
+Nothing in the platform currently asserts that a feed is COMPLETE.
+
+Each check below exists because its absence has silently produced an empty or crippled feed:
+
+* ``keyword_terms`` empty -> ``indications.keyword_terms_for`` returns ``()`` -> the content
+  router matches nothing at all. BC_HRP has no code fallback, so this is total silence.
+* ``feed_views`` = 0 -> ``seed_feed_views.py`` runs at docker-compose line 96, BEFORE
+  ``seed_therapy_areas.py`` at 113, and never re-runs. Any feed registered after boot — i.e.
+  every wizard-onboarded feed — gets zero views, and ``list_views`` has no lazy-create fallback.
+* ``trial_indications`` empty while ``landscape_trials`` is populated -> the landscape API,
+  entitlements and the scope gateway all read ``trial_indications``, NOT
+  ``landscape_trials.indication``. Only the wizard's activate flow enqueues that propagation;
+  ``register_indication.py`` does not. Skip it and the feed shows ZERO trials after a
+  *successful* sync. This is the single most expensive trap in the repo.
+* NULL or duplicate ``slug`` -> ``slug`` is the merge key the config-resolver design rests on,
+  and ``PUT /keyword-rules`` re-inserts without it, so every "Save changes" nulls a whole tab.
+  Any per-rule attribute keyed on slug then transplants onto the wrong row on the next re-pin.
+* A column whose every term is under 4 characters -> ``_term_hits`` skips those terms, so the
+  column silently contributes nothing to its AND and the rule can never match.
+
+Writes NOTHING. Safe on production.
+
+    docker compose -p pharmaci_staging exec -T api python scripts/verify_indication.py
+    docker compose -p pharmaci_staging exec -T api python scripts/verify_indication.py BC_HRP --json
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from sqlalchemy import text  # noqa: E402
+
+from app.database import SessionLocal  # noqa: E402
+
+#: Below this, a term is invisible to `query_builder._term_hits` and contributes nothing.
+_MIN_TERM_CHARS = 4
+
+#: A feed with fewer rules than this is almost certainly half-onboarded rather than deliberately
+#: sparse. Measured: BC_HRP 226, KRAS 361, AML 372 — against MASH 3, AUD 2, ALD 2.
+_THIN_RULES = 10
+
+
+def _table_exists(db, name: str) -> bool:
+    return bool(db.execute(
+        text("SELECT 1 FROM information_schema.tables "
+             "WHERE table_schema='public' AND table_name=:t"), {"t": name}
+    ).first())
+
+
+def _scalar(db, sql: str, **params) -> int:
+    try:
+        return int(db.execute(text(sql), params).scalar_one() or 0)
+    except Exception:                      # noqa: BLE001 — a missing table is a finding, not a crash
+        db.rollback()
+        return -1
+
+
+class Report:
+    """Collects findings for one feed. FAIL blocks; WARN is advisory."""
+
+    def __init__(self, feed: str) -> None:
+        self.feed = feed
+        self.checks: list[dict] = []
+
+    def add(self, name: str, ok: bool, detail: str = "", *, warn: bool = False) -> None:
+        self.checks.append({
+            "check": name,
+            "status": "OK" if ok else ("WARN" if warn else "FAIL"),
+            "detail": detail,
+        })
+
+    @property
+    def failures(self) -> list[dict]:
+        return [c for c in self.checks if c["status"] == "FAIL"]
+
+    @property
+    def warnings(self) -> list[dict]:
+        return [c for c in self.checks if c["status"] == "WARN"]
+
+    def to_dict(self) -> dict:
+        return {
+            "feed": self.feed,
+            "ok": not self.failures,
+            "failures": len(self.failures),
+            "warnings": len(self.warnings),
+            "checks": self.checks,
+        }
+
+
+def verify_feed(db, feed: str) -> Report:
+    r = Report(feed)
+
+    # ── 1. the registry row ────────────────────────────────────────────────────────────────
+    row = db.execute(text(
+        "SELECT key, enabled, onboarding_status, "
+        "       coalesce(array_length(keyword_terms, 1), 0) AS vocab, "
+        "       ct_gov_query IS NOT NULL AS has_query "
+        "FROM therapy_areas WHERE key = :k"), {"k": feed}).first()
+    if row is None:
+        r.add("registry row exists", False, "no therapy_areas row — the feed does not exist")
+        return r
+    r.add("registry row exists", True, f"status={row.onboarding_status} enabled={row.enabled}")
+    r.add("feed is enabled", bool(row.enabled),
+          "disabled feeds are skipped by get_enabled_keys — nothing routes to them")
+
+    # ── 2. classification vocabulary ───────────────────────────────────────────────────────
+    # The single most load-bearing column. Empty => content_indications matches nothing, and only
+    # MASH/AUD/ALD have a hardcoded fallback in indications.FALLBACK_TERMS.
+    r.add("keyword_terms populated", row.vocab > 0,
+          f"{row.vocab} terms" if row.vocab else
+          "EMPTY — the content router will match nothing for this feed")
+
+    # ── 3. keyword rules ───────────────────────────────────────────────────────────────────
+    n_rules = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k", k=feed)
+    r.add("keyword rules exist", n_rules > 0, f"{n_rules} rules")
+    if 0 < n_rules < _THIN_RULES:
+        r.add("rule depth", False,
+              f"only {n_rules} rules — under admission-by-keyword this feed admits almost nothing",
+              warn=True)
+
+    # ── 4. slug integrity — the merge key the resolver depends on ──────────────────────────
+    null_slugs = _scalar(db,
+        "SELECT count(*) FROM keyword_rules WHERE feed_key=:k AND (slug IS NULL OR slug='')", k=feed)
+    r.add("every rule has a slug", null_slugs == 0,
+          f"{null_slugs} rules with NULL slug — a UI save wipes a whole tab's slugs")
+    dup_slugs = _scalar(db,
+        "SELECT count(*) FROM (SELECT slug FROM keyword_rules "
+        " WHERE feed_key=:k AND slug IS NOT NULL GROUP BY slug HAVING count(*) > 1) d", k=feed)
+    r.add("slugs are unique within the feed", dup_slugs == 0,
+          f"{dup_slugs} duplicated slugs — a merge or override would hit the wrong rule")
+
+    # ── 5. unmatchable columns ─────────────────────────────────────────────────────────────
+    # A column whose every term is under the 4-char floor is dead weight that still blocks the AND.
+    dead = []
+    for rid, terms in db.execute(text(
+            "SELECT id, terms FROM keyword_rules WHERE feed_key=:k"), {"k": feed}):
+        if not isinstance(terms, dict):
+            continue
+        for col, vals in terms.items():
+            real = [str(v).strip() for v in (vals or []) if str(v).strip()]
+            if real and all(len(v) < _MIN_TERM_CHARS for v in real):
+                dead.append(f"{str(rid)[:8]}:{col}")
+    r.add("no column is entirely unmatchable", not dead,
+          f"{len(dead)} column(s) whose every term is under {_MIN_TERM_CHARS} chars: "
+          f"{', '.join(dead[:5])}" if dead else "")
+
+    # ── 6. feed views ──────────────────────────────────────────────────────────────────────
+    n_views = _scalar(db, "SELECT count(*) FROM feed_views WHERE feed_key=:k", k=feed)
+    r.add("feed views exist", n_views > 0,
+          f"{n_views} views" if n_views > 0 else
+          "ZERO — seed_feed_views runs before the registry seed and never re-runs for a new feed")
+
+    # ── 7. filter config ───────────────────────────────────────────────────────────────────
+    n_filter = _scalar(db, "SELECT count(*) FROM feed_filter_configs WHERE feed_key=:k", k=feed)
+    r.add("filter config row exists", n_filter > 0,
+          "missing — filtering.load_filter_config falls back to code defaults, so this is "
+          "survivable but the feed is not configurable from the UI", warn=n_filter == 0)
+
+    # ── 8. sources ─────────────────────────────────────────────────────────────────────────
+    n_src = _scalar(db, "SELECT count(*) FROM source_feeds WHERE feed_key=:k AND enabled", k=feed)
+    if n_src <= 0:
+        n_src = _scalar(db,
+            "SELECT count(*) FROM sources WHERE :k = ANY(therapy_areas) "
+            "   OR scrapegraph_config->>'feed_key' = :k", k=feed)
+    r.add("sources are linked", n_src > 0,
+          f"{n_src} sources" if n_src > 0 else "ZERO — nothing will ever be fetched for this feed")
+
+    # ── 9. THE TRAP: trial_indications vs landscape_trials ─────────────────────────────────
+    if _table_exists(db, "trial_indications") and _table_exists(db, "landscape_trials"):
+        n_land = _scalar(db, "SELECT count(*) FROM landscape_trials WHERE indication=:k", k=feed)
+        n_prop = _scalar(db, "SELECT count(*) FROM trial_indications WHERE indication=:k", k=feed)
+        if n_land == 0:
+            r.add("trials propagated", True, "no landscape trials synced yet — nothing to propagate")
+        else:
+            # The propagation is the wizard's; the script path skips it entirely. A populated
+            # landscape with an empty trial_indications is the signature of that miss.
+            ok = n_prop > 0 and n_prop >= n_land * 0.5
+            r.add("trials propagated to trial_indications", ok,
+                  f"landscape={n_land} propagated={n_prop}" + (
+                      "  <-- run backfill_trial_indications; the landscape API, entitlements and "
+                      "the scope gateway all read trial_indications, not landscape_trials"
+                      if not ok else ""))
+
+    # ── 10. alert criteria (advisory — 'no tick, no alert' is deliberate) ──────────────────
+    if _table_exists(db, "feed_alert_criteria"):
+        n_ticks = _scalar(db,
+            "SELECT count(*) FROM feed_alert_criteria WHERE feed_key=:k AND band IS NOT NULL", k=feed)
+        r.add("alert criteria ticked", n_ticks > 0,
+              f"{n_ticks} ticked cells" if n_ticks else
+              "ZERO — no alert can fire for this feed until a cell is ticked (this is by design, "
+              "not a bug: the client's judgement is never guessed)", warn=n_ticks == 0)
+
+    return r
+
+
+def main() -> int:
+    argv = [a for a in sys.argv[1:] if not a.startswith("--")]
+    as_json = "--json" in sys.argv
+
+    with SessionLocal() as db:
+        if argv:
+            feeds = [a.upper() for a in argv]
+        else:
+            feeds = [k for (k,) in db.execute(text(
+                "SELECT key FROM therapy_areas WHERE enabled ORDER BY key"))]
+
+        reports = [verify_feed(db, f) for f in feeds]
+
+    if as_json:
+        print(json.dumps({
+            "ok": all(not r.failures for r in reports),
+            "feeds": [r.to_dict() for r in reports],
+        }, indent=2))
+        return 1 if any(r.failures for r in reports) else 0
+
+    print("\nverify_indication — is each feed actually onboarded?  (READ-ONLY)\n")
+    for r in reports:
+        bad, warn = len(r.failures), len(r.warnings)
+        head = "OK" if not bad else f"{bad} FAIL"
+        print(f"  {r.feed:<14} {head}" + (f", {warn} warn" if warn else ""))
+        for c in r.checks:
+            if c["status"] != "OK":
+                print(f"      [{c['status']:<4}] {c['check']}"
+                      + (f"  —  {c['detail']}" if c["detail"] else ""))
+
+    total_fail = sum(len(r.failures) for r in reports)
+    total_warn = sum(len(r.warnings) for r in reports)
+    print(f"\n  {len(reports)} feed(s) · {total_fail} failure(s) · {total_warn} warning(s)")
+    if total_fail:
+        print("\n  A FAIL means the feed is not fully onboarded — it may look configured and "
+              "still show nothing.")
+    return 1 if total_fail else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

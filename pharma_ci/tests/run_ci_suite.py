@@ -69,6 +69,12 @@ SUITE = [
     # relevant — _fallback_enrich returns relevant=True on any exception, so without that the
     # title-only branch would turn a billing lapse into a flood.
     "test_admission_rule",
+    # A keyword rule keeps its identity across save / reorder / edit. `save_keyword_rules`
+    # re-inserted without slug=, so every "Save changes" nulled a whole tab's slugs — and
+    # `_pin_slugs` then re-derived {tab}-{position}, so after a REORDER the same slug landed on a
+    # DIFFERENT rule. slug is the merge key the config resolver and every indication pack depend
+    # on, so that silently transplants per-rule attributes onto the wrong row, with no error.
+    "test_keyword_slug_integrity",
     # Two defects an external audit found, both the same shape: a rule the UI accepts, lists,
     # and never matches. trial_id was missing from the topical column set, so every rule built on
     # the Trial ID tab was inert; and AML/ACC/MYB are each 3 chars, so the three feeds named after
