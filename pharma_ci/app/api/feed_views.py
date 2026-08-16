@@ -17,7 +17,7 @@ from app.database import get_db
 from app.dependencies import get_current_user, require_section
 from app.entitlements import require_entitled_feed_path
 from app.indications import is_valid_feed
-from app.materiality import EVENT_WEIGHT
+from app.event_taxonomy import offerable_event_types
 from app.models.feed_view import FeedMute, FeedView
 from app.models.user import User
 
@@ -225,7 +225,11 @@ def criteria_options(indication: str, db: Session = Depends(get_db)) -> dict:
             {"value": "filing", "label": "Regulatory filings"},
             {"value": "conference", "label": "Conference / IR"},
         ],
-        "event_types": sorted(EVENT_WEIGHT.keys()),
+        # Producer-derived, NOT EVENT_WEIGHT.keys(). EVENT_WEIGHT is a weight table with 29 keys;
+        # article enrichment emits 9 of them and the live lane 6. Measured on staging across 7,611
+        # enriched articles, 18 of the 29 offered here had NEVER appeared — so every view built on
+        # one of them matched nothing, silently and forever.
+        "event_types": offerable_event_types(),
         "source_tiers": [
             {"value": 1, "label": "Tier 1 — primary"},
             {"value": 2, "label": "Tier 2 — trade press"},

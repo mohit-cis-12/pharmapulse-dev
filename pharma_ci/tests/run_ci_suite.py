@@ -97,6 +97,13 @@ SUITE = [
     # replace, and a pack mints slugs from the ASSET NAME while the API mints from the TERMS
     # PAYLOAD, so a dropped slug re-slugs every pack-owned row in the tab.
     "test_discovery_eligible",
+    # The Coverage console may only offer event types something can actually produce. EVENT_WEIGHT
+    # held 29 keys and was the picker's sole source; article enrichment emits 9 and the live lane 6.
+    # Measured on staging across 7,611 enriched articles, 18 of the 29 offered types had NEVER
+    # appeared — so every view built on safety_alert / trial_results / partnership / label_change /
+    # pricing matched nothing, silently and forever. It drifted the other way too: the live lane
+    # emits rd_day, absent from EVENT_WEIGHT, so no view could select those events at all.
+    "test_event_taxonomy",
     # The workbook compiler decides nothing and fails closed. A client workbook's real hazard is
     # not parsing — it is the row of judgement calls a person makes while parsing, which leaves no
     # trace afterwards. Pins that the sheet -> artefact -> feed mapping is DECLARED (artefact:null
