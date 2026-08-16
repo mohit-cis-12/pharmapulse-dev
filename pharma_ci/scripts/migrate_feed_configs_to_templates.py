@@ -66,8 +66,12 @@ def _serialize_current(db, feed_key: str) -> dict:
         .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc())
     ).scalars().all()
     keyword_rules = [
+        # discovery_eligible is carried because this serialisation IS the zero-diff target: a
+        # column the mirror drops is a column that silently reverts to its default the moment a
+        # feed is templated, and the revert would re-enable a deliberately narrowed discovery set.
         {"slug": r.slug, "rule_id": str(r.id), "tab": r.tab,
-         "terms": r.terms or {}, "priority": r.priority, "group_no": r.group_no}
+         "terms": r.terms or {}, "priority": r.priority, "group_no": r.group_no,
+         "discovery_eligible": bool(r.discovery_eligible)}
         for r in krs
     ]
     vs = db.execute(

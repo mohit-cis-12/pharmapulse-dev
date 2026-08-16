@@ -345,6 +345,11 @@ export interface KeywordRule {
    *  read it in the GET, send it back in the PUT, never edit or reorder it. Dropping it is what
    *  used to null a whole tab's slugs on every "Save changes". */
   slug?: string | null;
+  /** Does this rule go out and FETCH, or only judge what arrived? Every rule qualifies an article
+   *  that reaches us by any route; only a discovery-eligible one compiles into an outbound Google
+   *  News query. Round-tripped for the same reason `slug` is — the save is a full replace, so a
+   *  field the client drops is reset to the default on every row in the tab. */
+  discovery_eligible?: boolean;
   terms: Record<string, string[]>;
   priority: string;
   group_no: number;

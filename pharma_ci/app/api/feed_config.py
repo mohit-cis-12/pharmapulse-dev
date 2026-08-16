@@ -162,8 +162,15 @@ def _mint_slug(tab: str, terms: dict) -> str:
     follows it onto the wrong one. Hashing the terms means a rule keeps its identity wherever it
     sits in the list, and two different rules can never collide on a truncated base.
 
-    Mirrors `scripts/load_keyword_rules_from_assets._slugify` so a rule created in the UI and a
-    rule created by an indication pack are indistinguishable to every downstream consumer.
+    Same SHAPE as `scripts/load_keyword_rules_from_assets._slugify` (`{prefix}-{base}-{md5[:6]}`)
+    but deliberately NOT the same value, and it must not be mistaken for it: the loader hashes the
+    workbook's ASSET NAME, which this function never sees — it has only the terms dict, and the
+    display name is not always the first term. So minting can never reproduce a pack's slug.
+
+    That is precisely why this is a LAST RESORT, reached only by a row that arrived with no slug —
+    a genuinely new row. Any existing row must round-trip the one it already has. If a client ever
+    stops sending `slug`, this function will happily re-slug every pack-owned rule in the tab and
+    the pack silently loses ownership of its own rows.
     """
     import hashlib
     import re as _re
@@ -225,6 +232,12 @@ def save_keyword_rules(
             feed_key=key, tab=tab, terms=rule.terms or {},
             priority=rule.priority or "medium",
             group_no=rule.group_no or 1, position=i, slug=slug,
+            # Round-tripped for exactly the reason `slug` is. A full-replace save that omits a
+            # column resets it to the model default on every row — so an analyst who narrowed a
+            # 1,600-rule roster's discovery set would find the whole roster sweeping Google again
+            # after any unrelated edit to the tab. Absent (an older client that does not send the
+            # field) means TRUE, which is the behaviour-neutral default.
+            discovery_eligible=True if rule.discovery_eligible is None else rule.discovery_eligible,
         ))
     db.commit()
     # Drop the cached rules_by_feed read (app.keyword_rules) fleet-wide so string-routing picks up

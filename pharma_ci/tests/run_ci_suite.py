@@ -89,6 +89,14 @@ SUITE = [
     # policy is never a side effect of onboarding; and the trial_indications propagation ALWAYS
     # runs — the hand-run path skips it and the feed then shows zero trials after a good sync.
     "test_indication_pack",
+    # Discovery is separable from qualification. Pins that the QUALIFICATION path never reads
+    # discovery_eligible (one matching authority — a rule must always be able to band an article
+    # that reached us another way), that BOTH branches of feed_queries filter on it (else a feed's
+    # discovery set depends on whether it happens to have a config template), that absence means
+    # TRUE in every reader, and that the save round-trips it and `slug` — the save is a full
+    # replace, and a pack mints slugs from the ASSET NAME while the API mints from the TERMS
+    # PAYLOAD, so a dropped slug re-slugs every pack-owned row in the tab.
+    "test_discovery_eligible",
     # Two defects an external audit found, both the same shape: a rule the UI accepts, lists,
     # and never matches. trial_id was missing from the topical column set, so every rule built on
     # the Trial ID tab was inert; and AML/ACC/MYB are each 3 chars, so the three feeds named after

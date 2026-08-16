@@ -146,10 +146,29 @@ export function KeywordsPage({
     setError(null);
     try {
       // Drop fully-empty rows.
+      //
+      // `slug` and `discovery_eligible` are round-tripped, NOT rebuilt. This map used to list
+      // only the four fields the form edits, and because the save is a full replace of the tab,
+      // every field it omitted was reset server-side on every "Save changes":
+      //
+      //  * slug — the server preserves whatever it receives and mints a content-derived one only
+      //    for a row that arrives without one. A row loaded from the API always HAS one, so
+      //    dropping it here made the mint fire on every existing row. That is not harmless: an
+      //    indication pack mints its slugs from the ASSET NAME
+      //    (`load_keyword_rules_from_assets._slugify`) while the server mints from the TERMS
+      //    PAYLOAD, so the two disagree by construction — one unrelated save and every
+      //    pack-owned row in the tab is re-slugged and the pack no longer owns it. Rollback by
+      //    slug-set difference is exactly what that would break.
+      //  * discovery_eligible — a narrowed discovery set would silently re-open to the full
+      //    roster, putting every rule back into the paced Google sweep.
+      //
+      // A row the analyst just added has neither, which is correct: the server mints the slug and
+      // defaults discovery to on.
       const payload = rows
         .filter((r) => Object.values(r.terms).some((v) => v.length > 0))
         .map((r, i) => ({
           terms: r.terms, priority: r.priority, group_no: r.group_no, position: i,
+          slug: r.slug, discovery_eligible: r.discovery_eligible,
         }));
       const res = await newsApi.saveKeywordRules(indication, tab, payload);
       setRows(res.rules.length

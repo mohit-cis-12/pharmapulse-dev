@@ -103,7 +103,10 @@ def _promote_keyword_rules(db: Session, indication: str, payload) -> int:
     for i, r in enumerate(rules):
         db.add(KeywordRule(feed_key=indication, tab=r.get("tab", "asset"), terms=r.get("terms") or {},
                            priority=r.get("priority", "medium"), group_no=r.get("group_no", 1),
-                           position=r.get("position", i), slug=r.get("slug")))
+                           position=r.get("position", i), slug=r.get("slug"),
+                           # Absent means TRUE — a draft written before the column existed must
+                           # promote to a rule that still discovers, not one that quietly stopped.
+                           discovery_eligible=r.get("discovery_eligible", True)))
         n += 1
     if n:
         # G21 slug-pinning: a rule's slug is a stable per-feed reference (config_resolver merges

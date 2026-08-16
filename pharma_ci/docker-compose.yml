@@ -71,6 +71,7 @@ services:
              python scripts/seed_ontology.py &&
              python scripts/create_feed_tables.py &&
              python scripts/add_keyword_alert_slug_columns.py &&
+             python scripts/add_keyword_rule_discovery_eligible.py &&
              python scripts/create_allowlist_table.py &&
              python scripts/add_article_columns.py &&
              python scripts/add_indication_provenance_columns.py &&

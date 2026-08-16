@@ -46,6 +46,10 @@ class KeywordRuleRead(BaseModel):
     # returned here the UI never received it, so it could not send it back, so every save silently
     # nulled a whole tab's slugs.
     slug: str | None = None
+    # Does this rule go out and FETCH, or only judge what arrived? Every rule qualifies; only a
+    # flagged one compiles into a Google News query. Returned so the UI can show it — and, more
+    # importantly, send it back on save.
+    discovery_eligible: bool = True
 
 
 class KeywordRuleInput(BaseModel):
@@ -53,6 +57,9 @@ class KeywordRuleInput(BaseModel):
     # Round-tripped so an edit preserves the rule's identity. Absent (a genuinely new row added in
     # the UI) means "mint one from the terms" — see app/api/feed_config.py.
     slug: str | None = None
+    # None, not False, is the "not sent" signal. An older client that omits the field must not be
+    # read as asking to disable discovery — see the save path for why a reset here is expensive.
+    discovery_eligible: bool | None = None
     # Constrained, not free-form. The article inherits this value verbatim as its band, so a typo
     # ("Hgih") no longer degrades gracefully — it maps to no Priority member, and with the
     # materiality badge gone the card would render with a completely empty status row. Reject it

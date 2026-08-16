@@ -445,10 +445,20 @@ def feed_queries(
         if resolved_rules is not None:
             resolved_fc = resolve(db, feed_key, "filter_config")
 
+    # DISCOVERY, not qualification. A rule with discovery_eligible=False still routes and bands
+    # articles that arrive by any other route (`keyword_rules.rules_for_text` never reads this
+    # column) — it just does not become an outbound query here. The filter must be applied in BOTH
+    # branches or a feed's discovery set silently depends on whether it has a config template:
+    # the sweep is paced and aborts on repeated rate-limiting, so an unfiltered 1,600-rule roster
+    # never finishes and the rules at the end of the list are never attempted at all.
+    #
+    # `.get("discovery_eligible", True)` — a template payload written before this column existed
+    # has no such key, and the absence must mean "as before", not "stop fetching".
     if resolved_rules is not None:
         rule_items = [
             (e.get("rule_id"), e.get("tab"), e.get("terms") or {}, e.get("priority"), e.get("group_no"))
             for e in resolved_rules
+            if e.get("discovery_eligible", True)
         ]
         fc_recency = (resolved_fc or {}).get("recency_hours")
         include_src = (resolved_fc or {}).get("include_keywords")
@@ -458,7 +468,8 @@ def feed_queries(
             (str(r.id), r.tab, r.terms or {}, r.priority, r.group_no)
             for r in db.execute(
                 select(KeywordRule)
-                .where(KeywordRule.feed_key == feed_key)
+                .where(KeywordRule.feed_key == feed_key,
+                       KeywordRule.discovery_eligible.is_(True))
                 .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc())
             ).scalars().all()
         ]

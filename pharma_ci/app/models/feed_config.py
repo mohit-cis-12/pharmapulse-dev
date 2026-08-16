@@ -65,6 +65,12 @@ class KeywordRule(Base):
     # keyword_rules entry (config_resolver list_by_slug). Nullable column owned by
     # add_keyword_alert_slug_columns.py; pinned by seed_keyword_rules.py.
     slug = Column(String(64), nullable=True)
+    # Does this rule go out and FETCH, or only judge what arrived? A rule always qualifies —
+    # `keyword_rules.rules_for_text` never reads this column, so there is exactly one matching
+    # authority. It only decides whether the rule compiles into a Google News query in
+    # `query_builder.feed_queries`. Defaults TRUE so every existing rule keeps its behaviour;
+    # narrowing is an explicit act. Owned by add_keyword_rule_discovery_eligible.py.
+    discovery_eligible = Column(Boolean, nullable=False, default=True, server_default="true")
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
