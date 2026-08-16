@@ -67,8 +67,23 @@ def main() -> int:
     check("'Acc.' capitalised differently does NOT hit",
           not _short_token_hits("Acc. to the report", ["ACC"]))
     check("an arbitrary short term is still refused",
-          not _short_token_hits("the BMS deal closed", ["BMS"]),
+          not _short_token_hits("the XQV deal closed", ["XQV"]),
           "only the curated acronym allowlist is exempt, not every short token")
+
+    # A COMPANY abbreviation may join the allowlist, but only where no expansion is knowable.
+    # This example used to be "BMS" — BMS is now repaired in the DATA instead
+    # (repair_unmatchable_columns learns "Bristol-Myers Squibb" from the analysts' own rules),
+    # which is strictly more precise than an allowlist entry and is why BMS is NOT in the set.
+    # BGI is the one case where the roster only ever says "BGI" and no expansion exists anywhere,
+    # so inventing a company name would be the worse option.
+    check("a curated COMPANY acronym hits, case-sensitively",
+          _short_token_hits("BGI reports data at ASH", ["BGI"]))
+    check("lowercase inside a word does NOT hit it",
+          not _short_token_hits("the bgimodel algorithm", ["BGI"]),
+          "case-sensitivity + word bounds are what make a 3-letter token safe")
+    check("BMS is NOT on the allowlist — it is fixed in the data instead",
+          not _short_token_hits("the BMS deal closed", ["BMS"]),
+          "the full legal name matches precisely; an abbreviation is a blunt instrument")
 
     print("\n-- a short acronym is topical only WITH other matched context --")
     check("AML + company qualifies",

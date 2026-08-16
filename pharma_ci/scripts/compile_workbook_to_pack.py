@@ -73,6 +73,10 @@ _REGISTRIES = (
     ("JRCT",  re.compile(r"^jRCT[0-9a-z]+$", re.I)),
 )
 
+#: Longest plausible match term. INNs, code names, company names and trial acronyms all sit
+#: far under this; anything longer is prose that wandered into a data row.
+_MAX_TERM_CHARS = 120
+
 _VALID_PRIORITY = {"high", "medium", "low"}
 _FEED_KEY = re.compile(r"^[A-Z][A-Z0-9_]{0,31}$")
 
@@ -262,8 +266,15 @@ def _rows_of(sheet_rows: list[list], decl: dict) -> list[tuple[int, dict[str, li
     hr = decl["header_row"]
     header = [str(c).strip() if c is not None else "" for c in sheet_rows[hr - 1]]
     idx = {logical: header.index(actual) for logical, actual in (decl.get("columns") or {}).items()}
+    # Declared, never sniffed — same contract as header_row. Client sheets park notes and
+    # instructions in data rows BELOW the header, where no banner heuristic can see them; the
+    # first real workbook had a 4,787-character "MOA Key words: ..." block in row 2. Skipping is
+    # a decision about what the sheet means, so it belongs in the mapping a person wrote.
+    skip = {int(x) for x in (decl.get("skip_rows") or [])}
     out = []
     for n, raw in enumerate(sheet_rows[hr:], start=hr + 1):
+        if n in skip:
+            continue
         cells = {
             logical: split_cell(raw[i] if i < len(raw) else None)
             for logical, i in idx.items()
@@ -319,12 +330,15 @@ def _google(groups: dict[str, list[str]]) -> str:
         for c in _RULE_TERM_COLUMNS if groups.get(c))
 
 
-def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[dict], list[str]]:
+def compile_keyword_rules(name: str, rows, meta_stop: set[str],
+                          on_priority_conflict: str = "refuse",
+                          ) -> tuple[list[dict], list[str]]:
     """Rows -> assets.json entries. Every silent drop in the loader becomes an error here."""
     out: list[dict] = []
     errs: list[str] = []
     slugs: dict[str, tuple[int, str, int]] = {}
     merged = 0
+    conflicts: list[str] = []
     for n, cells in rows:
         assets = cells.get("asset") or []
         companies = cells.get("company") or []
@@ -381,6 +395,24 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
         #
         # Same predicate as verify_indication and repair_unmatchable_columns — one definition of
         # "unmatchable", or the authoring tool and the runtime disagree about what is loadable.
+        # PROSE IS NOT A TERM. Row 2 of the first real workbook held a 4,787-character
+        # instructions block in the INDICATION column — "MOA Key words: ... Indication Keywords:
+        # PDAC: ..." — a note the client parked in the first data row. It sits BELOW the header,
+        # so the banner check cannot see it, and it compiled straight into a keyword rule whose
+        # match term was the whole essay.
+        #
+        # No drug, company, indication or trial name is this long. A cell that is means the sheet
+        # is carrying documentation in a data row, and the only safe reading is to stop and say so.
+        longest = max(((len(t), col, t) for col in _RULE_TERM_COLUMNS
+                       for t in (cells.get(col) or [])), default=(0, "", ""))
+        if longest[0] > _MAX_TERM_CHARS:
+            errs.append(
+                f"{name} row {n}: the {longest[1]!r} column holds a {longest[0]}-character value — "
+                "that is prose, not a term, and it would become the rule's match string verbatim. "
+                "Almost always a notes/instructions row sitting below the header. Declare a later "
+                f"header_row or delete the row. Starts: {longest[2][:70]!r}")
+            continue
+
         dead_cols = {
             col: terms for col in _RULE_TERM_COLUMNS
             if (terms := [t.strip() for t in (cells.get(col) or []) if t.strip()])
@@ -440,12 +472,32 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
             # A DIFFERENT priority is a real conflict and is never collapsed: the band is
             # inherited verbatim by every article the rule admits, so silently picking one would
             # be choosing the client's landscape judgement for them.
+            # DEFAULT is refuse, and that default is the important part: the band is inherited
+            # verbatim by every article the rule admits, so resolving a conflict silently means
+            # choosing the client's landscape judgement for them.
+            #
+            # A mapping may DECLARE `"on_priority_conflict": "strongest"`, which keeps the
+            # decision where every other decision in this compiler lives — in a file a person
+            # wrote and a reviewer can read — rather than buried in code. "strongest" errs toward
+            # surfacing: over-banding one asset costs a little noise, under-banding it loses the
+            # news entirely, and priority applies to future news only, so it is reversible.
+            if on_priority_conflict == "strongest":
+                rank = {"high": 0, "medium": 1, "low": 2}
+                prev = out[prev_i]
+                _union_into(prev, cells)
+                if rank.get(prio, 3) < rank.get(prev_prio, 3):
+                    prev["priority"] = prio
+                    slugs[slug] = (prev_row, prio, prev_i)
+                conflicts.append(f"row {n} vs {prev_row} ({prev_prio or 'unset'}/"
+                                 f"{prio or 'unset'}) -> {prev.get('priority')}")
+                continue
             errs.append(
                 f"{name} row {n}: {display!r} duplicates row {prev_row}, and the two rows "
                 f"disagree on PRIORITY ({prev_prio or 'unset'} vs {prio or 'unset'}). They cannot "
                 "be merged: the band is inherited verbatim by every article the rule admits, so "
                 "picking one would be choosing the client's landscape judgement for them. Decide "
-                "which band is right and make the sheet say it once.")
+                "which band is right and make the sheet say it once, or declare "
+                '"on_priority_conflict": "strongest" in the mapping to take the stronger band.')
             continue
         slugs[slug] = (n, prio, len(out))
 
@@ -468,6 +520,9 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
                             "rule to the feed's competition group of the same number.")
                 continue
         out.append(entry)
+    if conflicts:
+        print(f"  note: {name}: {len(conflicts)} priority conflict(s) resolved to the STRONGEST "
+              f"band by declared policy: {'; '.join(conflicts)}")
     if merged:
         print(f"  note: {name}: {merged} duplicate row(s) merged into the rule they duplicate "
               "— same terms and same priority, so they select the same articles. Their terms "
@@ -556,7 +611,9 @@ def compile_pack(sheets: dict[str, list[list]], mapping: dict, *,
             continue
         rows = _rows_of(sheets[name], decl)
         if art == "keyword_rules":
-            got, errs = compile_keyword_rules(name, rows, meta_stop)
+            got, errs = compile_keyword_rules(
+                name, rows, meta_stop,
+                on_priority_conflict=str(mapping.get("on_priority_conflict") or "refuse"))
             rules.extend(got)
         elif art == "watchlist":
             got, errs = compile_watchlist(name, rows)
@@ -571,8 +628,11 @@ def compile_pack(sheets: dict[str, list[list]], mapping: dict, *,
             got, errs = [], [f"{name}: artefact 'sources' is not implemented in this compiler yet; "
                              "hand the CSV to the pack directly."]
         report["errors"].extend(errs)
-        report["sheets"].append({"sheet": name, "artefact": art,
-                                 "rows": len(rows), "emitted": len(got)})
+        entry = {"sheet": name, "artefact": art, "rows": len(rows), "emitted": len(got)}
+        if decl.get("skip_rows"):
+            # Never silent. A skipped row is data the client supplied and we chose not to load.
+            entry["skipped_rows"] = list(decl["skip_rows"])
+        report["sheets"].append(entry)
 
     if report["errors"]:
         report["ok"] = False

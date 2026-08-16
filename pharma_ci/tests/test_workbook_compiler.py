@@ -279,6 +279,43 @@ def main() -> int:
     check("no compile-time bookkeeping leaks into the artefact",
           rep["ok"] and all(not k.startswith("_") for k in _json.loads(files["assets.json"])[0]))
 
+    print("\n-- PROSE is not a term --")
+    # Row 2 of the first real workbook held a 4,787-character "MOA Key words: ..." instructions
+    # block in the INDICATION column — a note parked BELOW the header, where no banner heuristic
+    # can see it. It compiled into a keyword rule whose match string was the whole essay.
+    prose = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
+        ["Palbociclib", "P" * 400, "high"]]}
+    _f, rep = compile_pack(prose, mapping())
+    check("a cell of prose in a data row FAILS the pack",
+          not rep["ok"] and has(rep["errors"], "that is prose, not a term"))
+    check("the refusal says WHERE to fix it", has(rep["errors"], "header_row"),
+          "an error you cannot act on is a stack trace")
+
+    print("\n-- a skipped row is DECLARED and REPORTED, never silent --")
+    m = mapping()
+    m["sheets"][0]["skip_rows"] = [4]
+    files, rep = compile_pack(SHEETS, m)
+    check("a declared skip_rows drops exactly that row", rep["ok"]
+          and rep["counts"]["keyword_rules"] == 1, str(rep["counts"]))
+    check("the report SAYS which rows were skipped",
+          any(s.get("skipped_rows") == [4] for s in rep["sheets"]),
+          "a skipped row is data the client supplied and we chose not to load")
+
+    print("\n-- a priority conflict is refused BY DEFAULT, resolved only when DECLARED --")
+    conflict2 = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
+        ["AN4035", "Adlai Nortye", "medium"],
+        ["AN4035", "Adlai Nortye", "high"]]}
+    _f, rep = compile_pack(conflict2, mapping())
+    check("default is still REFUSE", not rep["ok"] and has(rep["errors"], "disagree on PRIORITY"))
+    check("the refusal names the escape hatch", has(rep["errors"], "on_priority_conflict"))
+    m2 = mapping()
+    m2["on_priority_conflict"] = "strongest"
+    files, rep = compile_pack(conflict2, m2)
+    check("a DECLARED policy resolves it", rep["ok"], str(rep["errors"])[:120])
+    if rep["ok"]:
+        e = _json.loads(files["assets.json"])[0]
+        check("it takes the STRONGER band", e.get("priority") == "high", str(e))
+
     print("\n-- priority is never guessed --")
     badp = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [["Palbociclib", "Pfizer", "Hgih"]]}
     _f, rep = compile_pack(badp, mapping())

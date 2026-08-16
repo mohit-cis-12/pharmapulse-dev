@@ -202,6 +202,39 @@ def _entity_hits(entities, terms: list[str]) -> bool:
 #: catching the real usage. They are also NEVER topical on their own — see `_short_token_hits`.
 _SHORT_ACRONYMS = frozenset({"AML", "ACC", "MYB", "ALL", "CML", "CLL", "AKI", "IPF", "SLE"})
 
+#: Short ORGANISATION abbreviations. Same problem, same proven answer, different vocabulary.
+#:
+#: A company column whose every term is under the floor makes the WHOLE rule inert, because
+#: columns AND together — measured on staging: four rules, two of them HIGH priority, one of them
+#: KRAS's flagship row of 21 asset terms. The usual repair is to add the full legal name
+#: (`scripts/repair_unmatchable_columns.py` learns it from the analyst's own rules), and that is
+#: strictly better data where the expansion is knowable.
+#:
+#: It is not always knowable. AML tracks a company the roster only ever calls "BGI", with no
+#: expansion anywhere in the data. Inventing one — BGI Genomics? BGI Group? — would put a guessed
+#: company name into a live matching rule, which is precisely what the repair script refuses to do.
+#: Accepting the analyst's own token is the honest alternative.
+#:
+#: Safe for the same reason the disease set is: matched CASE-SENSITIVELY and word-bounded, so
+#: "BGI" hits a press mention and "bgi" inside a word does not. And these are never topical — a
+#: company column is not in the topical set, so the row's AND still has to carry the subject.
+#: DELIBERATELY MINIMAL — one entry, and a high bar for a second.
+#:
+#: The data fix is strictly better than this list wherever the expansion is knowable: the full
+#: legal name matches precisely, while a bare abbreviation is a blunt instrument. BMS and NCI were
+#: repaired that way and are NOT here; adding them would be redundant recall bought with
+#: collision risk. A first draft of this set also carried GSK / MSD / AZ / JNJ / BI / LEO and the
+#: regulators — every one of them speculative, with no rule anywhere needing them, and "AZ" and
+#: "BI" are two characters and collide freely. They are gone.
+#:
+#: The bar for adding one: a live rule has a column that is entirely short AND
+#: `repair_unmatchable_columns.py` can find no expansion anywhere in the analysts' own data.
+_SHORT_COMPANY_ACRONYMS = frozenset({
+    "BGI",   # AML roster. Called only "BGI" in every row; no expansion exists in the data, so
+             # inventing one (BGI Genomics? BGI Group?) would put a guessed company name into a
+             # live matching rule. Accepting the analyst's own token is the honest alternative.
+})
+
 
 def _short_token_hits(text: str, terms: list[str]) -> bool:
     """True if a permitted short ALL-CAPS acronym appears, case-sensitively and word-bounded.
@@ -214,7 +247,7 @@ def _short_token_hits(text: str, terms: list[str]) -> bool:
     """
     for t in terms:
         t = (t or "").strip()
-        if t in _SHORT_ACRONYMS and re.search(
+        if (t in _SHORT_ACRONYMS or t in _SHORT_COMPANY_ACRONYMS) and re.search(
             r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])", text
         ):
             return True
