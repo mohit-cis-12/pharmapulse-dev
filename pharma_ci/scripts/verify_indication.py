@@ -102,7 +102,8 @@ def verify_feed(db, feed: str) -> Report:
     row = db.execute(text(
         "SELECT key, enabled, onboarding_status, "
         "       coalesce(array_length(keyword_terms, 1), 0) AS vocab, "
-        "       ct_gov_query IS NOT NULL AS has_query "
+        "       ct_gov_query IS NOT NULL AS has_query, "
+        "       parent_key "
         "FROM therapy_areas WHERE key = :k"), {"k": feed}).first()
     if row is None:
         r.add("registry row exists", False, "no therapy_areas row — the feed does not exist")
@@ -110,6 +111,22 @@ def verify_feed(db, feed: str) -> Report:
     r.add("registry row exists", True, f"status={row.onboarding_status} enabled={row.enabled}")
     r.add("feed is enabled", bool(row.enabled),
           "disabled feeds are skipped by get_enabled_keys — nothing routes to them")
+
+    # A CHILD feed is a different shape and must be judged differently, or this verifier reports
+    # a healthy architecture as broken. Per scripts/kras_config/README.md the tumour views
+    # "own only their keyword_terms and their own ct_gov_query. They take membership by CONTENT
+    # ROUTING, not by having their own sources" — sources and asset rules load ONCE, against the
+    # parent, and are deliberately shared.
+    #
+    # Reported as FAILs on the first staging run: KRAS_CRC / KRAS_NSCLC / KRAS_PDAC each showed
+    # "0 rules" and "ZERO sources". All three were in fact working, carrying 153 / 268 / 175
+    # content articles — MORE than the parent's 141. Acting on those FAILs would have meant
+    # rebuilding config that was already correct.
+    is_child = bool(row.parent_key)
+    if is_child:
+        r.add("child feed of an existing parent", True,
+              f"parent={row.parent_key} — inherits sources and asset rules; takes membership by "
+              "content routing against its own keyword_terms")
 
     # ── 2. classification vocabulary ───────────────────────────────────────────────────────
     # The single most load-bearing column. Empty => content_indications matches nothing, and only
@@ -120,11 +137,20 @@ def verify_feed(db, feed: str) -> Report:
 
     # ── 3. keyword rules ───────────────────────────────────────────────────────────────────
     n_rules = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k", k=feed)
-    r.add("keyword rules exist", n_rules > 0, f"{n_rules} rules")
-    if 0 < n_rules < _THIN_RULES:
-        r.add("rule depth", False,
-              f"only {n_rules} rules — under admission-by-keyword this feed admits almost nothing",
-              warn=True)
+    if is_child:
+        # Zero is CORRECT here. The asset roster lives on the parent, and a child that duplicated
+        # it would double every rule and split ownership of the same slugs across two feeds.
+        n_parent = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k",
+                           k=row.parent_key)
+        r.add("keyword rules (inherited from parent)", n_parent > 0,
+              f"{n_rules} own + {n_parent} on {row.parent_key} — a tumour view routes on its "
+              "vocabulary, not on its own asset rules")
+    else:
+        r.add("keyword rules exist", n_rules > 0, f"{n_rules} rules")
+        if 0 < n_rules < _THIN_RULES:
+            r.add("rule depth", False,
+                  f"only {n_rules} rules — under admission-by-keyword this feed admits almost "
+                  "nothing", warn=True)
 
     # ── 4. slug integrity — the merge key the resolver depends on ──────────────────────────
     null_slugs = _scalar(db,
@@ -181,8 +207,20 @@ def verify_feed(db, feed: str) -> Report:
         n_src = _scalar(db,
             "SELECT count(*) FROM sources WHERE :k = ANY(therapy_areas) "
             "   OR scrapegraph_config->>'feed_key' = :k", k=feed)
-    r.add("sources are linked", n_src > 0,
-          f"{n_src} sources" if n_src > 0 else "ZERO — nothing will ever be fetched for this feed")
+    if is_child:
+        # "They take membership by content routing, not by having their own sources." A child
+        # with zero sources is the design working, so the real question is whether content is
+        # actually REACHING it — which is what the membership count answers, and what a source
+        # count never could.
+        n_mem = _scalar(db, "SELECT count(*) FROM article_feeds WHERE feed_key=:k "
+                            "AND is_content", k=feed)
+        r.add("content is routing to this child feed", n_mem > 0,
+              f"{n_mem} content articles ({n_src} own sources — a tumour view is expected to "
+              f"have none; discovery runs on {row.parent_key})")
+    else:
+        r.add("sources are linked", n_src > 0,
+              f"{n_src} sources" if n_src > 0
+              else "ZERO — nothing will ever be fetched for this feed")
 
     # ── 9. THE TRAP: trial_indications vs landscape_trials ─────────────────────────────────
     if _table_exists(db, "trial_indications") and _table_exists(db, "landscape_trials"):
