@@ -286,11 +286,45 @@ def _slugify(text: str, prefix: str = "asset") -> str:
     return f"{prefix}-{base}-{hashlib.md5((text or '').encode('utf-8')).hexdigest()[:6]}"
 
 
+def _union_into(entry: dict, cells: dict) -> str:
+    """Fold a duplicate row's terms into an already-emitted entry. Returns what it added.
+
+    Union, not replace. Two rows for one asset may each carry a spelling the other lacks — row 10
+    of the first real workbook had a trial ID that row 171 did not — so dropping the second row
+    wholesale would lose it.
+
+    The per-column groups are kept on the entry under ``_groups`` and the google_string is rebuilt
+    from them. Reading the terms back out of the query string instead would mean parsing what we
+    just generated, which breaks the moment a term contains a quote or a paren — and BC already
+    has ``"(Z)-endoxifen"``.
+    """
+    added: list[str] = []
+    groups = entry["_groups"]
+    for col in _RULE_TERM_COLUMNS:
+        for t in cells.get(col) or []:
+            if t not in groups.setdefault(col, []):
+                groups[col].append(t)
+                added.append(f"{col}:{t}")
+    if added:
+        entry["google_string"] = _google(groups)
+        if groups.get("company"):
+            entry["company"] = "; ".join(groups["company"])
+    return ", ".join(added)
+
+
+def _google(groups: dict[str, list[str]]) -> str:
+    """Populated columns AND together; terms within a column OR. The runtime's contract."""
+    return " AND ".join(
+        "(" + " OR ".join(f'"{t}"' for t in groups[c]) + ")"
+        for c in _RULE_TERM_COLUMNS if groups.get(c))
+
+
 def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[dict], list[str]]:
     """Rows -> assets.json entries. Every silent drop in the loader becomes an error here."""
     out: list[dict] = []
     errs: list[str] = []
-    slugs: dict[str, int] = {}
+    slugs: dict[str, tuple[int, str, int]] = {}
+    merged = 0
     for n, cells in rows:
         assets = cells.get("asset") or []
         companies = cells.get("company") or []
@@ -300,14 +334,31 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
             errs.append(f"{name} row {n}: no term in any column. A rule must name something.")
             continue
 
+        # A PLACEHOLDER asset name ("Name undisclosed") is a real, common row: the client is
+        # tracking a program whose compound name is not public. It must not be treated as an
+        # asset — every such row mints the same slug from the same literal string, so the loader
+        # keeps the first and silently skips the rest, collapsing forty rows into one.
+        #
+        # Owner's decision (2026-08-17): keep the row, and key it on the COMPANY, carrying the
+        # indication and the priority through unchanged. That is the identity the client actually
+        # supplied, and it is what makes the row addressable — "any KRAS-scoped news from this
+        # company" is exactly the monitor an undisclosed program needs.
         held = [t for t in assets if t.strip().lower() in _PLACEHOLDER]
         if held:
-            errs.append(
-                f"{name} row {n}: asset {held[0]!r} is a PLACEHOLDER, not a compound name. Every "
-                "row carrying it mints the same slug, so the loader would keep the first and "
-                "silently skip the rest — one rule where the client wrote many. Decide per row: "
-                "drop it, or key the rule on the company instead. The compiler will not choose.")
-            continue
+            if not companies:
+                errs.append(
+                    f"{name} row {n}: asset {held[0]!r} is a placeholder AND there is no company "
+                    "to key the rule on, so the row has no identity at all. Supply a company or "
+                    "drop the row — the compiler will not invent one.")
+                continue
+            # Drop the placeholder from the match terms. Leaving it in would make the rule
+            # match the literal words "name undisclosed" in article text.
+            assets = [t for t in assets if t.strip().lower() not in _PLACEHOLDER]
+            cells = {**cells, "asset": assets}
+            all_terms = [t for col in _RULE_TERM_COLUMNS for t in (cells.get(col) or [])]
+            placeholder_row = True
+        else:
+            placeholder_row = False
 
         bad = [t for t in all_terms if t.strip().lower() in meta_stop]
         if bad:
@@ -317,12 +368,30 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
                 "shifted column — check that the header row is right.")
             continue
 
-        short = [t for t in all_terms if len(t.strip()) < 4 and t.strip().upper() not in _SHORT_OK]
-        if short:
+        # The floor kills a COLUMN, not a term. `_term_hits` is an any() over the column's terms,
+        # so a short token sitting beside a long one is harmless — it simply never fires, while
+        # the long one still satisfies the column. Only a column whose EVERY term is under the
+        # floor can never be satisfied, and because columns AND together that one dead column
+        # makes the whole rule inert.
+        #
+        # Checking per-term across all columns instead — as this did first — refuses good rows:
+        # it rejected `BMS-986523;BMS986523;BMS 986523` because the COMPANY column happened to
+        # read `Bristol Myers Squibb;BMS`, and `GD-2;GD2;GD 2;GD-4;GD4;GD 4` because three of its
+        # six spellings are three characters. Both columns match perfectly well.
+        #
+        # Same predicate as verify_indication and repair_unmatchable_columns — one definition of
+        # "unmatchable", or the authoring tool and the runtime disagree about what is loadable.
+        dead_cols = {
+            col: terms for col in _RULE_TERM_COLUMNS
+            if (terms := [t.strip() for t in (cells.get(col) or []) if t.strip()])
+            and all(len(t) < 4 and t.upper() not in _SHORT_OK for t in terms)
+        }
+        if dead_cols:
             errs.append(
-                f"{name} row {n}: asset term(s) {short} are under the matcher's 4-character floor "
-                "(query_builder._term_pattern) and can never match anything. A rule built on them "
-                "would look configured and match nothing.")
+                f"{name} row {n}: column(s) {dict(dead_cols)} have NO term at or above the "
+                "matcher's 4-character floor, so the column can never be satisfied. Columns AND "
+                "together, so the whole rule would be inert — configured-looking and matching "
+                "nothing. Add a longer spelling (the full company name, the full trial name).")
             continue
 
         prio = (prio_cell[0].strip().lower() if prio_cell else "")
@@ -333,24 +402,61 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
                 "band — it is never inferred here.")
             continue
 
-        display = (assets or all_terms)[0]
+        # The display name IS the slug source, so a placeholder row must be named by its company
+        # and indication — that combination is unique per row where the literal "Name undisclosed"
+        # is shared by every one of them.
+        if placeholder_row:
+            scope = (cells.get("indication") or [])
+            display = " / ".join(companies) + (f" — {scope[0]}" if scope else "") + " (undisclosed)"
+        else:
+            display = (assets or all_terms)[0]
         slug = _slugify(display)
         if slug in slugs:
-            errs.append(f"{name} row {n}: asset {display!r} duplicates row {slugs[slug]} — both "
-                        f"mint the slug {slug!r}. The loader would silently skip the second.")
+            prev_row, prev_prio, prev_i = slugs[slug]
+            # A duplicate is only a CONFLICT if the two rows disagree about something that
+            # changes behaviour. Measured on the first real workbook, the two kinds look
+            # identical in a diff and are not:
+            #
+            #   TNG260 at rows 78 and 95 — 'TNG260;TNG 260;TNG-260' vs 'TNG260;TNG-260;TNG 260'.
+            #     Same terms, different ORDER. `;` is OR, so order carries no meaning: the rows
+            #     are the same rule typed twice. Union them and move on.
+            #   AN4035 at rows 10 and 171 — same asset and company, but 'high' vs 'Medium'.
+            #     That is the client asserting two different bands for one asset, and the band is
+            #     inherited verbatim by every article the rule admits. Picking one would be
+            #     choosing their landscape judgement for them. Refuse and name both values.
+            if prio == prev_prio:
+                prev = out[prev_i]
+                grew = _union_into(prev, cells)
+                merged += 1
+                if grew:
+                    prev["_merged_note"] = f"row {n} merged in: {grew}"
+                continue
+            # Two placeholder rows for the same company AND indication AND priority describe the
+            # same monitor: the rule matches on the company name, so both would select an
+            # identical set of articles. Collapsing them is lossless, and it is the honest reading
+            # of a sheet that lists two undisclosed programs at one company — we cannot tell them
+            # apart because the client did not name them.
+            #
+            # A DIFFERENT priority is a real conflict and is never collapsed: the band is
+            # inherited verbatim by every article the rule admits, so silently picking one would
+            # be choosing the client's landscape judgement for them.
+            errs.append(
+                f"{name} row {n}: {display!r} duplicates row {prev_row}, and the two rows "
+                f"disagree on PRIORITY ({prev_prio or 'unset'} vs {prio or 'unset'}). They cannot "
+                "be merged: the band is inherited verbatim by every article the rule admits, so "
+                "picking one would be choosing the client's landscape judgement for them. Decide "
+                "which band is right and make the sheet say it once.")
             continue
-        slugs[slug] = n
+        slugs[slug] = (n, prio, len(out))
 
         # Populated columns AND together; terms inside one column OR. This is `query_builder`'s
         # contract, and the ORDER of the AND-groups is the runtime's column order rather than the
         # spreadsheet's, so two workbooks that list the same columns differently still compile to
         # the same query string.
-        groups = [(col, cells.get(col) or []) for col in _RULE_TERM_COLUMNS]
-        google = " AND ".join(
-            "(" + " OR ".join(f'"{t}"' for t in terms) + ")"
-            for _col, terms in groups if terms
-        )
-        entry = {"asset": display, "company": "; ".join(companies), "google_string": google}
+        groups = {col: list(cells.get(col) or []) for col in _RULE_TERM_COLUMNS
+                  if cells.get(col)}
+        entry = {"asset": display, "company": "; ".join(companies),
+                 "google_string": _google(groups), "_groups": groups}
         if prio:
             entry["priority"] = prio
         grp = cells.get("group") or []
@@ -362,6 +468,10 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str]) -> tuple[list[di
                             "rule to the feed's competition group of the same number.")
                 continue
         out.append(entry)
+    if merged:
+        print(f"  note: {name}: {merged} duplicate row(s) merged into the rule they duplicate "
+              "— same terms and same priority, so they select the same articles. Their terms "
+              "were UNIONED in, not dropped.")
     return out, errs
 
 
@@ -469,7 +579,10 @@ def compile_pack(sheets: dict[str, list[list]], mapping: dict, *,
         return {}, report
 
     if rules:
-        files["assets.json"] = json.dumps(rules, indent=1, ensure_ascii=False)
+        # Drop the compile-time bookkeeping. A pack artefact is a client-facing file;
+        # leaking internal keys into it makes every future diff noisier for no gain.
+        clean = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rules]
+        files["assets.json"] = json.dumps(clean, indent=1, ensure_ascii=False)
     if watch:
         files["watchlist.txt"] = "\n".join(watch) + "\n"
     if terms:

@@ -157,22 +157,40 @@ def main() -> int:
     check("a SHORT ACRONYM the matcher already handles is allowed through", rep["ok"],
           "AML/ACC/MYB are in query_builder._SHORT_ACRONYMS — that problem is already solved")
 
-    print("\n-- a PLACEHOLDER asset name is refused, and the compiler does not pick a replacement --")
-    # Found on the first real workbook this was run against: 40 rows reading "Name undisclosed".
-    # The loader keeps the first and silently skips 39 — one rule where the client wrote forty.
+    print("\n-- a PLACEHOLDER asset row is KEYED ON THE COMPANY, not dropped --")
+    # 40 rows of the first real workbook read "Name undisclosed". They all mint one slug from one
+    # literal string, so the loader keeps the first and silently skips 39. Owner's decision
+    # (2026-08-17): keep the row, key it on the company, carry indication and priority through.
     held = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
         ["Name undisclosed", "Revolution Medicines", "high"],
-        ["Name undisclosed", "Mirati", "high"],
+        ["Name undisclosed", "Mirati", "low"],
     ]}
-    _f, rep = compile_pack(held, mapping())
-    check("a placeholder asset name FAILS the pack",
-          not rep["ok"] and has(rep["errors"], "is a PLACEHOLDER"))
-    check("it is reported as a placeholder, NOT as a duplicate",
-          not has(rep["errors"], "duplicates row"),
-          "the fix differs: a duplicate is deleted, a placeholder is re-keyed")
-    check("the compiler explicitly refuses to choose the replacement",
-          has(rep["errors"], "will not choose"),
-          "which program an undisclosed row means is the client's call")
+    files, rep = compile_pack(held, mapping())
+    check("placeholder rows compile instead of failing the pack", rep["ok"],
+          str(rep["errors"])[:140])
+    if rep["ok"]:
+        got = _json.loads(files["assets.json"])
+        names = [e["asset"] for e in got]
+        # [:3] is the two banner rows plus the header, so the sheet has exactly the 2 rows added.
+        check("each undisclosed row survives as its OWN rule", len(got) == 2,
+              f"{len(got)} rules from 2 rows")
+        check("two undisclosed rows do NOT collapse into one",
+              len({e["asset"] for e in got if "undisclosed" in e["asset"]}) == 2, str(names))
+        rm = next((e for e in got if "Revolution" in e["asset"]), None)
+        check("the row is keyed on the company", rm is not None and "Revolution Medicines"
+              in rm["asset"], str(rm))
+        check("the PRIORITY from the sheet is carried through unchanged",
+              rm is not None and rm.get("priority") == "high",
+              "priority is the client's landscape judgement")
+        check("the placeholder text never becomes a match term",
+              all("undisclosed" not in e["google_string"].lower() for e in got),
+              "otherwise the rule matches the literal words 'name undisclosed' in article text")
+        check("the company IS a match term", rm is not None
+              and '"Revolution Medicines"' in rm["google_string"], str(rm))
+    noco = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [["Name undisclosed", "", "high"]]}
+    _f, rep = compile_pack(noco, mapping())
+    check("a placeholder with NO company still fails — the row has no identity at all",
+          not rep["ok"] and has(rep["errors"], "no company to key the rule on"))
 
     print("\n-- an unknown logical column is refused, not ignored --")
     m = mapping()
@@ -210,6 +228,56 @@ def main() -> int:
     _f, rep = compile_pack(bad_g, wm)
     check("a non-numeric group FAILS rather than defaulting to 1",
           not rep["ok"] and has(rep["errors"], "is not a number"))
+
+    print("\n-- the floor kills a COLUMN, not a term --")
+    # `_term_hits` is an any() over a column, so a short token beside a long one is harmless.
+    # Checking per-term instead refused two good rows of the first real workbook:
+    # 'BMS-986523;BMS986523;BMS 986523' (because COMPANY read 'Bristol Myers Squibb;BMS') and
+    # 'GD-2;GD2;GD 2;GD-4;GD4;GD 4' (because three of six spellings are 3 characters).
+    mixed = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
+        ["BMS-986523; BMS986523; BMS 986523", "Bristol Myers Squibb; BMS", "high"]]}
+    _f, rep = compile_pack(mixed, mapping())
+    check("a short term BESIDE a long one in the same column is fine", rep["ok"],
+          str(rep["errors"])[:150])
+    allshort = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [["Palbociclib", "BMS", "high"]]}
+    _f, rep = compile_pack(allshort, mapping())
+    check("a column whose EVERY term is short still fails the pack",
+          not rep["ok"] and has(rep["errors"], "no term at or above"),
+          "columns AND together, so one dead column makes the whole rule inert")
+
+    print("\n-- a duplicate MERGES when nothing behavioural differs, REFUSES when it does --")
+    # TNG260 appeared at rows 78 and 95 of the real workbook as
+    # 'TNG260;TNG 260;TNG-260' vs 'TNG260;TNG-260;TNG 260' — same terms, different order. `;` is
+    # OR, so order carries no meaning: one rule typed twice.
+    reorder = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
+        ["TNG260; TNG 260; TNG-260", "Tango Therapeutics", "high"],
+        ["TNG260; TNG-260; TNG 260", "Tango Therapeutics", "high"]]}
+    files, rep = compile_pack(reorder, mapping())
+    check("a re-ordered duplicate at the same priority merges instead of failing", rep["ok"],
+          str(rep["errors"])[:140])
+    if rep["ok"]:
+        check("it collapses to ONE rule", len(_json.loads(files["assets.json"])) == 1)
+    # AN4035 at rows 10 and 171 — same asset and company, 'high' vs 'Medium'.
+    conflict = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
+        ["AN4035; AN 4035", "Adlai Nortye", "high"],
+        ["AN4035; AN-4035", "Adlai Nortye", "medium"]]}
+    _f, rep = compile_pack(conflict, mapping())
+    check("a duplicate at a DIFFERENT priority is refused",
+          not rep["ok"] and has(rep["errors"], "disagree on PRIORITY"))
+    check("the refusal names BOTH bands so the analyst can decide",
+          has(rep["errors"], "high vs medium"),
+          "the band is inherited verbatim; picking one would choose their judgement for them")
+    # A duplicate must UNION, not drop: row 10 carried a trial ID row 171 lacked.
+    union = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [
+        ["Sotorasib", "Amgen", "high"],
+        ["Sotorasib; AMG-510", "Amgen", "high"]]}
+    files, rep = compile_pack(union, mapping())
+    if rep["ok"]:
+        gs = _json.loads(files["assets.json"])[0]["google_string"]
+        check("merging UNIONS the terms rather than dropping the second row",
+              "AMG-510" in gs, gs)
+    check("no compile-time bookkeeping leaks into the artefact",
+          rep["ok"] and all(not k.startswith("_") for k in _json.loads(files["assets.json"])[0]))
 
     print("\n-- priority is never guessed --")
     badp = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [["Palbociclib", "Pfizer", "Hgih"]]}
