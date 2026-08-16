@@ -230,14 +230,146 @@ def diff_against_live(pack: Path, manifest: dict) -> dict:
             pack_ids = {ln.split(":", 1)[-1].strip().upper()
                         for ln in f.read_text(encoding="utf-8").splitlines()
                         if ln.strip() and not ln.startswith("#")}
+            # Compare against trial_indications — the table the landscape API, entitlements and
+            # the scope gateway actually read. `landscape_trials.indication` is the OTHER one, and
+            # reporting against it would flatter the result: a feed can have rows there and still
+            # show nothing. Both are counted so the propagation gap is visible rather than implied.
             live = {(n or "").strip().upper() for (n,) in db.execute(text(
-                "SELECT nct_id FROM landscape_trials WHERE nct_id IS NOT NULL "
+                "SELECT nct_id FROM trial_indications WHERE nct_id IS NOT NULL "
                 "AND indication = :k"), {"k": feed})} - {""}
+            lt = db.execute(text("SELECT count(*) FROM landscape_trials WHERE indication = :k"),
+                            {"k": feed}).scalar()
             section("watchlist (by trial id)", pack_ids, live,
-                    "live side is landscape_trials.indication, which is NOT what the API reads "
-                    "— trial_indications is; that gap is the propagation stage")
+                    f"live side is trial_indications (what the API reads); "
+                    f"landscape_trials.indication holds {lt} row(s) for this feed. A feed with "
+                    "rows in landscape_trials and none in trial_indications shows ZERO trials "
+                    "after a SUCCESSFUL sync — that gap is what the propagation stage closes.")
 
     out["reproduces"] = all(s["reproduces"] for s in out["sections"])
+    return out
+
+
+def apply_pack(pack: Path, manifest: dict, *, with_alert_criteria: bool) -> dict:
+    """Run the stages for real, in dependency order. Idempotent: re-applying updates, never
+    duplicates.
+
+    Every stage ORCHESTRATES the loader that already owns that table. A second implementation of
+    "load keyword rules" is exactly the split-brain this architecture exists to avoid, so where a
+    loader exists it is called, and where one does not the stage says so LOUDLY rather than
+    quietly doing nothing — a stage that silently no-ops is how a feed ends up looking configured
+    and showing nothing.
+    """
+    from sqlalchemy import select
+
+    from app.database import SessionLocal
+    from app.models.therapy_area import TherapyArea
+
+    feed = (manifest.get("feed_key") or "").upper()
+    done: list[dict] = []
+
+    def note(stage, ok, detail):
+        done.append({"stage": stage, "ok": bool(ok), "detail": detail})
+
+    # 1. registry ---------------------------------------------------------------------------
+    reg = _parse_registry(pack / "registry.yaml")
+    from scripts.register_indication import register
+    rc = register(
+        feed, reg.get("label") or feed,
+        ct_gov_query=reg.get("ct_gov_query"),
+        activity_tier=reg.get("activity_tier", "standard"),
+        # NOT "live". `register_indication` defaults to live, which skips the onboarding state
+        # machine — and it is that state machine's activate flow that enqueues the
+        # trial_indications propagation. A pack enters the machine; the propagation stage below
+        # then closes the same gap explicitly rather than depending on it.
+        onboarding_status=reg.get("onboarding_status", "onboarding"),
+        parent_key=reg.get("parent_key"),
+    )
+    note("registry", rc == 0, f"register_indication rc={rc} (0 = created or already present)")
+
+    # 2. classification vocabulary ----------------------------------------------------------
+    f = pack / "keyword_terms.txt"
+    if f.is_file():
+        terms = [t.strip() for t in f.read_text(encoding="utf-8").splitlines()
+                 if t.strip() and not t.startswith("#")]
+        with SessionLocal() as db:
+            ta = db.execute(select(TherapyArea).where(TherapyArea.key == feed)).scalars().first()
+            if ta is None:
+                note("keyword_terms", False, "no therapy_areas row — registry stage must run first")
+            else:
+                # MERGE, never replace. An analyst's vocabulary edits live in this same column,
+                # and a pack that replaces it silently deletes their work on every re-apply.
+                before = list(ta.keyword_terms or [])
+                seen = {t.lower(): t for t in before}
+                added = [t for t in terms if t.lower() not in seen]
+                ta.keyword_terms = before + added
+                db.commit()
+                note("keyword_terms", True,
+                     f"{len(before)} existing + {len(added)} added = {len(before) + len(added)} "
+                     f"(merge, not replace)")
+    else:
+        note("keyword_terms", True, "not in this pack")
+
+    # 3. keyword rules ----------------------------------------------------------------------
+    f = pack / "assets.json"
+    if f.is_file():
+        from scripts.load_keyword_rules_from_assets import load
+        n = load(feed, f, synthesize_missing=True, group_by="moa")
+        note("keyword_rules", n >= 0, f"{n} rule(s) inserted (existing slugs are skipped)")
+    else:
+        note("keyword_rules", True, "not in this pack")
+
+    # 4. sources ----------------------------------------------------------------------------
+    f = pack / "sources.csv"
+    if f.is_file():
+        from scripts.import_sources_csv import import_csv
+        import_csv(f)
+        note("sources", True, "import_sources_csv (idempotent on url)")
+    else:
+        note("sources", True, "not in this pack")
+
+    # 5-6. stages with no reusable loader ---------------------------------------------------
+    for stage, fname, why in (
+        ("trial_acronyms", "trial_acronyms.csv",
+         "no loader owns this table yet; the rules are seeded by seed_keyword_rules.py"),
+        ("watchlist", "watchlist.txt",
+         "loading a watchlist FETCHES each trial from CT.gov. That is a network stage, and it "
+         "must not fire implicitly from an onboarding command — run "
+         "backfill_kras_nct_watchlist.py --feed-key <KEY> --watchlist <file> deliberately"),
+    ):
+        if (pack / fname).is_file():
+            note(stage, False, f"NOT APPLIED — {why}")
+        else:
+            note(stage, True, "not in this pack")
+
+    if (pack / "alert_criteria.csv").is_file() and not with_alert_criteria:
+        note("alert_criteria", True, "present, NOT applied — pass --with-alert-criteria")
+
+    # 7. trial propagation ------------------------------------------------------------------
+    # The whole reason this runner exists as a command rather than a README. The landscape API,
+    # entitlements and the scope gateway read trial_indications; landscape_trials.indication is
+    # not what they read. Only the wizard's activate flow enqueues this, and the script path
+    # skips it — so a feed onboarded by hand shows ZERO trials after a SUCCESSFUL sync.
+    with SessionLocal() as db:
+        from app.backfill import backfill_trial_indications
+        res = backfill_trial_indications(db, requested_by=f"pack:{feed}")
+    note("trial_propagation", True, f"backfill_trial_indications -> {res}")
+
+    return {"feed_key": feed, "stages": done,
+            "ok": all(s["ok"] for s in done)}
+
+
+def _parse_registry(path: Path) -> dict:
+    """registry.yaml as a flat dict. Same no-PyYAML contract as the manifest."""
+    out: dict[str, str] = {}
+    if not path.is_file():
+        return out
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line and ":" in line:
+            k, v = line.split(":", 1)
+            v = v.strip().strip('"').strip("'")
+            if v:
+                out[k.strip()] = v
     return out
 
 
@@ -319,14 +451,14 @@ def main() -> int:
 
     report["applied"] = False
     if args.apply and report["ok"]:
-        # Deliberately not implemented in this commit. The stage list, the manifest contract and
-        # the dry-run report are the parts that must be settled first — and the apply path cannot
-        # honestly be called correct until it has been proven by replaying a KNOWN-GOOD pack
-        # (KRAS) and reproducing that feed's current config exactly. That replay needs a database.
-        # Shipping a write path whose only evidence is its own unit tests is precisely the failure
-        # this architecture exists to prevent.
-        report["warnings"].append(
-            "--apply is not yet wired: the write path lands with the KRAS replay that proves it")
+        res = apply_pack(pack, _read_manifest(pack),
+                         with_alert_criteria=args.with_alert_criteria)
+        report["applied"] = True
+        report["apply"] = res
+        for s in res["stages"]:
+            line = f"{s['stage']}: {s['detail']}"
+            (report["warnings"] if s["ok"] else report["errors"]).append(line)
+        report["ok"] = res["ok"]
 
     if args.json:
         print(json.dumps(report, indent=2))
