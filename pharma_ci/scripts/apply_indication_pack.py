@@ -142,6 +142,124 @@ def plan(pack: Path, *, with_alert_criteria: bool) -> dict:
     return report
 
 
+def diff_against_live(pack: Path, manifest: dict) -> dict:
+    """What the pack declares vs what the feed ACTUALLY has right now. READ-ONLY.
+
+    This is the acceptance report, and it is the only honest way to establish that the runner is
+    correct before it can write anything: point it at a KNOWN-GOOD feed and check that the pack
+    reproduces that feed. A write path whose only evidence is its own unit tests has never been
+    compared to reality.
+
+    Compared by the same identity the writers use — slug for rules, url for sources, the term
+    string for vocabularies — so "same" here means what it will mean at apply time, not merely
+    "same count". Counts are what let two different sets look identical.
+    """
+    from sqlalchemy import text
+
+    from app.database import SessionLocal
+
+    feed = (manifest.get("feed_key") or "").upper()
+    out: dict = {"feed_key": feed, "sections": []}
+
+    def section(name, pack_set, live_set, note=""):
+        both = pack_set & live_set
+        out["sections"].append({
+            "section": name,
+            "pack": len(pack_set),
+            "live": len(live_set),
+            "in_both": len(both),
+            "pack_only": sorted(pack_set - live_set)[:8],
+            "n_pack_only": len(pack_set - live_set),
+            "live_only": sorted(live_set - pack_set)[:8],
+            "n_live_only": len(live_set - pack_set),
+            "reproduces": not (pack_set - live_set) and not (live_set - pack_set),
+            "note": note,
+        })
+
+    with SessionLocal() as db:
+        # keyword rules, by SLUG — the identity a pack owns its rows by. The pack's slugs are
+        # minted here exactly as `load_keyword_rules_from_assets` would mint them at apply time,
+        # INCLUDING its `_clean_asset_terms` drop, so a row the loader would silently discard is
+        # counted as absent from the pack rather than as a difference.
+        f = pack / "assets.json"
+        if f.is_file():
+            from scripts.load_keyword_rules_from_assets import (
+                _clean_asset_terms,
+                _parse_google,
+                _slugify,
+            )
+            pack_slugs, dropped = set(), 0
+            for a in json.loads(f.read_text(encoding="utf-8")):
+                asset_terms, _co = _parse_google(a.get("google_string", ""))
+                if not _clean_asset_terms(asset_terms):
+                    dropped += 1
+                    continue
+                pack_slugs.add(_slugify(a.get("asset") or asset_terms[0]))
+            live = {s for (s,) in db.execute(text(
+                "SELECT slug FROM keyword_rules WHERE feed_key=:k AND slug IS NOT NULL"),
+                {"k": feed})}
+            section("keyword_rules (by slug)", pack_slugs, live,
+                    f"{dropped} pack row(s) the loader would drop for having no usable asset term")
+
+        # classification vocabulary — an array column on therapy_areas, not a table
+        f = pack / "keyword_terms.txt"
+        if f.is_file():
+            pack_terms = {t.strip().lower() for t in f.read_text(encoding="utf-8").splitlines()
+                          if t.strip() and not t.startswith("#")}
+            row = db.execute(text("SELECT coalesce(keyword_terms,'{}') FROM therapy_areas "
+                                  "WHERE key=:k"), {"k": feed}).scalar()
+            section("keyword_terms", pack_terms, {str(t).strip().lower() for t in (row or [])})
+
+        # sources, by URL
+        f = pack / "sources.csv"
+        if f.is_file():
+            import csv as _csv
+            import io
+            rows = list(_csv.DictReader(io.StringIO(f.read_text(encoding="utf-8"))))
+            key = next((c for c in ("url", "URL", "feed_url", "link") if rows and c in rows[0]), None)
+            pack_urls = {(r.get(key) or "").strip().rstrip("/") for r in rows if key} - {""}
+            live = {(u or "").strip().rstrip("/") for (u,) in db.execute(text(
+                "SELECT s.url FROM sources s JOIN source_feeds sf ON sf.source_id = s.id "
+                "WHERE sf.feed_key = :k"), {"k": feed})} - {""}
+            section("sources (by url)", pack_urls, live,
+                    "" if key else "no url column found in sources.csv")
+
+        # watchlist — registry-namespaced in the pack, bare NCT ids live
+        f = pack / "watchlist.txt"
+        if f.is_file():
+            pack_ids = {ln.split(":", 1)[-1].strip().upper()
+                        for ln in f.read_text(encoding="utf-8").splitlines()
+                        if ln.strip() and not ln.startswith("#")}
+            live = {(n or "").strip().upper() for (n,) in db.execute(text(
+                "SELECT nct_id FROM landscape_trials WHERE nct_id IS NOT NULL "
+                "AND indication = :k"), {"k": feed})} - {""}
+            section("watchlist (by trial id)", pack_ids, live,
+                    "live side is landscape_trials.indication, which is NOT what the API reads "
+                    "— trial_indications is; that gap is the propagation stage")
+
+    out["reproduces"] = all(s["reproduces"] for s in out["sections"])
+    return out
+
+
+def _print_diff(d: dict) -> None:
+    print(f"\napply_indication_pack --diff — {d['feed_key']}   [READ-ONLY]\n")
+    for s in d["sections"]:
+        mark = "==" if s["reproduces"] else "!="
+        print(f"  {mark} {s['section']}")
+        print(f"       pack={s['pack']}  live={s['live']}  in both={s['in_both']}  "
+              f"pack-only={s['n_pack_only']}  live-only={s['n_live_only']}")
+        if s["pack_only"]:
+            print(f"       pack would ADD: {', '.join(map(str, s['pack_only']))}"
+                  + (" ..." if s["n_pack_only"] > len(s["pack_only"]) else ""))
+        if s["live_only"]:
+            print(f"       live NOT in pack: {', '.join(map(str, s['live_only']))}"
+                  + (" ..." if s["n_live_only"] > len(s["live_only"]) else ""))
+        if s["note"]:
+            print(f"       note: {s['note']}")
+        print()
+    print(f"  reproduces the live feed exactly: {d['reproduces']}\n")
+
+
 def _print_human(report: dict, *, applied: bool) -> None:
     head = "APPLIED" if applied else "DRY RUN — nothing was written"
     print(f"\napply_indication_pack — {report['feed_key'] or '?'}   [{head}]\n")
@@ -171,6 +289,9 @@ def main() -> int:
     ap.add_argument("--with-alert-criteria", action="store_true",
                     help="also load the pack's ticked alert cells. Requires --apply. Separate on "
                          "purpose: a client's alert policy must be a deliberate act.")
+    ap.add_argument("--diff", action="store_true",
+                    help="compare the pack against the feed's LIVE config and report what an "
+                         "apply would change. Read-only; needs a database.")
     ap.add_argument("--json", action="store_true", help="emit the acceptance report as JSON")
     args = ap.parse_args()
 
@@ -184,6 +305,17 @@ def main() -> int:
     except FileNotFoundError as exc:
         print(f"apply_indication_pack: {exc}")
         return 2
+
+    if args.diff:
+        if not report["ok"]:
+            _print_human(report, applied=False)
+            return 1
+        d = diff_against_live(pack, _read_manifest(pack))
+        if args.json:
+            print(json.dumps(d, indent=2))
+        else:
+            _print_diff(d)
+        return 0
 
     report["applied"] = False
     if args.apply and report["ok"]:
