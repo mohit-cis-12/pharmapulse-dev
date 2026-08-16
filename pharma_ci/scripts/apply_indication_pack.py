@@ -284,7 +284,14 @@ def apply_pack(pack: Path, manifest: dict, *, with_alert_criteria: bool) -> dict
         onboarding_status=reg.get("onboarding_status", "onboarding"),
         parent_key=reg.get("parent_key"),
     )
-    note("registry", rc == 0, f"register_indication rc={rc} (0 = created or already present)")
+    # rc is an exit code, so it cannot distinguish "created" from "already there" — and it says
+    # nothing about whether the row is usable. Read the row back and report what is actually true.
+    with SessionLocal() as db:
+        ta = db.execute(select(TherapyArea).where(TherapyArea.key == feed)).scalars().first()
+    note("registry", rc == 0 and ta is not None,
+         f"rc={rc}; row: enabled={getattr(ta, 'enabled', None)} "
+         f"status={getattr(ta, 'onboarding_status', None)} "
+         f"tier={getattr(ta, 'activity_tier', None)}" if ta else f"rc={rc}; NO ROW WRITTEN")
 
     # 2. classification vocabulary ----------------------------------------------------------
     f = pack / "keyword_terms.txt"
@@ -312,9 +319,25 @@ def apply_pack(pack: Path, manifest: dict, *, with_alert_criteria: bool) -> dict
     # 3. keyword rules ----------------------------------------------------------------------
     f = pack / "assets.json"
     if f.is_file():
+        from sqlalchemy import func
+
+        from app.models.feed_config import KeywordRule
+
+        # MEASURE the effect; do not report a return value. `load()` returns an EXIT CODE (0 =
+        # success), not a count — reporting it as one made the runner print "0 rule(s) inserted"
+        # on a run that inserted 2. A report that lies about what happened is worse than no
+        # report, and it is the exact failure this whole architecture is built to eliminate.
+        def _n():
+            with SessionLocal() as d:
+                return d.execute(select(func.count()).select_from(KeywordRule)
+                                 .where(KeywordRule.feed_key == feed)).scalar() or 0
+        before = _n()
         from scripts.load_keyword_rules_from_assets import load
-        n = load(feed, f, synthesize_missing=True, group_by="moa")
-        note("keyword_rules", n >= 0, f"{n} rule(s) inserted (existing slugs are skipped)")
+        rc = load(feed, f, synthesize_missing=True, group_by="moa")
+        after = _n()
+        note("keyword_rules", rc == 0,
+             f"{before} -> {after} rules (+{after - before}); loader rc={rc}. "
+             "Existing slugs are skipped, so a re-apply adds nothing.")
     else:
         note("keyword_rules", True, "not in this pack")
 
