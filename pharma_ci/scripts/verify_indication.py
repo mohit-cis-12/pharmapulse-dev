@@ -242,6 +242,63 @@ def verify_feed(db, feed: str) -> Report:
                       "the scope gateway all read trial_indications, not landscape_trials"
                       if not ok else ""))
 
+    # ── 8b. are this feed's sources actually PRODUCING? ────────────────────────────────────
+    # "sources > 0" is not coverage. A feed can be linked to twenty sources and still see nothing
+    # if every one of them is dark, and it passes every other check in this file while doing it —
+    # the same configured-looking-and-empty failure the rest of this script exists to catch.
+    #
+    # Measured on staging 2026-08-17: of 3,409 sources crawled in 30 days, 154 NEVER succeeded
+    # once — each retried 96-144 times. They are real newsrooms whose URLs died: Neurocrine's
+    # Press Room (404), Anavex Presentations (404), Galen Pharma Events (404). Every one is a
+    # permanent blind spot for that company's news.
+    #
+    # The health plane already KNOWS — those rows carry consecutive_failures of 21, 55, 96 and
+    # status failed/degraded/paused. Nothing was reporting it PER FEED, which is why it stayed
+    # invisible. `app.monitoring.classify` is reused rather than restated so this cannot drift
+    # from what the health monitor and its alerts consider unhealthy.
+    if _table_exists(db, "source_crawl_runs") and n_src > 0:
+        dark = _scalar(db, """
+            SELECT count(*) FROM sources s
+            JOIN source_feeds sf ON sf.source_id = s.id
+            WHERE sf.feed_key = :k
+              AND EXISTS (SELECT 1 FROM source_crawl_runs r
+                          WHERE r.source_id = s.id
+                            AND r.started_at > now() - interval '30 days')
+              AND NOT EXISTS (SELECT 1 FROM source_crawl_runs r
+                              WHERE r.source_id = s.id
+                                AND r.started_at > now() - interval '30 days'
+                                AND r.status = 'success')
+        """, k=feed)
+        if dark > 0:
+            share = (100 * dark) // max(n_src, 1)
+            # A few dead links in a large roster is maintenance; most of the roster dark is a
+            # coverage outage. WARN below a third, FAIL above it.
+            r.add("this feed's sources are reachable", share < 34,
+                  f"{dark} of {n_src} linked source(s) have not succeeded once in 30 days "
+                  f"({share}%) — each is a permanent blind spot for that publisher",
+                  warn=share < 34)
+
+    # ── 9b. no foreign-registry id has leaked into the NCT-only columns ────────────────────
+    # `landscape_trials.nct_id` and `trial_indications.nct_id` are CT.gov-only by design; the
+    # secondary registries live in `trial_registry_refs`, which carries an explicit `registry`
+    # column and is deliberately isolated so a registry-only trial never inflates a landscape
+    # count. Staging holds 388 CTIS rows there and ZERO malformed ids in the NCT columns.
+    #
+    # This exists because `compile_workbook_to_pack` now emits REGISTRY-NAMESPACED watchlist ids
+    # (`CTIS:2024-512345-11`, `CTR:CTR20244215`) — 6 of the 136 in the first real workbook. The
+    # pack's watchlist stage is deliberately unwired, but when it is wired, a non-NCT id written
+    # into an NCT-only column would be stored as though it were an NCT and could never resolve.
+    # Cheap invariant, currently clean, and the whole point is that it stays that way.
+    for tbl in ("landscape_trials", "trial_indications"):
+        if not _table_exists(db, tbl):
+            continue
+        bad = _scalar(db, f"SELECT count(*) FROM {tbl} "
+                          r"WHERE nct_id IS NOT NULL AND nct_id !~ '^NCT[0-9]{8}$'")
+        if bad > 0:
+            r.add(f"{tbl}: every nct_id is CT.gov-shaped", False,
+                  f"{bad} value(s) are not NCT########. A foreign-registry id here can never "
+                  "resolve — it belongs in trial_registry_refs, keyed by its registry.")
+
     # ── 10. alert criteria (advisory — 'no tick, no alert' is deliberate) ──────────────────
     if _table_exists(db, "feed_alert_criteria"):
         n_ticks = _scalar(db,

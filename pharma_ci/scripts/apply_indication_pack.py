@@ -357,7 +357,13 @@ def apply_pack(pack: Path, manifest: dict, *, with_alert_criteria: bool) -> dict
         ("watchlist", "watchlist.txt",
          "loading a watchlist FETCHES each trial from CT.gov. That is a network stage, and it "
          "must not fire implicitly from an onboarding command — run "
-         "backfill_kras_nct_watchlist.py --feed-key <KEY> --watchlist <file> deliberately"),
+         "backfill_kras_nct_watchlist.py --feed-key <KEY> --watchlist <file> deliberately. "
+         "NOTE when wiring it: pack watchlists are REGISTRY-NAMESPACED (NCT:/CTIS:/CTR:/ICTRP:/"
+         "JRCT:) and only the NCT: rows belong in landscape_trials — its nct_id and "
+         "trial_indications.nct_id are CT.gov-only. Everything else belongs in "
+         "trial_registry_refs, keyed by its `registry` column, which is deliberately isolated so "
+         "a registry-only trial never inflates a landscape count. verify_indication asserts "
+         "nothing foreign has leaked into the NCT columns."),
     ):
         if (pack / fname).is_file():
             note(stage, False, f"NOT APPLIED — {why}")
