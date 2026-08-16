@@ -60,9 +60,33 @@ def main() -> int:
     mig = src("scripts/add_keyword_rule_discovery_eligible.py")
     check("the migration adds the column idempotently",
           "ADD COLUMN IF NOT EXISTS" in mig and "discovery_eligible" in mig)
-    check("it defaults TRUE, so the ALTER is behaviour-neutral", "DEFAULT TRUE" in mig)
-    check("it is NOT NULL — a NULL is neither true nor false to `= TRUE`",
-          "NOT NULL" in mig)
+    check("it defaults TRUE, so the ALTER is behaviour-neutral", "SET DEFAULT TRUE" in mig)
+    check("it is NOT NULL — a NULL is neither true nor false to `IS TRUE`",
+          "SET NOT NULL" in mig)
+
+    # The constraints must be applied as their OWN statements, never as part of the ADD COLUMN.
+    # `scripts/reconcile_schema.py` runs at compose line 58, near the TOP of the chain, and adds
+    # any missing model column BARE ("nullable, additive" by design). It therefore wins the race
+    # on every first deploy of a new column, and a later `ADD COLUMN IF NOT EXISTS ... NOT NULL
+    # DEFAULT TRUE` finds the column present, does nothing, and still prints that it applied.
+    # Measured on staging 2026-08-16: is_nullable=YES, column_default=NULL, script exit 0.
+    add_stmt = next((ln for ln in mig.splitlines() if "ADD COLUMN IF NOT EXISTS" in ln), "")
+    check("the ADD COLUMN carries NO constraints — they would be silently discarded",
+          "NOT NULL" not in add_stmt and "DEFAULT" not in add_stmt,
+          "reconcile_schema creates the column bare first, making a constrained ADD a no-op")
+    # Read the statement LIST, not the file — the prose above it names these same clauses, and
+    # matching a comment instead of the SQL is how an ordering assertion passes while lying.
+    stmts = ast.literal_eval(next(
+        ast.get_source_segment(mig, n.value)
+        for n in ast.walk(ast.parse(mig))
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "_STATEMENTS"))
+    order = [next(i for i, s in enumerate(stmts) if clause in s)
+             for clause in ("SET DEFAULT TRUE", "IS NULL", "SET NOT NULL")]
+    check("backfill runs BEFORE SET NOT NULL, or a surviving NULL rejects the constraint",
+          order == sorted(order), f"statement indices {order}")
+    check("reconcile_schema runs before this script, and the script says so",
+          "reconcile_schema" in mig,
+          "the next add_* script needs the same shape for the same reason")
 
     model = src("app/models/feed_config.py")
     m = re.search(r"discovery_eligible\s*=\s*Column\(([^)]*)\)", model)

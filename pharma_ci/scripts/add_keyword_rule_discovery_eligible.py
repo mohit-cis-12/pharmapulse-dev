@@ -42,13 +42,35 @@ from sqlalchemy import text  # noqa: E402
 
 from app.database import engine  # noqa: E402
 
+# CREATING the column and CONSTRAINING it are separate statements ON PURPOSE, and the constraints
+# must be applied unconditionally rather than as part of the ADD COLUMN.
+#
+# `scripts/reconcile_schema.py` runs at docker-compose line 58 — near the TOP of the init chain,
+# long before this script — and adds any column a model declares but the table lacks. It does so
+# deliberately conservatively: type only, "nullable, additive — never drops, alters, retypes, or
+# touches data" (its own docstring), emitting `ADD COLUMN IF NOT EXISTS "col" BOOLEAN`.
+#
+# So on the first deploy that carries a new model column, reconcile_schema wins the race and
+# creates it BARE. A later `ADD COLUMN IF NOT EXISTS ... NOT NULL DEFAULT TRUE` then finds the
+# column already present and does NOTHING — while still printing that it applied. The constraints
+# are silently discarded and the script reports success. Measured on staging 2026-08-16: the
+# column landed `is_nullable=YES, column_default=NULL` against a migration that asked for neither.
+#
+# That matters here specifically because `query_builder.feed_queries` filters with
+# `discovery_eligible.is_(True)`. A NULL is not TRUE, so any row inserted by a writer that does
+# not set the column — raw SQL, a COPY, a restore from an older dump — would silently stop being
+# discovered. NOT NULL DEFAULT TRUE exists precisely to make that unrepresentable.
+#
+# SET DEFAULT / backfill / SET NOT NULL are each idempotent and each REPAIR a bare column, so this
+# is correct whether reconcile_schema got there first or not. Any future `add_*` script in this
+# repo needs the same shape for the same reason.
 _STATEMENTS = [
-    "ALTER TABLE keyword_rules ADD COLUMN IF NOT EXISTS "
-    "discovery_eligible BOOLEAN NOT NULL DEFAULT TRUE",
-    # A rule added by an older writer between the ALTER and its deploy would land NULL if the
-    # default were ever dropped. Backfilling here costs one scan on a table of thousands of rows
-    # and makes the NOT NULL true in fact as well as in schema.
+    "ALTER TABLE keyword_rules ADD COLUMN IF NOT EXISTS discovery_eligible BOOLEAN",
+    "ALTER TABLE keyword_rules ALTER COLUMN discovery_eligible SET DEFAULT TRUE",
+    # Backfill BEFORE the NOT NULL, or the constraint is rejected by any surviving NULL. Also
+    # covers rows written between reconcile_schema's bare ADD and this repair.
     "UPDATE keyword_rules SET discovery_eligible = TRUE WHERE discovery_eligible IS NULL",
+    "ALTER TABLE keyword_rules ALTER COLUMN discovery_eligible SET NOT NULL",
 ]
 
 
