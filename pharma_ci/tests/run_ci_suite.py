@@ -104,6 +104,13 @@ SUITE = [
     # pricing matched nothing, silently and forever. It drifted the other way too: the live lane
     # emits rd_day, absent from EVENT_WEIGHT, so no view could select those events at all.
     "test_event_taxonomy",
+    # The dedup scope flag may only WIDEN the candidate set. Under ingest_nm_expand the "same
+    # feed" scope was REPLACED by an article_feeds membership test, and an article with no
+    # membership rows makes that subquery empty — so dedup found NO candidates at all. Measured on
+    # staging: 79% of 30-day articles (14,120 of 17,763) have no membership row, and all 470
+    # near-identical (>=0.999) alive pairs lacked it on both sides, while 672 of the 697
+    # uncollapsed pairs shared the scalar feed_key the old path used.
+    "test_dedup_scope",
     # The workbook compiler decides nothing and fails closed. A client workbook's real hazard is
     # not parsing — it is the row of judgement calls a person makes while parsing, which leaves no
     # trace afterwards. Pins that the sheet -> artefact -> feed mapping is DECLARED (artefact:null

@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select, text
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from app.models.article import Article, ArticleStatus, DedupLevel
@@ -50,12 +50,29 @@ def find_semantic_duplicate(
     from app.config import settings
     from app.models.article_feed import ArticleFeed
     if settings.ingest_nm_expand:
-        same_feed = Article.id.in_(
-            select(ArticleFeed.article_id).where(
-                ArticleFeed.feed_key.in_(
-                    select(ArticleFeed.feed_key).where(ArticleFeed.article_id == article.id)
+        # UNION, not replacement. The flag's purpose is to ADD candidates — "they would co-appear
+        # in that feed, so a near-duplicate there is still a duplicate to collapse" — but as a
+        # replacement it REMOVED almost all of them, because an article that has no
+        # `article_feeds` rows yet makes the subquery empty, so nothing is comparable and dedup
+        # finds no candidate at all.
+        #
+        # Measured on staging 2026-08-17: 79% of the last 30 days' articles (14,120 of 17,763)
+        # have NO membership row, and every one of the 470 near-identical (>=0.999) alive pairs
+        # had none on either side. 672 of the 697 uncollapsed pairs share the scalar feed_key, so
+        # the original comparison would have caught them. The widening flag was silently disabling
+        # deduplication for four articles in five.
+        #
+        # Keeping the scalar term as a floor means this can never be NARROWER than the behaviour
+        # it was meant to extend.
+        same_feed = or_(
+            Article.feed_key == article.feed_key,
+            Article.id.in_(
+                select(ArticleFeed.article_id).where(
+                    ArticleFeed.feed_key.in_(
+                        select(ArticleFeed.feed_key).where(ArticleFeed.article_id == article.id)
+                    )
                 )
-            )
+            ),
         )
     else:
         same_feed = Article.feed_key == article.feed_key
