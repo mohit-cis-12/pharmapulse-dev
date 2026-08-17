@@ -316,6 +316,44 @@ def main() -> int:
         e = _json.loads(files["assets.json"])[0]
         check("it takes the STRONGER band", e.get("priority") == "high", str(e))
 
+    print("\n-- two rows that DIFFER must never merge, however alike they look --")
+    # Both from the Remix AML sheet, and both nearly cost a client rule:
+    #   rows 220/222 — same asset name "CD123/CD33 CART cells", DIFFERENT companies
+    #                  (Chongqing Precision Biotech vs Essen Biotech)
+    #   rows 35/77   — same company AbbVie, DIFFERENT trials, and DIFFERENT priorities
+    # The old merge test was "same priority", which deleted the first pair outright and, for the
+    # second, manufactured 15 false conflicts that a "strongest band" policy would have resolved by
+    # promoting Low to High — the one thing the client spec forbids absolutely.
+    same_asset = {"Assets": [["Asset", "Company", "Priority"],
+                             ["CD123/CD33 CART cells", "Chongqing Precision Biotech", "medium"],
+                             ["CD123/CD33 CART cells", "Essen Biotech", "medium"]]}
+    m = mapping()
+    m["sheets"] = [{"sheet": "Assets", "artefact": "keyword_rules", "header_row": 1,
+                    "columns": {"asset": "Asset", "company": "Company", "priority": "Priority"}}]
+    files, rep = compile_pack(same_asset, m)
+    check("same asset + different company stays TWO rules", rep["ok"]
+          and rep["counts"]["keyword_rules"] == 2, str(rep.get("counts")))
+    if rep["ok"]:
+        got = _json.loads(files["assets.json"])
+        check("and the two carry different companies",
+              {e["company"] for e in got} == {"Chongqing Precision Biotech", "Essen Biotech"})
+
+    diff_trials = {"Assets": [["Asset", "Trial", "Company", "Priority"],
+                              ["", "NCT04086264;NCT03386513", "AbbVie", "high"],
+                              ["", "NCT06068868", "AbbVie", "low"]]}
+    m2 = mapping()
+    m2["sheets"] = [{"sheet": "Assets", "artefact": "keyword_rules", "header_row": 1,
+                     "columns": {"trial_id": "Trial", "company": "Company", "priority": "Priority"}}]
+    files, rep = compile_pack(diff_trials, m2)
+    check("no asset column: rows are keyed on their TRIALS, not their company",
+          rep["ok"] and rep["counts"]["keyword_rules"] == 2, str(rep.get("counts")))
+    check("so a high row and a low row for one company do NOT collide", rep["ok"],
+          "collapsing them would promote Low to High — forbidden by the client spec")
+    if rep["ok"]:
+        got = _json.loads(files["assets.json"])
+        check("each keeps its own client band",
+              sorted(e["priority"] for e in got) == ["high", "low"], str(got))
+
     print("\n-- priority is never guessed --")
     badp = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [["Palbociclib", "Pfizer", "Hgih"]]}
     _f, rep = compile_pack(badp, mapping())

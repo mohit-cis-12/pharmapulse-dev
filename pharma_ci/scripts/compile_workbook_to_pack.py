@@ -271,16 +271,47 @@ def _rows_of(sheet_rows: list[list], decl: dict) -> list[tuple[int, dict[str, li
     # first real workbook had a 4,787-character "MOA Key words: ..." block in row 2. Skipping is
     # a decision about what the sheet means, so it belongs in the mapping a person wrote.
     skip = {int(x) for x in (decl.get("skip_rows") or [])}
-    out = []
+
+    # ROW FILTER — one normalized sheet can hold several feeds' rows. The Remix workbook keeps all
+    # 464 immutable client rows in `01_Client_Original` with a `SOURCE_SHEET` column naming which
+    # of AML / ACC / MYB each belongs to. Declaring the filter is what lets three packs be compiled
+    # from one sheet WITHOUT the compiler inferring which feed a row is for — the single decision
+    # this tool must never make on its own.
+    rf = decl.get("row_filter") or {}
+    rf_col = rf.get("column")
+    rf_val = str(rf.get("equals") or "").strip()
+    rf_idx = header.index(rf_col) if rf_col and rf_col in header else None
+    if rf_col and rf_idx is None:
+        raise KeyError(f"row_filter column {rf_col!r} is not in the header row")
+
+    # REQUIRE PRIORITY — "only exact High, Medium and Low rows are executable". The client sheets
+    # carry a reference-only row (row 2 of each: an indication with NO priority) that must never
+    # become a condition on every rule. Rows without a priority are dropped and COUNTED, never
+    # dropped silently: an excluded client row is something the caller has to be able to see.
+    need_prio = bool(decl.get("require_priority"))
+    prio_idx = idx.get("priority")
+
+    out, excluded = [], 0
     for n, raw in enumerate(sheet_rows[hr:], start=hr + 1):
         if n in skip:
             continue
+        if rf_idx is not None:
+            v = raw[rf_idx] if rf_idx < len(raw) else None
+            if str(v or "").strip() != rf_val:
+                continue
+        if need_prio:
+            pv = raw[prio_idx] if (prio_idx is not None and prio_idx < len(raw)) else None
+            if not str(pv or "").strip():
+                excluded += 1
+                continue
         cells = {
             logical: split_cell(raw[i] if i < len(raw) else None)
             for logical, i in idx.items()
         }
         if any(v for v in cells.values()):
             out.append((n, cells))
+    if excluded:
+        decl["_excluded_no_priority"] = excluded
     return out
 
 
@@ -337,6 +368,7 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str],
     out: list[dict] = []
     errs: list[str] = []
     slugs: dict[str, tuple[int, str, int]] = {}
+    termsets: dict[str, dict[str, tuple[str, ...]]] = {}
     merged = 0
     conflicts: list[str] = []
     for n, cells in rows:
@@ -440,9 +472,53 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str],
         if placeholder_row:
             scope = (cells.get("indication") or [])
             display = " / ".join(companies) + (f" — {scope[0]}" if scope else "") + " (undisclosed)"
+        elif assets:
+            display = assets[0]
         else:
-            display = (assets or all_terms)[0]
+            # NO ASSET COLUMN. Taking `all_terms[0]` here was wrong and actively dangerous: the
+            # first term for an asset-less row is its COMPANY, so every row naming the same company
+            # collapsed onto one slug. On the Remix workbook that manufactured 15 false "priority
+            # conflicts" in AML — rows like
+            #     AbbVie  trials NCT04086264;NCT03386513;...  High
+            #     AbbVie  trial  NCT06068868                  Low
+            # are DIFFERENT client rules (these trials matter more than that one), not one rule
+            # typed twice. Merging them would have promoted Low to High, which the client spec
+            # forbids outright, and the workbook's own declared "priority mismatches: zero" was
+            # right all along.
+            #
+            # A row's identity is its WHOLE term set, so the display name is built from the most
+            # specific columns first (a trial id names one study; a company names hundreds). The
+            # hash in `_slugify` then separates rows that share a prefix.
+            bits: list[str] = []
+            for col in ("trial_id", "trial_acronym", "indication", "company"):
+                vals = cells.get(col) or []
+                if vals:
+                    bits.append(vals[0])
+            display = " | ".join(bits[:3]) or all_terms[0]
         slug = _slugify(display)
+        # The row's FULL identity, order-insensitive: `;` is OR, so a re-ordered cell is the same
+        # rule. This is what "duplicate" has to mean.
+        myterms = {c: tuple(sorted(t.lower() for t in (cells.get(c) or [])))
+                   for c in _RULE_TERM_COLUMNS}
+
+        # DISAMBIGUATE rather than merge when two rows share a display name but differ in terms.
+        # Rows 220 and 222 of the Remix AML sheet both name "CD123/CD33 CART cells" but belong to
+        # DIFFERENT companies (Chongqing Precision Biotech vs Essen Biotech). Merging on the old
+        # "same priority" test silently deleted one client rule. A slug is an identity, so when the
+        # identity genuinely differs the slug must too.
+        if slug in slugs and termsets.get(slug) != myterms:
+            for extra in (companies[:1] + [cells.get("indication", [""])[0] if cells.get("indication") else ""]):
+                if extra:
+                    cand = _slugify(f"{display} — {extra}")
+                    if cand not in slugs:
+                        display, slug = f"{display} — {extra}", cand
+                        break
+            else:
+                n_try = 2
+                while _slugify(f"{display} #{n_try}") in slugs:
+                    n_try += 1
+                display, slug = f"{display} #{n_try}", _slugify(f"{display} #{n_try}")
+
         if slug in slugs:
             prev_row, prev_prio, prev_i = slugs[slug]
             # A duplicate is only a CONFLICT if the two rows disagree about something that
@@ -500,6 +576,7 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str],
                 '"on_priority_conflict": "strongest" in the mapping to take the stronger band.')
             continue
         slugs[slug] = (n, prio, len(out))
+        termsets[slug] = myterms
 
         # Populated columns AND together; terms inside one column OR. This is `query_builder`'s
         # contract, and the ORDER of the AND-groups is the runtime's column order rather than the
@@ -639,6 +716,12 @@ def compile_pack(sheets: dict[str, list[list]], mapping: dict, *,
                              "hand the CSV to the pack directly."]
         report["errors"].extend(errs)
         entry = {"sheet": name, "artefact": art, "rows": len(rows), "emitted": len(got)}
+        if decl.get("_excluded_no_priority"):
+            # Never silent. "Only exact High/Medium/Low rows are executable" means some client
+            # rows are deliberately NOT loaded, and the caller must be able to see how many.
+            entry["excluded_no_priority"] = decl["_excluded_no_priority"]
+        if decl.get("row_filter"):
+            entry["row_filter"] = decl["row_filter"]
         if decl.get("skip_rows"):
             # Never silent. A skipped row is data the client supplied and we chose not to load.
             entry["skipped_rows"] = list(decl["skip_rows"])
