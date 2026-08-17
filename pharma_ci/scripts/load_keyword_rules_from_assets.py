@@ -177,7 +177,16 @@ def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by
 
             # Slug is derived from the unique asset NAME (col A) so it is stable
             # per asset across re-runs and collision-free.
-            slug = _slugify(a.get("asset") or asset_terms[0])
+            #
+            # An EXPLICIT slug wins when the file carries one. `export_indication_pack.py` writes
+            # the live slug into each entry so a pack exported from a feed can be re-applied to
+            # that same feed and own the rows it already owns. Deriving instead would mint a NEW
+            # slug from the asset name — and the existing rows were slugged from the ORIGINAL
+            # workbook's column A, which the terms no longer contain ("BMS (co-only)" is nowhere
+            # in `{"asset": [...], "company": ["BMS"]}`). Every row would then look new, the pack
+            # would duplicate the feed instead of describing it, and rollback-by-slug-set would
+            # have nothing to match.
+            slug = (a.get("slug") or "").strip() or _slugify(a.get("asset") or asset_terms[0])
             if slug in existing_slugs:
                 skipped += 1
                 continue
