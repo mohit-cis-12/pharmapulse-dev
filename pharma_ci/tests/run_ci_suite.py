@@ -111,6 +111,15 @@ SUITE = [
     # near-identical (>=0.999) alive pairs lacked it on both sides, while 672 of the 697
     # uncollapsed pairs shared the scalar feed_key the old path used.
     "test_dedup_scope",
+    # A crawl failure is charged to whoever caused it. crawl_source used to treat every exception
+    # alike, so a crash in OUR code incremented the PUBLISHER's consecutive_failures and, at 5,
+    # marked their site failed — dropping it from the rotation, backing it off to a weekly probe
+    # and queueing it for LLM repair. That is how AbbVie's News Center was retired at 14
+    # consecutive failures by an lxml "Type 'NoneType' cannot be serialized." Pins both
+    # directions: an internal fault leaves source health untouched but stays loudly recorded, and
+    # a remote failure still counts exactly as before, including reaching failed at 5 — because
+    # regressing THAT would make dead sites look healthy forever.
+    "test_crawl_error_attribution",
     # Alias resolution CONVERGES and a cycle cannot hang. Single-hop resolution left one company
     # under two canonical names whenever the table is transitive — staging has 12 such chains
     # ("NVS" -> "Novartis" stopped there while "Novartis" -> "Novartis Pharmaceuticals"), so the

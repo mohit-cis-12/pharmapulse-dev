@@ -53,6 +53,10 @@ from crawler.stealth_fetcher import stealth_fetch
 
 logger = logging.getLogger(__name__)
 
+#: Matches `RawDocument.url` (VARCHAR(2048)). Enforced HERE, at the point of capture,
+#: because the alternative is a DataError that aborts the entire crawl run.
+_MAX_URL_CHARS = 2048
+
 # Default look-back window for the listing monitor: "today's news only" (24h).
 # A source can widen this via scrapegraph_config["recency_hours"] (e.g. CT.gov /
 # PubMed query sources use 168). Enforced at the listing gate AND, after the
@@ -573,6 +577,21 @@ def run_listing_crawl(source) -> dict:
                 continue
             if is_stale(cand.get("published"), recency_hours):
                 counts["urls_filtered_out"] += 1
+                continue
+            # `raw_documents.url` is VARCHAR(2048). A longer link raised StringDataRightTruncation
+            # on INSERT, which escaped to `crawl_source` and failed the WHOLE run — so one
+            # tracking-laden URL discarded every other article found on the page AND counted as
+            # the publisher failing. Skip the row, keep the page.
+            #
+            # SKIPPED, never truncated: a cut URL is a DIFFERENT url. It would 404 forever, and it
+            # would take a `url_hash` slot that the real link then collides with.
+            if len(link) > _MAX_URL_CHARS:
+                counts["urls_filtered_out"] += 1
+                counts["urls_too_long"] = counts.get("urls_too_long", 0) + 1
+                logger.warning(
+                    "listing_crawl: skipping %d-char url from %s (limit %d)",
+                    len(link), source.url, _MAX_URL_CHARS,
+                )
                 continue
 
             raw_doc = RawDocument(

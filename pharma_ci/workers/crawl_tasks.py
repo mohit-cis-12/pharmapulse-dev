@@ -6,6 +6,7 @@ import random
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import SessionLocal
 from app.models.document import ExtractionMethod, ExtractionStatus, RawDocument
@@ -156,6 +157,23 @@ def dispatch_rss_sources() -> dict:
 
     logger.info("dispatch_rss_sources: dispatched %s source crawls", dispatched)
     return {"dispatched": dispatched}
+
+
+#: Exceptions that can only mean OUR code broke. A publisher's website cannot cause a TypeError
+#: inside lxml or a DataError inside psycopg2 — those are ours, and charging them to the source is
+#: exactly how AbbVie's newsroom was retired at 14 consecutive failures while the site was fine.
+#:
+#: Deliberately a CLOSED allow-list rather than "everything except network errors". Anything not
+#: named here keeps today's behaviour, so this change can only ever REDUCE false failure marks —
+#: it can never make a genuinely dead site look healthy, which is the direction that would hurt.
+_INTERNAL_EXC = (
+    TypeError,        # lxml: "Type 'NoneType' cannot be serialized."
+    AttributeError,
+    KeyError,
+    IndexError,
+    NameError,
+    SQLAlchemyError,  # incl. psycopg2 DataError — e.g. a URL past raw_documents.url's 2048 chars
+)
 
 
 # Self-healing backoff: a source that has just broken is re-probed soon; one that
@@ -312,15 +330,35 @@ def crawl_source(self, source_id: str) -> dict:
         except Exception as exc:  # noqa: BLE001
             run.status = CrawlRunStatus.failed
             run.finished_at = datetime.now(timezone.utc)
-            run.error = str(exc)
-            source.failure_count += 1
-            source.consecutive_failures += 1
-            if source.consecutive_failures >= 5:
-                source.status = SourceStatus.failed
-            elif source.consecutive_failures >= 2:
-                source.status = SourceStatus.degraded
-            db.commit()
-            logger.exception("crawl_source failed for %s", source_id)
+
+            # WHOSE FAULT WAS IT? This block used to charge every exception to the publisher —
+            # network timeouts and our own TypeErrors alike — and the cost compounded four ways:
+            # the source was marked `failed`, dropped out of the active rotation, backed off by
+            # `_recovery_backoff_hours` (14 failures -> a WEEKLY probe), and queued for LLM-driven
+            # repair by `app/source_repair.py`. Measured on production 2026-08-17, that is how
+            # AbbVie's News Center ended up retired at 14 consecutive failures and Amgen's
+            # investor page degraded — from `Type 'NoneType' cannot be serialized.`, an lxml raise
+            # on the listing path. Neither site was ever down.
+            if isinstance(exc, _INTERNAL_EXC):
+                # OURS. Recorded loudly and prefixed so it stays findable, but it says nothing
+                # about the publisher, so it must not touch their health. The retry below is
+                # unchanged — no scheduling behaviour moves.
+                run.error = f"INTERNAL {type(exc).__name__}: {exc}"
+                db.commit()
+                logger.exception(
+                    "crawl_source INTERNAL fault for %s — source health left untouched", source_id
+                )
+            else:
+                # THEIRS. Byte-identical to the behaviour this has always had.
+                run.error = str(exc)
+                source.failure_count += 1
+                source.consecutive_failures += 1
+                if source.consecutive_failures >= 5:
+                    source.status = SourceStatus.failed
+                elif source.consecutive_failures >= 2:
+                    source.status = SourceStatus.degraded
+                db.commit()
+                logger.exception("crawl_source failed for %s", source_id)
             raise self.retry(exc=exc) from exc
 
 
