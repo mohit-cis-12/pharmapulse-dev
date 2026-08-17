@@ -375,6 +375,44 @@ def apply_pack(pack: Path, manifest: dict, *, with_alert_criteria: bool) -> dict
     else:
         note("trial_acronyms", True, "not in this pack")
 
+    # 5b. filter config + views -------------------------------------------------------------
+    # `app/config_drafts._PROMOTERS` already owns both writers. They were unreachable in practice
+    # because nothing creates drafts of those kinds — which is precisely why a pack should use
+    # them rather than grow a second implementation beside them.
+    f = pack / "filter_config.json"
+    if f.is_file():
+        from app.config_drafts import _promote_filter_config
+        with SessionLocal() as db:
+            n = _promote_filter_config(db, feed, json.loads(f.read_text(encoding="utf-8")))
+            db.commit()
+        note("filter_config", True, f"upserted by feed_key ({n} row)")
+    else:
+        note("filter_config", True, "not in this pack")
+
+    f = pack / "views.json"
+    if f.is_file():
+        from app.models.feed_view import FeedView
+        payload = json.loads(f.read_text(encoding="utf-8"))
+        views = payload if isinstance(payload, list) else (payload or {}).get("views", [])
+        with SessionLocal() as db:
+            # `_promote_views` INSERTS unconditionally, which is right for a one-shot draft
+            # approval and wrong for a pack: re-applying would duplicate every view, and
+            # "re-applying changes nothing" is the property the whole pack contract rests on.
+            # So the existing promoter is reused for the rows that are genuinely new, and rows
+            # already present by name are left alone — an analyst may have edited their criteria
+            # and a pack must not silently overwrite that.
+            have = {n for (n,) in db.execute(
+                select(FeedView.name).where(FeedView.feed_key == feed))}
+            fresh = [v for v in views if (v.get("name") or "") not in have]
+            if fresh:
+                from app.config_drafts import _promote_views
+                _promote_views(db, feed, fresh)
+                db.commit()
+        note("views", True,
+             f"{len(fresh)} added, {len(views) - len(fresh)} already present (left untouched)")
+    else:
+        note("views", True, "not in this pack")
+
     # 6. stages that must not fire implicitly ------------------------------------------------
     for stage, fname, why in (
         ("watchlist", "watchlist.txt",
