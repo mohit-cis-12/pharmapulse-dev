@@ -194,7 +194,15 @@ def diff_against_live(pack: Path, manifest: dict) -> dict:
                 if not _clean_asset_terms(asset_terms):
                     dropped += 1
                     continue
-                pack_slugs.add(_slugify(a.get("asset") or asset_terms[0]))
+                # Honour an EXPLICIT slug, exactly as the loader now does. Re-deriving here made
+                # every exported pack look like it neither owned the feed's rows nor matched
+                # them: a "(co-only)" rule is slugged from the original column A, which the
+                # stored terms do not contain, so the derived slug differed from the live one and
+                # the same rule appeared on BOTH sides of the diff — once as pack-only, once as
+                # live-only. The diff must use the same identity the writer will use, or it is
+                # measuring something nobody will ever apply.
+                pack_slugs.add((a.get("slug") or "").strip()
+                               or _slugify(a.get("asset") or asset_terms[0]))
             live = {s for (s,) in db.execute(text(
                 "SELECT slug FROM keyword_rules WHERE feed_key=:k AND slug IS NOT NULL"),
                 {"k": feed})}
