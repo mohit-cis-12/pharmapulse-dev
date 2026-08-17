@@ -38,9 +38,23 @@ from sqlalchemy import text  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 
 
+#: Hosts that exist ONLY to publish news or investor material. On these, the root IS the listing —
+#: `news.abbvie.com/` and `investor.jazzpharma.com/` are newsrooms, not homepages.
+_NEWSROOM_HOSTS = ("news.", "newsroom.", "press.", "media.", "investor.", "investors.", "ir.")
+
+
 def _is_bare_root(u: str) -> bool:
-    """A homepage, not a news page. Pointing a listing crawler here harvests nav boilerplate."""
-    return urlparse(u).path.strip("/") == ""
+    """A homepage, not a news page. Pointing a listing crawler here harvests nav boilerplate.
+
+    A dedicated news/IR SUBDOMAIN is the exception and must not be rejected: its root is the
+    listing page. Rejecting those turned away 8 of a client's own verified replacements —
+    `news.abbvie.com/`, `investor.jazzpharma.com/`, `newsroom.lundbeckus.com/` — which are exactly
+    the pages we want.
+    """
+    p = urlparse(u)
+    if p.path.strip("/") != "":
+        return False
+    return not p.netloc.lower().startswith(_NEWSROOM_HOSTS)
 
 
 def load_mapping(path: Path) -> tuple[list[dict], list[str]]:
