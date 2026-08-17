@@ -142,6 +142,15 @@ SUITE = [
     # rebuilds a tab by DELETE-then-INSERT so an un-round-tripped column is destroyed on every
     # save, and reconcile_schema creates a new column BARE and voids a later NOT NULL DEFAULT.
     "test_pack_deactivation",
+    # An OPML is a list of FEEDS and a tracked trial must be able to alert. Production carried
+    # ZERO of a curated 186-feed OPML (no news.google.com source existed anywhere, and neither the
+    # KRAS-scoped CT.gov RSS nor the EU CTIS RSS), because the only loader hardcodes
+    # scraping_method=scrapy — which points the HTML listing spider at an RSS document. And NOT ONE
+    # active keyword rule on the platform contained an NCT number while the analyst workbook
+    # carried 142 trial IDs, all High: their priorities lived only in the spreadsheet. Pins the
+    # fetch METHOD (wrong method = polled but yields nothing) and the rule SHAPE (one rule per
+    # trial, so matched_rule_id identifies WHICH trial hit).
+    "test_opml_and_trial_rules",
     # Alias resolution CONVERGES and a cycle cannot hang. Single-hop resolution left one company
     # under two canonical names whenever the table is transitive — staging has 12 such chains
     # ("NVS" -> "Novartis" stopped there while "Novartis" -> "Novartis Pharmaceuticals"), so the
