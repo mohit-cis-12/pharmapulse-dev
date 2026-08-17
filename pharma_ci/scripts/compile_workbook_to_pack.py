@@ -498,8 +498,13 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str],
         slug = _slugify(display)
         # The row's FULL identity, order-insensitive: `;` is OR, so a re-ordered cell is the same
         # rule. This is what "duplicate" has to mean.
+        # The DISCRIMINATORS — the dimensions that make two rows different RULES rather than the
+        # same rule written twice. Asset is deliberately excluded: two rows naming the same drug
+        # with different synonym coverage ("Sotorasib" vs "Sotorasib;AMG-510") are one rule whose
+        # terms should be UNIONED. But a different company, indication or trial means the client
+        # is scoping something else, and merging would delete a rule they wrote.
         myterms = {c: tuple(sorted(t.lower() for t in (cells.get(c) or [])))
-                   for c in _RULE_TERM_COLUMNS}
+                   for c in ("company", "indication", "trial_id", "trial_acronym")}
 
         # DISAMBIGUATE rather than merge when two rows share a display name but differ in terms.
         # Rows 220 and 222 of the Remix AML sheet both name "CD123/CD33 CART cells" but belong to
@@ -507,7 +512,7 @@ def compile_keyword_rules(name: str, rows, meta_stop: set[str],
         # "same priority" test silently deleted one client rule. A slug is an identity, so when the
         # identity genuinely differs the slug must too.
         if slug in slugs and termsets.get(slug) != myterms:
-            for extra in (companies[:1] + [cells.get("indication", [""])[0] if cells.get("indication") else ""]):
+            for extra in (companies[:1] + [(cells.get("trial_id") or [""])[0]]):
                 if extra:
                     cand = _slugify(f"{display} — {extra}")
                     if cand not in slugs:

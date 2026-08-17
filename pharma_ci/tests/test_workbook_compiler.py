@@ -142,11 +142,21 @@ def main() -> int:
           has(rep["errors"], "assets row 4"))
 
     print("\n-- the loader's other silent drops become errors --")
+    # This case USED to expect a refusal, on the old model where any slug collision was a
+    # conflict. That was wrong: AstraZeneca's osimertinib and Merck's osimertinib are two
+    # different client rules that merely share a drug name, and refusing the pack — or worse,
+    # merging them — loses one of them. A collision is only a conflict when the DISCRIMINATING
+    # dimensions (company / indication / trial) agree; otherwise the rows are disambiguated.
     dupe = {**SHEETS, "Assets": SHEETS["Assets"] + [["Osimertinib", "Merck", "low"]]}
-    _f, rep = compile_pack(dupe, mapping())
-    check("two rows minting the same slug FAIL the pack",
-          not rep["ok"] and has(rep["errors"], "duplicates row"),
-          "the loader skips the second silently")
+    files, rep = compile_pack(dupe, mapping())
+    check("same drug, different company -> TWO rules, not a refusal and not a merge",
+          rep["ok"] and rep["counts"]["keyword_rules"] == 3, str(rep.get("counts")))
+    if rep["ok"]:
+        got = _json.loads(files["assets.json"])
+        osi = [e for e in got if "Osimertinib" in e["google_string"]]
+        check("each keeps its own company and band",
+              sorted((e["company"], e["priority"]) for e in osi)
+              == [("AstraZeneca", "high"), ("Merck", "low")], str(osi))
     short = {**SHEETS, "Assets": SHEETS["Assets"][:3] + [["XYZ", "Pfizer", "high"]]}
     _f, rep = compile_pack(short, mapping())
     check("a term under the matcher's 4-char floor FAILS the pack",
