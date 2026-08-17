@@ -79,7 +79,10 @@ def main() -> int:
             print(f"    ... and {len(todo) - 20} more")
 
         if args.apply and todo:
-            db.execute(text("UPDATE sources SET requires_proxy = :w WHERE id = ANY(:ids)"),
+            # CAST is required: `sources.id` is UUID and the bound list is text, which postgres
+            # refuses with "No operator matches the given name and argument types".
+            db.execute(text("UPDATE sources SET requires_proxy = :w "
+                            "WHERE id = ANY(CAST(:ids AS uuid[]))"),
                        {"w": want, "ids": [str(r[0]) for r in todo]})
             db.commit()
             print(f"\n  {len(todo)} source(s) updated.")
