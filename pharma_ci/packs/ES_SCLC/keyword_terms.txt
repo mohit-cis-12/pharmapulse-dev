@@ -1,0 +1,55 @@
+# ES_SCLC content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
+small cell lung cancer
+small-cell lung cancer
+small cell lung carcinoma
+small-cell lung carcinoma
+extensive-stage small cell lung cancer
+extensive stage small cell lung cancer
+extensive-stage small-cell lung cancer
+extensive-stage sclc
+extensive stage sclc
+es-sclc
+es sclc
+sclc
+limited-stage small cell lung cancer
+ls-sclc
+first-line es-sclc
+1l es-sclc
+relapsed es-sclc
+recurrent es-sclc
+platinum-refractory es-sclc
+platinum-sensitive es-sclc
+maintenance es-sclc
+pulmonary neuroendocrine carcinoma
+pulmonary neuroendocrine
+lung neuroendocrine
+high-grade neuroendocrine lung
+small cell neuroendocrine
+dll3
+delta-like ligand 3
+delta like ligand 3
+delta-like canonical notch ligand 3
+dll3 expression
+dll3-targeted
+dll3-targeting
+dll3 darpin
+small cell lung
+small-cell lung
+oat cell carcinoma
+oat-cell carcinoma
+oat cell lung cancer
+oat cell lung carcinoma
+small cell carcinoma of the lung
+high-grade neuroendocrine carcinoma of the lung
+high grade neuroendocrine carcinoma of the lung
+small cell neuroendocrine carcinoma of the lung
+dll 3
+dll-3
+delta-like protein 3
+delta-like 3
+delta like canonical notch ligand 3
+drosophila delta homolog 3
+scdo1
+delta (drosophila)-like 3
+delta-like 3 (drosophila)

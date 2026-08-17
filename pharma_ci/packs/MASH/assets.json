@@ -1,0 +1,26 @@
+[
+ {
+  "slug": "asset-0",
+  "asset": "Resmetirom",
+  "company": "",
+  "google_string": "(\"Resmetirom\" OR \"Rezdiffra\") AND (\"MASH\" OR \"NASH\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-1",
+  "asset": "Semaglutide",
+  "company": "",
+  "google_string": "(\"Semaglutide\" OR \"Wegovy\") AND (\"MASH\" OR \"NASH\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-2",
+  "asset": "asset-2",
+  "company": "",
+  "google_string": "(\"MASH\" OR \"NASH\" OR \"steatohepatitis\" OR \"metabolic dysfunction-associated steatohepatitis\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

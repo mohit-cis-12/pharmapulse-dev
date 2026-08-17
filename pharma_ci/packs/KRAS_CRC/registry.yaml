@@ -1,0 +1,6 @@
+key: KRAS_CRC
+label: KRAS — Colorectal (CRC)
+ct_gov_query: "colorectal cancer" OR "colorectal carcinoma" OR CRC OR colorectal
+activity_tier: paused
+onboarding_status: active
+parent_key: KRAS

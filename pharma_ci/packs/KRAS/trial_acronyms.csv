@@ -1,25 +1,73 @@
 acronym,aliases,asset,company,setting,phase,confidence
-RASolute 302,RASolute 302;RASolute-302;RASolute302,Daraxonrasib (RMC-6236),Revolution Medicines,2L+ metastatic PDAC,Phase 3,high
-RASolute 301,RASolute 301;RASolute-301;RASolute301,Daraxonrasib (RMC-6236),Revolution Medicines,1L metastatic PDAC,Phase 3,high
-RASolute 303,RASolute 303;RASolute-303;RASolute303,Daraxonrasib (RMC-6236),Revolution Medicines,PDAC,Phase 3,medium
-RASolute 304,RASolute 304;RASolute-304;RASolute304,Daraxonrasib (RMC-6236),Revolution Medicines,PDAC,Phase 3,medium
-RASolute 305,RASolute 305;RASolute-305;RASolute305,Daraxonrasib (RMC-6236),Revolution Medicines,PDAC,Phase 3,medium
-RASolute 308,RASolute 308;RASolute-308;RASolute308,Daraxonrasib (RMC-6236),Revolution Medicines,PDAC,Phase 3,medium
-RASolute 309,RASolute 309;RASolute-309;RASolute309,Daraxonrasib (RMC-6236),Revolution Medicines,PDAC,Phase 3,medium
-RASolve 301,RASolve 301;RASolve-301;RASolve301,Daraxonrasib (RMC-6236),Revolution Medicines,2L+ NSCLC RAS mut,Phase 3,high
-RASolve 308,RASolve 308;RASolve-308;RASolve308,Daraxonrasib (RMC-6236),Revolution Medicines,NSCLC,Phase 3,medium
-KONQUER-101,KONQUER-101;KONQUER 101;KONQUER101,Not specified,Not specified,KRAS-mutant,Phase 1/2,medium
-STELLAR-303,STELLAR-303;STELLAR 303;STELLAR303,Zanzalintinib (XL092),Exelixis,2L+ mCRC,Phase 3,high
-MAPKeeper 301,MAPKeeper 301;MAPKeeper-301;MAPKeeper301,Not specified,Not specified,MAPK pathway,Phase 3,medium
-KANDLELIT-001,KANDLELIT-001;KANDLELIT 001;KANDLELIT001,Calderasib (MK-1084),Merck,KRAS G12C solid tumours,Phase 1,high
-KANDLELIT-004,KANDLELIT-004;KANDLELIT 004;KANDLELIT004,Calderasib (MK-1084),Merck,KRAS G12C,Phase 2,medium
-KANDLELIT-007,KANDLELIT-007;KANDLELIT 007;KANDLELIT007,Calderasib (MK-1084),Merck,KRAS G12C,Phase 2,medium
-KANDLELIT-012,KANDLELIT-012;KANDLELIT 012;KANDLELIT012,Calderasib (MK-1084),Merck,KRAS G12C,Phase 3,medium
-CodeBreaK 301,CodeBreaK 301;CodeBreaK-301;CodeBreaK301;CodeBreak 301,Sotorasib,Amgen,1L CRC KRAS G12C,Phase 3,high
-CodeBreaK 101,CodeBreaK 101;CodeBreaK-101;CodeBreaK101;CodeBreak 101,Sotorasib,Amgen,1L CRC KRAS G12C,Phase 1b,high
-DAWN-303,DAWN-303;DAWN 303;DAWN303,Not specified,Not specified,Not specified,Phase 3,medium
-AURORAS-1,AURORAS-1;AURORAS 1;AURORAS1,Not specified,Not specified,Not specified,Phase 1,medium
-FIT-001,FIT-001;FIT 001;FIT001,Darlifarnib (KO-2806),Kura Oncology,2L+ PDAC/CRC/NSCLC/RCC,Phase 1,high
-KRYSTAL-10,KRYSTAL-10;KRYSTAL 10;KRYSTAL10,Adagrasib,Bristol Myers Squibb,2L CRC KRAS G12C,Phase 3,high
-KRYSTAL-12,KRYSTAL-12;KRYSTAL 12;KRYSTAL12,Adagrasib,Bristol Myers Squibb,2L NSCLC KRAS G12C,Phase 3,high
-KRYSTAL-7,KRYSTAL-7;KRYSTAL 7;KRYSTAL7,Adagrasib,Bristol Myers Squibb,1L NSCLC KRAS G12C,Phase 2,high
+RASolute 302,,,,,,
+RASolute-302,,,,,,
+RASolute302,,,,,,
+RASolute 301,,,,,,
+RASolute-301,,,,,,
+RASolute301,,,,,,
+RASolute 303,,,,,,
+RASolute-303,,,,,,
+RASolute303,,,,,,
+RASolute 304,,,,,,
+RASolute-304,,,,,,
+RASolute304,,,,,,
+RASolute 305,,,,,,
+RASolute-305,,,,,,
+RASolute305,,,,,,
+RASolute 308,,,,,,
+RASolute-308,,,,,,
+RASolute308,,,,,,
+RASolute 309,,,,,,
+RASolute-309,,,,,,
+RASolute309,,,,,,
+RASolve 301,,,,,,
+RASolve-301,,,,,,
+RASolve301,,,,,,
+RASolve 308,,,,,,
+RASolve-308,,,,,,
+RASolve308,,,,,,
+KONQUER-101,,,,,,
+KONQUER 101,,,,,,
+KONQUER101,,,,,,
+STELLAR-303,,,,,,
+STELLAR 303,,,,,,
+STELLAR303,,,,,,
+MAPKeeper 301,,,,,,
+MAPKeeper-301,,,,,,
+MAPKeeper301,,,,,,
+KANDLELIT-001,,,,,,
+KANDLELIT 001,,,,,,
+KANDLELIT001,,,,,,
+KANDLELIT-004,,,,,,
+KANDLELIT 004,,,,,,
+KANDLELIT004,,,,,,
+KANDLELIT-007,,,,,,
+KANDLELIT 007,,,,,,
+KANDLELIT007,,,,,,
+KANDLELIT-012,,,,,,
+KANDLELIT 012,,,,,,
+KANDLELIT012,,,,,,
+CodeBreaK 301,,,,,,
+CodeBreaK-301,,,,,,
+CodeBreaK301,,,,,,
+CodeBreaK 101,,,,,,
+CodeBreaK-101,,,,,,
+CodeBreaK101,,,,,,
+DAWN-303,,,,,,
+DAWN 303,,,,,,
+DAWN303,,,,,,
+AURORAS-1,,,,,,
+AURORAS 1,,,,,,
+AURORAS1,,,,,,
+FIT-001,,,,,,
+FIT 001,,,,,,
+FIT001,,,,,,
+KRYSTAL-10,,,,,,
+KRYSTAL 10,,,,,,
+KRYSTAL10,,,,,,
+KRYSTAL-12,,,,,,
+KRYSTAL 12,,,,,,
+KRYSTAL12,,,,,,
+KRYSTAL-7,,,,,,
+KRYSTAL 7,,,,,,
+KRYSTAL7,,,,,,

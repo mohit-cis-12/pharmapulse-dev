@@ -1,0 +1,5 @@
+key: BC_HRP
+label: Breast Cancer- HR+/HER2-
+ct_gov_query: "breast cancer" AND ("HR-positive" OR "hormone receptor positive") AND ("HER2-negative" OR "HER2 negative")
+activity_tier: paused
+onboarding_status: live

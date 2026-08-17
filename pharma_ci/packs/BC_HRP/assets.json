@@ -1,0 +1,1746 @@
+[
+ {
+  "slug": "asset-0",
+  "asset": "asset-0",
+  "company": "",
+  "google_string": "(\"HR-positive HER2-negative breast cancer\" OR \"HR+/HER2- breast cancer\" OR \"hormone receptor-positive breast cancer\" OR \"hormone receptor positive breast cancer\" OR \"ER-positive breast cancer\" OR \"estrogen receptor-positive breast cancer\" OR \"HER2-negative breast cancer\" OR \"HER2-low breast cancer\" OR \"ESR1-mutant breast cancer\" OR \"ESR1 mutation\" OR \"endocrine-resistant breast cancer\" OR \"selective estrogen receptor degrader\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-afinitor-everolimus-8913b6",
+  "asset": "Afinitor",
+  "company": "Novartis",
+  "google_string": "(\"Afinitor\" OR \"Everolimus\" OR \"Afinitor DISPERZ\" OR \"RAD-001\" OR \"SDZ RAD\" OR \"Votubia\" OR \"Zortress\") AND (\"Novartis\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-afuresertib-lae002-b6b8b6",
+  "asset": "Afuresertib",
+  "company": "Laekna; Qilu",
+  "google_string": "(\"Afuresertib\" OR \"Afuresertib hydrochloride\" OR \"GSK-2110183\" OR \"GSK2110183B\" OR \"GSK2110183C\" OR \"ASB-183\" OR \"2110183\" OR \"LAE002\" OR \"LAE-002\" OR \"LAE 002\") AND (\"Laekna\" OR \"Qilu\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-aidixi-disitamab-vedotin-rc48-adc-394a82",
+  "asset": "Disitamab Vedotin",
+  "company": "RemeGen",
+  "google_string": "(\"Disitamab Vedotin\" OR \"RC48-ADC\" OR \"RC48 ADC\" OR \"RC 48 ADC\" OR \"Aidixi\") AND (\"RemeGen\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-anbenitamab-repodatecan-jskn003-e09385",
+  "asset": "Anbenitamab repodatecan",
+  "company": "Alphamab Oncology; CSPC",
+  "google_string": "(\"Anbenitamab repodatecan\" OR \"JSKN003\" OR \"JSKN-003\" OR \"JSKN 003\" OR \"KN003\") AND (\"Alphamab Oncology\" OR \"CSPC\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-and019-21ba42",
+  "asset": "AND019",
+  "company": "Kind Pharmaceuticals",
+  "google_string": "(\"AND019\" OR \"AND-019\" OR \"AND 019\") AND (\"Kind Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-atirmociclib-pf-07220060-f846f9",
+  "asset": "Atirmociclib",
+  "company": "Pfizer",
+  "google_string": "(\"Atirmociclib\" OR \"PF-07220060\" OR \"PF07220060\" OR \"PF 07220060\") AND (\"Pfizer\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-avzo-023-06e8ac",
+  "asset": "AVZO-023",
+  "company": "Avenzo Therapeutics",
+  "google_string": "(\"AVZO-023\" OR \"AVZO 023\" OR \"AVZO023\") AND (\"Avenzo Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bb-1701-5dfac5",
+  "asset": "BB-1701",
+  "company": "Eisai; Bliss Biopharmaceutical",
+  "google_string": "(\"BB-1701\" OR \"BB1701\" OR \"BB 1701\") AND (\"Eisai\" OR \"Bliss Biopharmaceutical\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-bgb-43395-35b770",
+  "asset": "BGB-43395",
+  "company": "BeiGene; BeOne",
+  "google_string": "(\"BGB-43395\" OR \"BGB43395\" OR \"BGB 43395\") AND (\"BeiGene\" OR \"BeOne\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bl-b01d1-izalontamab-brengitecan-iza-bre-e0eb9b",
+  "asset": "BL-B01D1",
+  "company": "Sichuan Baili; BMS; Bristol Myers Squibb; SystImmune",
+  "google_string": "(\"BL-B01D1\" OR \"BLB01D1\" OR \"BL B01D1\" OR \"Izalontamab brengitecan\" OR \"Iza Bren\") AND (\"Sichuan Baili\" OR \"BMS\" OR \"Bristol Myers Squibb\" OR \"SystImmune\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-btx-9341-a18312",
+  "asset": "BTX-9341",
+  "company": "Biotheryx",
+  "google_string": "(\"BTX-9341\" OR \"BTX 9341\") AND (\"Biotheryx\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-camizestrant-azd9833-681fc7",
+  "asset": "Camizestrant",
+  "company": "AstraZeneca",
+  "google_string": "(\"Camizestrant\" OR \"AZD9833\" OR \"AZD-9833\" OR \"AZD 9833\" OR \"AZ14066724\" OR \"AZ-14066724\" OR \"AZ 14066724\") AND (\"AstraZeneca\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-culmerciclib-tqb3616-d23aad",
+  "asset": "Culmerciclib",
+  "company": "Chia Tai Tianqing; Sino Biopharma",
+  "google_string": "(\"Culmerciclib\" OR \"TQB3616\" OR \"TQB 3616\" OR \"TQB-3616\") AND (\"Chia Tai Tianqing\" OR \"Sino Biopharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-datroway-datopotamab-deruxtecan-8261df",
+  "asset": "Datopotamab deruxtecan",
+  "company": "Daiichi Sankyo",
+  "google_string": "(\"Datopotamab deruxtecan\" OR \"Dato-DXd\" OR \"DS 1062a\" OR \"DS-1062a\" OR \"DS1062a\" OR \"DS-1062\" OR \"DS1062\" OR \"DS 1062\" OR \"S-1062a\" OR \"TROP2-directed ADC\") AND (\"Daiichi Sankyo\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-endoxifen-546e0d",
+  "asset": "(Z)-endoxifen",
+  "company": "Atossa Therapeutics",
+  "google_string": "(\"(Z)-endoxifen\" OR \"Endoxifen\") AND (\"Atossa Therapeutics\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-enhertu-trastuzumab-deruxtecan-77d9c9",
+  "asset": "Trastuzumab deruxtecan",
+  "company": "Daiichi Sankyo/ Astrazeneca",
+  "google_string": "(\"Trastuzumab deruxtecan\" OR \"Enhertu\" OR \"DS 8201\" OR \"DS-8201\" OR \"DS8201\" OR \"DS 8201a\" OR \"DS8201a\" OR \"DS-8201a\" OR \"fam-trastuzumab deruxtecan\" OR \"fam-trastuzumab deruxtecan-nxki\" OR \"T-DXd\" OR \"VRN-101099\" OR \"VRN101099\") AND (\"Daiichi Sankyo/ Astrazeneca\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-esg401-c7acd6",
+  "asset": "ESG401",
+  "company": "Escugen; Levena; Qilu",
+  "google_string": "(\"ESG401\" OR \"ESG 401\" OR \"ESG-401\") AND (\"Escugen\" OR \"Levena\" OR \"Qilu\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-faslodex-fulvestrant-6ad069",
+  "asset": "Fulvestrant",
+  "company": "Astrazeneca",
+  "google_string": "(\"Fulvestrant\" OR \"Faslodex\" OR \"ICI 182780\" OR \"ICI182780\" OR \"ICI-182780\" OR \"ZD 182780\" OR \"ZD182780\" OR \"ZD-182780\" OR \"ZD 9238\" OR \"ZD9238\" OR \"ZD-9238\" OR \"ZM 182780\" OR \"ZM182780\" OR \"ZM-182780\") AND (\"Astrazeneca\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-fda022-bb05-766345",
+  "asset": "FDA022-BB05",
+  "company": "Shanghai Fudan-Zhangjiang",
+  "google_string": "(\"FDA022-BB05\" OR \"FDA022BB05\" OR \"FDA022 BB05\") AND (\"Shanghai Fudan-Zhangjiang\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-fwd1802-f3f24b",
+  "asset": "FWD1802",
+  "company": "Forward Pharmaceuticals",
+  "google_string": "(\"FWD1802\" OR \"FWD 1802\" OR \"FWD-1802\") AND (\"Forward Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-gdc-0587-b9a3dc",
+  "asset": "GDC-0587",
+  "company": "Genentech",
+  "google_string": "(\"GDC-0587\" OR \"GDC 0587\" OR \"GDC0587\") AND (\"Genentech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gdc-0927-rg-6047-b98c63",
+  "asset": "GDC-0927",
+  "company": "Roche",
+  "google_string": "(\"GDC-0927\" OR \"GDC0927\" OR \"GDC 0927\" OR \"RG 6047\" OR \"RG6047\" OR \"RG-6047\") AND (\"Roche\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-gedatolisib-d655f2",
+  "asset": "Gedatolisib",
+  "company": "Celcuity; Pfizer",
+  "google_string": "(\"Gedatolisib\" OR \"PF-05212384\" OR \"PF05212384\" OR \"PF 05212384\" OR \"PKI-587\" OR \"PKI587\") AND (\"Celcuity\" OR \"Pfizer\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-giredestrant-15932f",
+  "asset": "Giredestrant",
+  "company": "Roche",
+  "google_string": "(\"Giredestrant\" OR \"GDC-9545\" OR \"GDC9545\" OR \"GDC 9545\" OR \"RG-6171\" OR \"RG6171\" OR \"RG 6171\" OR \"RO-7197597\" OR \"RO7197597\" OR \"RO 7197597\") AND (\"Roche\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-hp568-d11811",
+  "asset": "HP568",
+  "company": "Hinova Pharmaceuticals",
+  "google_string": "(\"HP568\" OR \"HP 568\" OR \"HP-568\") AND (\"Hinova Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-hrs-6209-33fa1a",
+  "asset": "HRS-6209",
+  "company": "Jiangsu HengRui Medicine; Hengrui Medicine",
+  "google_string": "(\"HRS-6209\" OR \"HRS 6209\" OR \"HRS6209\") AND (\"Jiangsu HengRui Medicine\" OR \"Hengrui Medicine\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hrs8080-4ecdf8",
+  "asset": "HRS 8080",
+  "company": "Shandong Suncadia Medicine",
+  "google_string": "(\"HRS 8080\" OR \"HRS-8080\" OR \"HRS8080\") AND (\"Shandong Suncadia Medicine\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-ibrance-palbociclib-e69d68",
+  "asset": "Ibrance",
+  "company": "Pfizer",
+  "google_string": "(\"Ibrance\" OR \"Palbociclib\" OR \"Iburance\" OR \"Parvociclib\" OR \"PD-0332991\" OR \"PD0332991\" OR \"PD 0332991\" OR \"PD-332991\" OR \"PD332991\" OR \"PD 332991\" OR \"PD-991\" OR \"PD991\" OR \"PD 991\" OR \"PF-332991\" OR \"PF332991\" OR \"PF 332991\") AND (\"Pfizer\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inluriyo-imlunestrant-926cd1",
+  "asset": "INLURIYO",
+  "company": "Eli Lilly",
+  "google_string": "(\"INLURIYO\" OR \"Imlunestrant\" OR \"LY-3484356\" OR \"LY3484356\" OR \"LY 3484356\") AND (\"Eli Lilly\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-ipatasertib-05769c",
+  "asset": "GCD 0068",
+  "company": "Genentech; Roche",
+  "google_string": "(\"GCD 0068\" OR \"GCD0068\" OR \"GCD-0068\" OR \"GDC 0068\" OR \"GDC0068\" OR \"GDC-0068\" OR \"RG 7440\" OR \"RG7440\" OR \"RG-7440\" OR \"RO 5532961\" OR \"RO5532961\" OR \"RO-5532961\") AND (\"Genentech\" OR \"Roche\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-jnj-0683-arx788-28edeb",
+  "asset": "JNJ-0683",
+  "company": "Ambrx; Johnson & Johnson",
+  "google_string": "(\"JNJ-0683\" OR \"JNJ0683\" OR \"JNJ 0683\" OR \"ARX788\" OR \"ARX 788\" OR \"ARX-788\") AND (\"Ambrx\" OR \"Johnson & Johnson\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-jskn016-dd750e",
+  "asset": "JSKN016",
+  "company": "Jiangsu Alphamab Biopharmaceuticals",
+  "google_string": "(\"JSKN016\" OR \"JSKN 016\" OR \"JSKN-016\") AND (\"Jiangsu Alphamab Biopharmaceuticals\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-kisqali-ribociclib-db2666",
+  "asset": "Kisqali",
+  "company": "Novartis",
+  "google_string": "(\"Kisqali\" OR \"Ribociclib\" OR \"LEE-011\" OR \"LEE 011\" OR \"LEE011\" OR \"LEE-011A\" OR \"LEE011A\" OR \"LEE 011A\") AND (\"Novartis\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lasofoxifene-7b35fe",
+  "asset": "Lasofoxifene",
+  "company": "Sermonix Pharmaceuticals; LeonaBio; Henlius",
+  "google_string": "(\"Lasofoxifene\" OR \"CP-336156\" OR \"CP336156\" OR \"CP 336156\" OR \"CP-336156-CB\" OR \"Fablyn\" OR \"Lasofoxifene tartrate\" OR \"Oporia\") AND (\"Sermonix Pharmaceuticals\" OR \"LeonaBio\" OR \"Henlius\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-lerociclib-gb491-f94e40",
+  "asset": "Lerociclib",
+  "company": "Genor Biopharma; G1 Therapeutics",
+  "google_string": "(\"Lerociclib\" OR \"GB491\" OR \"GB 491\" OR \"EQ-132\" OR \"EQ132\" OR \"G1T-38\" OR \"G1T38\" OR \"G1T 38\") AND (\"Genor Biopharma\" OR \"G1 Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-loxo-783-ly3849524-d32b19",
+  "asset": "LOXO-783",
+  "company": "Eli Lilly",
+  "google_string": "(\"LOXO-783\" OR \"LOXO 783\" OR \"LOXO783\" OR \"LY3849524\" OR \"LY 3849524\") AND (\"Eli Lilly\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-men2312-ism5043-907571",
+  "asset": "MEN2312",
+  "company": "Menarini",
+  "google_string": "(\"MEN2312\" OR \"ISM5043\") AND (\"Menarini\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ntq1062-e79f05",
+  "asset": "NTQ1062",
+  "company": "Nanjing Chia-tai Tianqing",
+  "google_string": "(\"NTQ1062\" OR \"NTQ 1062\" OR \"NTQ-1062\") AND (\"Nanjing Chia-tai Tianqing\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-op-3136-799172",
+  "asset": "OP-3136",
+  "company": "Olema Oncology",
+  "google_string": "(\"OP-3136\" OR \"OP3136\" OR \"OP 3136\" OR \"KAT6 Inhibitor\") AND (\"Olema Oncology\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-orserdu-elacestrant-21fc44",
+  "asset": "Orserdu",
+  "company": "Menarini",
+  "google_string": "(\"Orserdu\" OR \"Elacestrant\" OR \"RAD 1901\" OR \"RAD1901\" OR \"RAD-1901\") AND (\"Menarini\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-palazestrant-d0ab21",
+  "asset": "Palazestrant",
+  "company": "Olema Pharmaceuticals",
+  "google_string": "(\"Palazestrant\" OR \"OP-1250\" OR \"OP1250\" OR \"OP 1250\") AND (\"Olema Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-piqray-alpelisib-57e127",
+  "asset": "Piqray",
+  "company": "Novartis",
+  "google_string": "(\"Piqray\" OR \"Alpelisib\" OR \"Alpericive\" OR \"BYL-719\" OR \"BYL719\" OR \"BYL 719\" OR \"NVP-BYL-719\" OR \"Vijoice\") AND (\"Novartis\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-prifetrastat-pf-07248144-89b522",
+  "asset": "Prifetrastat",
+  "company": "Pfizer",
+  "google_string": "(\"Prifetrastat\" OR \"PF-07248144\" OR \"PF07248144\" OR \"PF 07248144\") AND (\"Pfizer\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-qls1304-a81068",
+  "asset": "QLS1304",
+  "company": "",
+  "google_string": "(\"QLS1304\" OR \"QLS 1304\" OR \"QLS-1304\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-rg6795-3e14c0",
+  "asset": "RG6795",
+  "company": "Roche",
+  "google_string": "(\"RG6795\" OR \"RG 6795\") AND (\"Roche\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sacituzumab-tirumotecan-skb264-mk-2870-s-b775f7",
+  "asset": "Sacituzumab Tirumotecan",
+  "company": "Kelun-Biotech; Merck",
+  "google_string": "(\"Sacituzumab Tirumotecan\" OR \"sac-TMT\" OR \"SKB264\" OR \"SKB-264\" OR \"MK-2870\" OR \"MK2870\" OR \"MK 2870\") AND (\"Kelun-Biotech\" OR \"Merck\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-sigvotatug-vedotin-sgn-b6a-eea1df",
+  "asset": "SGN-B6A",
+  "company": "Seagen",
+  "google_string": "(\"SGN-B6A\" OR \"SGN B6A\" OR \"SGNB6A\" OR \"SGN-B6A-6A\") AND (\"Seagen\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-sim0270-76ed2d",
+  "asset": "SIM0270",
+  "company": "Simcere",
+  "google_string": "(\"SIM0270\" OR \"SIM-0270\" OR \"SIM 0270\") AND (\"Simcere\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-taragarestrant-d0502-b352f2",
+  "asset": "Taragarestrant",
+  "company": "InventisBio",
+  "google_string": "(\"Taragarestrant\" OR \"D0502\" OR \"D-0502\" OR \"D 0502\") AND (\"InventisBio\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-telisotuzumab-adizutecan-abbv-400-temab--467de5",
+  "asset": "ABBV-400",
+  "company": "\"AbbVie",
+  "google_string": "(\"ABBV-400\" OR \"ABBV400\" OR \"ABBV 400\") AND (\"\"AbbVie\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tersolisib-ly4064809-stx-478-1fef5c",
+  "asset": "Tersolisib",
+  "company": "Scorpion Therapeutics; Eli Lilly",
+  "google_string": "(\"Tersolisib\" OR \"STX-478\" OR \"STX478\" OR \"STX 478\" OR \"LY4064809\" OR \"LY-4064809\" OR \"LY 4064809\") AND (\"Scorpion Therapeutics\" OR \"Eli Lilly\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-tfx06-5108d2",
+  "asset": "TFX06",
+  "company": "Shenzhen Yangli Pharmaceutical Technology",
+  "google_string": "(\"TFX06\" OR \"TFX 06\" OR \"TFX-06\") AND (\"Shenzhen Yangli Pharmaceutical Technology\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-tqb2102-bc4642",
+  "asset": "TQB2102",
+  "company": "Chia Tai Tianqing; Sino Biopharma",
+  "google_string": "(\"TQB2102\" OR \"TQB 2102\" OR \"TQB-2102\") AND (\"Chia Tai Tianqing\" OR \"Sino Biopharma\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-trastuzumab-brengitecan-bl-m07d1-6c903e",
+  "asset": "Trastuzumab brengitecan",
+  "company": "Sichuan Baili; BMS; SystImmune",
+  "google_string": "(\"Trastuzumab brengitecan\" OR \"BL-M07D1\" OR \"BL M07D1\" OR \"BLM07D1\") AND (\"Sichuan Baili\" OR \"BMS\" OR \"SystImmune\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-trastuzumab-pamirtecan-db-1303-bnt323-f567db",
+  "asset": "Trastuzumab pamirtecan",
+  "company": "DualityBio; BioNTech",
+  "google_string": "(\"Trastuzumab pamirtecan\" OR \"DB-1303\" OR \"DB1303\" OR \"DB 1303\" OR \"BNT-323\" OR \"BNT323\" OR \"BNT 323\") AND (\"DualityBio\" OR \"BioNTech\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-trastuzumab-rezetecan-shr-a1811-c10f91",
+  "asset": "Trastuzumab rezetecan",
+  "company": "Jiangsu Hengrui; Hengrui",
+  "google_string": "(\"Trastuzumab rezetecan\" OR \"SHR-A1811\" OR \"SHRA1811\" OR \"SHR A1811\") AND (\"Jiangsu Hengrui\" OR \"Hengrui\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-trodelvy-sacituzumab-govitecan-55068e",
+  "asset": "Trodelvy",
+  "company": "Gilead Sciences",
+  "google_string": "(\"Trodelvy\" OR \"Sacituzumab Govitecan\" OR \"GS-0132\" OR \"GS0132\" OR \"GS 0132\" OR \"hRS7-SN38\" OR \"IMMU-132\" OR \"IMMU132\" OR \"IMMU 132\" OR \"Sacituzumab govitecan-hziy\" OR \"TROP-2-SN-38\") AND (\"Gilead Sciences\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-truqap-capivasertib-7839de",
+  "asset": "Capivasertib",
+  "company": "Astrazeneca",
+  "google_string": "(\"Capivasertib\" OR \"Truqap\" OR \"AZD 5363\" OR \"AZD-5363\" OR \"AZD5363\") AND (\"Astrazeneca\")",
+  "priority": "high",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-vepdegestrant-arv-471-pf-07850327-84de26",
+  "asset": "Vepdegestrant",
+  "company": "Arvinas; Pfizer",
+  "google_string": "(\"Vepdegestrant\" OR \"ARV-471\" OR \"ARV471\" OR \"ARV 471\" OR \"PF-07850327\" OR \"PF07850327\" OR \"PF 07850327\") AND (\"Arvinas\" OR \"Pfizer\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-verzenio-abemaciclib-ec64db",
+  "asset": "Verzenio",
+  "company": "Eli Lilly",
+  "google_string": "(\"Verzenio\" OR \"Abemaciclib\" OR \"Abemaciclib mesylate\" OR \"Bemaciclib\" OR \"Bemaciclib mesylate\" OR \"LY 2835219\" OR \"LY-2835219\" OR \"LY2835219\" OR \"Verzenios\") AND (\"Eli Lilly\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-yl202-bnt326-0447ba",
+  "asset": "YL202",
+  "company": "MediLink; BioNTech",
+  "google_string": "(\"YL202\" OR \"YL 202\" OR \"YL-202\" OR \"BNT326\" OR \"BNT-326\" OR \"BNT 326\") AND (\"MediLink\" OR \"BioNTech\")",
+  "priority": "high",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-z-endoxifen-dd0109",
+  "asset": "Z-Endoxifen",
+  "company": "Atossa",
+  "google_string": "(\"Z-Endoxifen\" OR \"Endoxifen\" OR \"(Z)-endoxifen\") AND (\"Atossa\")",
+  "priority": "high",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-177lu-fap-fxx489-f98135",
+  "asset": "FXX489",
+  "company": "PeptiDream; Novartis",
+  "google_string": "(\"FXX489\" OR \"177Lu-FAP\" OR \"177 Lu FAP\" OR \"177LuFAP\" OR \"[177Lu]Lu-NNS309\" OR \"177Lu Lu NNS309\" OR \"Lu-NNS309\" OR \"NNS309\") AND (\"PeptiDream\" OR \"Novartis\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-177lu-lu-neob-079668",
+  "asset": "[177Lu]Lu-NeoB",
+  "company": "Novartis",
+  "google_string": "(\"[177Lu]Lu-NeoB\" OR \"177LuLuNeoB\" OR \"[177Lu]Lu NeoB\") AND (\"Novartis\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ac699-48f695",
+  "asset": "AC699",
+  "company": "Accutar Biotechnology",
+  "google_string": "(\"AC699\" OR \"AC-699\" OR \"AC 699\") AND (\"Accutar Biotechnology\")",
+  "priority": "medium",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-albumin-bound-sirolimus-fa0ff4",
+  "asset": "Albumin-bound sirolimus",
+  "company": "CSPC ZhongQi Pharmaceutical Technology",
+  "google_string": "(\"Albumin-bound sirolimus\" OR \"Albumin bound sirolimus\" OR \"Albuminbound\") AND (\"CSPC ZhongQi Pharmaceutical Technology\")",
+  "priority": "medium",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-alisertib-495bb1",
+  "asset": "Alisertib",
+  "company": "Puma Biotechnology",
+  "google_string": "(\"Alisertib\") AND (\"Puma Biotechnology\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-aromasin-exemestane-766288",
+  "asset": "Exemestane",
+  "company": "Pfizer",
+  "google_string": "(\"Exemestane\") AND (\"Pfizer\")",
+  "priority": "medium",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-arts-021-avzo-021-2789a9",
+  "asset": "ARTS-021",
+  "company": "Allorion; Avenzo Therapeutics",
+  "google_string": "(\"ARTS-021\" OR \"ARTS021\" OR \"ARTS 021\" OR \"AVZO-021\" OR \"AVZO 021\") AND (\"Allorion\" OR \"Avenzo Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-asp2998-fdfd37",
+  "asset": "ASP2998",
+  "company": "Astellas pharma; Astellas Pharma",
+  "google_string": "(\"ASP2998\" OR \"ASP 2998\") AND (\"Astellas pharma\" OR \"Astellas Pharma\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-atv-1601-553566",
+  "asset": "ATV-1601",
+  "company": "Atavistik Bio",
+  "google_string": "(\"ATV-1601\" OR \"ATV 1601\" OR \"ATV1601\") AND (\"Atavistik Bio\")",
+  "priority": "medium",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-avutometinib-vs-6766-1b51b7",
+  "asset": "Avutometinib",
+  "company": "Verastem",
+  "google_string": "(\"Avutometinib\" OR \"VS-6766\" OR \"VS 6766\" OR \"VS6766\") AND (\"Verastem\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-azd8421-b05a6a",
+  "asset": "AZD8421",
+  "company": "AstraZeneca",
+  "google_string": "(\"AZD8421\" OR \"AZD 8421\" OR \"AZD-8421\") AND (\"AstraZeneca\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bbi-940-4f2b1c",
+  "asset": "BBI-940",
+  "company": "Boundless Bio",
+  "google_string": "(\"BBI-940\" OR \"BBI 940\" OR \"BBI940\") AND (\"Boundless Bio\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-bbo-10203-041525",
+  "asset": "BBO-10203",
+  "company": "BridgeBio Oncology",
+  "google_string": "(\"BBO-10203\" OR \"BBO10203\" OR \"BBO 10203\") AND (\"BridgeBio Oncology\")",
+  "priority": "medium",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-bebt-209-c057df",
+  "asset": "BEBT-209",
+  "company": "BeBetter Med",
+  "google_string": "(\"BEBT-209\" OR \"BEBT209\" OR \"BEBT 209\") AND (\"BeBetter Med\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-belzutifan-mk-6482-9f557a",
+  "asset": "Belzutifan",
+  "company": "Merck",
+  "google_string": "(\"Belzutifan\" OR \"MK-6482\" OR \"MK 6482\" OR \"MK6482\") AND (\"Merck\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-bg-68501-a07bbd",
+  "asset": "BG-68501",
+  "company": "Beigene",
+  "google_string": "(\"BG-68501\" OR \"BG68501\" OR \"BG 68501\") AND (\"Beigene\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bg-75202-dcd327",
+  "asset": "BG-75202",
+  "company": "BeOne; Beigene; BeiGene",
+  "google_string": "(\"BG-75202\" OR \"BG 75202\" OR \"BG75202\") AND (\"BeOne\" OR \"Beigene\" OR \"BeiGene\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-bgb-21447-77d033",
+  "asset": "BGB-21447",
+  "company": "BeiGene",
+  "google_string": "(\"BGB-21447\" OR \"BGB 21447\" OR \"BGB21447\") AND (\"BeiGene\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-birociclib-xzp-3287-31d63d",
+  "asset": "Birociclib",
+  "company": "Jilin Sihuan Pharmaceutical/XuanZhu Pharma",
+  "google_string": "(\"Birociclib\" OR \"XZP 3287\" OR \"XZP-3287\" OR \"XZP3287\") AND (\"Jilin Sihuan Pharmaceutical/XuanZhu Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-blu-222-e8d9ca",
+  "asset": "BLU 222",
+  "company": "Blueprint Medicines",
+  "google_string": "(\"BLU 222\" OR \"BLU222\" OR \"BLU-222\") AND (\"Blueprint Medicines\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-btx-a51-19d5b2",
+  "asset": "BTX-A51",
+  "company": "Edgewood Oncology",
+  "google_string": "(\"BTX-A51\" OR \"BTXA51\" OR \"BTX A51\") AND (\"Edgewood Oncology\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ceralasertib-9b740c",
+  "asset": "Ceralasertib",
+  "company": "AstraZeneca",
+  "google_string": "(\"Ceralasertib\") AND (\"AstraZeneca\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-cgt6297-f54292",
+  "asset": "CGT6297",
+  "company": "Cogent Biosciences",
+  "google_string": "(\"CGT6297\" OR \"CGT 6297\") AND (\"Cogent Biosciences\")",
+  "priority": "medium",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-debio0123-e0da84",
+  "asset": "DEBIO0123",
+  "company": "Debiopharm",
+  "google_string": "(\"DEBIO0123\" OR \"DEBIO 0123\" OR \"DEBIO-0123\") AND (\"Debiopharm\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ds-1103a-fad753",
+  "asset": "DS-1103a",
+  "company": "Daiichi Sankyo",
+  "google_string": "(\"DS-1103a\" OR \"DS1103a\" OR \"DS 1103a\") AND (\"Daiichi Sankyo\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-eci830-f1ae4f",
+  "asset": "ECI830",
+  "company": "Novartis",
+  "google_string": "(\"ECI830\" OR \"ECI 830\" OR \"ECI-830\") AND (\"Novartis\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eciruciclib-bpi-1178-29f74f",
+  "asset": "BPI-1178",
+  "company": "Beta Pharma",
+  "google_string": "(\"BPI-1178\" OR \"BPI1178\" OR \"BPI 1178\") AND (\"Beta Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eg017-19cb37",
+  "asset": "EG 017",
+  "company": "Changchun GeneScience Pharmaceutical Co., Ltd.",
+  "google_string": "(\"EG 017\" OR \"EG017\" OR \"EG-017\") AND (\"Changchun GeneScience Pharmaceutical Co., Ltd.\")",
+  "priority": "medium",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-enzalutamide-fbdf76",
+  "asset": "Enzalutamide",
+  "company": "Astellas Pharma; Medivation",
+  "google_string": "(\"Enzalutamide\") AND (\"Astellas Pharma\" OR \"Medivation\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ep0062-vosilasarm-rad140-572992",
+  "asset": "EP0062",
+  "company": "Ellipses Pharma",
+  "google_string": "(\"EP0062\" OR \"Vosilasarm\" OR \"EP 0062\" OR \"EP-0062\") AND (\"Ellipses Pharma\")",
+  "priority": "medium",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-erlikon-dalpiciclib-94ecc9",
+  "asset": "Dalpiciclib",
+  "company": "Jiangsu Hengrui Medicine",
+  "google_string": "(\"Dalpiciclib\" OR \"AiRuiKang\" OR \"SHR-6390\" OR \"SHR6390\" OR \"SHR 6390\") AND (\"Jiangsu Hengrui Medicine\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-etx-636-18747c",
+  "asset": "ETX-636",
+  "company": "Ensem Therapeutics",
+  "google_string": "(\"ETX-636\" OR \"ETX 636\" OR \"ETX636\") AND (\"Ensem Therapeutics\")",
+  "priority": "medium",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-fovinaciclib-fcn-437c-bd22f1",
+  "asset": "Fovinaciclib",
+  "company": "Fosun Pharma",
+  "google_string": "(\"Fovinaciclib\" OR \"FCN-437c\" OR \"FCN437c\" OR \"FCN 437c\") AND (\"Fosun Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gdc-4198-rgt-419b-97c871",
+  "asset": "RGT-419B",
+  "company": "Regor Pharmaceuticals",
+  "google_string": "(\"RGT-419B\" OR \"RGT419B\" OR \"RGT 419B\") AND (\"Regor Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gvv858-1ab515",
+  "asset": "GVV858",
+  "company": "Novartis",
+  "google_string": "(\"GVV858\" OR \"GVV 858\") AND (\"Novartis\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-h3b-6545-d1e332",
+  "asset": "H3B-6545",
+  "company": "Esai Co Ltd",
+  "google_string": "(\"H3B-6545\" OR \"H3B6545\" OR \"H3B 6545\") AND (\"Esai Co Ltd\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-hlx-22-c98b19",
+  "asset": "HLX-222",
+  "company": "Shanghai Henlius Biotech",
+  "google_string": "(\"HLX-222\" OR \"HLX 222\" OR \"HLX222\") AND (\"Shanghai Henlius Biotech\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ibi354-7d486f",
+  "asset": "IBI354",
+  "company": "Innovent Biologics",
+  "google_string": "(\"IBI354\" OR \"IBI 354\" OR \"IBI-354\") AND (\"Innovent Biologics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-incb123667-e8652f",
+  "asset": "INCB123667",
+  "company": "Incyte Corporation",
+  "google_string": "(\"INCB123667\" OR \"INCB-123667\" OR \"INCB 123667\") AND (\"Incyte Corporation\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inv-6452-c7c84b",
+  "asset": "INV-6452",
+  "company": "Shenzhen Ionova Life Sciences",
+  "google_string": "(\"INV-6452\" OR \"INV 6452\" OR \"INV6452\") AND (\"Shenzhen Ionova Life Sciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-invikafusp-alfa-star0602-834e30",
+  "asset": "Invikafusp Alfa",
+  "company": "Marengo Therapeutics",
+  "google_string": "(\"Invikafusp Alfa\" OR \"STAR0602\" OR \"STAR 0602\" OR \"STAR-0602\") AND (\"Marengo Therapeutics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-inx-315-b13414",
+  "asset": "INX-315",
+  "company": "Incyclix Bio",
+  "google_string": "(\"INX-315\" OR \"INX315\" OR \"INX 315\") AND (\"Incyclix Bio\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jab-2485-05fa15",
+  "asset": "JAB-2485",
+  "company": "Jacobio Pharmaceuticals",
+  "google_string": "(\"JAB-2485\" OR \"JAB2485\" OR \"JAB 2485\") AND (\"Jacobio Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-jk-06-fc03e0",
+  "asset": "JK-06",
+  "company": "Salubris Biotherapeutics",
+  "google_string": "(\"JK-06\" OR \"JK 06\" OR \"JK06\") AND (\"Salubris Biotherapeutics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-jk08-1fad0d",
+  "asset": "JK08",
+  "company": "Salubris Biotherapeutics",
+  "google_string": "(\"JK08\" OR \"JK-08\" OR \"JK 08\") AND (\"Salubris Biotherapeutics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-js105-de7509",
+  "asset": "JS105",
+  "company": "Risen (Suzhou) Pharma Tech Co; Risen Suzhou Pharma Tech Co",
+  "google_string": "(\"JS105\" OR \"JS 105\") AND (\"Risen (Suzhou) Pharma Tech Co\" OR \"Risen Suzhou Pharma Tech Co\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-luvixasertib-cfi-402257-3512b6",
+  "asset": "Luvixasertib",
+  "company": "Treadwell Therapeutics",
+  "google_string": "(\"Luvixasertib\") AND (\"Treadwell Therapeutics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ly4337713-889f8e",
+  "asset": "TERSOLISIB",
+  "company": "Eli Lilly",
+  "google_string": "(\"TERSOLISIB\" OR \"LY4337713\" OR \"LY 4337713\") AND (\"Eli Lilly\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-lynparza-olaparib-1fe10d",
+  "asset": "Lynparza",
+  "company": "AstraZeneca; Merck",
+  "google_string": "(\"Lynparza\" OR \"Olaparib\" OR \"AZD221\" OR \"AZD 221\" OR \"AZD-221\" OR \"AZD2281\" OR \"AZD 2281\" OR \"AZD-2281\" OR \"KU-0059436\" OR \"KU0059436\" OR \"KU 0059436\" OR \"KU-59436\" OR \"KU59436\" OR \"KU 59436\" OR \"MK 7339\" OR \"MK7339\" OR \"MK-7339\") AND (\"AstraZeneca\" OR \"Merck\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-mbrc-201-955379",
+  "asset": "MBRC-201",
+  "company": "MBrace Therapeutics",
+  "google_string": "(\"MBRC-201\" OR \"MBRC 201\" OR \"MBRC201\") AND (\"MBrace Therapeutics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-mrt-51443-97d45e",
+  "asset": "MRT51443",
+  "company": "Monte Rosa Therapeutics",
+  "google_string": "(\"MRT51443\" OR \"MRT 51443\" OR \"MRT-51443\") AND (\"Monte Rosa Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-naptumomab-estafenatox-b6da24",
+  "asset": "Naptumomab Estafenatox",
+  "company": "NeoTX Therapeutics",
+  "google_string": "(\"Naptumomab Estafenatox\") AND (\"NeoTX Therapeutics\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-nkt5097-b117e0",
+  "asset": "NKT5097",
+  "company": "NiKang Therapeutics",
+  "google_string": "(\"NKT5097\" OR \"NKT 5097\") AND (\"NiKang Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nuv-1511-03261d",
+  "asset": "NUV-1511",
+  "company": "Nuvation Bio",
+  "google_string": "(\"NUV-1511\" OR \"NUV 1511\" OR \"NUV1511\") AND (\"Nuvation Bio\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ono-4578-38ee9b",
+  "asset": "ONO 4578",
+  "company": "Ono Pharmaceutical",
+  "google_string": "(\"ONO 4578\" OR \"ONO4578\" OR \"ONO-4578\") AND (\"Ono Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-opevesostat-mk-5684-ce5862",
+  "asset": "Opevesostat",
+  "company": "Merck",
+  "google_string": "(\"Opevesostat\" OR \"MK-5684\" OR \"MK 5684\" OR \"MK5684\") AND (\"Merck\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-patritumab-deruxtecan-u3-1402-6f8b2e",
+  "asset": "Patritumab Deruxtecan",
+  "company": "Daiichi Sankyo",
+  "google_string": "(\"Patritumab Deruxtecan\" OR \"U3-1402\" OR \"U31402\" OR \"U3 1402\") AND (\"Daiichi Sankyo\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-pembrolizumab-057661",
+  "asset": "Pembrolizumab",
+  "company": "Merck",
+  "google_string": "(\"Pembrolizumab\") AND (\"Merck\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-pmd-026-f0c222",
+  "asset": "PMD-026",
+  "company": "Phoenix Molecular Designs",
+  "google_string": "(\"PMD-026\" OR \"PMD026\" OR \"PMD 026\") AND (\"Phoenix Molecular Designs\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-prt2527-55feec",
+  "asset": "PRT2527",
+  "company": "Prelude Therapeutics",
+  "google_string": "(\"PRT2527\" OR \"PRT-2527\" OR \"PRT 2527\") AND (\"Prelude Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-prt3645-23d5db",
+  "asset": "PRT3645",
+  "company": "Prelude Therapeutics",
+  "google_string": "(\"PRT3645\" OR \"PRT-3645\" OR \"PRT 3645\") AND (\"Prelude Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rinatabart-sesutecan-rina-s-pro1184-8e7240",
+  "asset": "PRO1184",
+  "company": "\"ProfoundBio US Co",
+  "google_string": "(\"PRO1184\" OR \"PRO-1184\" OR \"PRO 1184\") AND (\"\"ProfoundBio US Co\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-rly-2608-zovegalisib-fd5f45",
+  "asset": "RLY-2608",
+  "company": "Relay Therapeutics",
+  "google_string": "(\"RLY-2608\" OR \"RLY 2608\" OR \"RLY2608\" OR \"Zovegalisib\") AND (\"Relay Therapeutics\")",
+  "priority": "medium",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-samuraciclib-a20f22",
+  "asset": "Samuraciclib",
+  "company": "Carrick Therapeutics",
+  "google_string": "(\"Samuraciclib\" OR \"CT-7001\") AND (\"Carrick Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sph4336-d0b24d",
+  "asset": "SPH4336",
+  "company": "Shanghai Pharmaceuticals Holding",
+  "google_string": "(\"SPH4336\" OR \"SPH-4336\" OR \"SPH 4336\") AND (\"Shanghai Pharmaceuticals Holding\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sv-br-1-gm-e41135",
+  "asset": "SV-BR-1-GM",
+  "company": "BriaCell Therapeutics Corporation",
+  "google_string": "(\"SV-BR-1-GM\" OR \"SVBR1GM\" OR \"SV-BR-1 GM\") AND (\"BriaCell Therapeutics Corporation\")",
+  "priority": "medium",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-sy-5609-63ff47",
+  "asset": "Oral CDK7 inhibitor - Syros Pharmaceuticals",
+  "company": "Syros Pharmaceuticals",
+  "google_string": "(\"Oral CDK7 inhibitor - Syros Pharmaceuticals\" OR \"SY-5609\" OR \"SY5609\" OR \"SY 5609\") AND (\"Syros Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sys6010-b90c53",
+  "asset": "SYS6010",
+  "company": "CSPC Megalith Biopharmaceutical",
+  "google_string": "(\"SYS6010\" OR \"SYS 6010\" OR \"SYS-6010\") AND (\"CSPC Megalith Biopharmaceutical\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-talzenna-talazoparib-556ced",
+  "asset": "Talazoparib",
+  "company": "Pfizer",
+  "google_string": "(\"Talazoparib\") AND (\"Pfizer\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tasurgratinib-e7090-ca79c8",
+  "asset": "Tasurgratinib",
+  "company": "Eisai Co Ltd",
+  "google_string": "(\"Tasurgratinib\") AND (\"Eisai Co Ltd\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tegtociclib-pf-07104091-a61d4d",
+  "asset": "PF-07104091",
+  "company": "Pfizer",
+  "google_string": "(\"PF-07104091\" OR \"PF07104091\" OR \"PF 07104091\") AND (\"Pfizer\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-teq103-a44428",
+  "asset": "TEQ103",
+  "company": "Oncoteq",
+  "google_string": "(\"TEQ103\" OR \"TEQ-103\" OR \"TEQ 103\") AND (\"Oncoteq\")",
+  "priority": "medium",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-ter-2013-9f965a",
+  "asset": "TER-2013",
+  "company": "Terremoto Biosciences",
+  "google_string": "(\"TER-2013\" OR \"TER 2013\" OR \"TER2013\") AND (\"Terremoto Biosciences\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tibremciclib-bpi-16350-54f50a",
+  "asset": "BPI-16350",
+  "company": "Betta Pharmaceuticals",
+  "google_string": "(\"BPI-16350\" OR \"BPI 16350\" OR \"BPI16350\") AND (\"Betta Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tqb3912-dba37c",
+  "asset": "TQB3912",
+  "company": "Chia Tai Tianqing Pharmaceutical Group",
+  "google_string": "(\"TQB3912\" OR \"TQB 3912\" OR \"TQB-3912\") AND (\"Chia Tai Tianqing Pharmaceutical Group\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tuvusertib-m1774-5cf834",
+  "asset": "Tuvusertib",
+  "company": "Merck KGaA",
+  "google_string": "(\"Tuvusertib\" OR \"M1774\" OR \"M 1774\") AND (\"Merck KGaA\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ty-2699a-c60111",
+  "asset": "TY-2699a",
+  "company": "TYK Medicines",
+  "google_string": "(\"TY-2699a\" OR \"TY 2699a\" OR \"TY2699a\") AND (\"TYK Medicines\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ty-302-b2f270",
+  "asset": "TY-302",
+  "company": "TYK Medicines",
+  "google_string": "(\"TY-302\" OR \"TY302\" OR \"TY 302\") AND (\"TYK Medicines\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tyk-00540-9429ce",
+  "asset": "TYK-00540",
+  "company": "TYK Medicines",
+  "google_string": "(\"TYK-00540\" OR \"TYK00540\" OR \"TYK 00540\") AND (\"TYK Medicines\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-utidelone-c6e43b",
+  "asset": "Utidelone",
+  "company": "Beijing Biostar Pharmaceuticals",
+  "google_string": "(\"Utidelone\") AND (\"Beijing Biostar Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-zoladex-goserelin-508a6d",
+  "asset": "Goserelin",
+  "company": "Astrazeneca",
+  "google_string": "(\"Goserelin\") AND (\"Astrazeneca\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-177lu-r11228-11d9d1",
+  "asset": "177Lu-R11228",
+  "company": "Radionetics Oncology",
+  "google_string": "(\"177Lu-R11228\" OR \"177 Lu R11228\" OR \"177LuR11228\" OR \"R11228\") AND (\"Radionetics Oncology\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-225ac-dotatate-ryz101-5d09fa",
+  "asset": "225Ac-DOTATATE",
+  "company": "RayzeBio",
+  "google_string": "(\"225Ac-DOTATATE\" OR \"225Ac DOTATATE\" OR \"225AcDOTATATE\" OR \"RYZ101\") AND (\"RayzeBio\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-68ga-r10602-76eee5",
+  "asset": "68Ga-R10602",
+  "company": "Radionetics Oncology",
+  "google_string": "(\"68Ga-R10602\" OR \"68Ga R10602\" OR \"68GaR10602\") AND (\"Radionetics Oncology\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-68ga-r11228-269a32",
+  "asset": "68Ga-R11228",
+  "company": "Radionetics Oncology",
+  "google_string": "(\"68Ga-R11228\" OR \"68 Ga R11228\" OR \"68GaR11228\" OR \"R11228\") AND (\"Radionetics Oncology\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-225ac-fpi-1434-41edb7",
+  "asset": "[225Ac]-FPI-1434",
+  "company": "Fusion Pharmaceuticals",
+  "google_string": "(\"[225Ac]-FPI-1434\" OR \"[225Ac\" OR \"1434\") AND (\"Fusion Pharmaceuticals\")",
+  "priority": "low",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-adebrelimab-e8d141",
+  "asset": "Adebrelimab",
+  "company": "Jiangsu Hengrui Pharmaceutical",
+  "google_string": "(\"Adebrelimab\") AND (\"Jiangsu Hengrui Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-amxt1501-06f66b",
+  "asset": "AMXT1501",
+  "company": "Aminex Therapeutics",
+  "google_string": "(\"AMXT1501\" OR \"AMXT 1501\") AND (\"Aminex Therapeutics\")",
+  "priority": "low",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-art6043-3cf1f7",
+  "asset": "ART 6043",
+  "company": "Artios Pharma",
+  "google_string": "(\"ART 6043\" OR \"ART-6043\" OR \"ART6043\") AND (\"Artios Pharma\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-atx-559-2fb50c",
+  "asset": "ATX-559",
+  "company": "Accent Therapeutics",
+  "google_string": "(\"ATX-559\" OR \"ATX559\" OR \"ATX 559\") AND (\"Accent Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-azd9574-ce049d",
+  "asset": "AZD9574",
+  "company": "AstraZeneca",
+  "google_string": "(\"AZD9574\" OR \"AZD 9574\" OR \"AZD-9574\") AND (\"AstraZeneca\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-bt8009-zelenectide-pevedotin-d03eab",
+  "asset": "BT8009",
+  "company": "Bicycle therapeutics; Bicycle Therapeutics",
+  "google_string": "(\"BT8009\" OR \"BT 8009\" OR \"Zelenectide Pevedotin\") AND (\"Bicycle therapeutics\" OR \"Bicycle Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-df1001-4f5c00",
+  "asset": "DF1001",
+  "company": "Dragonfly Therapeutics",
+  "google_string": "(\"DF1001\" OR \"DF 1001\" OR \"DF-1001\") AND (\"Dragonfly Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-eftilagimod-alpha-ffa4d3",
+  "asset": "Eftilagimod alpha",
+  "company": "Immutep S.A.S",
+  "google_string": "(\"Eftilagimod alpha\") AND (\"Immutep S.A.S\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-eik1004-imp1707-3f0a38",
+  "asset": "EIK1004",
+  "company": "Eikon Therapeutics",
+  "google_string": "(\"EIK1004\" OR \"EIK 1004\" OR \"EIK-1004\" OR \"IMP1707\" OR \"IMP 1707\" OR \"IMP-1707\") AND (\"Eikon Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-eribulin-e2fab9",
+  "asset": "Eribulin",
+  "company": "Eisai Co Ltd",
+  "google_string": "(\"Eribulin\") AND (\"Eisai Co Ltd\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-etx-19477-3523c3",
+  "asset": "ETX-19477",
+  "company": "858 Therapeutics",
+  "google_string": "(\"ETX-19477\" OR \"ETX19477\" OR \"ETX 19477\") AND (\"858 Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-evexomostat-sdx-7320-ffd872",
+  "asset": "Evexomostat",
+  "company": "SynDevRx",
+  "google_string": "(\"Evexomostat\" OR \"SDX-7320\" OR \"SDX7320\" OR \"SDX 7320\") AND (\"SynDevRx\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-fluzoparib-d9b9d5",
+  "asset": "Fluzoparib",
+  "company": "Jiangsu HengRui Medicine",
+  "google_string": "(\"Fluzoparib\") AND (\"Jiangsu HengRui Medicine\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-futibatinib-2e0bb3",
+  "asset": "LYTGOBI",
+  "company": "Futibatinib; Taiho Oncology, Inc.",
+  "google_string": "(\"LYTGOBI\" OR \"TAS 120\" OR \"TAS-120\" OR \"TAS120\") AND (\"Futibatinib\" OR \"Taiho Oncology, Inc.\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-gs-0201-c57d40",
+  "asset": "GS-0201",
+  "company": "Gilead Sciences",
+  "google_string": "(\"GS-0201\" OR \"GS0201\" OR \"GS 0201\") AND (\"Gilead Sciences\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-hs-10352-5e7a11",
+  "asset": "HS-10352",
+  "company": "Jiangsu Hansoh Pharmaceutical",
+  "google_string": "(\"HS-10352\" OR \"HS 10352\" OR \"HS10352\") AND (\"Jiangsu Hansoh Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-hs-10502-955fe1",
+  "asset": "HS-10502",
+  "company": "Jiangsu Hansoh Pharmaceutical Co",
+  "google_string": "(\"HS-10502\" OR \"HS10502\" OR \"HS 10502\") AND (\"Jiangsu Hansoh Pharmaceutical Co\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-humnc2-car44-0ac2aa",
+  "asset": "CAR44",
+  "company": "Minerva Biotechnologies",
+  "google_string": "(\"CAR44\") AND (\"Minerva Biotechnologies\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-inavolisib-db4e20",
+  "asset": "Inavolisib",
+  "company": "Roche",
+  "google_string": "(\"Inavolisib\") AND (\"Roche\")",
+  "priority": "low",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-kat6a-selective-degraders-edc06b",
+  "asset": "KAT6A selective degraders",
+  "company": "Prelude Therapeutics",
+  "google_string": "(\"KAT6A selective degraders\" OR \"KAT6A degrader\" OR \"KAT6A degraders\") AND (\"Prelude Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-lenvatinib-a7245e",
+  "asset": "Lenvatinib",
+  "company": "Eisai Co Ltd/Merck & Co",
+  "google_string": "(\"Lenvatinib\") AND (\"Eisai Co Ltd/Merck & Co\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-leuprorelin-tol2506-715198",
+  "asset": "TOL2506",
+  "company": "Tolmar",
+  "google_string": "(\"TOL2506\" OR \"TOL-2506\" OR \"TOL 2506\") AND (\"Tolmar\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ly3300054-44bf0e",
+  "asset": "Anti-PD-L1 checkpoint antibody - Eli Lilly",
+  "company": "Eli Lilly and Company",
+  "google_string": "(\"Anti-PD-L1 checkpoint antibody - Eli Lilly\" OR \"LY-3300054\" OR \"LY3300054\" OR \"LY 3300054\") AND (\"Eli Lilly and Company\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-mrt-2359-96ead5",
+  "asset": "MRT-2359",
+  "company": "Monte Rosa Therapeutics",
+  "google_string": "(\"MRT-2359\" OR \"MRT2359\" OR \"MRT 2359\") AND (\"Monte Rosa Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-nerlynx-neratinib-f0de8b",
+  "asset": "Nerlynx",
+  "company": "Puma Biotechnology & Guardant Health",
+  "google_string": "(\"Nerlynx\" OR \"Neratinib\") AND (\"Puma Biotechnology & Guardant Health\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-oc-001-8f4a95",
+  "asset": "OC-001",
+  "company": "Ocellaris Pharma",
+  "google_string": "(\"OC-001\" OR \"OC001\" OR \"OC 001\") AND (\"Ocellaris Pharma\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-oki-219-abce3e",
+  "asset": "OKI-219",
+  "company": "OnKure, Inc.",
+  "google_string": "(\"OKI-219\" OR \"OKI219\" OR \"OKI 219\") AND (\"OnKure, Inc.\")",
+  "priority": "low",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-retifanlimab-68d42e",
+  "asset": "Retifanlimab",
+  "company": "Incyte Corporation/MacroGenics",
+  "google_string": "(\"Retifanlimab\") AND (\"Incyte Corporation/MacroGenics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-rly-5836-227b50",
+  "asset": "RLY 5836",
+  "company": "Relay Therapeutics",
+  "google_string": "(\"RLY 5836\" OR \"RLY5836\" OR \"RLY-5836\") AND (\"Relay Therapeutics\")",
+  "priority": "low",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-saruparib-azd5305-37c605",
+  "asset": "Saruparib",
+  "company": "AstraZeneca",
+  "google_string": "(\"Saruparib\" OR \"AZD5305\" OR \"AZD 5305\" OR \"AZD-5305\") AND (\"AstraZeneca\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-selicrelumab-83a48d",
+  "asset": "RG-7876",
+  "company": "Selicrelumab; Roche",
+  "google_string": "(\"RG-7876\" OR \"RG 7876\" OR \"RO-7009789\" OR \"RO 7009789\" OR \"RO7009789\") AND (\"Selicrelumab\" OR \"Roche\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-si-b003-019088",
+  "asset": "SI-B003",
+  "company": "SIchuan Baili Pharmaceutical",
+  "google_string": "(\"SI-B003\" OR \"SIB003\" OR \"SI B003\") AND (\"SIchuan Baili Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-spr1020-924b9e",
+  "asset": "SPR1020",
+  "company": "Shanghai SciBrunch Therapeutics; SciBrunch Therapeutics",
+  "google_string": "(\"SPR1020\" OR \"SPR 1020\") AND (\"Shanghai SciBrunch Therapeutics\" OR \"SciBrunch Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-st101-b5d531",
+  "asset": "ST101",
+  "company": "Sapience Therapeutics",
+  "google_string": "(\"ST101\" OR \"ST 101\" OR \"ST-101\") AND (\"Sapience Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-sys6023-0b41d2",
+  "asset": "SYS6023",
+  "company": "CSPC Megalith Biopharmaceutical",
+  "google_string": "(\"SYS6023\" OR \"SYS 6023\") AND (\"CSPC Megalith Biopharmaceutical\")",
+  "priority": "low",
+  "group_no": 2
+ },
+ {
+  "slug": "asset-tenalisib-557575",
+  "asset": "Tenalisib",
+  "company": "Rhizen Pharmaceuticals SA; Rhizen Pharmaceuticals",
+  "google_string": "(\"Tenalisib\") AND (\"Rhizen Pharmaceuticals SA\" OR \"Rhizen Pharmaceuticals\")",
+  "priority": "low",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-tinengotinib-tt-00420-60431a",
+  "asset": "TT 00420",
+  "company": "TransThera Sciences (Nanjing), Inc.",
+  "google_string": "(\"TT 00420\" OR \"TT00420\" OR \"TT-00420\" OR \"Tinengotinib\") AND (\"TransThera Sciences (Nanjing), Inc.\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tos-358-fefd21",
+  "asset": "TOS-358",
+  "company": "Totus Medicines",
+  "google_string": "(\"TOS-358\" OR \"TOS358\" OR \"TOS 358\") AND (\"Totus Medicines\")",
+  "priority": "low",
+  "group_no": 3
+ },
+ {
+  "slug": "asset-tsl-1502-6d3672",
+  "asset": "TSL-1502",
+  "company": "Jiangsu Tasly Diyi Pharmaceutical",
+  "google_string": "(\"TSL-1502\" OR \"TSL1502\" OR \"TSL 1502\") AND (\"Jiangsu Tasly Diyi Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tti-101-1318aa",
+  "asset": "C-188-9",
+  "company": "Tvardi Therapeutics",
+  "google_string": "(\"C-188-9\" OR \"C1889\" OR \"C 188 9\" OR \"TTI-101\" OR \"TTI101\" OR \"TTI 101\") AND (\"Tvardi Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-valemetostat-b45c49",
+  "asset": "Valemetostat",
+  "company": "Daiichi Sankyo",
+  "google_string": "(\"Valemetostat\") AND (\"Daiichi Sankyo\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-xb002-ac7a12",
+  "asset": "ICON-2",
+  "company": "Exelixis; Iconic Therapeutics",
+  "google_string": "(\"ICON-2\" OR \"ICON2 Tissue Factor ADC\" OR \"Tissue factor antibody drug conjugate - Iconic Therapeutics\" OR \"XB-002\" OR \"XB002\" OR \"XB002 Tissue Factor ADC\") AND (\"Exelixis\" OR \"Iconic Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-xl309-c37daf",
+  "asset": "XL309",
+  "company": "Exelixis",
+  "google_string": "(\"XL309\" OR \"XL 309\" OR \"XL-309\") AND (\"Exelixis\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ye-neo-001-48088c",
+  "asset": "YE-NEO-001",
+  "company": "NantBioScience",
+  "google_string": "(\"YE-NEO-001\" OR \"001\" OR \"YENEO001\") AND (\"NantBioScience\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-zanzalintinib-6d3afc",
+  "asset": "Zanzalintinib",
+  "company": "Exelixis",
+  "google_string": "(\"Zanzalintinib\") AND (\"Exelixis\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-zotatifin-e3e354",
+  "asset": "Zotatifin",
+  "company": "Effector Therapeutics",
+  "google_string": "(\"Zotatifin\") AND (\"Effector Therapeutics\")",
+  "priority": "low",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-alobresib-bace21",
+  "asset": "GS 5829",
+  "company": "Gilead Sciences; Alobresib",
+  "google_string": "(\"GS 5829\" OR \"GS5829\") AND (\"Gilead Sciences\" OR \"Alobresib\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-pf-07224826-579c4c",
+  "asset": "PF-07224826",
+  "company": "Pfizer",
+  "google_string": "(\"PF-07224826\" OR \"PF07224826\" OR \"PF 07224826\") AND (\"Pfizer\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-proxalutamide-gt-0918-697867",
+  "asset": "Proxalutamide",
+  "company": "Suzhou Kintor",
+  "google_string": "(\"Proxalutamide\" OR \"GT-0918\" OR \"GT0918\" OR \"GT 0918\") AND (\"Suzhou Kintor\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-ro4929097-b92c37",
+  "asset": "R 4733",
+  "company": "Roche",
+  "google_string": "(\"R 4733\" OR \"R4733\" OR \"R-4733\" OR \"RG-4733\" OR \"RG4733\" OR \"RG 4733\" OR \"RO4929097\" OR \"RO-4929097\" OR \"RO 4929097\") AND (\"Roche\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-talimogene-laherparepvec-109a20",
+  "asset": "Talimogene Laherparepvec",
+  "company": "Amgen",
+  "google_string": "(\"Talimogene Laherparepvec\" OR \"TalimogeneLaherparepvec\" OR \"Talimogene-Laherparepvec\") AND (\"Amgen\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-tucatinib-02f3db",
+  "asset": "ARRY 380",
+  "company": "Array BioPharma; Seagen",
+  "google_string": "(\"ARRY 380\" OR \"ARRY-380\" OR \"ARRY380\" OR \"Irbinitinib\" OR \"MK 7119\" OR \"MK7119\" OR \"MK-7119\" OR \"ONT 380\" OR \"ONT-380\" OR \"ONT380\" OR \"TUKYSA\") AND (\"Array BioPharma\" OR \"Seagen\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-vinorelbine-160a47",
+  "asset": "KW 2307",
+  "company": "Pierre Fabre",
+  "google_string": "(\"KW 2307\" OR \"KW2307\" OR \"KW-2307\" OR \"Navelbine\" OR \"Vinorelbine ditartrate\" OR \"Vinorelbine tartrate\") AND (\"Pierre Fabre\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-xl102-586b3a",
+  "asset": "XL102",
+  "company": "Exelixis",
+  "google_string": "(\"XL102\" OR \"XL-102\" OR \"XL 102\") AND (\"Exelixis\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-zw25-zanidatamab-580663",
+  "asset": "ZW25",
+  "company": "BeiGene; Jazz Pharmaceuticals Inc; Zymeworks",
+  "google_string": "(\"ZW25\" OR \"ZW-25\" OR \"ZW 25\" OR \"Zanidatamab\") AND (\"BeiGene\" OR \"Jazz Pharmaceuticals Inc\" OR \"Zymeworks\")",
+  "priority": "medium",
+  "group_no": 4
+ },
+ {
+  "slug": "asset-camonsertib-bb5c07",
+  "asset": "Camonsertib",
+  "company": "Repare Therapeutics; Repare Therapeutics Inc.; Repare; Roche; Roche Holding AG; F. Hoffmann-La Roche Ltd; Genentech",
+  "google_string": "(\"Camonsertib\" OR \"RP-3500\" OR \"RP3500\" OR \"RP 3500\" OR \"RG6526\" OR \"RG-6526\" OR \"RG 6526\" OR \"RG-6526i\" OR \"TP-3500\") AND (\"Repare Therapeutics\" OR \"Repare Therapeutics Inc.\" OR \"Repare\" OR \"Roche\" OR \"Roche Holding AG\" OR \"F. Hoffmann-La Roche Ltd\" OR \"Genentech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lunresertib-c3bfc5",
+  "asset": "Lunresertib",
+  "company": "Repare Therapeutics; Repare Therapeutics Inc.; Repare; Debiopharm; Debiopharm International SA; Debiopharm International",
+  "google_string": "(\"Lunresertib\" OR \"RP-6306\" OR \"RP6306\" OR \"RP 6306\" OR \"Debio 2513\" OR \"Debio-2513\" OR \"Debio2513\") AND (\"Repare Therapeutics\" OR \"Repare Therapeutics Inc.\" OR \"Repare\" OR \"Debiopharm\" OR \"Debiopharm International SA\" OR \"Debiopharm International\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-venadaparib-4f8dd2",
+  "asset": "Venadaparib",
+  "company": "Idience; Idience Co., Ltd.; Ildong Pharmaceutical; Ildong",
+  "google_string": "(\"Venadaparib\" OR \"IDX-1197\" OR \"IDX1197\" OR \"IDX 1197\" OR \"NOV140101\" OR \"NOV-140101\") AND (\"Idience\" OR \"Idience Co., Ltd.\" OR \"Ildong Pharmaceutical\" OR \"Ildong\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-men1611-izorlisib-8db89d",
+  "asset": "MEN1611",
+  "company": "Menarini; Menarini Group; Menarini Group S.p.A.; A. Menarini; Menarini Ricerche; Menarini Ricerche S.p.A.; Stemline Therapeutics; Menarini-Stemline",
+  "google_string": "(\"MEN1611\" OR \"MEN-1611\" OR \"MEN 1611\" OR \"izorlisib\" OR \"CH5132799\" OR \"CH-5132799\" OR \"CH 5132799\" OR \"PA799\" OR \"PA-799\" OR \"PA 799\") AND (\"Menarini\" OR \"Menarini Group\" OR \"Menarini Group S.p.A.\" OR \"A. Menarini\" OR \"Menarini Ricerche\" OR \"Menarini Ricerche S.p.A.\" OR \"Stemline Therapeutics\" OR \"Menarini-Stemline\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-durvalumab-f0def6",
+  "asset": "Durvalumab",
+  "company": "AstraZeneca; AstraZeneca plc; AstraZeneca PLC; MedImmune",
+  "google_string": "(\"Durvalumab\" OR \"Imfinzi\" OR \"MEDI4736\" OR \"MEDI-4736\" OR \"MEDI 4736\") AND (\"AstraZeneca\" OR \"AstraZeneca plc\" OR \"AstraZeneca PLC\" OR \"MedImmune\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-triptorelin-f6cbb2",
+  "asset": "Triptorelin",
+  "company": "Debiopharm; Debiopharm International SA; Ipsen; Ipsen Biopharmaceuticals; Ipsen S.A.; Verity Pharmaceuticals; Allergan; AbbVie; Ferring",
+  "google_string": "(\"Triptorelin\" OR \"Triptorelin pamoate\" OR \"Triptorelin acetate\" OR \"Trelstar\" OR \"Decapeptyl\" OR \"Diphereline\" OR \"Variopeptyl\" OR \"AY-25650\" OR \"AY25650\" OR \"AY 25650\" OR \"D-Trp-6-LHRH\") AND (\"Debiopharm\" OR \"Debiopharm International SA\" OR \"Ipsen\" OR \"Ipsen Biopharmaceuticals\" OR \"Ipsen S.A.\" OR \"Verity Pharmaceuticals\" OR \"Allergan\" OR \"AbbVie\" OR \"Ferring\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-toremifene-9d1384",
+  "asset": "Toremifene",
+  "company": "Orion Corporation; Orion Pharma; Orion Oyj; GTx; GTx, Inc.; Kyowa Hakko Kirin",
+  "google_string": "(\"Toremifene\" OR \"Toremifene citrate\" OR \"Fareston\" OR \"Acapodene\" OR \"FC-1157a\" OR \"FC1157a\" OR \"FC 1157a\" OR \"NK-622\" OR \"NK622\" OR \"NK 622\") AND (\"Orion Corporation\" OR \"Orion Pharma\" OR \"Orion Oyj\" OR \"GTx\" OR \"GTx, Inc.\" OR \"Kyowa Hakko Kirin\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-borestrant-6ee089",
+  "asset": "Borestrant",
+  "company": "EnhancedBio; EnhancedBio Inc.; Zenopharm; Zeno Pharmaceuticals; Zeno Pharmaceuticals, Inc.",
+  "google_string": "(\"Borestrant\" OR \"ZB716\" OR \"ZB-716\" OR \"ZB 716\" OR \"Fulvestrant-3-boronic acid\" OR \"fulvestrant boronic acid\") AND (\"EnhancedBio\" OR \"EnhancedBio Inc.\" OR \"Zenopharm\" OR \"Zeno Pharmaceuticals\" OR \"Zeno Pharmaceuticals, Inc.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bazedoxifene-conjugated-estrogens-98922a",
+  "asset": "Bazedoxifene",
+  "company": "Pfizer; Pfizer Inc.; Pfizer, Inc.; Wyeth; Ligand Pharmaceuticals",
+  "google_string": "(\"Bazedoxifene\" OR \"Bazedoxifene acetate\" OR \"Duavee\" OR \"Duavive\" OR \"Conbriza\" OR \"bazedoxifene/conjugated estrogens\" OR \"TSE-424\" OR \"TSE424\" OR \"TSE 424\" OR \"WAY-140424\" OR \"WAY140424\" OR \"WAY 140424\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer, Inc.\" OR \"Wyeth\" OR \"Ligand Pharmaceuticals\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mocaciclib-ba96c7",
+  "asset": "Mocaciclib",
+  "company": "Qurient; Qurient Co., Ltd.; Qurient Therapeutics",
+  "google_string": "(\"Mocaciclib\" OR \"Q901\" OR \"Q-901\" OR \"Q 901\") AND (\"Qurient\" OR \"Qurient Co., Ltd.\" OR \"Qurient Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-db-1310-413ed1",
+  "asset": "DB-1310",
+  "company": "DualityBio; Duality Biologics; Duality Biologics (Suzhou) Co., Ltd.",
+  "google_string": "(\"DB-1310\" OR \"DB1310\" OR \"DB 1310\") AND (\"DualityBio\" OR \"Duality Biologics\" OR \"Duality Biologics (Suzhou) Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-puxitatug-samrotecan-azd8205-af14e8",
+  "asset": "Puxitatug Samrotecan",
+  "company": "AstraZeneca; AstraZeneca plc; AstraZeneca PLC",
+  "google_string": "(\"Puxitatug Samrotecan\" OR \"Puxitatug\" OR \"P-Sam\" OR \"AZD8205\" OR \"AZD-8205\" OR \"AZD 8205\") AND (\"AstraZeneca\" OR \"AstraZeneca plc\" OR \"AstraZeneca PLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-emiltatug-ledadotin-xmt-1660-482b91",
+  "asset": "Emiltatug Ledadotin",
+  "company": "Mersana Therapeutics; Mersana Therapeutics, Inc.; Mersana",
+  "google_string": "(\"Emiltatug Ledadotin\" OR \"Emiltatug\" OR \"XMT-1660\" OR \"XMT1660\" OR \"XMT 1660\") AND (\"Mersana Therapeutics\" OR \"Mersana Therapeutics, Inc.\" OR \"Mersana\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mrg002-bfbf32",
+  "asset": "MRG002",
+  "company": "Shanghai Miracogen; Miracogen; Miracogen Inc.; Shanghai Miracogen Inc.",
+  "google_string": "(\"MRG002\" OR \"MRG-002\" OR \"MRG 002\") AND (\"Shanghai Miracogen\" OR \"Miracogen\" OR \"Miracogen Inc.\" OR \"Shanghai Miracogen Inc.\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

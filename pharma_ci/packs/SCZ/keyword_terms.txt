@@ -1,0 +1,29 @@
+# SCZ content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
+schizophrenia
+schizoaffective disorder
+schizophrenic
+schizoaffective
+dementia praecox
+treatment-resistant schizophrenia
+treatment resistant schizophrenia
+refractory schizophrenia
+relapsed schizophrenia
+recurrent schizophrenia
+acute exacerbation of schizophrenia
+first-episode schizophrenia
+chronic schizophrenia
+paranoid schizophrenia
+catatonic schizophrenia
+hebephrenic schizophrenia
+undifferentiated schizophrenia
+residual schizophrenia
+schizophrenia spectrum
+schizophrenia-spectrum
+schizophreniform
+schizophreniform disorder
+schizophrenic psychosis
+schizoaffective psychosis
+acute schizophrenia
+schizophrenia patients
+patients with schizophrenia

@@ -1,0 +1,5 @@
+key: ALD
+label: Alcohol-Associated Liver Disease
+ct_gov_query: "alcoholic hepatitis" OR "alcohol-associated liver disease" OR "alcoholic liver disease"
+activity_tier: paused
+onboarding_status: active

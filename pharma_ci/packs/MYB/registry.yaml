@@ -1,0 +1,5 @@
+key: MYB
+label: MYB (target class)
+ct_gov_query: MYB OR c-MYB OR MYB inhibitor OR MYB degrader OR MYBL1
+activity_tier: standard
+onboarding_status: live

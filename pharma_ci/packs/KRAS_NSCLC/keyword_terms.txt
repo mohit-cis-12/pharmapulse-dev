@@ -1,0 +1,43 @@
+# KRAS_NSCLC content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
+nsclc
+non-small cell lung cancer
+non small cell lung cancer
+non-small-cell lung cancer
+non-small cell lung carcinoma
+nonsmall cell lung cancer
+lung adenocarcinoma
+squamous nsclc
+non-squamous nsclc
+nonsquamous nsclc
+metastatic nsclc
+advanced nsclc
+locally advanced nsclc
+lung cancer
+lung carcinoma
+lung malignancy
+lung tumour
+lung tumor
+solid tumor
+solid tumors
+solid tumour
+solid tumours
+advanced solid tumor
+advanced solid tumour
+metastatic solid tumor
+metastatic solid tumour
+basket trial
+tumor-agnostic
+tumour-agnostic
+pan-tumor
+pan-tumour
+all-comers
+lung cancers
+lung adenocarcinomas
+lung carcinomas
+non-small cell lung carcinomas
+advanced solid tumours
+metastatic solid tumours
+basket trials
+tumour agnostic
+tumor agnostic

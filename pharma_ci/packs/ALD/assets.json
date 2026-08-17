@@ -1,0 +1,18 @@
+[
+ {
+  "slug": "asset-0",
+  "asset": "asset-0",
+  "company": "",
+  "google_string": "(\"alcoholic hepatitis\" OR \"alcohol-associated liver disease\" OR \"alcoholic liver disease\" OR \"ALD\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-1",
+  "asset": "asset-1",
+  "company": "",
+  "google_string": "(\"alcoholic hepatitis\" OR \"alcohol-associated liver disease\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

@@ -1,0 +1,5 @@
+key: AML
+label: Acute Myeloid Leukemia
+ct_gov_query: acute myeloid leukemia OR AML OR acute myelogenous leukemia OR acute nonlymphocytic leukemia
+activity_tier: standard
+onboarding_status: live

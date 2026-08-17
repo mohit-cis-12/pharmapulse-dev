@@ -1,0 +1,1914 @@
+[
+ {
+  "slug": "asset-abbv-706-abbv706-abbv-706-3dc0da",
+  "asset": "ABBV-706",
+  "company": "AbbVie",
+  "google_string": "(\"ABBV-706\" OR \"ABBV706\" OR \"ABBV 706\") AND (\"AbbVie\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-act001-act-001-0e54a1",
+  "asset": "ACT001",
+  "company": "Accendatech",
+  "google_string": "(\"ACT001\" OR \"ACT 001\") AND (\"Accendatech\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-adebrelimab-shr-1316-shr1316-shr-1316-7581d1",
+  "asset": "Adebrelimab",
+  "company": "Jiangsu HengRui Medicine Co., Ltd.",
+  "google_string": "(\"Adebrelimab\" OR \"SHR-1316\" OR \"SHR1316\" OR \"SHR 1316\") AND (\"Jiangsu HengRui Medicine Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-al8326-al-8326-al-8326-ae59a4",
+  "asset": "AL8326",
+  "company": "Advenchen Laboratories Nanjing Ltd.",
+  "google_string": "(\"AL8326\" OR \"AL-8326\" OR \"AL 8326\") AND (\"Advenchen Laboratories Nanjing Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-atezolizumab-mpdl3280a-mpdl-3280a-mpdl-3-bed910",
+  "asset": "Atezolizumab",
+  "company": "Hoffmann-La Roche",
+  "google_string": "(\"Atezolizumab\" OR \"MPDL3280A\" OR \"MPDL 3280A\" OR \"MPDL-3280A\" OR \"Tecentriq\") AND (\"Hoffmann-La Roche\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-benmelstobart-tqb2450-tqb-2450-tqb-2450-00d02a",
+  "asset": "Benmelstobart",
+  "company": "Chia Tai Tianqing Pharmaceutical Group Co., Ltd.",
+  "google_string": "(\"Benmelstobart\" OR \"TQB2450\" OR \"TQB-2450\" OR \"TQB 2450\") AND (\"Chia Tai Tianqing Pharmaceutical Group Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bms-986489-bms986489-bms-986489-bms-9864-b7f21a",
+  "asset": "BMS-986489",
+  "company": "Bristol-Myers Squibb",
+  "google_string": "(\"BMS-986489\" OR \"BMS986489\" OR \"BMS 986489\" OR \"Atigotatug + Nivolumab FDC\") AND (\"Bristol-Myers Squibb\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-chiauranib-ibcasertib-f8a585",
+  "asset": "Chiauranib",
+  "company": "Chipscreen Biosciences, Ltd.",
+  "google_string": "(\"Chiauranib\" OR \"Ibcasertib\") AND (\"Chipscreen Biosciences, Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-durvalumab-medi4736-medi-4736-medi-4736--a6e51f",
+  "asset": "Durvalumab",
+  "company": "AstraZeneca",
+  "google_string": "(\"Durvalumab\" OR \"MEDI4736\" OR \"MEDI 4736\" OR \"MEDI-4736\" OR \"Imfinzi\") AND (\"AstraZeneca\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hs-20093-hs20093-hs-20093-risvutatug-rez-6318b4",
+  "asset": "HS-20093",
+  "company": "Hansoh BioMedical/GSK",
+  "google_string": "(\"HS-20093\" OR \"HS20093\" OR \"HS 20093\" OR \"Risvutatug Rezetecan\") AND (\"Hansoh BioMedical/GSK\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ibb0979-ibb-0979-ibb-0979-e60d70",
+  "asset": "IBB0979",
+  "company": "SUNHO BioPharmaceutical CO., Ltd.",
+  "google_string": "(\"IBB0979\" OR \"IBB-0979\" OR \"IBB 0979\") AND (\"SUNHO BioPharmaceutical CO., Ltd.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ifinatamab-deruxtecan-i-dxd-idxd-i-dxd-i-812a10",
+  "asset": "Ifinatamab Deruxtecan",
+  "company": "Daiichi Sankyo",
+  "google_string": "(\"Ifinatamab Deruxtecan\" OR \"I-DXd\" OR \"Ifi-DXd\") AND (\"Daiichi Sankyo\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-izalontamab-brengitecan-bl-b01d1-blb01d1-0537a2",
+  "asset": "Izalontamab Brengitecan",
+  "company": "Sichuan Baili Pharmaceutical Co., Ltd.",
+  "google_string": "(\"Izalontamab Brengitecan\" OR \"BL-B01D1\" OR \"BLB01D1\" OR \"BL B01D1\") AND (\"Sichuan Baili Pharmaceutical Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lurbinectedin-pm01183-pm-01183-pm-01183--ce6fe0",
+  "asset": "Lurbinectedin",
+  "company": "Jazz/PharmaMar",
+  "google_string": "(\"Lurbinectedin\" OR \"PM01183\" OR \"PM-01183\" OR \"PM 01183\" OR \"Zepzelca\") AND (\"Jazz/PharmaMar\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mhb088c-mhb-088c-mhb-088c-2fc42d",
+  "asset": "MHB088C",
+  "company": "Qilu Pharmaceutical Co., Ltd.",
+  "google_string": "(\"MHB088C\" OR \"MHB-088C\" OR \"MHB 088C\") AND (\"Qilu Pharmaceutical Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nibrozetone-rrx-001-rrx001-rrx-001-5fe2ba",
+  "asset": "Nibrozetone",
+  "company": "EpicentRx, Inc.",
+  "google_string": "(\"Nibrozetone\" OR \"RRx-001\" OR \"RRx001\" OR \"RRx 001\") AND (\"EpicentRx, Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pembrolizumab-mk-3475-mk3475-mk-3475-key-c6b005",
+  "asset": "Pembrolizumab",
+  "company": "Merck Sharp & Dohme LLC",
+  "google_string": "(\"Pembrolizumab\" OR \"MK-3475\" OR \"MK3475\" OR \"MK 3475\" OR \"Keytruda\") AND (\"Merck Sharp & Dohme LLC\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pf-08634404-pf08634404-pf-08634404-2abedf",
+  "asset": "PF-08634404",
+  "company": "Pfizer",
+  "google_string": "(\"PF-08634404\" OR \"PF08634404\" OR \"PF 08634404\") AND (\"Pfizer\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pumitamig-bnt327-bnt-327-bnt-327-pm8002--0bc412",
+  "asset": "Pumitamig",
+  "company": "Biotheus Inc.",
+  "google_string": "(\"Pumitamig\" OR \"BNT327\" OR \"BNT-327\" OR \"BNT 327\" OR \"PM8002\" OR \"PM-8002\" OR \"PM 8002\") AND (\"Biotheus Inc.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sacituzumab-govitecan-immu-132-immu132-i-9e5b52",
+  "asset": "Sacituzumab Govitecan",
+  "company": "Gilead Sciences",
+  "google_string": "(\"Sacituzumab Govitecan\" OR \"IMMU-132\" OR \"IMMU132\" OR \"IMMU 132\" OR \"Trodelvy\") AND (\"Gilead Sciences\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-serplulimab-hlx10-hlx-10-hlx-10-hetronif-495b60",
+  "asset": "Serplulimab",
+  "company": "Shanghai Henlius Biotech",
+  "google_string": "(\"Serplulimab\" OR \"HLX10\" OR \"HLX-10\" OR \"HLX 10\" OR \"Hetronifly\") AND (\"Shanghai Henlius Biotech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-socazolimab-zkab-001-zkab001-zkab-001-5863fd",
+  "asset": "Socazolimab",
+  "company": "Lee's Pharmaceutical Limited",
+  "google_string": "(\"Socazolimab\" OR \"ZKAB-001\" OR \"ZKAB001\" OR \"ZKAB 001\") AND (\"Lee's Pharmaceutical Limited\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tambotatug-pelitecan-yl201-yl-201-yl-201-43808d",
+  "asset": "Tambotatug Pelitecan",
+  "company": "MediLink Therapeutics (Suzhou) Co., Ltd.",
+  "google_string": "(\"Tambotatug Pelitecan\" OR \"YL201\" OR \"YL-201\" OR \"YL 201\") AND (\"MediLink Therapeutics (Suzhou) Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tarlatamab-amg757-amg-757-amg-757-imdell-61b1c6",
+  "asset": "Tarlatamab",
+  "company": "Amgen",
+  "google_string": "(\"Tarlatamab\" OR \"AMG757\" OR \"AMG-757\" OR \"AMG 757\" OR \"Imdelltra\") AND (\"Amgen\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tislelizumab-bgb-a317-bgba317-bgb-a317-b-44c947",
+  "asset": "Tislelizumab",
+  "company": "BeiGene (BeOne)",
+  "google_string": "(\"Tislelizumab\" OR \"BGB-A317\" OR \"BGBA317\" OR \"BGB A317\" OR \"Tevimbra\") AND (\"BeiGene (BeOne)\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-toripalimab-js001-js-001-js-001-loqtorzi-e9ea35",
+  "asset": "Toripalimab",
+  "company": "Shanghai Junshi Bioscience Co., Ltd.",
+  "google_string": "(\"Toripalimab\" OR \"JS001\" OR \"JS-001\" OR \"JS 001\" OR \"Loqtorzi\") AND (\"Shanghai Junshi Bioscience Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zg006-zg-006-zg-006-156bc1",
+  "asset": "ZG006",
+  "company": "Suzhou Zelgen Biopharmaceuticals Co.,Ltd",
+  "google_string": "(\"ZG006\" OR \"ZG-006\" OR \"ZG 006\") AND (\"Suzhou Zelgen Biopharmaceuticals Co.,Ltd\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-68ga-fl-031-68ga-ga-fl-031-68ga-ga-fl-03-ffc21c",
+  "asset": "68Ga-FL-031",
+  "company": "Full-Life Technologies Limited",
+  "google_string": "(\"68Ga-FL-031\" OR \"68Ga Ga FL-031\" OR \"68Ga-Ga-FL-031\" OR \"225Ac-FL-031\" OR \"225Ac Ac FL-031\" OR \"225Ac-Ac-FL-031\" OR \"FL-031\" OR \"FL031\" OR \"FL 031\") AND (\"Full-Life Technologies Limited\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-177lu-lu-chx-a-dtpa-tdi-y-010-177lu-chx--b1a5af",
+  "asset": "177Lu-Lu-CHX-A-DTPA-TDI-Y-010",
+  "company": "Memorial Sloan Kettering Cancer Center",
+  "google_string": "(\"177Lu-Lu-CHX-A-DTPA-TDI-Y-010\" OR \"177Lu CHX-A-DTPA-TDI-Y-010\" OR \"Lu-177 CHX-A-DTPA-TDI-Y-010\" OR \"TDI-Y-010\") AND (\"Memorial Sloan Kettering Cancer Center\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-177lu-lu-dota-mgs5-177lu-dota-mgs5-lu-17-660d70",
+  "asset": "177Lu-Lu-DOTA-MGS5",
+  "company": "University of Innsbruck",
+  "google_string": "(\"177Lu-Lu-DOTA-MGS5\" OR \"177Lu DOTA-MGS5\" OR \"Lu-177 DOTA-MGS5\" OR \"DOTA-MGS5\") AND (\"University of Innsbruck\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-212pb-vmt-net-212pb-vmt-net-212pb-vmt-al-c04a86",
+  "asset": "212Pb-VMT-?-NET",
+  "company": "Perspective Therapeutics",
+  "google_string": "(\"212Pb-VMT-?-NET\" OR \"212Pb VMT-?-NET\" OR \"212Pb-VMT-alpha-NET\" OR \"VMT-?-NET\" OR \"VMT-alpha-NET\") AND (\"Perspective Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-225ac-ac-aky-2519-225ac-aky-2519-ac-225--bf714b",
+  "asset": "225Ac-Ac-AKY-2519",
+  "company": "Aktis Oncology",
+  "google_string": "(\"225Ac-Ac-AKY-2519\" OR \"225Ac AKY-2519\" OR \"Ac-225 AKY-2519\" OR \"AKY-2519\" OR \"AKY2519\" OR \"AKY 2519\") AND (\"Aktis Oncology\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-225ac-ac-dotatate-225ac-dotatate-ac-225--b12606",
+  "asset": "225Ac-Ac-DOTATATE",
+  "company": "Peking University Cancer Hospital & Institute",
+  "google_string": "(\"225Ac-Ac-DOTATATE\" OR \"225Ac DOTATATE\" OR \"Ac-225 DOTATATE\" OR \"225Ac-DOTATATE\") AND (\"Peking University Cancer Hospital & Institute\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-225ac-ac-etn029-225ac-etn029-ac-225-etn0-a07e26",
+  "asset": "225Ac-Ac-ETN029",
+  "company": "Novartis Pharmaceuticals/Mariana",
+  "google_string": "(\"225Ac-Ac-ETN029\" OR \"225Ac ETN029\" OR \"Ac-225 ETN029\" OR \"ETN029\" OR \"ETN-029\" OR \"ETN 029\") AND (\"Novartis Pharmaceuticals/Mariana\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-177lu-fl-802-177lu-225acfl-802-225ac-fl--ee3702",
+  "asset": "177Lu-FL-802",
+  "company": "Full-Life Technologies Limited",
+  "google_string": "(\"177Lu-FL-802\" OR \"177Lu/225AcFL-802\" OR \"225Ac-FL-802\" OR \"FL-802\" OR \"FL802\" OR \"FL 802\") AND (\"Full-Life Technologies Limited\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-177lu-dotaga-iab57-177-lu-dotaga-iab57-1-aad2cb",
+  "asset": "177Lu-DOTAGA-IAB57",
+  "company": "ImaginAb/Telix",
+  "google_string": "(\"177Lu-DOTAGA-IAB57\" OR \"177-Lu-DOTAGA-IAB57\" OR \"177Lu DOTAGA-IAB57\" OR \"DOTAGA-IAB57\" OR \"IAB57\" OR \"IAB 57\") AND (\"ImaginAb/Telix\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-177lu-dtpa-sc16-56-177lu-dtpa-sc16-56-lu-e4e8f7",
+  "asset": "177Lu-DTPA-SC16.56",
+  "company": "Memorial Sloan Kettering Cancer Center",
+  "google_string": "(\"177Lu-DTPA-SC16.56\" OR \"177Lu DTPA-SC16.56\" OR \"Lu-177 DTPA-SC16.56\" OR \"SC16.56\" OR \"SC16 56\") AND (\"Memorial Sloan Kettering Cancer Center\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-177lu-rad204-177lu-rad204-lu-177-rad204--2dde39",
+  "asset": "177Lu-RAD204",
+  "company": "Radiopharm Theranostics",
+  "google_string": "(\"177Lu-RAD204\" OR \"177Lu RAD204\" OR \"Lu-177 RAD204\" OR \"RAD204\" OR \"RAD-204\" OR \"RAD 204\") AND (\"Radiopharm Theranostics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-212pb-pentixather-212pb-pentixather-pb-2-7e7c0e",
+  "asset": "212Pb-Pentixather",
+  "company": "Yusuf Menda",
+  "google_string": "(\"212Pb-Pentixather\" OR \"212Pb Pentixather\" OR \"Pb-212 Pentixather\" OR \"Pentixather\") AND (\"Yusuf Menda\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-7mw3711-7mw-3711-7mw-3711-7de278",
+  "asset": "7MW3711",
+  "company": "Mabwell",
+  "google_string": "(\"7MW3711\" OR \"7MW 3711\" OR \"7MW-3711\") AND (\"Mabwell\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-abn501-abn-501-abn-501-1f188c",
+  "asset": "ABN501",
+  "company": "Abion",
+  "google_string": "(\"ABN501\" OR \"ABN 501\" OR \"ABN-501\") AND (\"Abion\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-abp1011t-abp-1011t-abp-1011t-fee798",
+  "asset": "ABP1011T",
+  "company": "Shanghai AB PharmaTech",
+  "google_string": "(\"ABP1011T\" OR \"ABP 1011T\" OR \"ABP-1011T\") AND (\"Shanghai AB PharmaTech\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ac-225-ebtate-ac-225-ebtate-ac225-ebtate-b79b4e",
+  "asset": "Ac-225 EBTATE",
+  "company": "Molecular targeting",
+  "google_string": "(\"Ac-225 EBTATE\" OR \"Ac 225 EBTATE\" OR \"Ac225 EBTATE\" OR \"Ac225EBTATE\" OR \"Ac-225-EBTATE\" OR \"Ac 225-EBTATE\" OR \"Actinium-225 EBTATE\" OR \"Actinium 225 EBTATE\" OR \"225Ac EBTATE\" OR \"225-Ac EBTATE\" OR \"Ac225-EBTATE\") AND (\"Molecular targeting\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-acr-2316-acr-2316-acr2316-7d7507",
+  "asset": "ACR-2316",
+  "company": "Acrivon Therapeutics",
+  "google_string": "(\"ACR-2316\" OR \"ACR 2316\" OR \"ACR2316\") AND (\"Acrivon Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-agb-101-agb101-agb-101-b32cc0",
+  "asset": "AGB-101",
+  "company": "Agni Bio",
+  "google_string": "(\"AGB-101\" OR \"AGB101\" OR \"AGB 101\") AND (\"Agni Bio\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-alisertib-mln8237-mln-8237-mln-8237-55b931",
+  "asset": "Alisertib",
+  "company": "Puma Biotechnology",
+  "google_string": "(\"Alisertib\" OR \"MLN8237\" OR \"MLN 8237\" OR \"MLN-8237\") AND (\"Puma Biotechnology\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-allo-213-allo213-allo-213-51b21c",
+  "asset": "ALLO-213",
+  "company": "Allogene",
+  "google_string": "(\"ALLO-213\" OR \"ALLO213\" OR \"ALLO 213\") AND (\"Allogene\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-apg-2449-apg2449-apg-2449-7f8255",
+  "asset": "APG-2449",
+  "company": "Ascentage Pharma",
+  "google_string": "(\"APG-2449\" OR \"APG2449\" OR \"APG 2449\") AND (\"Ascentage Pharma\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-at-06-at06-at-06-7fc50f",
+  "asset": "AT-06",
+  "company": "Axcynsis Therapeutics",
+  "google_string": "(\"AT-06\" OR \"AT06\" OR \"AT 06\") AND (\"Axcynsis Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-atg-105-atg105-atg-105-b5dc15",
+  "asset": "ATG-105",
+  "company": "Antengene",
+  "google_string": "(\"ATG-105\" OR \"ATG105\" OR \"ATG 105\") AND (\"Antengene\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-atigotatug-bms-986012-bms-986012-bms9860-0d2238",
+  "asset": "Atigotatug",
+  "company": "Bristol-Myers Squibb",
+  "google_string": "(\"Atigotatug\" OR \"BMS-986012\" OR \"BMS 986012\" OR \"BMS986012\") AND (\"Bristol-Myers Squibb\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-atx-968-atx968-atx-968-5b2229",
+  "asset": "ATX-968",
+  "company": "Accent Therapeutics",
+  "google_string": "(\"ATX-968\" OR \"ATX968\" OR \"ATX 968\") AND (\"Accent Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ava-6103-ava6103-ava-6103-6db3fc",
+  "asset": "AVA-6103",
+  "company": "Avacta Life Sciences",
+  "google_string": "(\"AVA-6103\" OR \"AVA6103\" OR \"AVA 6103\") AND (\"Avacta Life Sciences\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-b-1962-b1962-b-1962-30a7f4",
+  "asset": "B-1962",
+  "company": "Tasly Biopharmaceuticals",
+  "google_string": "(\"B-1962\" OR \"B1962\" OR \"B 1962\") AND (\"Tasly Biopharmaceuticals\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bat-8008-bat8008-bat-8008-73ce3f",
+  "asset": "BAT-8008",
+  "company": "Bio-Thera Solutions",
+  "google_string": "(\"BAT-8008\" OR \"BAT8008\" OR \"BAT 8008\") AND (\"Bio-Thera Solutions\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bb-1712-bb1712-bb-1712-273466",
+  "asset": "BB-1712",
+  "company": "Bliss biopharma",
+  "google_string": "(\"BB-1712\" OR \"BB1712\" OR \"BB 1712\") AND (\"Bliss biopharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bcg-024-bcg024-bcg-024-43103d",
+  "asset": "BCG-024",
+  "company": "Biocytogen",
+  "google_string": "(\"BCG-024\" OR \"BCG024\" OR \"BCG 024\") AND (\"Biocytogen\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bg-68501-bg68501-bg-68501-187f1f",
+  "asset": "BG-68501",
+  "company": "BeiGene; BeOne",
+  "google_string": "(\"BG-68501\" OR \"BG68501\" OR \"BG 68501\") AND (\"BeiGene\" OR \"BeOne\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bhp-01-bhp01-bhp-01-55dcae",
+  "asset": "BHP-01",
+  "company": "Chengdu Brilliant Pharmaceutical; Sichuan University",
+  "google_string": "(\"BHP-01\" OR \"BHP01\" OR \"BHP 01\") AND (\"Chengdu Brilliant Pharmaceutical\" OR \"Sichuan University\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bl-0020-bl0020-bl-0020-ba31d2",
+  "asset": "BL-0020",
+  "company": "Best-Link Bioscience",
+  "google_string": "(\"BL-0020\" OR \"BL0020\" OR \"BL 0020\") AND (\"Best-Link Bioscience\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bl-m14d1-bl-m14d1-blm14d1-25c981",
+  "asset": "BL-M14D1",
+  "company": "SystImmune; Sichuan Baili Pharmaceutical",
+  "google_string": "(\"BL-M14D1\" OR \"BL M14D1\" OR \"BLM14D1\") AND (\"SystImmune\" OR \"Sichuan Baili Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bms-986525-bms986525-bms-986525-fcb040",
+  "asset": "BMS-986525",
+  "company": "Bristol-Myers Squibb",
+  "google_string": "(\"BMS-986525\" OR \"BMS986525\" OR \"BMS 986525\") AND (\"Bristol-Myers Squibb\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bnt-324-bnt324-bnt-324-3adea3",
+  "asset": "BNT-324",
+  "company": "DualityBio; BioNTech",
+  "google_string": "(\"BNT-324\" OR \"BNT324\" OR \"BNT 324\") AND (\"DualityBio\" OR \"BioNTech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bt02-bt-02-bt-02-8f512a",
+  "asset": "BT02",
+  "company": "Biotroy Therapeutics",
+  "google_string": "(\"BT02\" OR \"BT 02\" OR \"BT-02\") AND (\"Biotroy Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cbo-001-cbo001-cbo-001-6bc833",
+  "asset": "CBO-001",
+  "company": "CIS Biopharma",
+  "google_string": "(\"CBO-001\" OR \"CBO001\" OR \"CBO 001\") AND (\"CIS Biopharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cbx-12-cbx12-cbx-12-0f13ba",
+  "asset": "CBX-12",
+  "company": "Cybrexa Therapeutics",
+  "google_string": "(\"CBX-12\" OR \"CBX12\" OR \"CBX 12\") AND (\"Cybrexa Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cea-car-t-cea-cart-cea-car-t-cea-car-t-31870b",
+  "asset": "CEA CAR-T",
+  "company": "Precision Biotech",
+  "google_string": "(\"CEA CAR-T\" OR \"CEA CART\" OR \"CEA CAR T\" OR \"CEA-CAR-T\") AND (\"Precision Biotech\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cel001-cel-001-cel-001-605c31",
+  "asset": "CEL001",
+  "company": "Xiling Biotechnology",
+  "google_string": "(\"CEL001\" OR \"CEL 001\" OR \"CEL-001\") AND (\"Xiling Biotechnology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cetrelimab-jnj-63723283-jnj63723283-jnj--d094f9",
+  "asset": "Cetrelimab",
+  "company": "Janssen Research & Development",
+  "google_string": "(\"Cetrelimab\" OR \"JNJ-63723283\" OR \"JNJ63723283\" OR \"JNJ 63723283\") AND (\"Janssen Research & Development\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cid-078-cid078-cid-078-14b668",
+  "asset": "CID-078",
+  "company": "Circle Pharma",
+  "google_string": "(\"CID-078\" OR \"CID078\" OR \"CID 078\") AND (\"Circle Pharma\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-clesitamig-ro7616789-ro-7616789-ro-76167-bbe4ac",
+  "asset": "Clesitamig",
+  "company": "Hoffmann-La Roche",
+  "google_string": "(\"Clesitamig\" OR \"RO7616789\" OR \"RO 7616789\" OR \"RO-7616789\" OR \"RG6524\" OR \"RG 6524\" OR \"RG-6524\" OR \"ALPS12\" OR \"ALPS 12\" OR \"ALPS-12\") AND (\"Hoffmann-La Roche\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cmn-009-cmn009-cmn-009-23030c",
+  "asset": "CMN-009",
+  "company": "CoImmune",
+  "google_string": "(\"CMN-009\" OR \"CMN009\" OR \"CMN 009\") AND (\"CoImmune\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cp-383-cp383-cp-383-397dd9",
+  "asset": "CP-383",
+  "company": "Tasca Therapeutics",
+  "google_string": "(\"CP-383\" OR \"CP383\" OR \"CP 383\") AND (\"Tasca Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-crn09682-crn-09682-crn-09682-94ce4f",
+  "asset": "CRN09682",
+  "company": "Crinetics Pharmaceuticals",
+  "google_string": "(\"CRN09682\" OR \"CRN 09682\" OR \"CRN-09682\") AND (\"Crinetics Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cs2009-cs-2009-cs-2009-ecc38c",
+  "asset": "CS2009",
+  "company": "CStone Pharmaceuticals",
+  "google_string": "(\"CS2009\" OR \"CS 2009\" OR \"CS-2009\") AND (\"CStone Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cs231295-cs-231295-cs-231295-cb9a4a",
+  "asset": "CS231295",
+  "company": "Chipscreen Biosciences",
+  "google_string": "(\"CS231295\" OR \"CS 231295\" OR \"CS-231295\") AND (\"Chipscreen Biosciences\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cs5005-cs-5005-cs-5005-10bc31",
+  "asset": "CS5005",
+  "company": "CStone Pharmaceuticals",
+  "google_string": "(\"CS5005\" OR \"CS 5005\" OR \"CS-5005\") AND (\"CStone Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cs5008-cs-5008-cs-5008-39cc4b",
+  "asset": "CS5008",
+  "company": "CStone Pharmaceuticals",
+  "google_string": "(\"CS5008\" OR \"CS 5008\" OR \"CS-5008\") AND (\"CStone Pharmaceuticals\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ctx-471-ctx471-ctx-471-0c4752",
+  "asset": "CTX-471",
+  "company": "Compass Therapeutics; Iqvia; Merck, Sharp & Dohme",
+  "google_string": "(\"CTX-471\" OR \"CTX471\" OR \"CTX 471\") AND (\"Compass Therapeutics\" OR \"Iqvia\" OR \"Merck, Sharp & Dohme\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cyrs1542-cyrs-1542-cyrs-1542-a9c432",
+  "asset": "CYRS1542",
+  "company": "Cyrus Therapeutics",
+  "google_string": "(\"CYRS1542\" OR \"CYRS 1542\" OR \"CYRS-1542\") AND (\"Cyrus Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-danvilostomig-si-b003-sib003-si-b003-b636ab",
+  "asset": "Danvilostomig",
+  "company": "Sichuan Baili Pharmaceutical",
+  "google_string": "(\"Danvilostomig\" OR \"SI-B003\" OR \"SIB003\" OR \"SI B003\") AND (\"Sichuan Baili Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-db-1314-db1314-db-1314-9e437c",
+  "asset": "DB-1314",
+  "company": "Duality Bio",
+  "google_string": "(\"DB-1314\" OR \"DB1314\" OR \"DB 1314\") AND (\"Duality Bio\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-df6002-df-6002-df-6002-9c7364",
+  "asset": "DF6002",
+  "company": "Dragonfly Therapeutics",
+  "google_string": "(\"DF6002\" OR \"DF 6002\" OR \"DF-6002\") AND (\"Dragonfly Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-diaxcip3m-diax-cip3m-diax-cip3m-990886",
+  "asset": "DiaXCIP3M",
+  "company": "CIPREVO",
+  "google_string": "(\"DiaXCIP3M\" OR \"DiaX CIP3M\" OR \"DiaX-CIP3M\") AND (\"CIPREVO\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dji136-lb2102-dji136-dji-136-dji-136-lb2-780213",
+  "asset": "DJI136/LB2102",
+  "company": "Legend Biotech",
+  "google_string": "(\"DJI136/LB2102\" OR \"DJI136\" OR \"DJI 136\" OR \"DJI-136\" OR \"LB2102\" OR \"LB 2102\" OR \"LB-2102\") AND (\"Legend Biotech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dll3-car-nk-cells-dll3-car-nk-cells-dll3-73c25c",
+  "asset": "DLL3 CAR-NK cells",
+  "company": "Tianjin Medical University Cancer Institute and Hospital",
+  "google_string": "(\"DLL3 CAR-NK cells\" OR \"DLL3 CAR NK cells\" OR \"DLL3 CAR-NK\" OR \"DLL3 CAR NK\" OR \"DLL3 CARNK cells\") AND (\"Tianjin Medical University Cancer Institute and Hospital\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dll3-topabody-dll3-topabody-dll3topabody-44d1f6",
+  "asset": "DLL3-TOPAbody",
+  "company": "Concept To Medicine Biotech",
+  "google_string": "(\"DLL3-TOPAbody\" OR \"DLL3 TOPAbody\" OR \"DLL3TOPAbody\") AND (\"Concept To Medicine Biotech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dsp-0390-dsp0390-dsp-0390-9c726b",
+  "asset": "DSP-0390",
+  "company": "Washington University School of Medicine; Sumitomo Pharma",
+  "google_string": "(\"DSP-0390\" OR \"DSP0390\" OR \"DSP 0390\") AND (\"Washington University School of Medicine\" OR \"Sumitomo Pharma\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dxc006-dxc-006-dxc-006-4e325d",
+  "asset": "DXC006",
+  "company": "Hangzhou DAC Biotechnology",
+  "google_string": "(\"DXC006\" OR \"DXC 006\" OR \"DXC-006\") AND (\"Hangzhou DAC Biotechnology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dxc014-dxc-014-dxc-014-4ff3ac",
+  "asset": "DXC014",
+  "company": "Hangzhou DAC Biotechnology",
+  "google_string": "(\"DXC014\" OR \"DXC 014\" OR \"DXC-014\") AND (\"Hangzhou DAC Biotechnology\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eftansomatropin-tj101-tj-101-tj-101-5b5bc6",
+  "asset": "Eftansomatropin",
+  "company": "Phrontline Biopharma",
+  "google_string": "(\"Eftansomatropin\" OR \"TJ101\" OR \"TJ 101\" OR \"TJ-101\") AND (\"Phrontline Biopharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eribulin-mesylate-e7389-e-7389-e-7389-5190c7",
+  "asset": "Eribulin mesylate",
+  "company": "Eisai; Ono Pharmaceutical",
+  "google_string": "(\"Eribulin mesylate\" OR \"E7389\" OR \"E 7389\" OR \"E-7389\") AND (\"Eisai\" OR \"Ono Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-esg401-esg-401-esg-401-c12da0",
+  "asset": "ESG401",
+  "company": "Shanghai Escugen Biotechnology",
+  "google_string": "(\"ESG401\" OR \"ESG 401\" OR \"ESG-401\") AND (\"Shanghai Escugen Biotechnology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-esg407-esg-407-esg-407-67d6c7",
+  "asset": "ESG407",
+  "company": "Escugen",
+  "google_string": "(\"ESG407\" OR \"ESG 407\" OR \"ESG-407\") AND (\"Escugen\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-exp011-exp-011-exp-011-ctm012-ctm-012-ct-907f20",
+  "asset": "EXP011",
+  "company": "Excalipoint",
+  "google_string": "(\"EXP011\" OR \"EXP 011\" OR \"EXP-011\" OR \"CTM012\" OR \"CTM 012\" OR \"CTM-012\") AND (\"Excalipoint\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-fenretinide-st001-st-001-st-001-c896ab",
+  "asset": "Fenretinide",
+  "company": "SciTech Development",
+  "google_string": "(\"Fenretinide\" OR \"ST001\" OR \"ST 001\" OR \"ST-001\") AND (\"SciTech Development\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-fhd286-fhd-286-fhd-286-b57b09",
+  "asset": "FHD286",
+  "company": "Dana-Farber Cancer Institute; Foghorn Therapeutics",
+  "google_string": "(\"FHD286\" OR \"FHD 286\" OR \"FHD-286\") AND (\"Dana-Farber Cancer Institute\" OR \"Foghorn Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-fzad005-fz-ad005-fz-ad005-877dd6",
+  "asset": "FZAD005",
+  "company": "Fudan-Zhangjiang Bio-Pharmaceutical",
+  "google_string": "(\"FZAD005\" OR \"FZ AD005\" OR \"FZ-AD005\") AND (\"Fudan-Zhangjiang Bio-Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gc511b-gc-511b-gc-511b-c2d4c6",
+  "asset": "GC511B",
+  "company": "Gracell; Astrazeneca; Cancer Institute and Hospital, Chinese Academy of Medical Sciences",
+  "google_string": "(\"GC511B\" OR \"GC 511B\" OR \"GC-511B\") AND (\"Gracell\" OR \"Astrazeneca\" OR \"Cancer Institute and Hospital, Chinese Academy of Medical Sciences\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gd2-sada-177lu-dota-gd2-sada-177lu-dota--9fb4fa",
+  "asset": "GD2-SADA:177Lu-DOTA",
+  "company": "SERB; Y-mAbs Therapeutics",
+  "google_string": "(\"GD2-SADA:177Lu-DOTA\" OR \"GD2 SADA 177Lu DOTA\" OR \"GD2-SADA 177Lu DOTA\" OR \"GD2 SADA:177Lu-DOTA\") AND (\"SERB\" OR \"Y-mAbs Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gocatamig-mk6070-mk-6070-mk-6070-ds3280--1d81ad",
+  "asset": "Gocatamig",
+  "company": "Harpoon Therapeutics; Merck & Co.; Daiichi Sankyo",
+  "google_string": "(\"Gocatamig\" OR \"MK6070\" OR \"MK 6070\" OR \"MK-6070\" OR \"DS3280\" OR \"DS 3280\" OR \"DS-3280\" OR \"HPN328\" OR \"HPN 328\" OR \"HPN-328\") AND (\"Harpoon Therapeutics\" OR \"Merck & Co.\" OR \"Daiichi Sankyo\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-golidocitinib-e021ad",
+  "asset": "Golidocitinib",
+  "company": "Cancer Institute and Hospital, Chinese Academy of Medical Sciences; Dizal (Jiangsu) Pharmaceutical",
+  "google_string": "(\"Golidocitinib\") AND (\"Cancer Institute and Hospital, Chinese Academy of Medical Sciences\" OR \"Dizal (Jiangsu) Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gq1030-gq-1030-gq-1030-c1784b",
+  "asset": "GQ1030",
+  "company": "GeneQuantum Healthcare",
+  "google_string": "(\"GQ1030\" OR \"GQ 1030\" OR \"GQ-1030\") AND (\"GeneQuantum Healthcare\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gs24b047-gs24-b047-gs24-b047-1604ae",
+  "asset": "GS24B047",
+  "company": "GeneScience Pharmaceutical",
+  "google_string": "(\"GS24B047\" OR \"GS24 B047\" OR \"GS24-B047\") AND (\"GeneScience Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gsp328-gs-p328-gs-p-328-7b2d6c",
+  "asset": "GSP328",
+  "company": "Changchun GeneScience Pharmaceutical",
+  "google_string": "(\"GSP328\" OR \"GS P328\" OR \"GS-P-328\") AND (\"Changchun GeneScience Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gv200251-gv20-0251-gv20-0251-ade907",
+  "asset": "GV200251",
+  "company": "West China Hospital; GV20 Therapeutics",
+  "google_string": "(\"GV200251\" OR \"GV20 0251\" OR \"GV20-0251\") AND (\"West China Hospital\" OR \"GV20 Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hc5404fu-hc-5404-fu-hc-5404-fu-c0bfa7",
+  "asset": "HC5404FU",
+  "company": "HiberCell; Covance",
+  "google_string": "(\"HC5404FU\" OR \"HC 5404 FU\" OR \"HC-5404-FU\") AND (\"HiberCell\" OR \"Covance\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hcb101-hcb-101-hcb-101-c420d5",
+  "asset": "HCB101",
+  "company": "FBD Biologics",
+  "google_string": "(\"HCB101\" OR \"HCB 101\" OR \"HCB-101\") AND (\"FBD Biologics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hh160-hh-160-hh-160-704532",
+  "asset": "HH160",
+  "company": "Huahui Health; BeOne",
+  "google_string": "(\"HH160\" OR \"HH 160\" OR \"HH-160\") AND (\"Huahui Health\" OR \"BeOne\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hlx3901-hlx-3901-hlx-3901-5006a9",
+  "asset": "HLX3901",
+  "company": "Henlius",
+  "google_string": "(\"HLX3901\" OR \"HLX 3901\" OR \"HLX-3901\") AND (\"Henlius\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hlx43-hlx-43-hlx-43-d4198f",
+  "asset": "HLX43",
+  "company": "Henlius",
+  "google_string": "(\"HLX43\" OR \"HLX 43\" OR \"HLX-43\") AND (\"Henlius\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hm97662-hm-97662-hm-97662-d58f09",
+  "asset": "HM97662",
+  "company": "Hanmi Pharmaceutical",
+  "google_string": "(\"HM97662\" OR \"HM 97662\" OR \"HM-97662\") AND (\"Hanmi Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hosu53-hosu-53-hosu-53-c2fefe",
+  "asset": "HOSU53",
+  "company": "Ohio State University",
+  "google_string": "(\"HOSU53\" OR \"HOSU 53\" OR \"HOSU-53\") AND (\"Ohio State University\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hra00130c004-hra00130-c004-hra00130-c004-2bb26c",
+  "asset": "HRA00130C004",
+  "company": "Hengrui Pharmaceutical",
+  "google_string": "(\"HRA00130C004\" OR \"HRA00130 C004\" OR \"HRA00130-C004\") AND (\"Hengrui Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hs20108-hs-20108-hs-20108-764679",
+  "asset": "HS20108",
+  "company": "Hansoh BioMedical",
+  "google_string": "(\"HS20108\" OR \"HS 20108\" OR \"HS-20108\") AND (\"Hansoh BioMedical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-iab57-iab-57-iab-57-35321b",
+  "asset": "IAB57",
+  "company": "ImaginAb; Telix",
+  "google_string": "(\"IAB57\" OR \"IAB 57\" OR \"IAB-57\") AND (\"ImaginAb\" OR \"Telix\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-iadademstat-ory1001-ory-1001-ory-1001-687096",
+  "asset": "Iadademstat",
+  "company": "Genentech; Oryzon Genomics; Yale University; National Cancer Institute (NCI)",
+  "google_string": "(\"Iadademstat\" OR \"ORY1001\" OR \"ORY 1001\" OR \"ORY-1001\") AND (\"Genentech\" OR \"Oryzon Genomics\" OR \"Yale University\" OR \"National Cancer Institute (NCI)\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-iar025-iar-025-iar-025-e9cbbb",
+  "asset": "IAR025",
+  "company": "Innovent Biologics",
+  "google_string": "(\"IAR025\" OR \"IAR 025\" OR \"IAR-025\") AND (\"Innovent Biologics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ibi115-ibi-115-ibi-115-54b20f",
+  "asset": "IBI115",
+  "company": "Innovent Biologics",
+  "google_string": "(\"IBI115\" OR \"IBI 115\" OR \"IBI-115\") AND (\"Innovent Biologics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ibi3009-ibi-3009-ibi-3009-rg6810-rg-6810-eefde6",
+  "asset": "IBI3009",
+  "company": "Innovent Biologics",
+  "google_string": "(\"IBI3009\" OR \"IBI 3009\" OR \"IBI-3009\" OR \"RG6810\" OR \"RG 6810\" OR \"RG-6810\") AND (\"Innovent Biologics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ibi363-ibi-363-ibi-363-f61399",
+  "asset": "IBI363",
+  "company": "Union Hospital; Tongji Medical College",
+  "google_string": "(\"IBI363\" OR \"IBI 363\" OR \"IBI-363\") AND (\"Union Hospital\" OR \"Tongji Medical College\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ic9-gd2-car-il-15-ic9-gd2-car-il15-ic9-g-35bd86",
+  "asset": "iC9.GD2.CAR.IL-15",
+  "company": "UNC Lineberger Comprehensive Cancer Center; Bellicum Pharmaceuticals; United States Department of Defense",
+  "google_string": "(\"iC9.GD2.CAR.IL-15\" OR \"iC9 GD2 CAR IL15\" OR \"iC9-GD2-CAR-IL15\" OR \"iC9 GD2 CAR IL-15\") AND (\"UNC Lineberger Comprehensive Cancer Center\" OR \"Bellicum Pharmaceuticals\" OR \"United States Department of Defense\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-icpb794-icp-b794-icp-b794-87a558",
+  "asset": "ICPB794",
+  "company": "Innocare Pharma",
+  "google_string": "(\"ICPB794\" OR \"ICP B794\" OR \"ICP-B794\") AND (\"Innocare Pharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ifebemtinib-in10018-in-10018-in-10018-90222c",
+  "asset": "Ifebemtinib",
+  "company": "InxMed (Shanghai)",
+  "google_string": "(\"Ifebemtinib\" OR \"IN10018\" OR \"IN 10018\" OR \"IN-10018\") AND (\"InxMed (Shanghai)\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ilb3101-ilb-3101-ilb-3101-43df5e",
+  "asset": "ILB3101",
+  "company": "Innolake Biopharm",
+  "google_string": "(\"ILB3101\" OR \"ILB 3101\" OR \"ILB-3101\") AND (\"Innolake Biopharm\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ilb3103-ilb-3103-ilb-3103-14dba6",
+  "asset": "ILB3103",
+  "company": "Innolake",
+  "google_string": "(\"ILB3103\" OR \"ILB 3103\" OR \"ILB-3103\") AND (\"Innolake\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imd2316-imd-2316-imd-2316-3d8494",
+  "asset": "IMD2316",
+  "company": "Affinity Biopharmaceutical",
+  "google_string": "(\"IMD2316\" OR \"IMD 2316\" OR \"IMD-2316\") AND (\"Affinity Biopharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imd2329-imd-2329-imd-2329-502a64",
+  "asset": "IMD2329",
+  "company": "Affinity Biopharmaceutical",
+  "google_string": "(\"IMD2329\" OR \"IMD 2329\" OR \"IMD-2329\") AND (\"Affinity Biopharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imd917-imd-917-imd-917-3daea4",
+  "asset": "IMD917",
+  "company": "Affinity Biopharmaceutical",
+  "google_string": "(\"IMD917\" OR \"IMD 917\" OR \"IMD-917\") AND (\"Affinity Biopharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-iparomlimab-tuvonralimab-ql1706-ql-1706--5c5a7e",
+  "asset": "Iparomlimab",
+  "company": "The Second Affiliated Hospital of Dalian Medical University; Peking University Cancer Hospital & Institute; Hebei Medical University Fourth Hospital; Tianjin Medical University Cancer Institute and Hospital; Renmin Hospital of Wuhan University; Wuhan TongJi Hospital; Shanxi Province Cancer Hospital; Zhijie Wang, Cancer Institute and Hospital, Chinese Academy of Medical Sciences",
+  "google_string": "(\"Iparomlimab\" OR \"Tuvonralimab\" OR \"QL1706\" OR \"QL 1706\" OR \"QL-1706\") AND (\"The Second Affiliated Hospital of Dalian Medical University\" OR \"Peking University Cancer Hospital & Institute\" OR \"Hebei Medical University Fourth Hospital\" OR \"Tianjin Medical University Cancer Institute and Hospital\" OR \"Renmin Hospital of Wuhan University\" OR \"Wuhan TongJi Hospital\" OR \"Shanxi Province Cancer Hospital\" OR \"Zhijie Wang, Cancer Institute and Hospital, Chinese Academy of Medical Sciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ipg1094-ipg-1094-ipg-1094-de061f",
+  "asset": "IPG1094",
+  "company": "Nanjing Immunophage Biotech",
+  "google_string": "(\"IPG1094\" OR \"IPG 1094\" OR \"IPG-1094\") AND (\"Nanjing Immunophage Biotech\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ivonescimab-ak112-ak-112-ak-112-36e467",
+  "asset": "Ivonescimab",
+  "company": "Akeso; PrECOG; Summit Therapeutics",
+  "google_string": "(\"Ivonescimab\" OR \"AK112\" OR \"AK 112\" OR \"AK-112\") AND (\"Akeso\" OR \"PrECOG\" OR \"Summit Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jab2485-jab-2485-jab-2485-8dd0c5",
+  "asset": "JAB2485",
+  "company": "Jacobio Pharmaceuticals",
+  "google_string": "(\"JAB2485\" OR \"JAB 2485\" OR \"JAB-2485\") AND (\"Jacobio Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jab30355-jab-30355-jab-30355-cf3486",
+  "asset": "JAB30355",
+  "company": "Jacobio Pharmaceuticals",
+  "google_string": "(\"JAB30355\" OR \"JAB 30355\" OR \"JAB-30355\") AND (\"Jacobio Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-janx008-janx-008-janx-008-4819c0",
+  "asset": "JANX008",
+  "company": "Janux Therapeutics",
+  "google_string": "(\"JANX008\" OR \"JANX 008\" OR \"JANX-008\") AND (\"Janux Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jbi802-jbi-802-jbi-802-26a926",
+  "asset": "JBI802",
+  "company": "Jubilant Therapeutics",
+  "google_string": "(\"JBI802\" OR \"JBI 802\" OR \"JBI-802\") AND (\"Jubilant Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jk08-jk-08-jk-08-a82b2a",
+  "asset": "JK08",
+  "company": "Salubris Biotherapeutics",
+  "google_string": "(\"JK08\" OR \"JK 08\" OR \"JK-08\") AND (\"Salubris Biotherapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jwcar031-jwcar031-jwcar-031-jwcar-031-d55976",
+  "asset": "JWCAR031",
+  "company": "JW therapeutics",
+  "google_string": "(\"JWCAR031\" OR \"JWCAR 031\" OR \"JWCAR-031\") AND (\"JW therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-kivu107-kivu-107-kivu-107-5f7bdc",
+  "asset": "KIVU107",
+  "company": "Kivu Bioscience",
+  "google_string": "(\"KIVU107\" OR \"KIVU 107\" OR \"KIVU-107\") AND (\"Kivu Bioscience\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lb2102-lb-2102-lb-2102-dji136-dji-136-dj-7ad3dd",
+  "asset": "LB2102",
+  "company": "Novartis; Legend Biotech",
+  "google_string": "(\"LB2102\" OR \"LB 2102\" OR \"LB-2102\" OR \"DJI136\" OR \"DJI 136\" OR \"DJI-136\") AND (\"Novartis\" OR \"Legend Biotech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lbl058-lbl-058-lbl-058-c3644c",
+  "asset": "LBL058",
+  "company": "Leads Biolabs",
+  "google_string": "(\"LBL058\" OR \"LBL 058\" OR \"LBL-058\") AND (\"Leads Biolabs\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lk101-lk-101-lk-101-e10efe",
+  "asset": "LK101",
+  "company": "Cancer Institute and Hospital, Chinese Academy of Medical Sciences",
+  "google_string": "(\"LK101\" OR \"LK 101\" OR \"LK-101\") AND (\"Cancer Institute and Hospital, Chinese Academy of Medical Sciences\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lnth-2503-177lu-evg321-lnth-2503-177lu-e-54d534",
+  "asset": "LNTH-2503/177Lu-EVG321",
+  "company": "Lantheus; Evergreen Theragnostics",
+  "google_string": "(\"LNTH-2503/177Lu-EVG321\" OR \"LNTH 2503/177Lu EVG321\" OR \"LNTH-2503/177Lu EVG321\" OR \"LNTH 2503/177Lu-EVG321\" OR \"LNTH2503/177Lu-EVG321\") AND (\"Lantheus\" OR \"Evergreen Theragnostics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lp-118-lp118-lp-118-lp-118-0bfe90",
+  "asset": "LP-118",
+  "company": "Newave Pharmaceuticals",
+  "google_string": "(\"LP-118\" OR \"LP118\" OR \"LP 118\") AND (\"Newave Pharmaceuticals\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lu177-rad302-lu177-rad302-lu177rad302-lu-52fb71",
+  "asset": "Lu177-RAD302",
+  "company": "Radiopharm Theranostics",
+  "google_string": "(\"Lu177-RAD302\" OR \"Lu177 RAD302\" OR \"Lu177RAD302\" OR \"Lu-177-RAD302\" OR \"177Lu-RAD302\") AND (\"Radiopharm Theranostics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lu177-rv01-lu177-rv01-lu177rv01-lu-177-r-bb6cd9",
+  "asset": "Lu177-RV01",
+  "company": "Radiopharm Theranostics",
+  "google_string": "(\"Lu177-RV01\" OR \"Lu177 RV01\" OR \"Lu177RV01\" OR \"Lu-177-RV01\" OR \"177Lu-RV01\" OR \"Betabart\") AND (\"Radiopharm Theranostics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ly4175408-ly-4175408-ly-4175408-2c148d",
+  "asset": "LY4175408",
+  "company": "Eli Lilly and Company",
+  "google_string": "(\"LY4175408\" OR \"LY 4175408\" OR \"LY-4175408\") AND (\"Eli Lilly and Company\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mb0151-mb-0151-mb-0151-7ed51b",
+  "asset": "MB0151",
+  "company": "Mainline Biosciences (Shanghai)",
+  "google_string": "(\"MB0151\" OR \"MB 0151\" OR \"MB-0151\") AND (\"Mainline Biosciences (Shanghai)\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mevrometostat-pf-06821497-pf06821497-pf--884cb6",
+  "asset": "Mevrometostat",
+  "company": "Pfizer",
+  "google_string": "(\"Mevrometostat\" OR \"PF-06821497\" OR \"PF06821497\" OR \"PF-1497\" OR \"PF1497\") AND (\"Pfizer\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mgc026-mgc-026-mgc-026-95bb30",
+  "asset": "MGC026",
+  "company": "MacroGenics",
+  "google_string": "(\"MGC026\" OR \"MGC 026\" OR \"MGC-026\") AND (\"MacroGenics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mgt-1141-mgt1141-mgt-1141-mgt-1141-671eb8",
+  "asset": "MGT-1141",
+  "company": "Marigold Therapeutics",
+  "google_string": "(\"MGT-1141\" OR \"MGT1141\" OR \"MGT 1141\") AND (\"Marigold Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mhb036c-mhb-036c-mhb-036c-39762f",
+  "asset": "MHB036C",
+  "company": "Minghui Pharmaceutical",
+  "google_string": "(\"MHB036C\" OR \"MHB 036C\" OR \"MHB-036C\") AND (\"Minghui Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ml261-ml-261-ml-261-90e542",
+  "asset": "ML261",
+  "company": "Moonlight Bio",
+  "google_string": "(\"ML261\" OR \"ML 261\" OR \"ML-261\") AND (\"Moonlight Bio\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-monalizumab-iph2201-iph-2201-iph-2201-d63ae2",
+  "asset": "Monalizumab",
+  "company": "Hirva Mamdani",
+  "google_string": "(\"Monalizumab\" OR \"IPH2201\" OR \"IPH 2201\" OR \"IPH-2201\") AND (\"Hirva Mamdani\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mp-0712-mp0712-mp-0712-412d41",
+  "asset": "MP-0712",
+  "company": "Molecular Partners",
+  "google_string": "(\"MP-0712\" OR \"MP0712\" OR \"MP 0712\") AND (\"Molecular Partners\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mts-108-mts108-mts-108-4ceadc",
+  "asset": "MTS-108",
+  "company": "METiS TechBio",
+  "google_string": "(\"MTS-108\" OR \"MTS108\" OR \"MTS 108\") AND (\"METiS TechBio\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ncb-0846-ncb0846-ncb-0846-6705c1",
+  "asset": "NCB-0846",
+  "company": "Carna Biosciences",
+  "google_string": "(\"NCB-0846\" OR \"NCB0846\" OR \"NCB 0846\") AND (\"Carna Biosciences\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nesuparib-jpi-547-jpi547-jpi-547-088100",
+  "asset": "Nesuparib",
+  "company": "Onconic Therapeutics",
+  "google_string": "(\"Nesuparib\" OR \"JPI-547\" OR \"JPI547\" OR \"JPI 547\") AND (\"Onconic Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-neuk-203-13-neuk20313-neuk-20313-c8102b",
+  "asset": "NEUK-203-13",
+  "company": "Cancer Institute and Hospital, Chinese Academy of Medical Sciences",
+  "google_string": "(\"NEUK-203-13\" OR \"NEUK20313\" OR \"NEUK 20313\") AND (\"Cancer Institute and Hospital, Chinese Academy of Medical Sciences\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nkt-3447-nkt3447-nkt-3447-fda7c9",
+  "asset": "NKT-3447",
+  "company": "NiKang Therapeutics, Inc.",
+  "google_string": "(\"NKT-3447\" OR \"NKT3447\" OR \"NKT 3447\") AND (\"NiKang Therapeutics, Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nkt-3964-nkt3964-nkt-3964-dc04d0",
+  "asset": "NKT-3964",
+  "company": "NiKang Therapeutics, Inc.",
+  "google_string": "(\"NKT-3964\" OR \"NKT3964\" OR \"NKT 3964\") AND (\"NiKang Therapeutics, Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nms-03305293-nms03305293-nms-03305293-nm-1d0fbb",
+  "asset": "NMS-03305293",
+  "company": "Nerviano Medical Sciences",
+  "google_string": "(\"NMS-03305293\" OR \"NMS03305293\" OR \"NMS 03305293\" OR \"NMS-293\" OR \"NMS293\" OR \"NMS 293\") AND (\"Nerviano Medical Sciences\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nn-3201-nn3201-nn-3201-8c6604",
+  "asset": "NN-3201",
+  "company": "Novelty Nobility, Inc.",
+  "google_string": "(\"NN-3201\" OR \"NN3201\" OR \"NN 3201\") AND (\"Novelty Nobility, Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nrx-4972-nrx4972-nrx-4972-52053a",
+  "asset": "NRX-4972",
+  "company": "Nurix",
+  "google_string": "(\"NRX-4972\" OR \"NRX4972\" OR \"NRX 4972\") AND (\"Nurix\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nt-i7-nti7-nt-i7-efineptakin-alfa-gx-17--5a0114",
+  "asset": "NT-I7",
+  "company": "NeoImmuneTech",
+  "google_string": "(\"NT-I7\" OR \"NTI7\" OR \"NT I7\" OR \"Efineptakin Alfa\" OR \"GX-17\" OR \"GX17\" OR \"GX 17\") AND (\"NeoImmuneTech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ntx-a-ntxa-ntx-a-601e15",
+  "asset": "NTX-A",
+  "company": "Nuage Therapeutics",
+  "google_string": "(\"NTX-A\") AND (\"Nuage Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-obi-992-obi992-obi-992-59b298",
+  "asset": "OBI-992",
+  "company": "OBI Pharma, Inc",
+  "google_string": "(\"OBI-992\" OR \"OBI992\" OR \"OBI 992\") AND (\"OBI Pharma, Inc\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-obrixtamig-bi-764532-bi764532-bi-764532--2f7820",
+  "asset": "Obrixtamig",
+  "company": "Boehringer Ingelheim",
+  "google_string": "(\"Obrixtamig\" OR \"BI-764532\" OR \"BI764532\" OR \"BI 764532\" OR \"OBT-620\" OR \"OBT620\" OR \"OBT 620\") AND (\"Boehringer Ingelheim\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-olvimulogene-nanivacirepvec-olvi-vec-olv-778a8f",
+  "asset": "Olvimulogene Nanivacirepvec",
+  "company": "Genelux Corporation",
+  "google_string": "(\"Olvimulogene Nanivacirepvec\" OR \"Olvi-Vec\" OR \"OlviVec\" OR \"Olvi Vec\" OR \"GL-ONC1\" OR \"GLONC1\" OR \"GL ONC1\") AND (\"Genelux Corporation\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-omp-59r5-omp59r5-omp-59r5-tarextumab-b5ed67",
+  "asset": "OMP-59R5",
+  "company": "OncoMed Pharmaceuticals",
+  "google_string": "(\"OMP-59R5\" OR \"OMP59R5\" OR \"OMP 59R5\" OR \"Tarextumab\") AND (\"OncoMed Pharmaceuticals\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-onvansertib-pcm-075-pcm075-pcm-075-4f2380",
+  "asset": "Onvansertib",
+  "company": "Taofeek Owonikoko",
+  "google_string": "(\"Onvansertib\" OR \"PCM-075\" OR \"PCM075\" OR \"PCM 075\") AND (\"Taofeek Owonikoko\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-onvapegleukin-alfa-transcon-il-2-transco-f78692",
+  "asset": "Onvapegleukin Alfa",
+  "company": "Ascendis Pharma Oncology Division A/S",
+  "google_string": "(\"Onvapegleukin Alfa\" OR \"TransCon IL-2 ?/?\" OR \"TransCon IL2 ?/?\" OR \"TransCon IL-2 Beta/Gamma\") AND (\"Ascendis Pharma Oncology Division A/S\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-opamtistomig-lbl-024-lbl024-lbl-024-dc92cc",
+  "asset": "Opamtistomig",
+  "company": "Nanjing Leads Biolabs",
+  "google_string": "(\"Opamtistomig\" OR \"LBL-024\" OR \"LBL024\" OR \"LBL 024\") AND (\"Nanjing Leads Biolabs\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-orm-1023-orm1023-orm-1023-eaf1a0",
+  "asset": "ORM-1023",
+  "company": "Orum Therapeutics",
+  "google_string": "(\"ORM-1023\" OR \"ORM1023\" OR \"ORM 1023\") AND (\"Orum Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pegargiminase-adi-peg-20-adi-peg20-adipe-c1962e",
+  "asset": "Pegargiminase",
+  "company": "Washington University School of Medicine",
+  "google_string": "(\"Pegargiminase\" OR \"ADI-PEG 20\" OR \"ADI-PEG20\" OR \"ADIPEG20\" OR \"ADI PEG 20\") AND (\"Washington University School of Medicine\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-peluntamig-pt-217-pt217-pt-217-1fd4a5",
+  "asset": "Peluntamig",
+  "company": "Phanes Therapeutics",
+  "google_string": "(\"Peluntamig\" OR \"PT-217\" OR \"PT217\" OR \"PT 217\") AND (\"Phanes Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pf-08046050-pf08046050-pf-08046050-sgn-c-b8889a",
+  "asset": "PF-08046050",
+  "company": "Seagen, a wholly owned subsidiary of Pfizer",
+  "google_string": "(\"PF-08046050\" OR \"PF08046050\" OR \"PF 08046050\" OR \"SGN-CEACAM5C\") AND (\"Seagen, a wholly owned subsidiary of Pfizer\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-plb-001-plb001-plb-001-68b781",
+  "asset": "PLB-001",
+  "company": "PrimeLink BioTherapeutics",
+  "google_string": "(\"PLB-001\" OR \"PLB001\" OR \"PLB 001\") AND (\"PrimeLink BioTherapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-plinabulin-npi-2358-npi2358-npi-2358-a9487a",
+  "asset": "Plinabulin",
+  "company": "Washington University School of Medicine",
+  "google_string": "(\"Plinabulin\" OR \"NPI-2358\" OR \"NPI2358\" OR \"NPI 2358\") AND (\"Washington University School of Medicine\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-plogosertib-cyc-140-cyc140-cyc-140-d331c4",
+  "asset": "Plogosertib",
+  "company": "Cyclacel Pharmaceuticals, Inc.",
+  "google_string": "(\"Plogosertib\" OR \"CYC-140\" OR \"CYC140\" OR \"CYC 140\") AND (\"Cyclacel Pharmaceuticals, Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pm-54-pm54-pm-54-2d1b10",
+  "asset": "PM-54",
+  "company": "PharmaMar",
+  "google_string": "(\"PM-54\" OR \"PM54\" OR \"PM 54\") AND (\"PharmaMar\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-quaratusugene-ozeplasmid-reqorsa-322212",
+  "asset": "Quaratusugene Ozeplasmid",
+  "company": "Genprex, Inc.",
+  "google_string": "(\"Quaratusugene Ozeplasmid\" OR \"Reqorsa\") AND (\"Genprex, Inc.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rapa-201-rapa201-rapa-201-9c1fff",
+  "asset": "RAPA-201",
+  "company": "Rapa Therapeutics LLC",
+  "google_string": "(\"RAPA-201\" OR \"RAPA201\" OR \"RAPA 201\") AND (\"Rapa Therapeutics LLC\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rezatapopt-pc-14586-pc14586-pc-14586-90a7dc",
+  "asset": "Rezatapopt",
+  "company": "PMV Pharmaceuticals, Inc",
+  "google_string": "(\"Rezatapopt\" OR \"PC-14586\" OR \"PC14586\" OR \"PC 14586\") AND (\"PMV Pharmaceuticals, Inc\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sacituzumab-tirumotecan-skb-264-skb264-s-77033d",
+  "asset": "Sacituzumab Tirumotecan",
+  "company": "Klus Pharma Inc.",
+  "google_string": "(\"Sacituzumab Tirumotecan\" OR \"SKB-264\" OR \"SKB264\" OR \"SKB 264\" OR \"MK-2870\" OR \"MK2870\" OR \"MK 2870\") AND (\"Klus Pharma Inc.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-saruparib-azd-5305-azd5305-azd-5305-2b7fa7",
+  "asset": "Saruparib",
+  "company": "AstraZeneca",
+  "google_string": "(\"Saruparib\" OR \"AZD-5305\" OR \"AZD5305\" OR \"AZD 5305\") AND (\"AstraZeneca\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sc-0245-sc0245-sc-0245-731023",
+  "asset": "SC-0245",
+  "company": "Biocity Biopharmaceutics Co., Ltd.",
+  "google_string": "(\"SC-0245\" OR \"SC0245\" OR \"SC 0245\") AND (\"Biocity Biopharmaceutics Co., Ltd.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sc134-deruxtecan-sc134-deruxtecan-sc134--846ff1",
+  "asset": "SC134-Deruxtecan",
+  "company": "Scancell Limited",
+  "google_string": "(\"SC134-Deruxtecan\" OR \"SC134 Deruxtecan\" OR \"SC134-DXd\") AND (\"Scancell Limited\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-scr-a014-scra014-scr-a014-7bd421",
+  "asset": "SCR-A014",
+  "company": "Simcere",
+  "google_string": "(\"SCR-A014\" OR \"SCRA014\" OR \"SCR A014\") AND (\"Simcere\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-senaparib-imp-4297-imp4297-imp-4297-c602c2",
+  "asset": "Senaparib",
+  "company": "Impact Therapeutics, Inc.",
+  "google_string": "(\"Senaparib\" OR \"IMP-4297\" OR \"IMP4297\" OR \"IMP 4297\") AND (\"Impact Therapeutics, Inc.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shr-4849-shr4849-shr-4849-ide-849-ide849-67c24c",
+  "asset": "SHR-4849",
+  "company": "Hengrui",
+  "google_string": "(\"SHR-4849\" OR \"SHR4849\" OR \"SHR 4849\" OR \"IDE-849\" OR \"IDE849\" OR \"IDE 849\") AND (\"Hengrui\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shr-7787-shr7787-shr-7787-455b7e",
+  "asset": "SHR-7787",
+  "company": "Shanghai Hengrui Pharmaceutical",
+  "google_string": "(\"SHR-7787\" OR \"SHR7787\" OR \"SHR 7787\") AND (\"Shanghai Hengrui Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-skb-500-skb500-skb-500-40c771",
+  "asset": "SKB-500",
+  "company": "Kelun-Biotech",
+  "google_string": "(\"SKB-500\" OR \"SKB500\" OR \"SKB 500\") AND (\"Kelun-Biotech\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-skb-518-skb518-skb-518-120090",
+  "asset": "SKB-518",
+  "company": "Sichuan Kelun Pharmaceutical Research Institute Co., Ltd.",
+  "google_string": "(\"SKB-518\" OR \"SKB518\" OR \"SKB 518\") AND (\"Sichuan Kelun Pharmaceutical Research Institute Co., Ltd.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-slv-154-slv154-slv-154-c0e030",
+  "asset": "SLV-154",
+  "company": "Solve Therapeutics",
+  "google_string": "(\"SLV-154\" OR \"SLV154\" OR \"SLV 154\") AND (\"Solve Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-snb-101-snb101-snb-101-sn-38-sn38-sn-38-bfecba",
+  "asset": "SNB-101",
+  "company": "SN BioScience",
+  "google_string": "(\"SNB-101\" OR \"SNB101\" OR \"SNB 101\" OR \"SN-38\" OR \"SN38\" OR \"SN 38\") AND (\"SN BioScience\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-snc-115-snc115-snc-115-eca54a",
+  "asset": "SNC-115",
+  "company": "Simnova Biotechnology Co.,Ltd.",
+  "google_string": "(\"SNC-115\" OR \"SNC115\" OR \"SNC 115\") AND (\"Simnova Biotechnology Co.,Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-spr-1020-spr1020-spr-1020-948a3e",
+  "asset": "SPR-1020",
+  "company": "SciBrunch Tx",
+  "google_string": "(\"SPR-1020\" OR \"SPR1020\" OR \"SPR 1020\") AND (\"SciBrunch Tx\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-stenoparib-2x-121-2x121-2x-121-86a3e7",
+  "asset": "Stenoparib",
+  "company": "VA Office of Research and Development",
+  "google_string": "(\"Stenoparib\" OR \"2X-121\" OR \"2X121\" OR \"2X 121\") AND (\"VA Office of Research and Development\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sudocetaxel-zendusortide-th-1902-th1902--45cdf5",
+  "asset": "Sudocetaxel Zendusortide",
+  "company": "Theratechnologies",
+  "google_string": "(\"Sudocetaxel Zendusortide\" OR \"TH-1902\" OR \"TH1902\" OR \"TH 1902\") AND (\"Theratechnologies\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sys-6040-sys6040-sys-6040-4e4713",
+  "asset": "SYS-6040",
+  "company": "CSPC Megalith Biopharmaceutical Co.,Ltd.",
+  "google_string": "(\"SYS-6040\" OR \"SYS6040\" OR \"SYS 6040\") AND (\"CSPC Megalith Biopharmaceutical Co.,Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sys-6043-sys6043-sys-6043-9fa0f1",
+  "asset": "SYS-6043",
+  "company": "Conjupro Biotherapeutics",
+  "google_string": "(\"SYS-6043\" OR \"SYS6043\" OR \"SYS 6043\") AND (\"Conjupro Biotherapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tafolecimab-sct-510-sct510-sct-510-0d3535",
+  "asset": "Tafolecimab",
+  "company": "Zhejiang University",
+  "google_string": "(\"Tafolecimab\" OR \"SCT-510\" OR \"SCT510\" OR \"SCT 510\") AND (\"Zhejiang University\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tavo-318-tavo318-tavo-318-569555",
+  "asset": "TAVO-318",
+  "company": "TAVOTEK",
+  "google_string": "(\"TAVO-318\" OR \"TAVO318\" OR \"TAVO 318\") AND (\"TAVOTEK\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tcc-1727-tcc1727-tcc-1727-458851",
+  "asset": "TCC-1727",
+  "company": "Beijing Tide Pharmaceutical",
+  "google_string": "(\"TCC-1727\" OR \"TCC1727\" OR \"TCC 1727\") AND (\"Beijing Tide Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tc-d101-car-t-tcd101-tc-d101-0c4522",
+  "asset": "TC-D101 CAR-T",
+  "company": "TCRCure Biopharma",
+  "google_string": "(\"TC-D101 CAR-T\" OR \"TCD101\" OR \"TC D101\") AND (\"TCRCure Biopharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tifcemalimab-js-004-js004-js-004-353e0e",
+  "asset": "Tifcemalimab",
+  "company": "Shanghai Junshi Bioscience Co., Ltd.",
+  "google_string": "(\"Tifcemalimab\" OR \"JS-004\" OR \"JS004\" OR \"JS 004\") AND (\"Shanghai Junshi Bioscience Co., Ltd.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tinengotinib-tt-00420-tt00420-tt-00420-a1725a",
+  "asset": "Tinengotinib",
+  "company": "TransThera Sciences (Nanjing), Inc.",
+  "google_string": "(\"Tinengotinib\" OR \"TT-00420\" OR \"TT00420\" OR \"TT 00420\") AND (\"TransThera Sciences (Nanjing), Inc.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tub-030-tub030-tub-030-f7254f",
+  "asset": "TUB-030",
+  "company": "Tubulis",
+  "google_string": "(\"TUB-030\" OR \"TUB030\" OR \"TUB 030\") AND (\"Tubulis\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-up-1002-up1002-up-1002-a7cd15",
+  "asset": "UP-1002",
+  "company": "UPPThera",
+  "google_string": "(\"UP-1002\" OR \"UP1002\" OR \"UP 1002\") AND (\"UPPThera\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-v001-dll3-v001dll3-v001-dll3-68bcd7",
+  "asset": "V001-DLL3",
+  "company": "Cancer Institute and Hospital, Chinese Academy of Medical Sciences",
+  "google_string": "(\"V001-DLL3\" OR \"V001DLL3\" OR \"V001 DLL3\") AND (\"Cancer Institute and Hospital, Chinese Academy of Medical Sciences\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-valemetostat-ds-3201-ds3201-ds-3201-c39b48",
+  "asset": "Valemetostat",
+  "company": "Memorial Sloan Kettering Cancer Center",
+  "google_string": "(\"Valemetostat\" OR \"DS-3201\" OR \"DS3201\" OR \"DS 3201\") AND (\"Memorial Sloan Kettering Cancer Center\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vbc-229-vbc229-vbc-229-070593",
+  "asset": "VBC-229",
+  "company": "VelaVigo",
+  "google_string": "(\"VBC-229\" OR \"VBC229\" OR \"VBC 229\") AND (\"VelaVigo\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vip-236-vip236-vip-236-aa6f9f",
+  "asset": "VIP-236",
+  "company": "Vincerx Pharma, Inc.",
+  "google_string": "(\"VIP-236\" OR \"VIP236\" OR \"VIP 236\") AND (\"Vincerx Pharma, Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vmd-928-vmd928-vmd-928-4f3be0",
+  "asset": "VMD-928",
+  "company": "VM Oncology",
+  "google_string": "(\"VMD-928\" OR \"VMD928\" OR \"VMD 928\") AND (\"VM Oncology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-xb-773-xb773-xb-773-312c02",
+  "asset": "XB-773",
+  "company": "Exelixis",
+  "google_string": "(\"XB-773\" OR \"XB773\" OR \"XB 773\") AND (\"Exelixis\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-xnw-34017-xnw34017-xnw-34017-39fd3a",
+  "asset": "XNW-34017",
+  "company": "Evopoint Biosciences",
+  "google_string": "(\"XNW-34017\" OR \"XNW34017\" OR \"XNW 34017\") AND (\"Evopoint Biosciences\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-xnw-5004-xnw5004-xnw-5004-2df2db",
+  "asset": "XNW-5004",
+  "company": "Evopoint Biosciences Inc.",
+  "google_string": "(\"XNW-5004\" OR \"XNW5004\" OR \"XNW 5004\") AND (\"Evopoint Biosciences Inc.\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zg-005-zg005-zg-005-f5f2cd",
+  "asset": "ZG-005",
+  "company": "Suzhou Zelgen Biopharmaceuticals Co.,Ltd",
+  "google_string": "(\"ZG-005\" OR \"ZG005\" OR \"ZG 005\") AND (\"Suzhou Zelgen Biopharmaceuticals Co.,Ltd\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zocilurtatug-pelitecan-zoci-zoci-p-zoci--7babf4",
+  "asset": "Zocilurtatug Pelitecan",
+  "company": "Zai Lab (Shanghai) Co., Ltd.",
+  "google_string": "(\"Zocilurtatug Pelitecan\" OR \"Zoci-P\" OR \"Zoci P\" OR \"ZL-1310\" OR \"ZL1310\" OR \"ZL 1310\") AND (\"Zai Lab (Shanghai) Co., Ltd.\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zw-209-zw209-zw-209-79c833",
+  "asset": "ZW-209",
+  "company": "Zymeworks",
+  "google_string": "(\"ZW-209\" OR \"ZW209\" OR \"ZW 209\") AND (\"Zymeworks\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-arcellx-gilead-es-sclc-asset-d8a0f5",
+  "asset": "Arcellx/Gilead",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Arcellx/Gilead\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-b7-h3-car-t-2a8a42",
+  "asset": "B7-H3 CAR T",
+  "company": "NCI; National Cancer Institute; National Cancer Institute (NCI)",
+  "google_string": "(\"B7-H3 CAR T\") AND (\"NCI\" OR \"National Cancer Institute\" OR \"National Cancer Institute (NCI)\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gracell-es-sclc-asset-d9e54d",
+  "asset": "Gracell",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Gracell\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-genequantum-es-sclc-asset-4d9f80",
+  "asset": "GeneQuantum",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"GeneQuantum\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-icell-gene-therapeutics-es-sclc-asset-2816ec",
+  "asset": "iCell Gene Therapeutics",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"iCell Gene Therapeutics\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-internal-medicine-university-of-michigan-3a2bc4",
+  "asset": "Internal Medicine, University of Michigan",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Internal Medicine, University of Michigan\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-myrio-therapeutics-es-sclc-asset-57a64f",
+  "asset": "Myrio Therapeutics",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Myrio Therapeutics\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-memorial-sloan-kettering-cancer-center-e-52deea",
+  "asset": "Memorial Sloan Kettering Cancer Center",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Memorial Sloan Kettering Cancer Center\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-west-china-hospital-of-sichuan-universit-17bb0c",
+  "asset": "West China Hospital of Sichuan University",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"West China Hospital of Sichuan University\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-novarock-es-sclc-asset-b3b9ed",
+  "asset": "NovaRock",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"NovaRock\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-biocytogen-es-sclc-asset-ed4d4d",
+  "asset": "Biocytogen",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Biocytogen\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-helixon-es-sclc-asset-133225",
+  "asset": "Helixon",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Helixon\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-simcere-zaiming-pharmaceutical-es-sclc-a-d41103",
+  "asset": "Simcere Zaiming Pharmaceutical",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Simcere Zaiming Pharmaceutical\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shanghai-simnova-biotechnology-es-sclc-a-df96f5",
+  "asset": "Shanghai Simnova Biotechnology",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Shanghai Simnova Biotechnology\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zhejiang-shimai-pharmaceutical-es-sclc-a-4f80c2",
+  "asset": "Zhejiang Shimai Pharmaceutical",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Zhejiang Shimai Pharmaceutical\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-qilu-pharmaceutical-es-sclc-asset-d151f1",
+  "asset": "Qilu Pharmaceutical",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Qilu Pharmaceutical\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-salubris-es-sclc-asset-4cf367",
+  "asset": "Salubris",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Salubris\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-disco-pharma-es-sclc-asset-fa8ac5",
+  "asset": "Disco Pharma",
+  "company": "ES-SCLC; small cell lung cancer; SCLC",
+  "google_string": "(\"Disco Pharma\") AND (\"ES-SCLC\" OR \"small cell lung cancer\" OR \"SCLC\")",
+  "priority": "high",
+  "group_no": 1
+ }
+]

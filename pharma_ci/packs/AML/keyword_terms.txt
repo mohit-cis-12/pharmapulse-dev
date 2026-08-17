@@ -1,0 +1,10 @@
+# AML content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
+acute myeloid leukemia
+aml leukemia
+acute myelogenous leukemia
+acute nonlymphocytic leukemia
+acute myeloblastic leukemias
+acute myelocytic leukemia
+acute non lymphoblastic leukemia
+acute granulocytic leukemia

@@ -1,0 +1,5 @@
+key: SCZ
+label: Schizophrenia (ITC)
+ct_gov_query: "Schizophrenia" OR "Schizoaffective Disorder" OR "Schizophrenic" OR "Schizoaffective" OR "Dementia Praecox"
+activity_tier: standard
+onboarding_status: active

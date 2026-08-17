@@ -1,0 +1,5 @@
+key: MASH
+label: MASH (metabolic dysfunction-associated steatohepatitis)
+ct_gov_query: MASH OR NASH OR "metabolic dysfunction-associated steatohepatitis" OR "nonalcoholic steatohepatitis"
+activity_tier: paused
+onboarding_status: active

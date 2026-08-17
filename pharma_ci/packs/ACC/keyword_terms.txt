@@ -1,0 +1,18 @@
+# ACC content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
+adenoid cystic carcinoma
+adenoid cystic cancer
+adenoid-cystic carcinoma
+adenoid-cystic cancer
+adenocystic carcinoma
+adenocystic cancer
+adeno cystic carcinoma
+cystic carcinoma, adenoid
+cystic carcinomas, adenoid
+cylindroid adenocarcinoma
+adenocarcinoma, cylindroid
+cylindromatous carcinoma
+cylindroid carcinoma
+cylindroid bronchial adenoma
+bronchial adenoma, cylindroid
+adenoid cystic

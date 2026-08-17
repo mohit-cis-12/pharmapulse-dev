@@ -1,0 +1,18 @@
+[
+ {
+  "slug": "asset-0",
+  "asset": "asset-0",
+  "company": "",
+  "google_string": "(\"alcohol use disorder\" OR \"AUD\" OR \"alcoholism\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-1",
+  "asset": "Naltrexone",
+  "company": "",
+  "google_string": "(\"Naltrexone\" OR \"Acamprosate\" OR \"Disulfiram\") AND (\"alcohol use disorder\" OR \"AUD\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

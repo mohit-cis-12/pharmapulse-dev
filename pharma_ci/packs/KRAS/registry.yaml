@@ -1,19 +1,4 @@
-# The therapy_areas row. Stage 0 of the sequence — everything else resolves feed_key against this,
-# so a pack whose sources or rules run before it takes them down with it.
-#
-# onboarding_status is deliberately NOT "live". `register_indication.py` defaults to live and so
-# bypasses the state machine — and with it the trial_indications propagation the wizard's activate
-# flow performs. A pack enters the machine like any other onboarding and lets the runner's
-# propagation stage do that work explicitly.
-
 key: KRAS
-label: KRAS
-onboarding_status: draft
-activity_tier: standard
-enabled: true
-parent_key:
-# Left blank on purpose: KRAS's live ct_gov_query is whatever was last set on the running system,
-# and this pack is a REPLAY target — inventing a query here would make the replay compare the pack
-# against itself rather than against the feed an analyst validated. The replay reads the live value
-# and this file is filled from it, not the other way round.
-ct_gov_query:
+label: KRAS — All
+activity_tier: paused
+onboarding_status: active

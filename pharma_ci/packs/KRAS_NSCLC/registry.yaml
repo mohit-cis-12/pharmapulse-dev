@@ -1,0 +1,6 @@
+key: KRAS_NSCLC
+label: KRAS — NSCLC
+ct_gov_query: "non-small cell lung cancer" OR "non-small-cell lung cancer" OR NSCLC
+activity_tier: paused
+onboarding_status: active
+parent_key: KRAS

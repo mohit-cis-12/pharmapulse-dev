@@ -1,0 +1,426 @@
+[
+ {
+  "slug": "asset-cobenfy-karxt-bc9e54",
+  "asset": "Cobenfy",
+  "company": "BMS; Bristol Myers Squibb; Bristol-Myers Squibb",
+  "google_string": "(\"Cobenfy\") AND (\"BMS\" OR \"Bristol Myers Squibb\" OR \"Bristol-Myers Squibb\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vraylar-cariprazine-424783",
+  "asset": "Vraylar",
+  "company": "AbbVie",
+  "google_string": "(\"Vraylar\" OR \"Cariprazine\") AND (\"AbbVie\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rexulti-opc-34712-brexpiprazole-46e2a1",
+  "asset": "Rexulti",
+  "company": "Otsuka; Lundbeck",
+  "google_string": "(\"Rexulti\" OR \"OPC-34712\" OR \"Brexpiprazole\") AND (\"Otsuka\" OR \"Lundbeck\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-abilify-aripiprazole-59301f",
+  "asset": "Abilify",
+  "company": "Otsuka; Lundbeck",
+  "google_string": "(\"Abilify\" OR \"aripiprazole\") AND (\"Otsuka\" OR \"Lundbeck\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lybalvi-olanzapine-samidorphan-2fc61e",
+  "asset": "Lybalvi",
+  "company": "Alkermes",
+  "google_string": "(\"Lybalvi\" OR \"olanzapine+samidorphan\") AND (\"Alkermes\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aristada-f7b658",
+  "asset": "Aristada",
+  "company": "Alkermes",
+  "google_string": "(\"Aristada\") AND (\"Alkermes\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-invega-r0-92670-ly03010-paliperidone-pal-8d9c60",
+  "asset": "Invega",
+  "company": "Alkermes",
+  "google_string": "(\"Invega\" OR \"R0-92670\" OR \"LY03010\" OR \"Paliperidone palmitate\") AND (\"Alkermes\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-fanapt-iloperidone-lai-f7c344",
+  "asset": "Fanapt",
+  "company": "Vanda",
+  "google_string": "(\"Fanapt\" OR \"Iloperidone LAI\") AND (\"Vanda\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bysanti-milsaperidone-vhx-896-24c67a",
+  "asset": "Bysanti",
+  "company": "Vanda",
+  "google_string": "(\"Bysanti\" OR \"milsaperidone\" OR \"VHX-896\") AND (\"Vanda\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-igalmi-bxcl-501-dexmedetomidine-8783ae",
+  "asset": "Igalmi",
+  "company": "Bioxcel",
+  "google_string": "(\"Igalmi\" OR \"BXCL-501\" OR \"Dexmedetomidine\") AND (\"Bioxcel\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-latuda-sm-13496-lurasidone-fcc5f1",
+  "asset": "Latuda",
+  "company": "Sumitomo",
+  "google_string": "(\"Latuda\" OR \"SM-13496\" OR \"Lurasidone\") AND (\"Sumitomo\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-uzedy-lyn-005-risperidone-tv-46000-dlp-1-056fe7",
+  "asset": "LYN-005",
+  "company": "Teva",
+  "google_string": "(\"LYN-005\" OR \"Risperidone\" OR \"TV-46000\" OR \"DLP-114\" OR \"Risperidone Implant\" OR \"Risperidone 3-monthly LAI\" OR \"Risvan\") AND (\"Teva\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ulotaront-sep-363856-c71a67",
+  "asset": "Ulotaront",
+  "company": "Otsuka",
+  "google_string": "(\"Ulotaront\" OR \"SEP-363856\") AND (\"Otsuka\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-solriamfetol-sunosi-5bae07",
+  "asset": "Solriamfetol",
+  "company": "Axsome",
+  "google_string": "(\"Solriamfetol\" OR \"Sunosi\") AND (\"Axsome\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-balipodect-tak-063-a51f6b",
+  "asset": "Balipodect",
+  "company": "Axsome",
+  "google_string": "(\"Balipodect\" OR \"TAK-063\") AND (\"Axsome\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tv-44749-tev-749-412ccd",
+  "asset": "TV-44749",
+  "company": "Teva",
+  "google_string": "(\"TV-44749\" OR \"TEV-'749\") AND (\"Teva\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-brenipatide-ly-3537031-fbdc18",
+  "asset": "Brenipatide",
+  "company": "Eli Lilly",
+  "google_string": "(\"Brenipatide\" OR \"LY-3537031\") AND (\"Eli Lilly\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-osavampator-tak-653-49932f",
+  "asset": "Osavampator",
+  "company": "Neurocrine Biosciences; Takeda",
+  "google_string": "(\"Osavampator\" OR \"TAK-653\") AND (\"Neurocrine Biosciences\" OR \"Takeda\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-direclidine-nbi-1117568-75a994",
+  "asset": "Direclidine",
+  "company": "Neurocrine Biosciences",
+  "google_string": "(\"Direclidine\" OR \"NBI-1117568\") AND (\"Neurocrine Biosciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-evenamide-nw-3509a-28ebd5",
+  "asset": "Evenamide",
+  "company": "Newron Pharma",
+  "google_string": "(\"Evenamide\" OR \"NW-3509A\") AND (\"Newron Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lb-102-55341b",
+  "asset": "LB-102",
+  "company": "LB Pharma",
+  "google_string": "(\"LB-102\") AND (\"LB Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-brilaroxazine-rp-5063-565bf5",
+  "asset": "Brilaroxazine",
+  "company": "Reviva Pharma",
+  "google_string": "(\"Brilaroxazine\" OR \"RP-5063\") AND (\"Reviva Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-roluperidone-min-101-e6b490",
+  "asset": "Roluperidone",
+  "company": "Minerva Neurosciences",
+  "google_string": "(\"Roluperidone\" OR \"MIN-101\") AND (\"Minerva Neurosciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ct-155-d2eb6e",
+  "asset": "CT-155",
+  "company": "BI; Click Therapeutics",
+  "google_string": "(\"CT-155\") AND (\"BI\" OR \"Click Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-am-01-44953d",
+  "asset": "AM-01",
+  "company": "Amani Therapeutics",
+  "google_string": "(\"AM-01\") AND (\"Amani Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-alto-101-2fcca7",
+  "asset": "ALTO-101",
+  "company": "Alto Neuroscience",
+  "google_string": "(\"ALTO-101\") AND (\"Alto Neuroscience\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-anavex3-71-ee7627",
+  "asset": "ANAVEX3-71",
+  "company": "Anavex Life Sciences",
+  "google_string": "(\"ANAVEX3-71\") AND (\"Anavex Life Sciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cpl500036-6eee95",
+  "asset": "CPL500036",
+  "company": "Celon Pharma",
+  "google_string": "(\"CPL500036\") AND (\"Celon Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dlp-114-risperidone-implant-fc1869",
+  "asset": "DLP-114",
+  "company": "Delpor, Inc.",
+  "google_string": "(\"DLP-114\" OR \"Risperidone Implant\") AND (\"Delpor, Inc.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-emraclidine-cvl-231-6abbac",
+  "asset": "Emraclidine",
+  "company": "AbbVie",
+  "google_string": "(\"Emraclidine\" OR \"CVL-231\") AND (\"AbbVie\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gxv813-f29aca",
+  "asset": "GXV813",
+  "company": "Novartis",
+  "google_string": "(\"GXV813\") AND (\"Novartis\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jx11502ma-dfa6f3",
+  "asset": "JX11502MA",
+  "company": "Zhejiang Jingxin Pharma",
+  "google_string": "(\"JX11502MA\") AND (\"Zhejiang Jingxin Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-kyn-5356-d887b5",
+  "asset": "KYN-5356",
+  "company": "Kynexis B.V.",
+  "google_string": "(\"KYN-5356\") AND (\"Kynexis B.V.\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ly03020-6b60f1",
+  "asset": "LY03020",
+  "company": "Luye Pharma",
+  "google_string": "(\"LY03020\") AND (\"Luye Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ml-007c-ma-652bf5",
+  "asset": "ML-007C-MA",
+  "company": "Maplight Therapeutics",
+  "google_string": "(\"ML-007C-MA\") AND (\"Maplight Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nbi-1117570-599a30",
+  "asset": "NBI-1117570",
+  "company": "Neurocrine Biosciences",
+  "google_string": "(\"NBI-1117570\") AND (\"Neurocrine Biosciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ns-136-e2d7ce",
+  "asset": "NS-136",
+  "company": "Neushen",
+  "google_string": "(\"NS-136\") AND (\"Neushen\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rl-007-f761ec",
+  "asset": "RL-007",
+  "company": "Recognify Life Sciences",
+  "google_string": "(\"RL-007\") AND (\"Recognify Life Sciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-spg302-e577f0",
+  "asset": "SPG302",
+  "company": "Spinogenix",
+  "google_string": "(\"SPG302\") AND (\"Spinogenix\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vafidemstat-ory-2001-d64595",
+  "asset": "Vafidemstat",
+  "company": "Oryzon Genomics",
+  "google_string": "(\"Vafidemstat\" OR \"ORY-2001\") AND (\"Oryzon Genomics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-14c-sep-380135-2aec34",
+  "asset": "14C-SEP-380135",
+  "company": "Otsuka",
+  "google_string": "(\"14C-SEP-380135\") AND (\"Otsuka\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aut-00201-0f8858",
+  "asset": "AUT-00201",
+  "company": "Autifony Therapeutics",
+  "google_string": "(\"AUT-00201\") AND (\"Autifony Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ax251-32c3de",
+  "asset": "AX251",
+  "company": "Anxo Pharma",
+  "google_string": "(\"AX251\") AND (\"Anxo Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-brexpiprazole-lai-opc-34712-ce0c91",
+  "asset": "Brexpiprazole LAI",
+  "company": "Sichuan Kelun Pharma",
+  "google_string": "(\"Brexpiprazole LAI\" OR \"OPC-34712\") AND (\"Sichuan Kelun Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cvn766-0a5f43",
+  "asset": "CVN766",
+  "company": "Cerevance Alpha",
+  "google_string": "(\"CVN766\") AND (\"Cerevance Alpha\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cy150112-f43516",
+  "asset": "CY150112",
+  "company": "Jiangsu Nhwa Pharma",
+  "google_string": "(\"CY150112\") AND (\"Jiangsu Nhwa Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cy6463-6516fd",
+  "asset": "CY6463",
+  "company": "Cyclerion Therapeutics",
+  "google_string": "(\"CY6463\") AND (\"Cyclerion Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hdfscs-exo-92b268",
+  "asset": "hDFSCs-Exo",
+  "company": "Zigong Mental Health Center",
+  "google_string": "(\"hDFSCs-Exo\") AND (\"Zigong Mental Health Center\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hs-10509-91a8f7",
+  "asset": "HS-10509",
+  "company": "Jiangsu Hansoh Pharma",
+  "google_string": "(\"HS-10509\") AND (\"Jiangsu Hansoh Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ly03017-206e95",
+  "asset": "LY03017",
+  "company": "Luye Pharma",
+  "google_string": "(\"LY03017\") AND (\"Luye Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ntx-253-67eac7",
+  "asset": "NTX-253",
+  "company": "Neurosterix",
+  "google_string": "(\"NTX-253\") AND (\"Neurosterix\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sep-380135-232cd6",
+  "asset": "SEP-380135",
+  "company": "Otsuka",
+  "google_string": "(\"SEP-380135\") AND (\"Otsuka\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vv119-f53e6c",
+  "asset": "VV119",
+  "company": "Vigonvita Life Sciences",
+  "google_string": "(\"VV119\") AND (\"Vigonvita Life Sciences\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

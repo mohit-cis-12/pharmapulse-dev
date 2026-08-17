@@ -1,0 +1,154 @@
+[
+ {
+  "slug": "asset-remix-therapeutics-co-only-d0e4e6",
+  "asset": "RNA MYB degrader",
+  "company": "Remix Therapeutics; RMTX",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Remix Therapeutics\" OR \"RMTX\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rgenta-therapeutics-co-only-164047",
+  "asset": "RNA MYB degrader",
+  "company": "Rgenta Therapeutics",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Rgenta Therapeutics\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-atomic-ai-co-only-c0e0ed",
+  "asset": "RNA MYB degrader",
+  "company": "Atomic AI",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Atomic AI\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-institute-for-biochemistry-westf-lische--8668c8",
+  "asset": "RNA MYB degrader",
+  "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität; University of Munster; Institute for Biochemistry, Westfalische-Wilhelms-Universitat",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Institute for Biochemistry, Westfälische-Wilhelms-Universität\" OR \"University of Munster\" OR \"Institute for Biochemistry, Westfalische-Wilhelms-Universitat\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ucl-great-ormond-street-institute-of-chi-618609",
+  "asset": "RNA MYB degrader",
+  "company": "UCL Great Ormond Street Institute of Child Health, London, UK",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"UCL Great Ormond Street Institute of Child Health, London, UK\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-molecular-pharmacology-program-sloan-ket-df0f39",
+  "asset": "RNA MYB degrader",
+  "company": "Molecular Pharmacology Program, Sloan Kettering Institute",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Molecular Pharmacology Program, Sloan Kettering Institute\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-university-of-m-nster-co-only-414590",
+  "asset": "RNA MYB degrader",
+  "company": "University of Münster; University of Munster",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"University of Münster\" OR \"University of Munster\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-westf-lische-wilhelms-universit-t-co-onl-43e191",
+  "asset": "RNA MYB degrader",
+  "company": "Westfälische Wilhelms-Universität; University of Munster; Westfalische Wilhelms-Universitat",
+  "google_string": "(\"RNA MYB degrader\" OR \"MYB inhibitor\" OR \"MYB protein\" OR \"C-MYB\" OR \"B-MYB\" OR \"v-MYB\" OR \"MYBL1\" OR \"MYBL2\" OR \"V- myb avian myeloblastosis\") AND (\"Westfälische Wilhelms-Universität\" OR \"University of Munster\" OR \"Westfalische Wilhelms-Universitat\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rem-422-92156c",
+  "asset": "REM-422",
+  "company": "",
+  "google_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rgt-61159-c0a27f",
+  "asset": "RGT-61159",
+  "company": "",
+  "google_string": "(\"RGT-61159\" OR \"RGT61159\" OR \"RGT 61159\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-atm-5292-032282",
+  "asset": "ATM-5292",
+  "company": "",
+  "google_string": "(\"ATM-5292\" OR \"ATM5292\" OR \"ATM 5292\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-coban-98c2ee",
+  "asset": "Monensin",
+  "company": "",
+  "google_string": "(\"Monensin\" OR \"A-3823A\" OR \"A3823A\" OR \"A 3823A\" OR \"Monensin Monosodium Salt\" OR \"Monensin-A-Sodium Complex\" OR \"Rumensin\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-salinomycin-e26028",
+  "asset": "Salinomycin",
+  "company": "",
+  "google_string": "(\"Salinomycin\" OR \"SALINOMYCIN SODIUM\" OR \"NSC-751548\" OR \"NSC751548\" OR \"NSC 751548\" OR \"SALINOMYCIN SODIUM SALT\" OR \"SALINOMYCIN MONOSODIUM SALT\" OR \"SALINOPHARM-PREMIX\" OR \"SODIUM SALINOMYCIN\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nigericin-1777fd",
+  "asset": "Nigericin",
+  "company": "",
+  "google_string": "(\"Nigericin\" OR \"Nigericin sodium salt\" OR \"Nigericin monosodium salt\" OR \"Sodium nigericin\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mebendazole-738445",
+  "asset": "Mebendazole",
+  "company": "",
+  "google_string": "(\"Mebendazole\" OR \"INGN 601\" OR \"INGN601\" OR \"INGN-601\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mybmim-6233e1",
+  "asset": "MYBMIM",
+  "company": "",
+  "google_string": "(\"MYBMIM\" OR \"MYB-MIM\" OR \"MYB-MIM protein\" OR \"MYB MIM protein\" OR \"MYBMIM inhibitor\" OR \"MYB-MIM inhibitor\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-celastrol-5a40bc",
+  "asset": "Celastrol",
+  "company": "",
+  "google_string": "(\"Celastrol\" OR \"Tripterin\" OR \"NSC 70931\" OR \"NSC-70931\" OR \"NSC70931\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-naphthol-as-e-phosphate-31a419",
+  "asset": "Naphthol AS-E Phosphate",
+  "company": "",
+  "google_string": "(\"Naphthol AS-E Phosphate\" OR \"KG-501\" OR \"KG501\" OR \"KG 501\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-plumbagin-8ab75c",
+  "asset": "Plumbagin",
+  "company": "",
+  "google_string": "(\"Plumbagin\" OR \"NSC 236613\" OR \"NSC-236613\" OR \"NSC236613\" OR \"NSC 688284\" OR \"NSC-688284\" OR \"NSC688284\" OR \"5-Hydroxy-2-methyl-1,4-naphthoquinone\" OR \"5 Hydroxy 2 methyl 1,4 naphthoquinone\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

@@ -1,0 +1,5 @@
+key: AUD
+label: Alcohol Use Disorder
+ct_gov_query: "alcohol use disorder" OR "alcohol dependence" OR "alcohol abuse"
+activity_tier: paused
+onboarding_status: active

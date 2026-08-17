@@ -1,0 +1,6 @@
+feed_key: MASH
+pack_version: 1
+exported_from: live database
+# Exported by scripts/export_indication_pack.py. Acceptance test:
+#   python scripts/apply_indication_pack.py /tmp/packsF/MASH --diff
+# must report zero drift against the feed it came from.

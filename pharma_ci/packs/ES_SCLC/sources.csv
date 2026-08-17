@@ -1,0 +1,967 @@
+url,name,feed_key,source_type,trust_score
+http://astonsci.com/bbs/?so_table=investor_en,Aston Sci.,ES_SCLC,company,8
+http://betapharma.com/events/wclc/,WCLC - Beta Pharma,ES_SCLC,company,8
+http://betapharma.com/news-and-events/,Beta Pharma | News & Events,ES_SCLC,company,8
+http://en.baili-pharm.com/,"Sichuan Biokin Pharmaceutical Co.,Ltd",ES_SCLC,company,8
+http://en.btyy.com/channels/22.html?,Press Releases-Chengdu Brilliant Pharmaceutical,ES_SCLC,company,7
+http://en.primelinkbio.com/about_us_1/1.html,Pipeline_PrimeLink BioTherapeutics_ADC Biotechnology,ES_SCLC,company,7
+http://en.primelinkbio.com/news_list/19494982.html,NEWS-PrimeLink BioTherapeutics_ADC Biotechnology,ES_SCLC,company,8
+http://investor.g1therapeutics.com/events-and-presentations,"Events & Presentations - G1 Therapeutics, Inc.",ES_SCLC,investor,8
+http://investor.g1therapeutics.com/events/event-details/g1-therapeutics-3q-2023-financial-results,"G1 Therapeutics 3Q 2023 Financial Results - G1 Therapeutics, Inc.",ES_SCLC,investor,8
+http://ir.macrogenics.com/events-and-presentations/events,"Events & Presentations | MacroGenics, Inc.",ES_SCLC,investor,8
+http://www.bebettermed.com/,BeBetter Med | Next-Generation Targeted Therapeutics,ES_SCLC,company,8
+http://www.dacbiotech.com/en/list-132-1.html,"Company News - HANGZHOU DAC BIOTECHNOLOGY CO.,LTD",ES_SCLC,company,7
+http://www.dacbiotech.com/en/list-137-1.html,"Pipeline - HANGZHOU DAC BIOTECHNOLOGY CO.,LTD",ES_SCLC,company,7
+http://www.excelmab.com/portal/list/index/id/154.html,????,ES_SCLC,company,8
+http://www.excelmab.com/portal/list/index/id/160.html,Pipeline advancement,ES_SCLC,company,8
+http://www.fd-zj.com/desktopmodules/ht/English/News/Index.aspx?LS=1,"Shanghai Fudan-zhangjiang Bio-Pharmaceutical Co.,Ltd.",ES_SCLC,company,8
+http://www.genexine.com/en/investors/corporate-presentation,Genexine,ES_SCLC,investor,8
+http://www.genexine.com/en/news-media/press-releases,Genexine,ES_SCLC,company,8
+http://www.genexine.com/en/pipeline/overview,Genexine,ES_SCLC,company,8
+http://www.immuneonco.com/investor/calendar/index.html,Calendar-Yimingonco,ES_SCLC,investor,7
+http://www.immuneonco.com/investor/calendar/startactivity/index.html,Upcoming Events - ImmuneOnco,ES_SCLC,investor,7
+http://www.immuneonco.com/news/index.html,News-Immingonco,ES_SCLC,company,7
+http://www.immuneonco.com/science/index.html,"Science, Technology and R&D-Immuno",ES_SCLC,company,7
+http://www.impacttherapeutics.com/en/news/activity,Impact Therapeutics,ES_SCLC,investor,7
+http://www.impacttherapeutics.com/en/news/information,Impact Therapeutics,ES_SCLC,company,7
+http://www.impacttherapeutics.com/en/products/products,Impact Therapeutics,ES_SCLC,company,7
+http://www.luoxin.cn/page.aspx?node=123&f=en,Luoxin Group,ES_SCLC,company,8
+http://www.megalithpharma.com/medicines/,"Medicines | Megalith Pharmaceuticals, Inc.",ES_SCLC,company,7
+http://www.risen-pharma.com/en/news/id-1.html,news,ES_SCLC,company,8
+https://3b-pharma.com/news/,News | 3B Pharmaceuticals,ES_SCLC,company,8
+https://aacrjournals.org/cancerdiscovery/article/12/1/31/675608/Hallmarks-of-Cancer-New-DimensionsHallmarks-of,Hallmarks of Cancer: New Dimensions | Cancer Discovery | American Association for Cancer Research,ES_SCLC,company,7
+https://abionbio.com/en/pipline/,Pipeline  ABION BIO,ES_SCLC,company,7
+https://abionbio.com/en/reference/,NEWS  ABION BIO,ES_SCLC,company,7
+https://advenchen.com/?page_id=13,Pipeline  Advenchen,ES_SCLC,company,8
+https://advenchen.com/?page_id=17,News  Advenchen,ES_SCLC,company,8
+https://allarity.com/news/,News - Allarity Therapeutics,ES_SCLC,company,7
+https://allarity.com/presentations/,Presentations - Allarity Therapeutics,ES_SCLC,investor,7
+https://allogene.com/news-center/,News Center - Allogene,ES_SCLC,investor,8
+https://allogene.com/pipeline/,Pipeline - Allogene,ES_SCLC,company,8
+https://ariceum-therapeutics.com/news-events/events/,Events  Ariceum Therapeutics,ES_SCLC,investor,8
+https://ariceum-therapeutics.com/news-events/in-the-news/,In the News  Ariceum Therapeutics,ES_SCLC,company,8
+https://ariceum-therapeutics.com/news-events/publications/,Publications  Ariceum Therapeutics,ES_SCLC,investor,8
+https://ariceum-therapeutics.com/news/,News  Ariceum Therapeutics,ES_SCLC,company,8
+https://ariceum-therapeutics.com/news/in-the-news/,In the News  Ariceum Therapeutics,ES_SCLC,company,8
+https://ariceum-therapeutics.com/pipeline/,Pipeline  Ariceum Therapeutics,ES_SCLC,company,8
+https://arixbioscience.com/investor-relations/events-presentations,Events & Presentations - Arix Bioscience,ES_SCLC,company,8
+https://ascendispharma.com/pipeline/,Pipeline | Ascendis Pharma,ES_SCLC,company,7
+https://ascentage.com/news/press-releases/,Press Releases -,ES_SCLC,company,7
+https://ascentage.com/science/pipeline/,Pipeline -,ES_SCLC,company,7
+https://beyondspringpharma.com/events-presentation/,Events & Presentation | BeyondSpring,ES_SCLC,investor,8
+https://beyondspringpharma.com/news-media/,NEWS & MEDIA | BeyondSpring,ES_SCLC,company,8
+https://beyondspringpharma.com/pipeline/,Pipeline | BeyondSpring,ES_SCLC,company,8
+https://beyondspringpharma.com/posters-publications/,Posters & Publications | BeyondSpring,ES_SCLC,investor,8
+https://biocytogen.com/events,Events | Biocytogen,ES_SCLC,investor,8
+https://biocytogen.com/insights/index,Insights | Biocytogen,ES_SCLC,company,8
+https://biocytogen.com/news,News | Biocytogen,ES_SCLC,company,8
+https://blog.23andme.com/category/news,23andMe news,ES_SCLC,company,7
+https://boundlessbio.com/publications,Publications – Boundless Bio,ES_SCLC,company,8
+https://bydrug.pharmcube.com/news?searchKey&page=37841,Medical News - Found 9999+ related news items - Page 37841 - ByDrug - One-stop Medical Resource Sharing Center - PharmaCube,ES_SCLC,investor,8
+https://cardiffoncology.com/pipeline/,Onvansertib Product Pipeline - Cardiff Oncology,ES_SCLC,company,8
+https://careers.boehringer-ingelheim.com/biberach/events-calendar,Events Calendar | Boehringer Ingelheim Biberach,ES_SCLC,investor,8
+https://circlepharma.com/events,Events - Circle Pharma,ES_SCLC,investor,8
+https://circlepharma.com/press-releases,Press Releases - Circle Pharma,ES_SCLC,company,8
+https://clinicaltrials.gov/search?term=%22%5BBiocytogen%5D%20ES-SCLC%20Asset%22,CT — [Biocytogen] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BDisco%20Pharma%5D%20ES-SCLC%20Asset%22,CT — [Disco Pharma] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BGeneQuantum%5D%20ES-SCLC%20Asset%22,CT — [GeneQuantum] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BGracell%5D%20ES-SCLC%20Asset%22,CT — [Gracell] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BHelixon%5D%20ES-SCLC%20Asset%22,CT — [Helixon] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BInternal%20Medicine%2C%20University%20of%20Michigan%5D%20ES-SCLC%20Asset%22,"CT — [Internal Medicine, University of Michigan] ES-SCLC Asset",ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BMemorial%20Sloan%20Kettering%20Cancer%20Center%5D%20ES-SCLC%20Asset%22,CT — [Memorial Sloan Kettering Cancer Center] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BMyrio%20Therapeutics%5D%20ES-SCLC%20Asset%22,CT — [Myrio Therapeutics] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BNovaRock%5D%20ES-SCLC%20Asset%22,CT — [NovaRock] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BQilu%20Pharmaceutical%5D%20ES-SCLC%20Asset%22,CT — [Qilu Pharmaceutical] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BSalubris%5D%20ES-SCLC%20Asset%22,CT — [Salubris] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BShanghai%20Simnova%20Biotechnology%5D%20ES-SCLC%20Asset%22,CT — [Shanghai Simnova Biotechnology] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BSimcere%20Zaiming%20Pharmaceutical%5D%20ES-SCLC%20Asset%22,CT — [Simcere Zaiming Pharmaceutical] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BWest%20China%20Hospital%20of%20Sichuan%20University%5D%20ES-SCLC%20Asset%22,CT — [West China Hospital of Sichuan University] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BZhejiang%20Shimai%20Pharmaceutical%5D%20ES-SCLC%20Asset%22,CT — [Zhejiang Shimai Pharmaceutical] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22%5BiCell%20Gene%20Therapeutics%5D%20ES-SCLC%20Asset%22,CT — [iCell Gene Therapeutics] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22B7-H3%20CAR%20T%22,CT — B7-H3 CAR T,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%22Golidocitinib%22,CT — Golidocitinib,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22%5BArcellx%22%20OR%20%22Gilead%5D%20ES-SCLC%20Asset%22%29,CT — [Arcellx/Gilead] ES-SCLC Asset,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22177Lu-DOTAGA-IAB57%22%20OR%20%22177-Lu-DOTAGA-IAB57%22%20OR%20%22177Lu%20DOTAGA-IAB57%22%20OR%20%22DOTAGA-IAB57%22%20OR%20%22IAB57%22%20OR%20%22IAB%2057%22%29,CT — 177Lu-DOTAGA-IAB57 / 177-Lu-DOTAGA-IAB57 / 177Lu DOTAGA-IAB57 / DOTAGA-IAB57 / IAB57 / IAB 57,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22177Lu-DTPA-SC16.56%22%20OR%20%22177Lu%20DTPA-SC16.56%22%20OR%20%22Lu-177%20DTPA-SC16.56%22%20OR%20%22SC16.56%22%20OR%20%22SC16%2056%22%29,CT — 177Lu-DTPA-SC16.56 / 177Lu DTPA-SC16.56 / Lu-177 DTPA-SC16.56 / SC16.56 / SC16 56,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22177Lu-FL-802%22%20OR%20%22177Lu%22%20OR%20%22225AcFL-802%22%20OR%20%22225Ac-FL-802%22%20OR%20%22FL-802%22%20OR%20%22FL802%22%20OR%20%22FL%20802%22%29,CT — 177Lu-FL-802 / 177Lu/225AcFL-802 / 225Ac-FL-802 / FL-802 / FL802 / FL 802,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22177Lu-Lu-CHX-A-DTPA-TDI-Y-010%22%20OR%20%22177Lu%20CHX-A-DTPA-TDI-Y-010%22%20OR%20%22Lu-177%20CHX-A-DTPA-TDI-Y-010%22%20OR%20%22TDI-Y-010%22%29,CT — 177Lu-Lu-CHX-A-DTPA-TDI-Y-010 / 177Lu CHX-A-DTPA-TDI-Y-010 / Lu-177 CHX-A-DTPA-TDI-Y-010 / TDI-Y-010,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22177Lu-Lu-DOTA-MGS5%22%20OR%20%22177Lu%20DOTA-MGS5%22%20OR%20%22Lu-177%20DOTA-MGS5%22%20OR%20%22DOTA-MGS5%22%29,CT — 177Lu-Lu-DOTA-MGS5 / 177Lu DOTA-MGS5 / Lu-177 DOTA-MGS5 / DOTA-MGS5,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22177Lu-RAD204%22%20OR%20%22177Lu%20RAD204%22%20OR%20%22Lu-177%20RAD204%22%20OR%20%22RAD204%22%20OR%20%22RAD-204%22%20OR%20%22RAD%20204%22%29,CT — 177Lu-RAD204 / 177Lu RAD204 / Lu-177 RAD204 / RAD204 / RAD-204 / RAD 204,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22212Pb-Pentixather%22%20OR%20%22212Pb%20Pentixather%22%20OR%20%22Pb-212%20Pentixather%22%20OR%20%22Pentixather%22%29,CT — 212Pb-Pentixather / 212Pb Pentixather / Pb-212 Pentixather / Pentixather,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22212Pb-VMT-%3F-NET%22%20OR%20%22212Pb%20VMT-%3F-NET%22%20OR%20%22212Pb-VMT-alpha-NET%22%20OR%20%22VMT-%3F-NET%22%20OR%20%22VMT-alpha-NET%22%29,CT — 212Pb-VMT-?-NET / 212Pb VMT-?-NET / 212Pb-VMT-alpha-NET / VMT-?-NET / VMT-alpha-NET,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22225Ac-Ac-AKY-2519%22%20OR%20%22225Ac%20AKY-2519%22%20OR%20%22Ac-225%20AKY-2519%22%20OR%20%22AKY-2519%22%20OR%20%22AKY2519%22%20OR%20%22AKY%202519%22%29,CT — 225Ac-Ac-AKY-2519 / 225Ac AKY-2519 / Ac-225 AKY-2519 / AKY-2519 / AKY2519 / AKY 2519,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22225Ac-Ac-DOTATATE%22%20OR%20%22225Ac%20DOTATATE%22%20OR%20%22Ac-225%20DOTATATE%22%20OR%20%22225Ac-DOTATATE%22%29,CT — 225Ac-Ac-DOTATATE / 225Ac DOTATATE / Ac-225 DOTATATE / 225Ac-DOTATATE,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22225Ac-Ac-ETN029%22%20OR%20%22225Ac%20ETN029%22%20OR%20%22Ac-225%20ETN029%22%20OR%20%22ETN029%22%20OR%20%22ETN-029%22%20OR%20%22ETN%20029%22%29,CT — 225Ac-Ac-ETN029 / 225Ac ETN029 / Ac-225 ETN029 / ETN029 / ETN-029 / ETN 029,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%2268Ga-FL-031%22%20OR%20%2268Ga%20Ga%20FL-031%22%20OR%20%2268Ga-Ga-FL-031%22%20OR%20%22225Ac-FL-031%22%20OR%20%22225Ac%20Ac%20FL-031%22%20OR%20%22225Ac-Ac-FL-031%22%20OR%20%22FL-031%22%20OR%20%22FL031%22%20OR%20%22FL%20031%22%29,CT — 68Ga-FL-031 / 68Ga Ga FL-031 / 68Ga-Ga-FL-031 / 225Ac-FL-031 / 225Ac Ac FL-031 / 225Ac-Ac-FL-031 / FL-031 / FL031 / FL 031,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%227MW3711%22%20OR%20%227MW%203711%22%20OR%20%227MW-3711%22%29,CT — 7MW3711 / 7MW 3711 / 7MW-3711,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ABBV-706%22%20OR%20%22ABBV706%22%20OR%20%22ABBV%20706%22%29,CT — ABBV-706 / ABBV706 / ABBV 706,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ABN501%22%20OR%20%22ABN%20501%22%20OR%20%22ABN-501%22%29,CT — ABN501 / ABN 501 / ABN-501,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ABP1011T%22%20OR%20%22ABP%201011T%22%20OR%20%22ABP-1011T%22%29,CT — ABP1011T / ABP 1011T / ABP-1011T,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ACR-2316%22%20OR%20%22ACR%202316%22%20OR%20%22ACR2316%22%29,CT — ACR-2316 / ACR 2316 / ACR2316,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ACT001%22%20OR%20%22ACT%20001%22%29,CT — ACT001 / ACT 001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22AGB-101%22%20OR%20%22AGB101%22%20OR%20%22AGB%20101%22%29,CT — AGB-101 / AGB101 / AGB 101,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22AL8326%22%20OR%20%22AL-8326%22%20OR%20%22AL%208326%22%29,CT — AL8326 / AL-8326 / AL 8326,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ALLO-213%22%20OR%20%22ALLO213%22%20OR%20%22ALLO%20213%22%29,CT — ALLO-213 / ALLO213 / ALLO 213,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22APG-2449%22%20OR%20%22APG2449%22%20OR%20%22APG%202449%22%29,CT — APG-2449 / APG2449 / APG 2449,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22AT-06%22%20OR%20%22AT06%22%20OR%20%22AT%2006%22%29,CT — AT-06 / AT06 / AT 06,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ATG-105%22%20OR%20%22ATG105%22%20OR%20%22ATG%20105%22%29,CT — ATG-105 / ATG105 / ATG 105,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ATX-968%22%20OR%20%22ATX968%22%20OR%20%22ATX%20968%22%29,CT — ATX-968 / ATX968 / ATX 968,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22AVA-6103%22%20OR%20%22AVA6103%22%20OR%20%22AVA%206103%22%29,CT — AVA-6103 / AVA6103 / AVA 6103,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Ac-225%20EBTATE%22%20OR%20%22Ac%20225%20EBTATE%22%20OR%20%22Ac225%20EBTATE%22%20OR%20%22Ac225EBTATE%22%20OR%20%22Ac-225-EBTATE%22%20OR%20%22Ac%20225-EBTATE%22%20OR%20%22Actinium-225%20EBTATE%22%20OR%20%22Actinium%20225%20EBTATE%22%20OR%20%22225Ac%20EBTATE%22%20OR%20%22225-Ac%20EBTATE%22%20OR%20%22Ac225-EBTATE%22%29,CT — Ac-225 EBTATE / Ac 225 EBTATE / Ac225 EBTATE / Ac225EBTATE / Ac-225-EBTATE / Ac 225-EBTATE / Actinium-225 EBTATE / Actinium 225 EBTATE / 225Ac EBTATE / 225-Ac EBTATE / Ac225-EBTATE,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Adebrelimab%22%20OR%20%22SHR-1316%22%20OR%20%22SHR1316%22%20OR%20%22SHR%201316%22%29,CT — Adebrelimab / SHR-1316 / SHR1316 / SHR 1316,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Alisertib%22%20OR%20%22MLN8237%22%20OR%20%22MLN%208237%22%20OR%20%22MLN-8237%22%29,CT — Alisertib / MLN8237 / MLN 8237 / MLN-8237,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Atezolizumab%22%20OR%20%22MPDL3280A%22%20OR%20%22MPDL%203280A%22%20OR%20%22MPDL-3280A%22%20OR%20%22Tecentriq%22%29,CT — Atezolizumab / MPDL3280A / MPDL 3280A / MPDL-3280A / Tecentriq,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Atigotatug%22%20OR%20%22BMS-986012%22%20OR%20%22BMS%20986012%22%20OR%20%22BMS986012%22%29,CT — Atigotatug / BMS-986012 / BMS 986012 / BMS986012,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22B-1962%22%20OR%20%22B1962%22%20OR%20%22B%201962%22%29,CT — B-1962 / B1962 / B 1962,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BAT-8008%22%20OR%20%22BAT8008%22%20OR%20%22BAT%208008%22%29,CT — BAT-8008 / BAT8008 / BAT 8008,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BB-1712%22%20OR%20%22BB1712%22%20OR%20%22BB%201712%22%29,CT — BB-1712 / BB1712 / BB 1712,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BCG-024%22%20OR%20%22BCG024%22%20OR%20%22BCG%20024%22%29,CT — BCG-024 / BCG024 / BCG 024,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BG-68501%22%20OR%20%22BG68501%22%20OR%20%22BG%2068501%22%29,CT — BG-68501 / BG68501 / BG 68501,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BHP-01%22%20OR%20%22BHP01%22%20OR%20%22BHP%2001%22%29,CT — BHP-01 / BHP01 / BHP 01,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BL-0020%22%20OR%20%22BL0020%22%20OR%20%22BL%200020%22%29,CT — BL-0020 / BL0020 / BL 0020,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BL-M14D1%22%20OR%20%22BL%20M14D1%22%20OR%20%22BLM14D1%22%29,CT — BL-M14D1 / BL M14D1 / BLM14D1,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BMS-986489%22%20OR%20%22BMS986489%22%20OR%20%22BMS%20986489%22%20OR%20%22BMS-986489%22%20OR%20%22Atigotatug%20%2B%20Nivolumab%20FDC%22%29,CT — BMS-986489 / BMS986489 / BMS 986489 / BMS-986489 / Atigotatug + Nivolumab FDC,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BMS-986525%22%20OR%20%22BMS986525%22%20OR%20%22BMS%20986525%22%29,CT — BMS-986525 / BMS986525 / BMS 986525,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BNT-324%22%20OR%20%22BNT324%22%20OR%20%22BNT%20324%22%29,CT — BNT-324 / BNT324 / BNT 324,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22BT02%22%20OR%20%22BT%2002%22%20OR%20%22BT-02%22%29,CT — BT02 / BT 02 / BT-02,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Benmelstobart%22%20OR%20%22TQB2450%22%20OR%20%22TQB-2450%22%20OR%20%22TQB%202450%22%29,CT — Benmelstobart / TQB2450 / TQB-2450 / TQB 2450,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CBO-001%22%20OR%20%22CBO001%22%20OR%20%22CBO%20001%22%29,CT — CBO-001 / CBO001 / CBO 001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CBX-12%22%20OR%20%22CBX12%22%20OR%20%22CBX%2012%22%29,CT — CBX-12 / CBX12 / CBX 12,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CEA%20CAR-T%22%20OR%20%22CEA%20CART%22%20OR%20%22CEA%20CAR%20T%22%20OR%20%22CEA-CAR-T%22%29,CT — CEA CAR-T / CEA CART / CEA CAR T / CEA-CAR-T,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CEL001%22%20OR%20%22CEL%20001%22%20OR%20%22CEL-001%22%29,CT — CEL001 / CEL 001 / CEL-001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CID-078%22%20OR%20%22CID078%22%20OR%20%22CID%20078%22%29,CT — CID-078 / CID078 / CID 078,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CMN-009%22%20OR%20%22CMN009%22%20OR%20%22CMN%20009%22%29,CT — CMN-009 / CMN009 / CMN 009,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CP-383%22%20OR%20%22CP383%22%20OR%20%22CP%20383%22%29,CT — CP-383 / CP383 / CP 383,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CRN09682%22%20OR%20%22CRN%2009682%22%20OR%20%22CRN-09682%22%29,CT — CRN09682 / CRN 09682 / CRN-09682,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CS2009%22%20OR%20%22CS%202009%22%20OR%20%22CS-2009%22%29,CT — CS2009 / CS 2009 / CS-2009,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CS231295%22%20OR%20%22CS%20231295%22%20OR%20%22CS-231295%22%29,CT — CS231295 / CS 231295 / CS-231295,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CS5005%22%20OR%20%22CS%205005%22%20OR%20%22CS-5005%22%29,CT — CS5005 / CS 5005 / CS-5005,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CS5008%22%20OR%20%22CS%205008%22%20OR%20%22CS-5008%22%29,CT — CS5008 / CS 5008 / CS-5008,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CTX-471%22%20OR%20%22CTX471%22%20OR%20%22CTX%20471%22%29,CT — CTX-471 / CTX471 / CTX 471,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22CYRS1542%22%20OR%20%22CYRS%201542%22%20OR%20%22CYRS-1542%22%29,CT — CYRS1542 / CYRS 1542 / CYRS-1542,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Cetrelimab%22%20OR%20%22JNJ-63723283%22%20OR%20%22JNJ63723283%22%20OR%20%22JNJ%2063723283%22%29,CT — Cetrelimab / JNJ-63723283 / JNJ63723283 / JNJ 63723283,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Chiauranib%22%20OR%20%22Ibcasertib%22%29,CT — Chiauranib / Ibcasertib,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Clesitamig%22%20OR%20%22RO7616789%22%20OR%20%22RO%207616789%22%20OR%20%22RO-7616789%22%20OR%20%22RG6524%22%20OR%20%22RG%206524%22%20OR%20%22RG-6524%22%20OR%20%22ALPS12%22%20OR%20%22ALPS%2012%22%20OR%20%22ALPS-12%22%29,CT — Clesitamig / RO7616789 / RO 7616789 / RO-7616789 / RG6524 / RG 6524 / RG-6524 / ALPS12 / ALPS 12 / ALPS-12,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DB-1314%22%20OR%20%22DB1314%22%20OR%20%22DB%201314%22%29,CT — DB-1314 / DB1314 / DB 1314,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DF6002%22%20OR%20%22DF%206002%22%20OR%20%22DF-6002%22%29,CT — DF6002 / DF 6002 / DF-6002,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DJI136%22%20OR%20%22LB2102%22%20OR%20%22DJI136%22%20OR%20%22DJI%20136%22%20OR%20%22DJI-136%22%20OR%20%22LB2102%22%20OR%20%22LB%202102%22%20OR%20%22LB-2102%22%29,CT — DJI136/LB2102 / DJI136 / DJI 136 / DJI-136 / LB2102 / LB 2102 / LB-2102,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DLL3%20CAR-NK%20cells%22%20OR%20%22DLL3%20CAR%20NK%20cells%22%20OR%20%22DLL3%20CAR-NK%22%20OR%20%22DLL3%20CAR%20NK%22%20OR%20%22DLL3%20CARNK%20cells%22%29,CT — DLL3 CAR-NK cells / DLL3 CAR NK cells / DLL3 CAR-NK / DLL3 CAR NK / DLL3 CARNK cells,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DLL3-TOPAbody%22%20OR%20%22DLL3%20TOPAbody%22%20OR%20%22DLL3TOPAbody%22%29,CT — DLL3-TOPAbody / DLL3 TOPAbody / DLL3TOPAbody,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DSP-0390%22%20OR%20%22DSP0390%22%20OR%20%22DSP%200390%22%29,CT — DSP-0390 / DSP0390 / DSP 0390,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DXC006%22%20OR%20%22DXC%20006%22%20OR%20%22DXC-006%22%29,CT — DXC006 / DXC 006 / DXC-006,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DXC014%22%20OR%20%22DXC%20014%22%20OR%20%22DXC-014%22%29,CT — DXC014 / DXC 014 / DXC-014,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Danvilostomig%22%20OR%20%22SI-B003%22%20OR%20%22SIB003%22%20OR%20%22SI%20B003%22%29,CT — Danvilostomig / SI-B003 / SIB003 / SI B003,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22DiaXCIP3M%22%20OR%20%22DiaX%20CIP3M%22%20OR%20%22DiaX-CIP3M%22%29,CT — DiaXCIP3M / DiaX CIP3M / DiaX-CIP3M,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Durvalumab%22%20OR%20%22MEDI4736%22%20OR%20%22MEDI%204736%22%20OR%20%22MEDI-4736%22%20OR%20%22Imfinzi%22%29,CT — Durvalumab / MEDI4736 / MEDI 4736 / MEDI-4736 / Imfinzi,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ESG401%22%20OR%20%22ESG%20401%22%20OR%20%22ESG-401%22%29,CT — ESG401 / ESG 401 / ESG-401,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ESG407%22%20OR%20%22ESG%20407%22%20OR%20%22ESG-407%22%29,CT — ESG407 / ESG 407 / ESG-407,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22EXP011%22%20OR%20%22EXP%20011%22%20OR%20%22EXP-011%22%20OR%20%22CTM012%22%20OR%20%22CTM%20012%22%20OR%20%22CTM-012%22%29,CT — EXP011 / EXP 011 / EXP-011 / CTM012 / CTM 012 / CTM-012,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Eftansomatropin%22%20OR%20%22TJ101%22%20OR%20%22TJ%20101%22%20OR%20%22TJ-101%22%29,CT — Eftansomatropin / TJ101 / TJ 101 / TJ-101,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Eribulin%20mesylate%22%20OR%20%22E7389%22%20OR%20%22E%207389%22%20OR%20%22E-7389%22%29,CT — Eribulin mesylate / E7389 / E 7389 / E-7389,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22FHD286%22%20OR%20%22FHD%20286%22%20OR%20%22FHD-286%22%29,CT — FHD286 / FHD 286 / FHD-286,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22FZAD005%22%20OR%20%22FZ%20AD005%22%20OR%20%22FZ-AD005%22%29,CT — FZAD005 / FZ AD005 / FZ-AD005,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Fenretinide%22%20OR%20%22ST001%22%20OR%20%22ST%20001%22%20OR%20%22ST-001%22%29,CT — Fenretinide / ST001 / ST 001 / ST-001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22GC511B%22%20OR%20%22GC%20511B%22%20OR%20%22GC-511B%22%29,CT — GC511B / GC 511B / GC-511B,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22GD2-SADA%3A177Lu-DOTA%22%20OR%20%22GD2%20SADA%20177Lu%20DOTA%22%20OR%20%22GD2-SADA%20177Lu%20DOTA%22%20OR%20%22GD2%20SADA%3A177Lu-DOTA%22%29,CT — GD2-SADA:177Lu-DOTA / GD2 SADA 177Lu DOTA / GD2-SADA 177Lu DOTA / GD2 SADA:177Lu-DOTA,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22GQ1030%22%20OR%20%22GQ%201030%22%20OR%20%22GQ-1030%22%29,CT — GQ1030 / GQ 1030 / GQ-1030,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22GS24B047%22%20OR%20%22GS24%20B047%22%20OR%20%22GS24-B047%22%29,CT — GS24B047 / GS24 B047 / GS24-B047,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22GSP328%22%20OR%20%22GS%20P328%22%20OR%20%22GS-P-328%22%29,CT — GSP328 / GS P328 / GS-P-328,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22GV200251%22%20OR%20%22GV20%200251%22%20OR%20%22GV20-0251%22%29,CT — GV200251 / GV20 0251 / GV20-0251,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Gocatamig%22%20OR%20%22MK6070%22%20OR%20%22MK%206070%22%20OR%20%22MK-6070%22%20OR%20%22DS3280%22%20OR%20%22DS%203280%22%20OR%20%22DS-3280%22%20OR%20%22HPN328%22%20OR%20%22HPN%20328%22%20OR%20%22HPN-328%22%29,CT — Gocatamig / MK6070 / MK 6070 / MK-6070 / DS3280 / DS 3280 / DS-3280 / HPN328 / HPN 328 / HPN-328,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HC5404FU%22%20OR%20%22HC%205404%20FU%22%20OR%20%22HC-5404-FU%22%29,CT — HC5404FU / HC 5404 FU / HC-5404-FU,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HCB101%22%20OR%20%22HCB%20101%22%20OR%20%22HCB-101%22%29,CT — HCB101 / HCB 101 / HCB-101,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HH160%22%20OR%20%22HH%20160%22%20OR%20%22HH-160%22%29,CT — HH160 / HH 160 / HH-160,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HLX3901%22%20OR%20%22HLX%203901%22%20OR%20%22HLX-3901%22%29,CT — HLX3901 / HLX 3901 / HLX-3901,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HLX43%22%20OR%20%22HLX%2043%22%20OR%20%22HLX-43%22%29,CT — HLX43 / HLX 43 / HLX-43,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HM97662%22%20OR%20%22HM%2097662%22%20OR%20%22HM-97662%22%29,CT — HM97662 / HM 97662 / HM-97662,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HOSU53%22%20OR%20%22HOSU%2053%22%20OR%20%22HOSU-53%22%29,CT — HOSU53 / HOSU 53 / HOSU-53,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HRA00130C004%22%20OR%20%22HRA00130%20C004%22%20OR%20%22HRA00130-C004%22%29,CT — HRA00130C004 / HRA00130 C004 / HRA00130-C004,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HS-20093%22%20OR%20%22HS20093%22%20OR%20%22HS%2020093%22%20OR%20%22Risvutatug%20Rezetecan%22%29,CT — HS-20093 / HS20093 / HS 20093 / Risvutatug Rezetecan,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22HS20108%22%20OR%20%22HS%2020108%22%20OR%20%22HS-20108%22%29,CT — HS20108 / HS 20108 / HS-20108,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IAB57%22%20OR%20%22IAB%2057%22%20OR%20%22IAB-57%22%29,CT — IAB57 / IAB 57 / IAB-57,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IAR025%22%20OR%20%22IAR%20025%22%20OR%20%22IAR-025%22%29,CT — IAR025 / IAR 025 / IAR-025,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IBB0979%22%20OR%20%22IBB-0979%22%20OR%20%22IBB%200979%22%29,CT — IBB0979 / IBB-0979 / IBB 0979,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IBI115%22%20OR%20%22IBI%20115%22%20OR%20%22IBI-115%22%29,CT — IBI115 / IBI 115 / IBI-115,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IBI3009%22%20OR%20%22IBI%203009%22%20OR%20%22IBI-3009%22%20OR%20%22RG6810%22%20OR%20%22RG%206810%22%20OR%20%22RG-6810%22%29,CT — IBI3009 / IBI 3009 / IBI-3009 / RG6810 / RG 6810 / RG-6810,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IBI363%22%20OR%20%22IBI%20363%22%20OR%20%22IBI-363%22%29,CT — IBI363 / IBI 363 / IBI-363,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ICPB794%22%20OR%20%22ICP%20B794%22%20OR%20%22ICP-B794%22%29,CT — ICPB794 / ICP B794 / ICP-B794,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ILB3101%22%20OR%20%22ILB%203101%22%20OR%20%22ILB-3101%22%29,CT — ILB3101 / ILB 3101 / ILB-3101,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ILB3103%22%20OR%20%22ILB%203103%22%20OR%20%22ILB-3103%22%29,CT — ILB3103 / ILB 3103 / ILB-3103,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IMD2316%22%20OR%20%22IMD%202316%22%20OR%20%22IMD-2316%22%29,CT — IMD2316 / IMD 2316 / IMD-2316,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IMD2329%22%20OR%20%22IMD%202329%22%20OR%20%22IMD-2329%22%29,CT — IMD2329 / IMD 2329 / IMD-2329,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IMD917%22%20OR%20%22IMD%20917%22%20OR%20%22IMD-917%22%29,CT — IMD917 / IMD 917 / IMD-917,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22IPG1094%22%20OR%20%22IPG%201094%22%20OR%20%22IPG-1094%22%29,CT — IPG1094 / IPG 1094 / IPG-1094,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Iadademstat%22%20OR%20%22ORY1001%22%20OR%20%22ORY%201001%22%20OR%20%22ORY-1001%22%29,CT — Iadademstat / ORY1001 / ORY 1001 / ORY-1001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Ifebemtinib%22%20OR%20%22IN10018%22%20OR%20%22IN%2010018%22%20OR%20%22IN-10018%22%29,CT — Ifebemtinib / IN10018 / IN 10018 / IN-10018,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Ifinatamab%20Deruxtecan%22%20OR%20%22I-DXd%22%20OR%20%22IDXd%22%20OR%20%22I%20DXd%22%20OR%20%22I%20DXD%22%20OR%20%22Ifi-DXd%22%29,CT — Ifinatamab Deruxtecan / I-DXd / IDXd / I DXd / I DXD / Ifi-DXd,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Iparomlimab%22%20OR%20%22Tuvonralimab%22%20OR%20%22QL1706%22%20OR%20%22QL%201706%22%20OR%20%22QL-1706%22%29,CT — Iparomlimab / Tuvonralimab / QL1706 / QL 1706 / QL-1706,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Ivonescimab%22%20OR%20%22AK112%22%20OR%20%22AK%20112%22%20OR%20%22AK-112%22%29,CT — Ivonescimab / AK112 / AK 112 / AK-112,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Izalontamab%20Brengitecan%22%20OR%20%22BL-B01D1%22%20OR%20%22BLB01D1%22%20OR%20%22BL%20B01D1%22%29,CT — Izalontamab Brengitecan / BL-B01D1 / BLB01D1 / BL B01D1,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22JAB2485%22%20OR%20%22JAB%202485%22%20OR%20%22JAB-2485%22%29,CT — JAB2485 / JAB 2485 / JAB-2485,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22JAB30355%22%20OR%20%22JAB%2030355%22%20OR%20%22JAB-30355%22%29,CT — JAB30355 / JAB 30355 / JAB-30355,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22JANX008%22%20OR%20%22JANX%20008%22%20OR%20%22JANX-008%22%29,CT — JANX008 / JANX 008 / JANX-008,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22JBI802%22%20OR%20%22JBI%20802%22%20OR%20%22JBI-802%22%29,CT — JBI802 / JBI 802 / JBI-802,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22JK08%22%20OR%20%22JK%2008%22%20OR%20%22JK-08%22%29,CT — JK08 / JK 08 / JK-08,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22JWCAR031%22%20OR%20%22JWCAR031%22%20OR%20%22JWCAR%20031%22%20OR%20%22JWCAR-031%22%29,CT — JWCAR031 / JWCAR031 / JWCAR 031 / JWCAR-031,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22KIVU107%22%20OR%20%22KIVU%20107%22%20OR%20%22KIVU-107%22%29,CT — KIVU107 / KIVU 107 / KIVU-107,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22LB2102%22%20OR%20%22LB%202102%22%20OR%20%22LB-2102%22%20OR%20%22DJI136%22%20OR%20%22DJI%20136%22%20OR%20%22DJI-136%22%29,CT — LB2102 / LB 2102 / LB-2102 / DJI136 / DJI 136 / DJI-136,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22LBL058%22%20OR%20%22LBL%20058%22%20OR%20%22LBL-058%22%29,CT — LBL058 / LBL 058 / LBL-058,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22LK101%22%20OR%20%22LK%20101%22%20OR%20%22LK-101%22%29,CT — LK101 / LK 101 / LK-101,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22LNTH-2503%22%20OR%20%22177Lu-EVG321%22%20OR%20%22LNTH%202503%22%20OR%20%22177Lu%20EVG321%22%20OR%20%22LNTH-2503%22%20OR%20%22177Lu%20EVG321%22%20OR%20%22LNTH%202503%22%20OR%20%22177Lu-EVG321%22%20OR%20%22LNTH2503%22%20OR%20%22177Lu-EVG321%22%29,CT — LNTH-2503/177Lu-EVG321 / LNTH 2503/177Lu EVG321 / LNTH-2503/177Lu EVG321 / LNTH 2503/177Lu-EVG321 / LNTH2503/177Lu-EVG321,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22LP-118%22%20OR%20%22LP118%22%20OR%20%22LP%20118%22%20OR%20%22LP-118%22%29,CT — LP-118 / LP118 / LP 118 / LP-118,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22LY4175408%22%20OR%20%22LY%204175408%22%20OR%20%22LY-4175408%22%29,CT — LY4175408 / LY 4175408 / LY-4175408,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Lu177-RAD302%22%20OR%20%22Lu177%20RAD302%22%20OR%20%22Lu177RAD302%22%20OR%20%22Lu-177-RAD302%22%20OR%20%22177Lu-RAD302%22%29,CT — Lu177-RAD302 / Lu177 RAD302 / Lu177RAD302 / Lu-177-RAD302 / 177Lu-RAD302,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Lu177-RV01%22%20OR%20%22Lu177%20RV01%22%20OR%20%22Lu177RV01%22%20OR%20%22Lu-177-RV01%22%20OR%20%22177Lu-RV01%22%20OR%20%22Betabart%22%29,CT — Lu177-RV01 / Lu177 RV01 / Lu177RV01 / Lu-177-RV01 / 177Lu-RV01 / Betabart,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Lurbinectedin%22%20OR%20%22PM01183%22%20OR%20%22PM-01183%22%20OR%20%22PM%2001183%22%20OR%20%22Zepzelca%22%29,CT — Lurbinectedin / PM01183 / PM-01183 / PM 01183 / Zepzelca,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MB0151%22%20OR%20%22MB%200151%22%20OR%20%22MB-0151%22%29,CT — MB0151 / MB 0151 / MB-0151,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MGC026%22%20OR%20%22MGC%20026%22%20OR%20%22MGC-026%22%29,CT — MGC026 / MGC 026 / MGC-026,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MGT-1141%22%20OR%20%22MGT1141%22%20OR%20%22MGT%201141%22%20OR%20%22MGT-1141%22%29,CT — MGT-1141 / MGT1141 / MGT 1141 / MGT-1141,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MHB036C%22%20OR%20%22MHB%20036C%22%20OR%20%22MHB-036C%22%29,CT — MHB036C / MHB 036C / MHB-036C,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MHB088C%22%20OR%20%22MHB-088C%22%20OR%20%22MHB%20088C%22%29,CT — MHB088C / MHB-088C / MHB 088C,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ML261%22%20OR%20%22ML%20261%22%20OR%20%22ML-261%22%29,CT — ML261 / ML 261 / ML-261,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MP-0712%22%20OR%20%22MP0712%22%20OR%20%22MP%200712%22%29,CT — MP-0712 / MP0712 / MP 0712,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22MTS-108%22%20OR%20%22MTS108%22%20OR%20%22MTS%20108%22%29,CT — MTS-108 / MTS108 / MTS 108,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Mevrometostat%22%20OR%20%22PF-06821497%22%20OR%20%22PF06821497%22%20OR%20%22PF-1497%22%20OR%20%22PF1497%22%29,CT — Mevrometostat / PF-06821497 / PF06821497 / PF-1497 / PF1497,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Monalizumab%22%20OR%20%22IPH2201%22%20OR%20%22IPH%202201%22%20OR%20%22IPH-2201%22%29,CT — Monalizumab / IPH2201 / IPH 2201 / IPH-2201,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NCB-0846%22%20OR%20%22NCB0846%22%20OR%20%22NCB%200846%22%29,CT — NCB-0846 / NCB0846 / NCB 0846,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NEUK-203-13%22%20OR%20%22NEUK20313%22%20OR%20%22NEUK%2020313%22%29,CT — NEUK-203-13 / NEUK20313 / NEUK 20313,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NKT-3447%22%20OR%20%22NKT3447%22%20OR%20%22NKT%203447%22%29,CT — NKT-3447 / NKT3447 / NKT 3447,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NKT-3964%22%20OR%20%22NKT3964%22%20OR%20%22NKT%203964%22%29,CT — NKT-3964 / NKT3964 / NKT 3964,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NMS-03305293%22%20OR%20%22NMS03305293%22%20OR%20%22NMS%2003305293%22%20OR%20%22NMS-293%22%20OR%20%22NMS293%22%20OR%20%22NMS%20293%22%29,CT — NMS-03305293 / NMS03305293 / NMS 03305293 / NMS-293 / NMS293 / NMS 293,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NN-3201%22%20OR%20%22NN3201%22%20OR%20%22NN%203201%22%29,CT — NN-3201 / NN3201 / NN 3201,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NRX-4972%22%20OR%20%22NRX4972%22%20OR%20%22NRX%204972%22%29,CT — NRX-4972 / NRX4972 / NRX 4972,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NT-I7%22%20OR%20%22NTI7%22%20OR%20%22NT%20I7%22%20OR%20%22Efineptakin%20Alfa%22%20OR%20%22GX-17%22%20OR%20%22GX17%22%20OR%20%22GX%2017%22%29,CT — NT-I7 / NTI7 / NT I7 / Efineptakin Alfa / GX-17 / GX17 / GX 17,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22NTX-A%22%20OR%20%22NTXA%22%20OR%20%22NTX%20A%22%29,CT — NTX-A / NTXA / NTX A,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Nesuparib%22%20OR%20%22JPI-547%22%20OR%20%22JPI547%22%20OR%20%22JPI%20547%22%29,CT — Nesuparib / JPI-547 / JPI547 / JPI 547,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Nibrozetone%22%20OR%20%22RRx-001%22%20OR%20%22RRx001%22%20OR%20%22RRx%20001%22%29,CT — Nibrozetone / RRx-001 / RRx001 / RRx 001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22OBI-992%22%20OR%20%22OBI992%22%20OR%20%22OBI%20992%22%29,CT — OBI-992 / OBI992 / OBI 992,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22OMP-59R5%22%20OR%20%22OMP59R5%22%20OR%20%22OMP%2059R5%22%20OR%20%22Tarextumab%22%29,CT — OMP-59R5 / OMP59R5 / OMP 59R5 / Tarextumab,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ORM-1023%22%20OR%20%22ORM1023%22%20OR%20%22ORM%201023%22%29,CT — ORM-1023 / ORM1023 / ORM 1023,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Obrixtamig%22%20OR%20%22BI-764532%22%20OR%20%22BI764532%22%20OR%20%22BI%20764532%22%20OR%20%22OBT-620%22%20OR%20%22OBT620%22%20OR%20%22OBT%20620%22%29,CT — Obrixtamig / BI-764532 / BI764532 / BI 764532 / OBT-620 / OBT620 / OBT 620,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Olvimulogene%20Nanivacirepvec%22%20OR%20%22Olvi-Vec%22%20OR%20%22OlviVec%22%20OR%20%22Olvi%20Vec%22%20OR%20%22GL-ONC1%22%20OR%20%22GLONC1%22%20OR%20%22GL%20ONC1%22%29,CT — Olvimulogene Nanivacirepvec / Olvi-Vec / OlviVec / Olvi Vec / GL-ONC1 / GLONC1 / GL ONC1,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Onvansertib%22%20OR%20%22PCM-075%22%20OR%20%22PCM075%22%20OR%20%22PCM%20075%22%29,CT — Onvansertib / PCM-075 / PCM075 / PCM 075,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Onvapegleukin%20Alfa%22%20OR%20%22TransCon%20IL-2%20%3F%22%20OR%20%22%3F%22%20OR%20%22TransCon%20IL2%20%3F%22%20OR%20%22%3F%22%20OR%20%22TransCon%20IL-2%20Beta%22%20OR%20%22Gamma%22%29,CT — Onvapegleukin Alfa / TransCon IL-2 ?/? / TransCon IL2 ?/? / TransCon IL-2 Beta/Gamma,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Opamtistomig%22%20OR%20%22LBL-024%22%20OR%20%22LBL024%22%20OR%20%22LBL%20024%22%29,CT — Opamtistomig / LBL-024 / LBL024 / LBL 024,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22PF-08046050%22%20OR%20%22PF08046050%22%20OR%20%22PF%2008046050%22%20OR%20%22SGN-CEACAM5C%22%29,CT — PF-08046050 / PF08046050 / PF 08046050 / SGN-CEACAM5C,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22PF-08634404%22%20OR%20%22PF08634404%22%20OR%20%22PF%2008634404%22%29,CT — PF-08634404 / PF08634404 / PF 08634404,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22PLB-001%22%20OR%20%22PLB001%22%20OR%20%22PLB%20001%22%29,CT — PLB-001 / PLB001 / PLB 001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22PM-54%22%20OR%20%22PM54%22%20OR%20%22PM%2054%22%29,CT — PM-54 / PM54 / PM 54,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Pegargiminase%22%20OR%20%22ADI-PEG%2020%22%20OR%20%22ADI-PEG20%22%20OR%20%22ADIPEG20%22%20OR%20%22ADI%20PEG%2020%22%29,CT — Pegargiminase / ADI-PEG 20 / ADI-PEG20 / ADIPEG20 / ADI PEG 20,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Peluntamig%22%20OR%20%22PT-217%22%20OR%20%22PT217%22%20OR%20%22PT%20217%22%29,CT — Peluntamig / PT-217 / PT217 / PT 217,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Pembrolizumab%22%20OR%20%22MK-3475%22%20OR%20%22MK3475%22%20OR%20%22MK%203475%22%20OR%20%22Keytruda%22%29,CT — Pembrolizumab / MK-3475 / MK3475 / MK 3475 / Keytruda,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Plinabulin%22%20OR%20%22NPI-2358%22%20OR%20%22NPI2358%22%20OR%20%22NPI%202358%22%29,CT — Plinabulin / NPI-2358 / NPI2358 / NPI 2358,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Plogosertib%22%20OR%20%22CYC-140%22%20OR%20%22CYC140%22%20OR%20%22CYC%20140%22%29,CT — Plogosertib / CYC-140 / CYC140 / CYC 140,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Pumitamig%22%20OR%20%22BNT327%22%20OR%20%22BNT-327%22%20OR%20%22BNT%20327%22%20OR%20%22PM8002%22%20OR%20%22PM-8002%22%20OR%20%22PM%208002%22%29,CT — Pumitamig / BNT327 / BNT-327 / BNT 327 / PM8002 / PM-8002 / PM 8002,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Quaratusugene%20Ozeplasmid%22%20OR%20%22Reqorsa%22%29,CT — Quaratusugene Ozeplasmid / Reqorsa,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22RAPA-201%22%20OR%20%22RAPA201%22%20OR%20%22RAPA%20201%22%29,CT — RAPA-201 / RAPA201 / RAPA 201,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Rezatapopt%22%20OR%20%22PC-14586%22%20OR%20%22PC14586%22%20OR%20%22PC%2014586%22%29,CT — Rezatapopt / PC-14586 / PC14586 / PC 14586,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SC-0245%22%20OR%20%22SC0245%22%20OR%20%22SC%200245%22%29,CT — SC-0245 / SC0245 / SC 0245,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SC134-Deruxtecan%22%20OR%20%22SC134%20Deruxtecan%22%20OR%20%22SC134-DXd%22%29,CT — SC134-Deruxtecan / SC134 Deruxtecan / SC134-DXd,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SCR-A014%22%20OR%20%22SCRA014%22%20OR%20%22SCR%20A014%22%29,CT — SCR-A014 / SCRA014 / SCR A014,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SHR-4849%22%20OR%20%22SHR4849%22%20OR%20%22SHR%204849%22%20OR%20%22IDE-849%22%20OR%20%22IDE849%22%20OR%20%22IDE%20849%22%29,CT — SHR-4849 / SHR4849 / SHR 4849 / IDE-849 / IDE849 / IDE 849,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SHR-7787%22%20OR%20%22SHR7787%22%20OR%20%22SHR%207787%22%29,CT — SHR-7787 / SHR7787 / SHR 7787,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SKB-500%22%20OR%20%22SKB500%22%20OR%20%22SKB%20500%22%29,CT — SKB-500 / SKB500 / SKB 500,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SKB-518%22%20OR%20%22SKB518%22%20OR%20%22SKB%20518%22%29,CT — SKB-518 / SKB518 / SKB 518,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SLV-154%22%20OR%20%22SLV154%22%20OR%20%22SLV%20154%22%29,CT — SLV-154 / SLV154 / SLV 154,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SNB-101%22%20OR%20%22SNB101%22%20OR%20%22SNB%20101%22%20OR%20%22SN-38%22%20OR%20%22SN38%22%20OR%20%22SN%2038%22%29,CT — SNB-101 / SNB101 / SNB 101 / SN-38 / SN38 / SN 38,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SNC-115%22%20OR%20%22SNC115%22%20OR%20%22SNC%20115%22%29,CT — SNC-115 / SNC115 / SNC 115,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SPR-1020%22%20OR%20%22SPR1020%22%20OR%20%22SPR%201020%22%29,CT — SPR-1020 / SPR1020 / SPR 1020,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SYS-6040%22%20OR%20%22SYS6040%22%20OR%20%22SYS%206040%22%29,CT — SYS-6040 / SYS6040 / SYS 6040,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22SYS-6043%22%20OR%20%22SYS6043%22%20OR%20%22SYS%206043%22%29,CT — SYS-6043 / SYS6043 / SYS 6043,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Sacituzumab%20Govitecan%22%20OR%20%22IMMU-132%22%20OR%20%22IMMU132%22%20OR%20%22IMMU%20132%22%20OR%20%22Trodelvy%22%29,CT — Sacituzumab Govitecan / IMMU-132 / IMMU132 / IMMU 132 / Trodelvy,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Sacituzumab%20Tirumotecan%22%20OR%20%22SKB-264%22%20OR%20%22SKB264%22%20OR%20%22SKB%20264%22%20OR%20%22MK-2870%22%20OR%20%22MK2870%22%20OR%20%22MK%202870%22%29,CT — Sacituzumab Tirumotecan / SKB-264 / SKB264 / SKB 264 / MK-2870 / MK2870 / MK 2870,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Saruparib%22%20OR%20%22AZD-5305%22%20OR%20%22AZD5305%22%20OR%20%22AZD%205305%22%29,CT — Saruparib / AZD-5305 / AZD5305 / AZD 5305,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Senaparib%22%20OR%20%22IMP-4297%22%20OR%20%22IMP4297%22%20OR%20%22IMP%204297%22%29,CT — Senaparib / IMP-4297 / IMP4297 / IMP 4297,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Serplulimab%22%20OR%20%22HLX10%22%20OR%20%22HLX-10%22%20OR%20%22HLX%2010%22%20OR%20%22Hetronifly%22%29,CT — Serplulimab / HLX10 / HLX-10 / HLX 10 / Hetronifly,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Socazolimab%22%20OR%20%22ZKAB-001%22%20OR%20%22ZKAB001%22%20OR%20%22ZKAB%20001%22%29,CT — Socazolimab / ZKAB-001 / ZKAB001 / ZKAB 001,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Stenoparib%22%20OR%20%222X-121%22%20OR%20%222X121%22%20OR%20%222X%20121%22%29,CT — Stenoparib / 2X-121 / 2X121 / 2X 121,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Sudocetaxel%20Zendusortide%22%20OR%20%22TH-1902%22%20OR%20%22TH1902%22%20OR%20%22TH%201902%22%29,CT — Sudocetaxel Zendusortide / TH-1902 / TH1902 / TH 1902,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22TAVO-318%22%20OR%20%22TAVO318%22%20OR%20%22TAVO%20318%22%29,CT — TAVO-318 / TAVO318 / TAVO 318,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22TC-D101%20CAR-T%22%20OR%20%22TCD101%22%20OR%20%22TC%20D101%22%29,CT — TC-D101 CAR-T / TCD101 / TC D101,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22TCC-1727%22%20OR%20%22TCC1727%22%20OR%20%22TCC%201727%22%29,CT — TCC-1727 / TCC1727 / TCC 1727,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22TUB-030%22%20OR%20%22TUB030%22%20OR%20%22TUB%20030%22%29,CT — TUB-030 / TUB030 / TUB 030,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Tafolecimab%22%20OR%20%22SCT-510%22%20OR%20%22SCT510%22%20OR%20%22SCT%20510%22%29,CT — Tafolecimab / SCT-510 / SCT510 / SCT 510,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Tambotatug%20Pelitecan%22%20OR%20%22YL201%22%20OR%20%22YL-201%22%20OR%20%22YL%20201%22%29,CT — Tambotatug Pelitecan / YL201 / YL-201 / YL 201,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Tarlatamab%22%20OR%20%22AMG757%22%20OR%20%22AMG-757%22%20OR%20%22AMG%20757%22%20OR%20%22Imdelltra%22%29,CT — Tarlatamab / AMG757 / AMG-757 / AMG 757 / Imdelltra,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Tifcemalimab%22%20OR%20%22JS-004%22%20OR%20%22JS004%22%20OR%20%22JS%20004%22%29,CT — Tifcemalimab / JS-004 / JS004 / JS 004,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Tinengotinib%22%20OR%20%22TT-00420%22%20OR%20%22TT00420%22%20OR%20%22TT%2000420%22%29,CT — Tinengotinib / TT-00420 / TT00420 / TT 00420,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Tislelizumab%22%20OR%20%22BGB-A317%22%20OR%20%22BGBA317%22%20OR%20%22BGB%20A317%22%20OR%20%22BGB-A317%22%20OR%20%22Tevimbra%22%29,CT — Tislelizumab / BGB-A317 / BGBA317 / BGB A317 / BGB-A317 / Tevimbra,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Toripalimab%22%20OR%20%22JS001%22%20OR%20%22JS-001%22%20OR%20%22JS%20001%22%20OR%20%22Loqtorzi%22%20OR%20%22Tuoyi%22%29,CT — Toripalimab / JS001 / JS-001 / JS 001 / Loqtorzi / Tuoyi,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22UP-1002%22%20OR%20%22UP1002%22%20OR%20%22UP%201002%22%29,CT — UP-1002 / UP1002 / UP 1002,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22V001-DLL3%22%20OR%20%22V001DLL3%22%20OR%20%22V001%20DLL3%22%29,CT — V001-DLL3 / V001DLL3 / V001 DLL3,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22VBC-229%22%20OR%20%22VBC229%22%20OR%20%22VBC%20229%22%29,CT — VBC-229 / VBC229 / VBC 229,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22VIP-236%22%20OR%20%22VIP236%22%20OR%20%22VIP%20236%22%29,CT — VIP-236 / VIP236 / VIP 236,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22VMD-928%22%20OR%20%22VMD928%22%20OR%20%22VMD%20928%22%29,CT — VMD-928 / VMD928 / VMD 928,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Valemetostat%22%20OR%20%22DS-3201%22%20OR%20%22DS3201%22%20OR%20%22DS%203201%22%29,CT — Valemetostat / DS-3201 / DS3201 / DS 3201,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22XB-773%22%20OR%20%22XB773%22%20OR%20%22XB%20773%22%29,CT — XB-773 / XB773 / XB 773,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22XNW-34017%22%20OR%20%22XNW34017%22%20OR%20%22XNW%2034017%22%29,CT — XNW-34017 / XNW34017 / XNW 34017,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22XNW-5004%22%20OR%20%22XNW5004%22%20OR%20%22XNW%205004%22%29,CT — XNW-5004 / XNW5004 / XNW 5004,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ZG-005%22%20OR%20%22ZG005%22%20OR%20%22ZG%20005%22%29,CT — ZG-005 / ZG005 / ZG 005,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ZG006%22%20OR%20%22ZG-006%22%20OR%20%22ZG%20006%22%29,CT — ZG006 / ZG-006 / ZG 006,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22ZW-209%22%20OR%20%22ZW209%22%20OR%20%22ZW%20209%22%29,CT — ZW-209 / ZW209 / ZW 209,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22Zocilurtatug%20Pelitecan%22%20OR%20%22Zoci%22%20OR%20%22Zoci-P%22%20OR%20%22Zoci%20P%22%20OR%20%22ZL-1310%22%20OR%20%22ZL1310%22%20OR%20%22ZL%201310%22%29,CT — Zocilurtatug Pelitecan / Zoci / Zoci-P / Zoci P / ZL-1310 / ZL1310 / ZL 1310,ES_SCLC,clinical,9
+https://clinicaltrials.gov/search?term=%28%22iC9.GD2.CAR.IL-15%22%20OR%20%22iC9%20GD2%20CAR%20IL15%22%20OR%20%22iC9-GD2-CAR-IL15%22%20OR%20%22iC9%20GD2%20CAR%20IL-15%22%29,CT — iC9.GD2.CAR.IL-15 / iC9 GD2 CAR IL15 / iC9-GD2-CAR-IL15 / iC9 GD2 CAR IL-15,ES_SCLC,clinical,9
+https://cn.immuneonco.com/investor/calendar/index.html,??-??????,ES_SCLC,investor,8
+https://cn.immuneonco.com/news/index.html,Company News-??????,ES_SCLC,company,8
+https://crinetics.com/events/,"Crinetics (CRNX) Events | San Diego Pharma, Endocrinology",ES_SCLC,investor,8
+https://crinetics.com/press-releases/,Crinetics Pharmaceuticals Press Releases - Read Our Latest,ES_SCLC,company,8
+https://discoverelaine.com/,discoverelaine.com,ES_SCLC,company,8
+https://ellipses.life/news/,News And Perspective | Ellipses Pharma,ES_SCLC,company,8
+https://en.dualitybiologics.com/news/index.html,Duality Bio,ES_SCLC,company,7
+https://en.dualitybiologics.com/research/index.html,Duality Biologics-Duality Biologics,ES_SCLC,company,8
+https://en.immunophage.com.cn/Paper/,"Paper-Nanjing Immunophage Biotech Co.,Ltd",ES_SCLC,investor,7
+https://en.immunophage.com.cn/Pipeline/,"Pipeline-Nanjing Immunophage Biotech Co.,Ltd",ES_SCLC,company,7
+https://en.immunophage.com.cn/PressRelease/,"Press Release-Nanjing Immunophage Biotech Co.,Ltd",ES_SCLC,company,7
+https://en.innoventbio.com/InvestorsAndMedia/PressRelease,Press Release,ES_SCLC,company,8
+https://en.inxmed.com/Science.html,Our Science_InxMed-Leading Innovations Targeting Tumor Defense,ES_SCLC,investor,7
+https://en.inxmed.com/intro/23.html,Pipeline_InxMed-Leading Innovations Targeting Tumor Defense,ES_SCLC,company,7
+https://en.inxmed.com/news/2/,Company News_Press Release_InxMed-Leading Innovations Targeting Tumor Defense,ES_SCLC,company,7
+https://en.kelun-biotech.com/,"Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",ES_SCLC,company,8
+https://en.kelun-biotech.com/news.aspx?mid=159,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",ES_SCLC,investor,8
+https://en.kelun-biotech.com/newsCenter.aspx?mid=18,"Newsroom - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",ES_SCLC,company,8
+https://en.laekna.com/InvestorRelations/IRCalendar,论坛活动 - IR Calendar - INVESTORS - Laekna,ES_SCLC,company,8
+https://en.leadsbiolabs.com/R-D-pipeline.html,Selected Pipeline - Leads Biolabs,ES_SCLC,company,7
+https://en.leadsbiolabs.com/download.html,Publications - Leads Biolabs,ES_SCLC,investor,7
+https://en.leadsbiolabs.com/news.html,news - Leads Biolabs,ES_SCLC,company,7
+https://en.leadsbiolabs.com/pressCenter/dynamic,Press Release-Leads Biolabs,ES_SCLC,company,8
+https://en.leadsbiolabs.com/pressCenter/progress,Publication-Leads Biolabs,ES_SCLC,company,8
+https://en.precision-biotech.com/2025.html,"2025 Chongqing Precision Biotech Co., Ltd.",ES_SCLC,company,7
+https://en.precision-biotech.com/FIELDS AND PIPELINE.html,"FIELDS AND PIPELINE Chongqing Precision Biotech Co., Ltd.",ES_SCLC,company,7
+https://en.qilu-pharma.com/news_lsit/1.html,"News-Qilu pharmaceutical co.,ltd. | Caring through Science & Technology",ES_SCLC,company,8
+https://en.simcere.com/news/news.aspx,Simcere,ES_SCLC,company,8
+https://en.simcere.com/tzzen/tzz2.aspx,Simcere,ES_SCLC,investor,8
+https://endpts.com/news/,Endpoints News,ES_SCLC,news,6
+https://events.q4inc.com/attendee/754123838,Third Quarter 2023 Gilead Sciences Earnings Conference Call - Events Platform - Q4,ES_SCLC,company,8
+https://evgen.com/taxonomy_resources/corporate-presentations/,Corporate Presentations Archives - Evgen,ES_SCLC,company,8
+https://forward-pharma.com/investors/general-meeting/,General Meeting – Forward Pharma,ES_SCLC,company,8
+https://fusionpharma.com/category/media/,Media Archives - Fusion Pharma,ES_SCLC,company,8
+https://hibercell.com/news-publications/,News & Publications - HiberCell,ES_SCLC,company,8
+https://hibercell.com/pipeline/,Pipeline - HiberCell,ES_SCLC,company,7
+https://imaginab.com/about/development-pipeline,ImaginAb Development Approach & Pipeline,ES_SCLC,company,8
+https://imaginab.com/news-events,ImaginAb - CD8 ImmunoPET Imaging Agent for immuno-oncology therapies,ES_SCLC,company,8
+https://imaginab.com/news-events/conference,ImaginAb - Conferences,ES_SCLC,investor,8
+https://imaginab.com/news-events/event,ImaginAb - CD8 ImmunoPET Imaging Agent for immuno-oncology therapies,ES_SCLC,investor,8
+https://imaginab.com/news-events/news,ImaginAb - CD8 ImmunoPET Imaging Agent for immuno-oncology therapies,ES_SCLC,company,8
+https://inhibrxbiosciences.investorroom.com/events-and-presentations,Inhibrx | Investors - Events and Presentations,ES_SCLC,investor,5
+https://inhibrxbiosciences.investorroom.com/news-releases,Inhibrx | Investors - News Releases,ES_SCLC,company,5
+https://innatepharma2021ir.q4web.com/English/investors/events-and-presentations/default.aspx,Investors - Events | Innate Pharma,ES_SCLC,investor,8
+https://inspirna.com/news-events/,News & Events  Inspirna,ES_SCLC,company,7
+https://inspirna.com/pipeline/,Pipeline  Inspirna,ES_SCLC,company,7
+https://investor.bgmsglobal.com/news-releases,"News Releases | Bio Green Med Solution, Inc",ES_SCLC,company,8
+https://investor.cyclacel.com/news-releases,"News Releases | Cyclacel Pharmaceuticals, Inc.",ES_SCLC,company,8
+https://investor.incyte.com/events-presentations,Events & Presentations | Incyte,ES_SCLC,investor,8
+https://investor.incyte.com/events-presentations/corporate-presentations,Incyte presentations,ES_SCLC,investor,7
+https://investor.incyte.com/press-releases,Press Releases | Incyte,ES_SCLC,investor,8
+https://investor.innoventbio.com/en/investors/ir-calendar,"Innovent Biologics, Inc. - IR Calendar",ES_SCLC,investor,8
+https://investor.innoventbio.com/en/investors/webcasts-and-presentations,"Innovent Biologics, Inc. - Webcasts & Presentations",ES_SCLC,investor,8
+https://investor.innoventbio.com/en/investors/webcasts-and-presentations/,Innovent — Webcasts & Presentations,ES_SCLC,company,8
+https://investor.jazzpharma.com/investors/events-presentations,Jazz Events,ES_SCLC,investor,7
+https://investor.jazzpharma.com/investors/sec-filings,Jazz SEC FIllings,ES_SCLC,investor,7
+https://investor.jazzpharma.com/news,News | Jazz Pharmaceuticals plc,ES_SCLC,company,8
+https://investor.lantheus.com/news-events/calendar-of-events,"Calendar of Events | Investor Relations | Lantheus Holdings, Inc.",ES_SCLC,investor,8
+https://investor.lantheus.com/news-events/presentations,"Presentations | Investor Relations | Lantheus Holdings, Inc.",ES_SCLC,investor,8
+https://investor.lantheus.com/news-events/press-releases,DSX,ES_SCLC,company,8
+https://investor.lilly.com/,investor.lilly.com,ES_SCLC,company,7
+https://investor.lilly.com/financial-information/sec-filings,SEC Filings,ES_SCLC,investor,8
+https://investor.lilly.com/webcasts-and-presentations,Eli Lilly — Webcasts & Presentations,ES_SCLC,company,8
+https://investor.pumabiotechnology.com/,"Overview | Puma Biotechnology, Inc.",ES_SCLC,investor,8
+https://investor.pumabiotechnology.com/events-and-presentations/default.aspx,"Puma Biotechnology, Inc. - Events & Presentations",ES_SCLC,investor,8
+https://investor.pumabiotechnology.com/news-releases/,"Puma Biotechnology, Inc. - News Releases",ES_SCLC,company,7
+https://investor.pumabiotechnology.com/news-releases/default.aspx,"Puma Biotechnology, Inc. - News Releases",ES_SCLC,investor,8
+https://investor.pumabiotechnology.com/sec-filings/all-filings/default.aspx,"Puma Biotechnology, Inc. - SEC Filings - All Filings",ES_SCLC,investor,8
+https://investor.seagen.com/events-and-presentations/default.aspx,Seagen - Events and presentations,ES_SCLC,investor,8
+https://investor.verastem.com/news-releases,"Press Releases | Verastem, Inc.",ES_SCLC,investor,8
+https://investorhub.radiopharmtheranostics.com/activity-updates,Updates | Radiopharm Theranostics investor hub,ES_SCLC,company,8
+https://investorhub.radiopharmtheranostics.com/announcements,Asx announcements | Radiopharm Theranostics investor hub,ES_SCLC,investor,8
+https://investors.abbvie.com/events-and-presentations/upcoming-events,Events | AbbVie,ES_SCLC,investor,8
+https://investors.abbvie.com/events-and-presentations/upcoming-events?_ga=2.214383383.1814796909.1697457622-381177938.1697457621,Events | AbbVie,ES_SCLC,investor,8
+https://investors.abbvie.com/events-and-presentations/upcoming-events?_gl=1*u3edx3*_ga*MzgxMTc3OTM4LjE2OTc0NTc2MjE.*_ga_5LEXD56YGK*MTcxMTczMDQxNy4yMDcuMC4xNzExNzMwNDE3LjAuMC4w&_ga=2.148956597.2009751432.1711348903-381177938.1697457621,Events | AbbVie,ES_SCLC,investor,8
+https://investors.abbvie.com/presentations,Presentations | AbbVie,ES_SCLC,investor,8
+https://investors.aktisoncology.com/,Investor Relations | Aktis Oncology,ES_SCLC,investor,8
+https://investors.amgen.com/,Investors | Amgen Inc.,ES_SCLC,investor,8
+https://investors.amgen.com/?_gl=1*1enhtru*_gcl_au*MTA4MDYxOTg1Ny4xNzQ4MzQ4MjE1*_ga*NTIyMzA3MjQxLjE3NDgzNDc5OTM.*_ga_CBMSV0J9VL*czE3NDgzNDc5OTIkbzEkZzEkdDE3NDgzNDgyMzAkajM0JGwwJGgwJGRHM0I0cHdheXF1eVRrQi1ZOEtQcmk4OGwyLWtKOS1fU2pR,Events| Amgen,ES_SCLC,investor,8
+https://investors.amgen.com/?_gl=1*n4cv5t*_gcl_au*MTA4MDYxOTg1Ny4xNzQ4MzQ4MjE1*_ga*NTIyMzA3MjQxLjE3NDgzNDc5OTM.*_ga_CBMSV0J9VL*czE3NDgzNDc5OTIkbzEkZzEkdDE3NDgzNDk1NTUkajU1JGwwJGgwJGRHM0I0cHdheXF1eVRrQi1ZOEtQcmk4OGwyLWtKOS1fU2pR,Investors | Amgen Inc.,ES_SCLC,investor,8
+https://investors.amgen.com/financials/sec-filings,Amgen-SEC Filings,ES_SCLC,investor,7
+https://investors.amgen.com/news-and-events/presentations,Amgen-Presentations,ES_SCLC,investor,7
+https://investors.ascendispharma.com/events-and-presentations,Events & Presentations | Ascendis Pharma,ES_SCLC,investor,7
+https://investors.ascendispharma.com/news-releases-global,News Releases | Ascendis Pharma,ES_SCLC,company,7
+https://investors.ascendispharma.com/news-releases-us,News Releases | Ascendis Pharma,ES_SCLC,company,7
+https://investors.atossatherapeutics.com/news-events/events-presentations,Events & Presentations - Atossa Therapeutics,ES_SCLC,investor,8
+https://investors.bicycletherapeutics.com/press-releases,Press Releases | Bicycle Therapeutics,ES_SCLC,investor,8
+https://investors.biontech.de/encrypted-node/8446,Events & Presentations | BioNTech,ES_SCLC,company,5
+https://investors.biontech.de/events-presentations,Events & Presentations | BioNTech,ES_SCLC,investor,8
+https://investors.biontech.de/financials-filings/quarterly-reports,Quarterly Reports | BioNTech,ES_SCLC,investor,8
+https://investors.biontech.de/news/press-releases,News | BioNTech,ES_SCLC,investor,8
+https://investors.boundlessbio.com/,"Overview – Boundless Bio, Inc.",ES_SCLC,investor,8
+https://investors.boundlessbio.com/news-events/news-releases,"News Releases – Boundless Bio, Inc.",ES_SCLC,investor,8
+https://investors.cardiffoncology.com/financial-information/sec-filings,"SEC Filings - Cardiff Oncology, Inc.",ES_SCLC,investor,8
+https://investors.cardiffoncology.com/news-events/events,"Events - Cardiff Oncology, Inc.",ES_SCLC,investor,8
+https://investors.cardiffoncology.com/news-events/press-releases,"Press Releases - Cardiff Oncology, Inc.",ES_SCLC,company,8
+https://investors.cogentbio.com/news-releases,"Press Releases – Cogent Biosciences, Inc.",ES_SCLC,investor,8
+https://investors.compasstherapeutics.com/news-events/events,"Events  Compass Therapeutics, Inc.",ES_SCLC,investor,7
+https://investors.compasstherapeutics.com/news-events/news-releases,"News Releases  Compass Therapeutics, Inc.",ES_SCLC,company,7
+https://investors.effector.com/events-and-presentations,Events & Presentations | eFFECTOR Therapeutics,ES_SCLC,investor,8
+https://investors.gilead.com/events-and-presentations/default.aspx,Gilead — Events & Presentations,ES_SCLC,company,8
+https://investors.gilead.com/financials/sec-filings/default.aspx,"Gilead Sciences, Inc. - Financials - SEC Filings",ES_SCLC,investor,8
+https://investors.gilead.com/overview/default.aspx,"Gilead Sciences, Inc. - Investor Relations",ES_SCLC,investor,8
+https://investors.legendbiotech.com/events-and-presentations,Events and Presentations - Legend Biotech,ES_SCLC,investor,8
+https://investors.legendbiotech.com/press-releases/,Press Releases - Legend Biotech,ES_SCLC,company,8
+https://investors.lumos-pharma.com/events-presentations,Events & Presentations | Lumos Pharma,ES_SCLC,investor,8
+https://investors.molecularpartners.com/news-and-events/events,Events | Molecular Partners,ES_SCLC,investor,8
+https://investors.molecularpartners.com/news-and-events/news-releases,News Releases | Molecular Partners,ES_SCLC,company,8
+https://investors.molecularpartners.com/news-and-events/presentations,Presentations | Molecular Partners,ES_SCLC,investor,8
+https://investors.neonc.com/news-events/events,"Events - NeOnc Technologies Holdings, Inc.",ES_SCLC,investor,5
+https://investors.neonc.com/news-events/news-releases,"News Releases - NeOnc Technologies Holdings, Inc.",ES_SCLC,company,5
+https://investors.nuvationbio.com/news/default.aspx,Nuvation Bio Inc. - News,ES_SCLC,investor,8
+https://investors.onkuretherapeutics.com/news-events/events,Events - OnKure Therapeutics,ES_SCLC,investor,8
+https://investors.pfizer.com/Investors/Events--Presentations/default.aspx,investors.pfizer.com — Default.Aspx,ES_SCLC,company,7
+https://investors.pfizer.com/Investors/Overview/,Pfizer Inc. - Investor Relations,ES_SCLC,investor,8
+https://investors.senseibio.com/news-releases/,"News Releases | Sensei Biotherapeutics, Inc",ES_SCLC,investor,8
+https://investors.xencor.com/events-and-presentations,"Events & Presentations | Xencor, Inc.",ES_SCLC,investor,5
+https://investors.xencor.com/press-releases,"Press Releases | Xencor, Inc.",ES_SCLC,company,5
+https://ir.adlainortye.com/events-and-presentations/events,Events | Adlai Nortye Limited,ES_SCLC,investor,8
+https://ir.adlainortye.com/events/event-details/esmo-2023-utilizing-he-images-and-digital-pathology-predict-response,ESMO 2023 - Utilizing H&E Images and Digital Pathology to Predict Response to Buparlisib in SCCHN | Adlai Nortye Limited,ES_SCLC,company,5
+https://ir.ascentage.com/financials/sec-filings,SEC Filings - Ascentage Pharma Group International,ES_SCLC,investor,8
+https://ir.ascentage.com/news-events/events,Events - Ascentage Pharma Group International,ES_SCLC,investor,7
+https://ir.beigene.com/,Beigene-Events and PPT,ES_SCLC,investor,8
+https://ir.beigene.com/filings-financials/sec-filings,SEC Filings Beigene,ES_SCLC,investor,8
+https://ir.beigene.com/news-events/events-presentations/,Events & Presentations – NASDAQ (US) Website,ES_SCLC,investor,8
+https://ir.beigene.com/news-events/pressreleases?url_redirect=true,Press Releases – NASDAQ (US) Website,ES_SCLC,investor,8
+https://ir.bellicum.com/news-and-events/events-and-presentations,Events & Presentations - Bellicum,ES_SCLC,investor,8
+https://ir.bellicum.com/news-and-events/press-releases,Press Releases - Bellicum,ES_SCLC,company,7
+https://ir.beonemedicines.com/events-and-presentations,Events & Presentations – BeOne Medicines NASDAQ,ES_SCLC,investor,8
+https://ir.beonemedicines.com/news-events/pressreleases?url_redirect=true,Press Releases  BeOne Medicines NASDAQ,ES_SCLC,company,8
+https://ir.celcuity.com/events-presentations/,Events & Presentations – Celcuity – Investor Relations,ES_SCLC,investor,8
+https://ir.exelixis.com/event-calendar,Event Calendar | Exelixis,ES_SCLC,investor,8
+https://ir.exelixis.com/financials/annual-reports,Annual reports | Exelixis,ES_SCLC,investor,8
+https://ir.exelixis.com/press-releases,Press Releases | Exelixis,ES_SCLC,investor,8
+https://ir.fusionpharma.com/events-webcasts,Investors | Fusion Pharmaceuticals - Events & Presentations,ES_SCLC,investor,8
+https://ir.genmab.com/genmab-news,Company News | Genmab,ES_SCLC,investor,8
+https://ir.gossamerbio.com/events-and-presentations/events,Events | Gossamer Bio,ES_SCLC,investor,5
+https://ir.gossamerbio.com/news,News | Gossamer Bio,ES_SCLC,company,5
+https://ir.gossamerbio.com/sec-filings,SEC Filings | Gossamer Bio,ES_SCLC,investor,5
+https://ir.ideayabio.com/,Investor Relations | IDEAYA Biosciences - Investor Relations,ES_SCLC,investor,8
+https://ir.ideayabio.com/events,Investor Relations | IDEAYA Biosciences - Events,ES_SCLC,company,5
+https://ir.ideayabio.com/news-releases,Investor Relations | IDEAYA Biosciences - News Releases,ES_SCLC,investor,8
+https://ir.lixte.com/news-events,"News & Events :: LIXTE Biotechnology Holdings, Inc. (LIXT)",ES_SCLC,company,7
+https://ir.lixte.com/news-events/ir-calendar,"IR Calendar :: LIXTE Biotechnology Holdings, Inc. (LIXT)",ES_SCLC,investor,7
+https://ir.lixte.com/news-events/press-releases,"Press Releases :: LIXTE Biotechnology Holdings, Inc. (LIXT)",ES_SCLC,company,7
+https://ir.macrogenics.com/,"Investors | MacroGenics, Inc.",ES_SCLC,investor,8
+https://ir.macrogenics.com/events-and-presentations/events,"Events & Presentations | MacroGenics, Inc.",ES_SCLC,investor,8
+https://ir.macrogenics.com/press-releases,"Press Releases | MacroGenics, Inc.",ES_SCLC,company,8
+https://ir.olema.com/news-and-events/events-and-presentations,Events and Presentations | Olema Oncology,ES_SCLC,investor,8
+https://ir.pmvpharma.com/events-and-presentations,"Events, Presentations & Publications | PMV Pharmaceuticals, Inc.",ES_SCLC,investor,7
+https://ir.pmvpharma.com/financial-information/sec-filings,"SEC Filings | PMV Pharmaceuticals, Inc.",ES_SCLC,investor,7
+https://ir.pmvpharma.com/press-releases,"Press Releases | PMV Pharmaceuticals, Inc.",ES_SCLC,company,7
+https://ir.polaris.com/events-and-presentations/default.aspx,Polaris Investor Relations - Events & Presentations,ES_SCLC,investor,8
+https://ir.sellaslifesciences.com/events-and-presentations/default.aspx,"Events & Presentations, Sellas Life Sciences",ES_SCLC,investor,5
+https://ir.sellaslifesciences.com/financials/default.aspx,"Financials, Sellas Life Sciences",ES_SCLC,investor,5
+https://ir.sellaslifesciences.com/news/default.aspx,"News, Sellas Life Sciences",ES_SCLC,company,5
+https://ir.sihuanpharm.com/en/investor-relations/ir-calendar/,IR Calendar | Sihuan Pharmaceutical Holdings Group,ES_SCLC,investor,8
+https://ir.verupharma.com/news-events/ir-calendar,IR Calendar :: Veru Inc. (VERU),ES_SCLC,investor,8
+https://ir.ymabs.com/financial-information/sec-filings,"SEC Filings | Y-mAbs Therapeutics, Inc.",ES_SCLC,investor,8
+https://ir.ymabs.com/news-events/press-releases,"Press Releases | Y-mAbs Therapeutics, Inc.",ES_SCLC,company,8
+https://ir.ymabs.com/news-news/events-presentations,"Events & Presentations | Y-mAbs Therapeutics, Inc.",ES_SCLC,investor,8
+https://ir.zailaboratory.com/events-presentations/event-calendar,Event Calendar – Zai Lab Limited,ES_SCLC,investor,7
+https://ir.zailaboratory.com/news-media/press-releases,Zai Lab,ES_SCLC,investor,7
+https://ir.zailaboratory.com/news-media/press-releases/,Press Releases  Zai Lab Limited,ES_SCLC,company,8
+https://ir.zailaboratory.com/webcasts-presentations,Zai Lab Limited,ES_SCLC,investor,7
+https://ir.zentalis.com/news-events/events-presentations,Events & Presentations | Zentalis Pharmaceuticals,ES_SCLC,investor,7
+https://ir.zentalis.com/news-events/press-releases,Press Releases | Zentalis Pharmaceuticals,ES_SCLC,company,7
+https://ir.zymeworks.com/,Investor Relations | Zymeworks Inc.,ES_SCLC,investor,7
+https://ir.zymeworks.com/events-and-presentations,Events & Presentations | Zymeworks Inc.,ES_SCLC,investor,7
+https://ir.zymeworks.com/press-releases,Press Releases | Zymeworks Inc.,ES_SCLC,investor,7
+https://jenkemusa.com/news-about-jenkem-pegs-and-pegylation,JenKem Technology-PR,ES_SCLC,company,8
+https://lantheusholdings.gcs-web.com/news-events/calendar-of-events,"Calendar of Events | Investor Relations | Lantheus Holdings, Inc.",ES_SCLC,investor,8
+https://lantheusholdings.gcs-web.com/news-events/presentations,"Presentations | Investor Relations | Lantheus Holdings, Inc.",ES_SCLC,investor,8
+https://lantheusholdings.gcs-web.com/news-events/press-releases,"Press Releases | Investor Relations | Lantheus Holdings, Inc.",ES_SCLC,company,8
+https://legendbiotech.com/research-development/pipeline/,Pipeline - Legend Biotech,ES_SCLC,company,7
+https://likanglife.com/index.php?c=article&a=type&tid=58,Our Pipeline-????????????,ES_SCLC,company,7
+https://likanglife.com/index.php?c=article&a=type&tid=93,2023-??????,ES_SCLC,company,7
+https://lixte.com/programs/,PROGRAMS: Building a pipeline with LB-100 in multiple cancer indications,ES_SCLC,company,7
+https://macrogenics.com/pipeline/,Pipeline  MacroGenics,ES_SCLC,company,7
+https://media.ideayabio.com/,Newsroom | IDEAYA Biosciences - Newsroom,ES_SCLC,company,8
+https://mobile.ildong.com/eng/bbs/news/list.id,Ildong Pharmaceutical,ES_SCLC,company,5
+https://mobile.ildong.com/eng/static/rnd/RD_010.id,Ildong Pharmaceutical,ES_SCLC,company,5
+https://molecularpartners.eazeeview.com/dashboard.php,Home,ES_SCLC,company,5
+https://neonc.com/in-the-news/,"In The News - NeOnc Technologies Holdings, Inc.",ES_SCLC,company,5
+https://neonc.com/press-releases/,"Press Releases - NeOnc Technologies Holdings, Inc.",ES_SCLC,company,5
+https://news.abbvie.com/,AbbVie,ES_SCLC,company,7
+https://oncoc4.com/news/,OncoC4,ES_SCLC,company,7
+https://oncoc4.com/pipeline/,Treating the most resistant cancers | OncoC4 pipeline,ES_SCLC,company,8
+https://oncolyticsbiotech.com/investor-overview/events/,Events | Oncolytics Biotech,ES_SCLC,company,8
+https://perspectivetherapeutics.com/investors/events,Perspective Therapeutics | Events,ES_SCLC,investor,8
+https://perspectivetherapeutics.com/investors/sec-filings,SEC Filings - Perspective Therapeutics,ES_SCLC,investor,8
+https://perspectivetherapeutics.com/newsroom/events,Events - Perspective Therapeutics,ES_SCLC,investor,8
+https://perspectivetherapeutics.com/newsroom/press-releases,Press Releases - Perspective Therapeutics,ES_SCLC,company,8
+https://perspectivetherapeutics.com/theranostics/pipeline,Pipeline - Perspective Therapeutics,ES_SCLC,company,8
+https://pharmaceuticals.einnews.com/,Pharmaceutical Industry Newswire - Pharmaceutical Industry Today - EIN Presswire,ES_SCLC,company,8
+https://pharmacosmos.com/news-media/events,Events - Pharmacosmos,ES_SCLC,investor,7
+https://pharmacosmos.com/news-media/news-press,News & Press - Pharmacosmos,ES_SCLC,company,8
+https://pharmamar.com/en/company/newsroom/,Press releases | PharmaMar,ES_SCLC,company,8
+https://pharmamar.com/en/events/,pharmamar.com/en/events/,ES_SCLC,investor,7
+https://pharmamar.com/en/investors/pipeline/,Our Pipeline | PharmaMar,ES_SCLC,company,7
+https://phrontlinebio.com/ourpipeline,"Phrontline Biopharma Co., Ltd.",ES_SCLC,company,7
+https://pj.jiho.jp/,pj.jiho.jp,ES_SCLC,news,7
+https://polarispharma.com/investors/financial-reports/?lang=en,Financial Reports - Polaris Pharmaceuticals Inc.,ES_SCLC,investor,8
+https://polarispharma.com/news/?lang=en,Company News - Polaris Pharmaceuticals Inc.,ES_SCLC,company,8
+https://polarispharma.com/pipeline/?lang=en,Pipeline - Polaris Pharmaceuticals Inc.,ES_SCLC,company,8
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22177Lu-DOTAGA-IAB57%22%20OR%20%22177-Lu-DOTAGA-IAB57%22%20OR%20%22177Lu%20DOTAGA-IAB57%22%20OR%20%22DOTAGA-IAB57%22%20OR%20%22IAB57%22%20OR%20%22IAB%2057%22%29%20AND%20%28%22ImaginAb/Telix%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 177Lu-DOTAGA-IAB57 / 177-Lu-DOTAGA-IAB57 / 177Lu DOTAGA-IAB57 / DOTAGA-IAB57 / IAB57 / IAB 57,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22177Lu-DTPA-SC16.56%22%20OR%20%22177Lu%20DTPA-SC16.56%22%20OR%20%22Lu-177%20DTPA-SC16.56%22%20OR%20%22SC16.56%22%20OR%20%22SC16%2056%22%29%20AND%20%28%22Memorial%20Sloan%20Kettering%20Cancer%20Center%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 177Lu-DTPA-SC16.56 / 177Lu DTPA-SC16.56 / Lu-177 DTPA-SC16.56 / SC16.56 / SC16 56,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22177Lu-FL-802%22%20OR%20%22177Lu/225AcFL-802%22%20OR%20%22225Ac-FL-802%22%20OR%20%22FL-802%22%20OR%20%22FL802%22%20OR%20%22FL%20802%22%29%20AND%20%28%22Full-Life%20Technologies%20Limited%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 177Lu-FL-802 / 177Lu/225AcFL-802 / 225Ac-FL-802 / FL-802 / FL802 / FL 802,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22177Lu-Lu-CHX-A-DTPA-TDI-Y-010%22%20OR%20%22177Lu%20CHX-A-DTPA-TDI-Y-010%22%20OR%20%22Lu-177%20CHX-A-DTPA-TDI-Y-010%22%20OR%20%22TDI-Y-010%22%29%20AND%20%28%22Memorial%20Sloan%20Kettering%20Cancer%20Center%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 177Lu-Lu-CHX-A-DTPA-TDI-Y-010 / 177Lu CHX-A-DTPA-TDI-Y-010 / Lu-177 CHX-A-DTPA-TDI-Y-010 / TDI-Y-010,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22177Lu-RAD204%22%20OR%20%22177Lu%20RAD204%22%20OR%20%22Lu-177%20RAD204%22%20OR%20%22RAD204%22%20OR%20%22RAD-204%22%20OR%20%22RAD%20204%22%29%20AND%20%28%22Radiopharm%20Theranostics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 177Lu-RAD204 / 177Lu RAD204 / Lu-177 RAD204 / RAD204 / RAD-204 / RAD 204,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22212Pb-Pentixather%22%20OR%20%22212Pb%20Pentixather%22%20OR%20%22Pb-212%20Pentixather%22%20OR%20%22Pentixather%22%29%20AND%20%28%22Yusuf%20Menda%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 212Pb-Pentixather / 212Pb Pentixather / Pb-212 Pentixather / Pentixather,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22225Ac-Ac-AKY-2519%22%20OR%20%22225Ac%20AKY-2519%22%20OR%20%22Ac-225%20AKY-2519%22%20OR%20%22AKY-2519%22%20OR%20%22AKY2519%22%20OR%20%22AKY%202519%22%29%20AND%20%28%22Aktis%20Oncology%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 225Ac-Ac-AKY-2519 / 225Ac AKY-2519 / Ac-225 AKY-2519 / AKY-2519 / AKY2519 / AKY 2519,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22225Ac-Ac-DOTATATE%22%20OR%20%22225Ac%20DOTATATE%22%20OR%20%22Ac-225%20DOTATATE%22%20OR%20%22225Ac-DOTATATE%22%29%20AND%20%28%22Peking%20University%20Cancer%20Hospital%20%26%20Institute%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 225Ac-Ac-DOTATATE / 225Ac DOTATATE / Ac-225 DOTATATE / 225Ac-DOTATATE,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22225Ac-Ac-ETN029%22%20OR%20%22225Ac%20ETN029%22%20OR%20%22Ac-225%20ETN029%22%20OR%20%22ETN029%22%20OR%20%22ETN-029%22%20OR%20%22ETN%20029%22%29%20AND%20%28%22Novartis%20Pharmaceuticals/Mariana%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 225Ac-Ac-ETN029 / 225Ac ETN029 / Ac-225 ETN029 / ETN029 / ETN-029 / ETN 029,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%2268Ga-FL-031%22%20OR%20%2268Ga%20Ga%20FL-031%22%20OR%20%2268Ga-Ga-FL-031%22%20OR%20%22225Ac-FL-031%22%20OR%20%22225Ac%20Ac%20FL-031%22%20OR%20%22225Ac-Ac-FL-031%22%20OR%20%22FL-031%22%20OR%20%22FL031%22%20OR%20%22FL%20031%22%29%20AND%20%28%22Full-Life%20Technologies%20Limited%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 68Ga-FL-031 / 68Ga Ga FL-031 / 68Ga-Ga-FL-031 / 225Ac-FL-031 / 225Ac Ac FL-031 / 225Ac-Ac-FL-031 / FL-031 / FL031 / FL 031,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%227MW3711%22%20OR%20%227MW%203711%22%20OR%20%227MW-3711%22%29%20AND%20%28%22Mabwell%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — 7MW3711 / 7MW 3711 / 7MW-3711,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ABBV-706%22%20OR%20%22ABBV706%22%20OR%20%22ABBV%20706%22%29%20AND%20%28%22AbbVie%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ABBV-706 / ABBV706 / ABBV 706,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22AGB-101%22%20OR%20%22AGB101%22%20OR%20%22AGB%20101%22%29%20AND%20%28%22Agni%20Bio%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — AGB-101 / AGB101 / AGB 101,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22AL8326%22%20OR%20%22AL-8326%22%20OR%20%22AL%208326%22%29%20AND%20%28%22Advenchen%20Laboratories%20Nanjing%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — AL8326 / AL-8326 / AL 8326,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ALLO-213%22%20OR%20%22ALLO213%22%20OR%20%22ALLO%20213%22%29%20AND%20%28%22Allogene%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ALLO-213 / ALLO213 / ALLO 213,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22AT-06%22%20OR%20%22AT06%22%20OR%20%22AT%2006%22%29%20AND%20%28%22Axcynsis%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — AT-06 / AT06 / AT 06,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ATG-105%22%20OR%20%22ATG105%22%20OR%20%22ATG%20105%22%29%20AND%20%28%22Antengene%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ATG-105 / ATG105 / ATG 105,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Ac-225%20EBTATE%22%20OR%20%22Ac%20225%20EBTATE%22%20OR%20%22Ac225%20EBTATE%22%20OR%20%22Ac225EBTATE%22%20OR%20%22Ac-225-EBTATE%22%20OR%20%22Ac%20225-EBTATE%22%20OR%20%22Actinium-225%20EBTATE%22%20OR%20%22Actinium%20225%20EBTATE%22%20OR%20%22225Ac%20EBTATE%22%20OR%20%22225-Ac%20EBTATE%22%20OR%20%22Ac225-EBTATE%22%29%20AND%20%28%22Molecular%20targeting%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Ac-225 EBTATE / Ac 225 EBTATE / Ac225 EBTATE / Ac225EBTATE / Ac-225-EBTATE / Ac 225-EBTATE / Actinium-225 EBTATE / Actinium 225 EBTATE / 225Ac EBTATE / 225-Ac EBTATE / Ac225-EBTATE,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Adebrelimab%22%20OR%20%22SHR-1316%22%20OR%20%22SHR1316%22%20OR%20%22SHR%201316%22%29%20AND%20%28%22Jiangsu%20HengRui%20Medicine%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Adebrelimab / SHR-1316 / SHR1316 / SHR 1316,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Atezolizumab%22%20OR%20%22MPDL3280A%22%20OR%20%22MPDL%203280A%22%20OR%20%22MPDL-3280A%22%20OR%20%22Tecentriq%22%29%20AND%20%28%22Hoffmann-La%20Roche%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Atezolizumab / MPDL3280A / MPDL 3280A / MPDL-3280A / Tecentriq,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BAT-8008%22%20OR%20%22BAT8008%22%20OR%20%22BAT%208008%22%29%20AND%20%28%22Bio-Thera%20Solutions%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BAT-8008 / BAT8008 / BAT 8008,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BB-1712%22%20OR%20%22BB1712%22%20OR%20%22BB%201712%22%29%20AND%20%28%22Bliss%20biopharma%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BB-1712 / BB1712 / BB 1712,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BCG-024%22%20OR%20%22BCG024%22%20OR%20%22BCG%20024%22%29%20AND%20%28%22Biocytogen%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BCG-024 / BCG024 / BCG 024,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BHP-01%22%20OR%20%22BHP01%22%20OR%20%22BHP%2001%22%29%20AND%20%28%22Chengdu%20Brilliant%20Pharmaceutical%22%5BAffiliation%5D%20OR%20%22Sichuan%20University%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BHP-01 / BHP01 / BHP 01,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BL-M14D1%22%20OR%20%22BL%20M14D1%22%20OR%20%22BLM14D1%22%29%20AND%20%28%22SystImmune%22%5BAffiliation%5D%20OR%20%22Sichuan%20Baili%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BL-M14D1 / BL M14D1 / BLM14D1,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BMS-986489%22%20OR%20%22BMS986489%22%20OR%20%22BMS%20986489%22%20OR%20%22BMS-986489%22%20OR%20%22Atigotatug%20%2B%20Nivolumab%20FDC%22%29%20AND%20%28%22Bristol-Myers%20Squibb%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BMS-986489 / BMS986489 / BMS 986489 / BMS-986489 / Atigotatug + Nivolumab FDC,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BNT-324%22%20OR%20%22BNT324%22%20OR%20%22BNT%20324%22%29%20AND%20%28%22DualityBio%22%5BAffiliation%5D%20OR%20%22BioNTech%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — BNT-324 / BNT324 / BNT 324,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Benmelstobart%22%20OR%20%22TQB2450%22%20OR%20%22TQB-2450%22%20OR%20%22TQB%202450%22%29%20AND%20%28%22Chia%20Tai%20Tianqing%20Pharmaceutical%20Group%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Benmelstobart / TQB2450 / TQB-2450 / TQB 2450,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Biocytogen%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Biocytogen] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22CBO-001%22%20OR%20%22CBO001%22%20OR%20%22CBO%20001%22%29%20AND%20%28%22CIS%20Biopharma%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — CBO-001 / CBO001 / CBO 001,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22CMN-009%22%20OR%20%22CMN009%22%20OR%20%22CMN%20009%22%29%20AND%20%28%22CoImmune%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — CMN-009 / CMN009 / CMN 009,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22CRN09682%22%20OR%20%22CRN%2009682%22%20OR%20%22CRN-09682%22%29%20AND%20%28%22Crinetics%20Pharmaceuticals%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — CRN09682 / CRN 09682 / CRN-09682,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22CS5005%22%20OR%20%22CS%205005%22%20OR%20%22CS-5005%22%29%20AND%20%28%22CStone%20Pharmaceuticals%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — CS5005 / CS 5005 / CS-5005,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22CS5008%22%20OR%20%22CS%205008%22%20OR%20%22CS-5008%22%29%20AND%20%28%22CStone%20Pharmaceuticals%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — CS5008 / CS 5008 / CS-5008,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22CYRS1542%22%20OR%20%22CYRS%201542%22%20OR%20%22CYRS-1542%22%29%20AND%20%28%22Cyrus%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — CYRS1542 / CYRS 1542 / CYRS-1542,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Chiauranib%22%20OR%20%22Ibcasertib%22%29%20AND%20%28%22Chipscreen%20Biosciences%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Chiauranib / Ibcasertib,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Clesitamig%22%20OR%20%22RO7616789%22%20OR%20%22RO%207616789%22%20OR%20%22RO-7616789%22%20OR%20%22RG6524%22%20OR%20%22RG%206524%22%20OR%20%22RG-6524%22%20OR%20%22ALPS12%22%20OR%20%22ALPS%2012%22%20OR%20%22ALPS-12%22%29%20AND%20%28%22Hoffmann-La%20Roche%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Clesitamig / RO7616789 / RO 7616789 / RO-7616789 / RG6524 / RG 6524 / RG-6524 / ALPS12 / ALPS 12 / ALPS-12,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22DB-1314%22%20OR%20%22DB1314%22%20OR%20%22DB%201314%22%29%20AND%20%28%22Duality%20Bio%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — DB-1314 / DB1314 / DB 1314,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22DJI136/LB2102%22%20OR%20%22DJI136%22%20OR%20%22DJI%20136%22%20OR%20%22DJI-136%22%20OR%20%22LB2102%22%20OR%20%22LB%202102%22%20OR%20%22LB-2102%22%29%20AND%20%28%22Legend%20Biotech%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — DJI136/LB2102 / DJI136 / DJI 136 / DJI-136 / LB2102 / LB 2102 / LB-2102,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22DLL3%20CAR-NK%20cells%22%20OR%20%22DLL3%20CAR%20NK%20cells%22%20OR%20%22DLL3%20CAR-NK%22%20OR%20%22DLL3%20CAR%20NK%22%20OR%20%22DLL3%20CARNK%20cells%22%29%20AND%20%28%22Tianjin%20Medical%20University%20Cancer%20Institute%20and%20Hospital%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — DLL3 CAR-NK cells / DLL3 CAR NK cells / DLL3 CAR-NK / DLL3 CAR NK / DLL3 CARNK cells,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22DLL3-TOPAbody%22%20OR%20%22DLL3%20TOPAbody%22%20OR%20%22DLL3TOPAbody%22%29%20AND%20%28%22Concept%20To%20Medicine%20Biotech%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — DLL3-TOPAbody / DLL3 TOPAbody / DLL3TOPAbody,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Disco%20Pharma%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Disco Pharma] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Durvalumab%22%20OR%20%22MEDI4736%22%20OR%20%22MEDI%204736%22%20OR%20%22MEDI-4736%22%20OR%20%22Imfinzi%22%29%20AND%20%28%22AstraZeneca%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Durvalumab / MEDI4736 / MEDI 4736 / MEDI-4736 / Imfinzi,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ESG407%22%20OR%20%22ESG%20407%22%20OR%20%22ESG-407%22%29%20AND%20%28%22Escugen%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ESG407 / ESG 407 / ESG-407,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Eftansomatropin%22%20OR%20%22TJ101%22%20OR%20%22TJ%20101%22%20OR%20%22TJ-101%22%29%20AND%20%28%22Phrontline%20Biopharma%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Eftansomatropin / TJ101 / TJ 101 / TJ-101,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22FZAD005%22%20OR%20%22FZ%20AD005%22%20OR%20%22FZ-AD005%22%29%20AND%20%28%22Fudan-Zhangjiang%20Bio-Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — FZAD005 / FZ AD005 / FZ-AD005,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22GC511B%22%20OR%20%22GC%20511B%22%20OR%20%22GC-511B%22%29%20AND%20%28%22Gracell%22%5BAffiliation%5D%20OR%20%22Astrazeneca%22%5BAffiliation%5D%20OR%20%22Cancer%20Institute%20and%20Hospital%2C%20Chinese%20Academy%20of%20Medical%20Sciences%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — GC511B / GC 511B / GC-511B,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22GD2-SADA%3A177Lu-DOTA%22%20OR%20%22GD2%20SADA%20177Lu%20DOTA%22%20OR%20%22GD2-SADA%20177Lu%20DOTA%22%20OR%20%22GD2%20SADA%3A177Lu-DOTA%22%29%20AND%20%28%22SERB%22%5BAffiliation%5D%20OR%20%22Y-mAbs%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — GD2-SADA:177Lu-DOTA / GD2 SADA 177Lu DOTA / GD2-SADA 177Lu DOTA / GD2 SADA:177Lu-DOTA,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22GQ1030%22%20OR%20%22GQ%201030%22%20OR%20%22GQ-1030%22%29%20AND%20%28%22GeneQuantum%20Healthcare%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — GQ1030 / GQ 1030 / GQ-1030,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22GS24B047%22%20OR%20%22GS24%20B047%22%20OR%20%22GS24-B047%22%29%20AND%20%28%22GeneScience%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — GS24B047 / GS24 B047 / GS24-B047,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22GeneQuantum%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [GeneQuantum] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Gocatamig%22%20OR%20%22MK6070%22%20OR%20%22MK%206070%22%20OR%20%22MK-6070%22%20OR%20%22DS3280%22%20OR%20%22DS%203280%22%20OR%20%22DS-3280%22%20OR%20%22HPN328%22%20OR%20%22HPN%20328%22%20OR%20%22HPN-328%22%29%20AND%20%28%22Harpoon%20Therapeutics%22%5BAffiliation%5D%20OR%20%22Merck%20%26%20Co.%22%5BAffiliation%5D%20OR%20%22Daiichi%20Sankyo%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Gocatamig / MK6070 / MK 6070 / MK-6070 / DS3280 / DS 3280 / DS-3280 / HPN328 / HPN 328 / HPN-328,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Gracell%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Gracell] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22HLX3901%22%20OR%20%22HLX%203901%22%20OR%20%22HLX-3901%22%29%20AND%20%28%22Henlius%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — HLX3901 / HLX 3901 / HLX-3901,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22HRA00130C004%22%20OR%20%22HRA00130%20C004%22%20OR%20%22HRA00130-C004%22%29%20AND%20%28%22Hengrui%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — HRA00130C004 / HRA00130 C004 / HRA00130-C004,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22HS-20093%22%20OR%20%22HS20093%22%20OR%20%22HS%2020093%22%20OR%20%22Risvutatug%20Rezetecan%22%29%20AND%20%28%22Hansoh%20BioMedical/GSK%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — HS-20093 / HS20093 / HS 20093 / Risvutatug Rezetecan,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Helixon%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Helixon] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IAB57%22%20OR%20%22IAB%2057%22%20OR%20%22IAB-57%22%29%20AND%20%28%22ImaginAb%22%5BAffiliation%5D%20OR%20%22Telix%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IAB57 / IAB 57 / IAB-57,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IAR025%22%20OR%20%22IAR%20025%22%20OR%20%22IAR-025%22%29%20AND%20%28%22Innovent%20Biologics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IAR025 / IAR 025 / IAR-025,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IBI115%22%20OR%20%22IBI%20115%22%20OR%20%22IBI-115%22%29%20AND%20%28%22Innovent%20Biologics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IBI115 / IBI 115 / IBI-115,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IBI3009%22%20OR%20%22IBI%203009%22%20OR%20%22IBI-3009%22%20OR%20%22RG6810%22%20OR%20%22RG%206810%22%20OR%20%22RG-6810%22%29%20AND%20%28%22Innovent%20Biologics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IBI3009 / IBI 3009 / IBI-3009 / RG6810 / RG 6810 / RG-6810,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ICPB794%22%20OR%20%22ICP%20B794%22%20OR%20%22ICP-B794%22%29%20AND%20%28%22Innocare%20Pharma%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ICPB794 / ICP B794 / ICP-B794,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ILB3101%22%20OR%20%22ILB%203101%22%20OR%20%22ILB-3101%22%29%20AND%20%28%22Innolake%20Biopharm%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ILB3101 / ILB 3101 / ILB-3101,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ILB3103%22%20OR%20%22ILB%203103%22%20OR%20%22ILB-3103%22%29%20AND%20%28%22Innolake%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ILB3103 / ILB 3103 / ILB-3103,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IMD2316%22%20OR%20%22IMD%202316%22%20OR%20%22IMD-2316%22%29%20AND%20%28%22Affinity%20Biopharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IMD2316 / IMD 2316 / IMD-2316,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IMD2329%22%20OR%20%22IMD%202329%22%20OR%20%22IMD-2329%22%29%20AND%20%28%22Affinity%20Biopharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IMD2329 / IMD 2329 / IMD-2329,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22IMD917%22%20OR%20%22IMD%20917%22%20OR%20%22IMD-917%22%29%20AND%20%28%22Affinity%20Biopharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — IMD917 / IMD 917 / IMD-917,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Ifinatamab%20Deruxtecan%22%20OR%20%22I-DXd%22%20OR%20%22IDXd%22%20OR%20%22I%20DXd%22%20OR%20%22I%20DXD%22%20OR%20%22Ifi-DXd%22%29%20AND%20%28%22Daiichi%20Sankyo%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Ifinatamab Deruxtecan / I-DXd / IDXd / I DXd / I DXD / Ifi-DXd,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Internal%20Medicine%2C%20University%20of%20Michigan%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,"PubMed — [Internal Medicine, University of Michigan] ES-SCLC Asset",ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Izalontamab%20Brengitecan%22%20OR%20%22BL-B01D1%22%20OR%20%22BLB01D1%22%20OR%20%22BL%20B01D1%22%29%20AND%20%28%22Sichuan%20Baili%20Pharmaceutical%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Izalontamab Brengitecan / BL-B01D1 / BLB01D1 / BL B01D1,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22JWCAR031%22%20OR%20%22JWCAR031%22%20OR%20%22JWCAR%20031%22%20OR%20%22JWCAR-031%22%29%20AND%20%28%22JW%20therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — JWCAR031 / JWCAR031 / JWCAR 031 / JWCAR-031,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22LB2102%22%20OR%20%22LB%202102%22%20OR%20%22LB-2102%22%20OR%20%22DJI136%22%20OR%20%22DJI%20136%22%20OR%20%22DJI-136%22%29%20AND%20%28%22Novartis%22%5BAffiliation%5D%20OR%20%22Legend%20Biotech%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — LB2102 / LB 2102 / LB-2102 / DJI136 / DJI 136 / DJI-136,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22LBL058%22%20OR%20%22LBL%20058%22%20OR%20%22LBL-058%22%29%20AND%20%28%22Leads%20Biolabs%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — LBL058 / LBL 058 / LBL-058,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22LNTH-2503/177Lu-EVG321%22%20OR%20%22LNTH%202503/177Lu%20EVG321%22%20OR%20%22LNTH-2503/177Lu%20EVG321%22%20OR%20%22LNTH%202503/177Lu-EVG321%22%20OR%20%22LNTH2503/177Lu-EVG321%22%29%20AND%20%28%22Lantheus%22%5BAffiliation%5D%20OR%20%22Evergreen%20Theragnostics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — LNTH-2503/177Lu-EVG321 / LNTH 2503/177Lu EVG321 / LNTH-2503/177Lu EVG321 / LNTH 2503/177Lu-EVG321 / LNTH2503/177Lu-EVG321,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lu177-RAD302%22%20OR%20%22Lu177%20RAD302%22%20OR%20%22Lu177RAD302%22%20OR%20%22Lu-177-RAD302%22%20OR%20%22177Lu-RAD302%22%29%20AND%20%28%22Radiopharm%20Theranostics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Lu177-RAD302 / Lu177 RAD302 / Lu177RAD302 / Lu-177-RAD302 / 177Lu-RAD302,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lu177-RV01%22%20OR%20%22Lu177%20RV01%22%20OR%20%22Lu177RV01%22%20OR%20%22Lu-177-RV01%22%20OR%20%22177Lu-RV01%22%20OR%20%22Betabart%22%29%20AND%20%28%22Radiopharm%20Theranostics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Lu177-RV01 / Lu177 RV01 / Lu177RV01 / Lu-177-RV01 / 177Lu-RV01 / Betabart,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lurbinectedin%22%20OR%20%22PM01183%22%20OR%20%22PM-01183%22%20OR%20%22PM%2001183%22%20OR%20%22Zepzelca%22%29%20AND%20%28%22Jazz/PharmaMar%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Lurbinectedin / PM01183 / PM-01183 / PM 01183 / Zepzelca,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22MB0151%22%20OR%20%22MB%200151%22%20OR%20%22MB-0151%22%29%20AND%20%28%22Mainline%20Biosciences%20%28Shanghai%29%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — MB0151 / MB 0151 / MB-0151,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22MGT-1141%22%20OR%20%22MGT1141%22%20OR%20%22MGT%201141%22%20OR%20%22MGT-1141%22%29%20AND%20%28%22Marigold%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — MGT-1141 / MGT1141 / MGT 1141 / MGT-1141,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22MHB036C%22%20OR%20%22MHB%20036C%22%20OR%20%22MHB-036C%22%29%20AND%20%28%22Minghui%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — MHB036C / MHB 036C / MHB-036C,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22MHB088C%22%20OR%20%22MHB-088C%22%20OR%20%22MHB%20088C%22%29%20AND%20%28%22Qilu%20Pharmaceutical%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — MHB088C / MHB-088C / MHB 088C,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ML261%22%20OR%20%22ML%20261%22%20OR%20%22ML-261%22%29%20AND%20%28%22Moonlight%20Bio%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ML261 / ML 261 / ML-261,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22MP-0712%22%20OR%20%22MP0712%22%20OR%20%22MP%200712%22%29%20AND%20%28%22Molecular%20Partners%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — MP-0712 / MP0712 / MP 0712,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22MTS-108%22%20OR%20%22MTS108%22%20OR%20%22MTS%20108%22%29%20AND%20%28%22METiS%20TechBio%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — MTS-108 / MTS108 / MTS 108,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Memorial%20Sloan%20Kettering%20Cancer%20Center%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Memorial Sloan Kettering Cancer Center] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Myrio%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Myrio Therapeutics] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22NEUK-203-13%22%20OR%20%22NEUK20313%22%20OR%20%22NEUK%2020313%22%29%20AND%20%28%22Cancer%20Institute%20and%20Hospital%2C%20Chinese%20Academy%20of%20Medical%20Sciences%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — NEUK-203-13 / NEUK20313 / NEUK 20313,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22NovaRock%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [NovaRock] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ORM-1023%22%20OR%20%22ORM1023%22%20OR%20%22ORM%201023%22%29%20AND%20%28%22Orum%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ORM-1023 / ORM1023 / ORM 1023,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Obrixtamig%22%20OR%20%22BI-764532%22%20OR%20%22BI764532%22%20OR%20%22BI%20764532%22%20OR%20%22OBT-620%22%20OR%20%22OBT620%22%20OR%20%22OBT%20620%22%29%20AND%20%28%22Boehringer%20Ingelheim%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Obrixtamig / BI-764532 / BI764532 / BI 764532 / OBT-620 / OBT620 / OBT 620,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22PF-08634404%22%20OR%20%22PF08634404%22%20OR%20%22PF%2008634404%22%29%20AND%20%28%22Pfizer%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — PF-08634404 / PF08634404 / PF 08634404,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22PLB-001%22%20OR%20%22PLB001%22%20OR%20%22PLB%20001%22%29%20AND%20%28%22PrimeLink%20BioTherapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — PLB-001 / PLB001 / PLB 001,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Peluntamig%22%20OR%20%22PT-217%22%20OR%20%22PT217%22%20OR%20%22PT%20217%22%29%20AND%20%28%22Phanes%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Peluntamig / PT-217 / PT217 / PT 217,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Pumitamig%22%20OR%20%22BNT327%22%20OR%20%22BNT-327%22%20OR%20%22BNT%20327%22%20OR%20%22PM8002%22%20OR%20%22PM-8002%22%20OR%20%22PM%208002%22%29%20AND%20%28%22Biotheus%20Inc.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Pumitamig / BNT327 / BNT-327 / BNT 327 / PM8002 / PM-8002 / PM 8002,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Qilu%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Qilu Pharmaceutical] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SCR-A014%22%20OR%20%22SCRA014%22%20OR%20%22SCR%20A014%22%29%20AND%20%28%22Simcere%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SCR-A014 / SCRA014 / SCR A014,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SHR-4849%22%20OR%20%22SHR4849%22%20OR%20%22SHR%204849%22%20OR%20%22IDE-849%22%20OR%20%22IDE849%22%20OR%20%22IDE%20849%22%29%20AND%20%28%22Hengrui%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SHR-4849 / SHR4849 / SHR 4849 / IDE-849 / IDE849 / IDE 849,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SHR-7787%22%20OR%20%22SHR7787%22%20OR%20%22SHR%207787%22%29%20AND%20%28%22Shanghai%20Hengrui%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SHR-7787 / SHR7787 / SHR 7787,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SKB-500%22%20OR%20%22SKB500%22%20OR%20%22SKB%20500%22%29%20AND%20%28%22Kelun-Biotech%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SKB-500 / SKB500 / SKB 500,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SNC-115%22%20OR%20%22SNC115%22%20OR%20%22SNC%20115%22%29%20AND%20%28%22Simnova%20Biotechnology%20Co.%2CLtd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SNC-115 / SNC115 / SNC 115,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SYS-6040%22%20OR%20%22SYS6040%22%20OR%20%22SYS%206040%22%29%20AND%20%28%22CSPC%20Megalith%20Biopharmaceutical%20Co.%2CLtd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SYS-6040 / SYS6040 / SYS 6040,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SYS-6043%22%20OR%20%22SYS6043%22%20OR%20%22SYS%206043%22%29%20AND%20%28%22Conjupro%20Biotherapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — SYS-6043 / SYS6043 / SYS 6043,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Sacituzumab%20Govitecan%22%20OR%20%22IMMU-132%22%20OR%20%22IMMU132%22%20OR%20%22IMMU%20132%22%20OR%20%22Trodelvy%22%29%20AND%20%28%22Gilead%20Sciences%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Sacituzumab Govitecan / IMMU-132 / IMMU132 / IMMU 132 / Trodelvy,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Sacituzumab%20Tirumotecan%22%20OR%20%22SKB-264%22%20OR%20%22SKB264%22%20OR%20%22SKB%20264%22%20OR%20%22MK-2870%22%20OR%20%22MK2870%22%20OR%20%22MK%202870%22%29%20AND%20%28%22Klus%20Pharma%20Inc.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Sacituzumab Tirumotecan / SKB-264 / SKB264 / SKB 264 / MK-2870 / MK2870 / MK 2870,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Salubris%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Salubris] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Serplulimab%22%20OR%20%22HLX10%22%20OR%20%22HLX-10%22%20OR%20%22HLX%2010%22%20OR%20%22Hetronifly%22%29%20AND%20%28%22Shanghai%20Henlius%20Biotech%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Serplulimab / HLX10 / HLX-10 / HLX 10 / Hetronifly,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Shanghai%20Simnova%20Biotechnology%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Shanghai Simnova Biotechnology] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Simcere%20Zaiming%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Simcere Zaiming Pharmaceutical] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Socazolimab%22%20OR%20%22ZKAB-001%22%20OR%20%22ZKAB001%22%20OR%20%22ZKAB%20001%22%29%20AND%20%28%22Lee%27s%20Pharmaceutical%20Limited%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Socazolimab / ZKAB-001 / ZKAB001 / ZKAB 001,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TAVO-318%22%20OR%20%22TAVO318%22%20OR%20%22TAVO%20318%22%29%20AND%20%28%22TAVOTEK%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — TAVO-318 / TAVO318 / TAVO 318,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TC-D101%20CAR-T%22%20OR%20%22TCD101%22%20OR%20%22TC%20D101%22%29%20AND%20%28%22TCRCure%20Biopharma%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — TC-D101 CAR-T / TCD101 / TC D101,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Tambotatug%20Pelitecan%22%20OR%20%22YL201%22%20OR%20%22YL-201%22%20OR%20%22YL%20201%22%29%20AND%20%28%22MediLink%20Therapeutics%20%28Suzhou%29%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Tambotatug Pelitecan / YL201 / YL-201 / YL 201,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Tarlatamab%22%20OR%20%22AMG757%22%20OR%20%22AMG-757%22%20OR%20%22AMG%20757%22%20OR%20%22Imdelltra%22%29%20AND%20%28%22Amgen%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Tarlatamab / AMG757 / AMG-757 / AMG 757 / Imdelltra,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Tislelizumab%22%20OR%20%22BGB-A317%22%20OR%20%22BGBA317%22%20OR%20%22BGB%20A317%22%20OR%20%22BGB-A317%22%20OR%20%22Tevimbra%22%29%20AND%20%28%22BeiGene%20%28BeOne%29%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Tislelizumab / BGB-A317 / BGBA317 / BGB A317 / BGB-A317 / Tevimbra,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Toripalimab%22%20OR%20%22JS001%22%20OR%20%22JS-001%22%20OR%20%22JS%20001%22%20OR%20%22Loqtorzi%22%20OR%20%22Tuoyi%22%29%20AND%20%28%22Shanghai%20Junshi%20Bioscience%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Toripalimab / JS001 / JS-001 / JS 001 / Loqtorzi / Tuoyi,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22V001-DLL3%22%20OR%20%22V001DLL3%22%20OR%20%22V001%20DLL3%22%29%20AND%20%28%22Cancer%20Institute%20and%20Hospital%2C%20Chinese%20Academy%20of%20Medical%20Sciences%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — V001-DLL3 / V001DLL3 / V001 DLL3,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22VBC-229%22%20OR%20%22VBC229%22%20OR%20%22VBC%20229%22%29%20AND%20%28%22VelaVigo%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — VBC-229 / VBC229 / VBC 229,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22West%20China%20Hospital%20of%20Sichuan%20University%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [West China Hospital of Sichuan University] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22XB-773%22%20OR%20%22XB773%22%20OR%20%22XB%20773%22%29%20AND%20%28%22Exelixis%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — XB-773 / XB773 / XB 773,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ZG006%22%20OR%20%22ZG-006%22%20OR%20%22ZG%20006%22%29%20AND%20%28%22Suzhou%20Zelgen%20Biopharmaceuticals%20Co.%2CLtd%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ZG006 / ZG-006 / ZG 006,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ZW-209%22%20OR%20%22ZW209%22%20OR%20%22ZW%20209%22%29%20AND%20%28%22Zymeworks%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — ZW-209 / ZW209 / ZW 209,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Zhejiang%20Shimai%20Pharmaceutical%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [Zhejiang Shimai Pharmaceutical] ES-SCLC Asset,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Zocilurtatug%20Pelitecan%22%20OR%20%22Zoci%22%20OR%20%22Zoci-P%22%20OR%20%22Zoci%20P%22%20OR%20%22ZL-1310%22%20OR%20%22ZL1310%22%20OR%20%22ZL%201310%22%29%20AND%20%28%22Zai%20Lab%20%28Shanghai%29%20Co.%2C%20Ltd.%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — Zocilurtatug Pelitecan / Zoci / Zoci-P / Zoci P / ZL-1310 / ZL1310 / ZL 1310,ES_SCLC,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22iCell%20Gene%20Therapeutics%22%5BAffiliation%5D%29%20AND%20%28%22small%20cell%20lung%20cancer%22%20OR%20%22ES-SCLC%22%20OR%20%22SCLC%22%29,PubMed — [iCell Gene Therapeutics] ES-SCLC Asset,ES_SCLC,clinical,9
+https://radiopharmtheranostics.com/activity-updates/,Updates  Radiopharm Theranostics,ES_SCLC,company,8
+https://radiopharmtheranostics.com/announcements/,Announcements  Radiopharm Theranostics,ES_SCLC,investor,8
+https://rayzebio.com/pipeline/pipeline-overview/,Pipeline Overview - RayzeBio,ES_SCLC,company,8
+https://rayzebio.com/pipeline/posters-presentations/,Posters & Presentations - RayzeBio,ES_SCLC,investor,8
+https://rhizen.com/news,News and Events / Media – Rhizen,ES_SCLC,company,8
+https://rhizen.com/news/,News and Events / Media  Rhizen,ES_SCLC,company,5
+https://rhizen.com/our-pipeline/,Our Pipeline  Rhizen,ES_SCLC,company,7
+https://sapiencetherapeutics.com/news-events/events/,Events - Sapience Therapeutics,ES_SCLC,company,8
+https://scancell.co.uk/news/,News - Scancell,ES_SCLC,company,5
+https://sellaslifesciences.com/pipeline/,Pipeline - Sellas Life Sciences,ES_SCLC,company,5
+https://simnovabio.com/science?p=area,Simnova,ES_SCLC,company,8
+https://sorrentotherapeutics.com/,Home - Sorrento Therapeutics,ES_SCLC,company,8
+https://sunpharma.com/investors-annual-reports-of-subsidiary-companies/,Investors – Annual Reports of Subsidiary Companies - Sun Pharmaceutical Industries Ltd.,ES_SCLC,company,8
+https://sunpharma.com/investors-investor-presentations/,Investors  Investor Presentations - Sun Pharmaceutical Industries Ltd.,ES_SCLC,company,5
+https://systimmune.com/news/1,SystImmune,ES_SCLC,company,8
+https://systimmune.com/pipeline,SystImmune-Pipeline,ES_SCLC,company,8
+https://systimmune.com/publications,Systimmune-Publications,ES_SCLC,investor,8
+https://systimmune.com/systimmune-news,SystImmune - News,ES_SCLC,company,8
+https://terremotobio.com/news/,News | Terremoto,ES_SCLC,company,5
+https://trpma.org.tw/eng/events,TRPMA,ES_SCLC,company,8
+https://tvarditherapeutics.com/current-news/,Current News | Tvardi Therapeutics,ES_SCLC,company,5
+https://www.abbvie.com/science/pipeline.html,Pipeline | AbbVie,ES_SCLC,company,7
+https://www.accendatech.com/en/kysl.aspx?CID=69,"Tianjin ACCENDATECH Edge Technology Co., LTD.",ES_SCLC,company,7
+https://www.accendatech.com/en/news.aspx?CID=44,"Tianjin ACCENDATECH Edge Technology Co., LTD.",ES_SCLC,company,7
+https://www.accendatech.com/main/news.aspx?CID=6,"Tianjin Suntech Pharmaceutical Technology Co., Ltd. official website",ES_SCLC,company,7
+https://www.accendatech.com/main/news.aspx?CID=7,"Tianjin Suntech Pharmaceutical Technology Co., Ltd. official website",ES_SCLC,company,7
+https://www.accutarbio.com/publications/,Accutar Biotech,ES_SCLC,company,8
+https://www.affinitybiopharma.com/en/news-204.html,News,ES_SCLC,company,8
+https://www.affinitybiopharma.com/en/news.html,News,ES_SCLC,company,8
+https://www.affinitybiopharma.com/en/pipeline.html,Pipeline,ES_SCLC,company,8
+https://www.akesobio.com/en/investor-relations/ir-calendar/,"Akeso, Inc | IR Calendar",ES_SCLC,investor,8
+https://www.akesobio.com/en/investor-relations/presentations/,"Akeso, Inc | Presentations",ES_SCLC,investor,8
+https://www.akesobio.com/en/media/akeso-news/,Akeso News,ES_SCLC,company,7
+https://www.akesobio.com/en/rd-and-science/pipelines/,"Akeso, Inc | Pipelines",ES_SCLC,company,8
+https://www.alphamabonc.com/en/,Alphamab Oncology,ES_SCLC,company,8
+https://www.alphamabonc.com/en/investors/notice.html,Announcements & Circulars-Alphamab Oncology,ES_SCLC,company,8
+https://www.alphamabonc.com/en/investors/presentation.html,Company Presentation-Alphamab Oncology,ES_SCLC,investor,8
+https://www.alphamabonc.com/en/investors/reports.html,Financial Reports-Alphamab Oncology,ES_SCLC,investor,8
+https://www.alphamabonc.com/en/news/press_release.html,Press Release-Alphamab Oncology,ES_SCLC,company,8
+https://www.alphamabonc.com/en/pipeline/overview.html,Pipeline Overview-Alphamab Oncology,ES_SCLC,company,8
+https://www.amgen.com/newsroom,Newsroom | Amgen,ES_SCLC,company,8
+https://www.amgen.com/newsroom/press-releases,News | Amgen,ES_SCLC,company,8
+https://www.amgenpipeline.com/,Amgen Pipeline,ES_SCLC,company,7
+https://www.annalsofoncology.org/inpress,Articles in Press: Annals of Oncology,ES_SCLC,company,8
+https://www.apbioinc.com/en/investor4-2-0-0.htm,Investors ? ????,ES_SCLC,investor,8
+https://www.apbioinc.com/en/news2025.htm,News ? AP Biosciences,ES_SCLC,company,8
+https://www.apbioinc.com/en/pipeline.htm,Technology ? AP Biosciences,ES_SCLC,company,8
+https://www.ascentage.com/investor-relations/presentation-webcasts/,Presentation & Webcasts - Ascentage Pharma,ES_SCLC,company,5
+https://www.ascentage.com/news/press-releases/,Press Releases - Ascentage Pharma,ES_SCLC,company,8
+https://www.astellas.com/en/investors/ir-calendar,IR Calendar | Astellas Pharma Inc.,ES_SCLC,company,5
+https://www.astrazeneca.com/investor-relations.html,Investor relations,ES_SCLC,investor,8
+https://www.astrazeneca.com/investor-relations/events.html,Events,ES_SCLC,company,8
+https://www.astrazeneca.com/investor-relations/results-and-presentations.html,AstraZeneca — Results & Presentations,ES_SCLC,company,8
+https://www.astrazeneca.com/media-centre/press-releases.html,AstraZeneca — Press Releases,ES_SCLC,company,8
+https://www.astrazeneca.com/our-therapy-areas/pipeline.html,Pipeline - AstraZeneca,ES_SCLC,company,8
+https://www.bayer.com/en/calendar,Calendar | Bayer Global,ES_SCLC,company,8
+https://www.bayer.com/en/investors/events,Let’s Sync Our Schedules | Bayer Global,ES_SCLC,company,8
+https://www.bellicum.com/pipeline/,Privacy error,ES_SCLC,company,7
+https://www.bettapharma.com/en.php/Investor/,"Announcement-Betta Pharmaceuticals Co., Ltd.",ES_SCLC,company,8
+https://www.biocitypharma.com/development/product,pipeline-Biocity Biopharmaceutics,ES_SCLC,company,7
+https://www.biocitypharma.com/news?type=1,biocitypharma.com/news?type=1,ES_SCLC,company,7
+https://www.biontech.com/int/en/home/pipeline-and-products/pipeline.html,BioNTech,ES_SCLC,company,8
+https://www.biospace.com/news,News - BioSpace,ES_SCLC,company,8
+https://www.biostar-pharm.com/,"Beijing Huahao Zhongtian Biopharmaceutical Co., Ltd.",ES_SCLC,company,8
+https://www.biostar-pharm.com/en/news.html,"Beijing Biostar Pharmaceuticals Co., Ltd.",ES_SCLC,company,8
+https://www.biotroy.com/News.html,BioTroy-News,ES_SCLC,company,5
+https://www.blissbiopharma.com/About?_l=en,"Bliss Biopharmaceutical (Hangzhou) Co., Ltd.",ES_SCLC,company,5
+https://www.blissbiopharma.com/Innovation?_l=en,"Bliss Biopharmaceutical (Hangzhou) Co., Ltd.",ES_SCLC,company,7
+https://www.blissbiopharma.com/News,"Bliss Biopharmaceutical (Hangzhou) Co., Ltd.",ES_SCLC,company,8
+https://www.bms.com/investors.html,Investor relations - Bristol Myers Squibb,ES_SCLC,company,8
+https://www.bms.com/investors/events-and-presentations.html,Events and presentations - Bristol Myers Squibb,ES_SCLC,investor,8
+https://www.bms.com/investors/financial-reporting.html,BMS-Sec fillings,ES_SCLC,investor,8
+https://www.bms.com/media/press-releases.html,Pharmaceutical Press Releases & News - Bristol Myers Squibb,ES_SCLC,company,8
+https://www.bms.com/researchers-and-partners/in-the-pipeline.html,BMS pipeline,ES_SCLC,company,7
+https://www.boehringer-ingelheim.com/media-stories/press-releases,Press Releases | Boehringer Ingelheim,ES_SCLC,company,7
+https://www.boehringer-ingelheim.com/media-stories/press-releases?department%5B%5D=22&department%5B%5D=11&therapeutic_area%5B%5D=50&therapeutic_area%5B%5D=45&indications%5B%5D=21,Press Releases | Boehringer Ingelheim,ES_SCLC,company,8
+https://www.boehringer-ingelheim.com/science-innovation/human-health-innovation/clinical-pipeline,Human Pharma Clinical Pipeline | Boehringer Ingelheim,ES_SCLC,company,7
+https://www.businesswire.com/portal/site/home/news/industry/?vnsId=31067,Health: Oncology | Business Wire,ES_SCLC,company,8
+https://www.cansinotech.com/Newsroom,?????,ES_SCLC,company,5
+https://www.carnabio.com/english/discovery/pipeline.html,"Pipeline | Carna Biosciences, Inc. - Drug Discovery",ES_SCLC,company,7
+https://www.carnabio.com/english/ir/library/cat1.html,"Financial Reports/Presentations | Investors | Carna Biosciences, Inc.",ES_SCLC,investor,7
+https://www.carnabio.com/english/ir/news/2025.html,"2025 IR News | Investors | Carna Biosciences, Inc.",ES_SCLC,company,7
+https://www.carricktherapeutics.com/news-media/ir-calendar,IR Calendar :: Carrick Therapeutics Limited,ES_SCLC,company,8
+https://www.chipscreen.com/en/investor/announcement?,Company Announcements-Chipscreen,ES_SCLC,investor,7
+https://www.chipscreen.com/en/news/company-news,Company News,ES_SCLC,company,7
+https://www.chipscreen.com/en/products,Pipeline,ES_SCLC,company,7
+https://www.chipscreen.com/en/products?,Pipeline-Chipscreen,ES_SCLC,company,7
+https://www.chugai-pharm.co.jp/english/ir/event/index.html,"Events & Presentations | Investor Relations | CHUGAI PHARMACEUTICAL CO., LTD.",ES_SCLC,company,8
+https://www.ciprevo-cancer.com/news-test,NEWS | CIPREVO,ES_SCLC,company,7
+https://www.ciprevo-cancer.com/publications,R&D PIPELINE | CIPREVO,ES_SCLC,company,7
+https://www.compasstherapeutics.com/pipeline/,Pipeline  Compass Therapeutics,ES_SCLC,company,7
+https://www.conceptmedical.com/events/,Events  Concept Medical,ES_SCLC,investor,8
+https://www.conceptmedical.com/press/,Press  Concept Medical,ES_SCLC,company,8
+https://www.cspc.com.hk/en/global/home.php,cspc.com.hk — Home.Php,ES_SCLC,company,7
+https://www.cspc.com.hk/en/ir/announcements.php,CSPC Pharmaceutical Group Limited - Investor Relations > Announcements & Notices,ES_SCLC,company,8
+https://www.cspc.com.hk/en/ir/calendar.php,CSPC Pharmaceutical Group Limited - Investor Relations > Financial Calendar,ES_SCLC,investor,8
+https://www.cspc.com.hk/en/news/press.php,CSPC Pharmaceutical Group Limited - News > Press Releases,ES_SCLC,company,7
+https://www.cstonepharma.com/en/develop/p3.html,Pipeline-CStone Pharmaceuticals,ES_SCLC,company,7
+https://www.cstonepharma.com/en/develop/patent/index.html,Publications-CStone Pharmaceuticals,ES_SCLC,investor,8
+https://www.cstonepharma.com/en/news/company_news.html,Press Release-CStone Pharmaceuticals,ES_SCLC,company,7
+https://www.cstonepharma.com/en/relation/calendar.html,IR Calendar-CStone Pharmaceuticals,ES_SCLC,investor,8
+https://www.cstonepharma.com/en/relation/materials.html,Presentations-CStone Pharmaceuticals,ES_SCLC,company,7
+https://www.cstonepharma.com/en/relation/report.html,Financial Reports-CStone Pharmaceuticals,ES_SCLC,investor,8
+https://www.cttq.com/en/news/index.htm,"News_CHIA TAI TIANQING PHARMACEUTICAL GROUP CO., LTD",ES_SCLC,company,8
+https://www.cybrexa.com/news/,News - Cybrexa Therapeutics,ES_SCLC,company,7
+https://www.cybrexa.com/pipeline/,Pipeline - Cybrexa Therapeutics,ES_SCLC,company,7
+https://www.daiichisankyo.com/investors/,Shareholders & Investors - Daiichi Sankyo,ES_SCLC,company,8
+https://www.daiichisankyo.com/investors/library/quarterly_result/,Financial Results Presentation Material - IR Library - Investors - Daiichi Sankyo,ES_SCLC,investor,8
+https://www.daiichisankyo.com/media/,Media - Daiichi Sankyo,ES_SCLC,company,8
+https://www.daiichisankyo.com/rd/pipeline/,Daiichi Sankyo-pipeline,ES_SCLC,company,8
+https://www.debiopharm.com/drug-development/pipeline/,Pipeline - Debiopharm,ES_SCLC,company,7
+https://www.debiopharm.com/press-releases/,Press Releases - Debiopharm,ES_SCLC,company,8
+https://www.diamedica.com/investors/events-presentations,"Events & Presentations :: DiaMedica Therapeutics, Inc. (DMAC)",ES_SCLC,company,8
+https://www.dizalpharma.com/news?search=&currentPage=1,NEWS LIST,ES_SCLC,company,5
+https://www.dualitybiologics.com/news/index.html,News Center,ES_SCLC,company,8
+https://www.edgewoodoncology.com/news,Blog 3 — Edgewood Oncology,ES_SCLC,company,8
+https://www.eisai.com/ir/event/calendar/index.html,"IR Calendar | IR Events & Calendar | Eisai Co., Ltd.",ES_SCLC,company,8
+https://www.escugen.com.cn/en/news,News Center - News Center - 上海诗健生物科技有限公司,ES_SCLC,company,8
+https://www.escugen.com.cn/en/pipeline,ADC Drugs - R&D Pipeline - ????????????,ES_SCLC,company,7
+https://www.esmoopen.com/action/doSearch?type=quicksearch&text1=Breast+cancer&field1=AllField&startPage=0&sortBy=Earliest,ESMO Open - Search Results,ES_SCLC,company,8
+https://www.evergreentgn.com/news,News,ES_SCLC,company,8
+https://www.evergreentgn.com/pipeline,Products & pipeline,ES_SCLC,company,8
+https://www.evopointbio.com/en/core,Pipeline-EVopoint,ES_SCLC,company,7
+https://www.evopointbio.com/en/news,News-EVopoint,ES_SCLC,company,7
+https://www.exelixis.com/clinical-trials-pipeline/,Pipeline l Exelixis,ES_SCLC,company,8
+https://www.fiercebiotech.com/,Fierce Biotech,ES_SCLC,news,6
+https://www.fiercepharma.com/pharma,Pharma | Fierce Pharma,ES_SCLC,company,8
+https://www.fosunpharma.com/en/investor/,Investor Relations_Fosun Pharma,ES_SCLC,company,8
+https://www.fosunpharma.com/en/investor/h_notice.html,H-Shares_Announcements_Investor Relations_Fosun Pharma,ES_SCLC,company,8
+https://www.fosunpharma.com/en/news/,Press Release_News_Fosun Pharma,ES_SCLC,company,8
+https://www.frontiersin.org/journals/oncology/articles?query=Breast%20cancer&section=Breast%20Cancer&publication-date=19%2F06%2F2026-25%2F06%2F2026,Frontiers in Oncology | Articles,ES_SCLC,company,5
+https://www.fujifilmpharma.com/events/,"Events from April 14  March 23, 2026  Fujifilm Pharma",ES_SCLC,investor,7
+https://www.fujifilmpharma.com/news/,News Archive - Fujifilm Pharma,ES_SCLC,company,7
+https://www.fujifilmpharma.com/pipeline/,Pipeline - Fujifilm Pharma,ES_SCLC,company,7
+https://www.full-life.com/media/presentation,Media Reports-From Half-Life to Full-Life.,ES_SCLC,investor,8
+https://www.full-life.com/media/press-releases,Press Releases-From Half-Life to Full-Life.,ES_SCLC,company,8
+https://www.full-life.com/radio/pipeline,Pipeline-From Half-Life to Full-Life.,ES_SCLC,company,8
+https://www.g1therapeutics.com/,"G1 Therapeutics, Inc. | Optimizing Chemotherapy, Advancing Survival",ES_SCLC,company,8
+https://www.gene.com/media/press-releases,Genentech: Press Releases,ES_SCLC,company,8
+https://www.gene.com/medical-professionals/pipeline/,Genentech: Our Pipeline,ES_SCLC,company,8
+https://www.genequantum.com/news_report.html,NEWS REPORT_GeneQuantum,ES_SCLC,company,8
+https://www.genorbio.com/en/investor-relations/investor-events/,Genor Biopharma Co. Ltd | Investor Events,ES_SCLC,company,8
+https://www.genscigroup.com/en/news/media,"Press Releases-Changchun GeneScience Pharmaceuticals Co., Ltd.",ES_SCLC,company,8
+https://www.gilead.com/media,Media | Gilead,ES_SCLC,company,8
+https://www.gilead.com/news,Newsroom | Gilead,ES_SCLC,company,8
+https://www.gilead.com/science/pipeline,"Virology, Inflammation, & Oncology Pipeline | Gilead",ES_SCLC,company,8
+"https://www.globenewswire.com/en/search/industry/Pharmaceuticals,Pharmaceuticals%252520&%252520Biotechnology,Biotechnology?pageSize=10",Press Release Distribution and Management,ES_SCLC,company,8
+https://www.google.com/search?q=%22DLL3%22+OR+%22DLL+3%22+OR+%22DLL-3%22+OR+%22Delta-like+protein+3%22+OR+%22Delta3%22+OR+%22Drosophila+Delta+homolog+3%22+OR+%22SCDO1%22+OR+%22delta+like+canonical+Notch+ligand+3%22+OR+%E2%80%9CDelta+(Drosophila)-Like+3%E2%80%9D+OR+%E2%80%9CDelta-Like+3+(Drosophila)%E2%80%9D+OR+%E2%80%9CDelta-Like+3%E2%80%9D&sca_esv=46122dd64fe7bbe7&rlz=1C1GCEU_enSG1139SG1139&tbm=nws&sxsrf=AE3TifMJwP4FkekIK1U7mjXteFf_Y9KyvQ:1748583274237&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwjogq-nvMqNAxXvUGcHHQK-K0AQpwV6BAgEEAg&biw=3440&bih=1271&dpr=1,DLL3,ES_SCLC,news,8
+https://www.google.com/search?q=%22Radiopharmacrutical%22+OR+%22RPT%22+OR+%22RadioTherapeutics%22+OR+%22RadioTherapies%22+OR+%22Radioligand+Therapies%22+OR+%22RLTs%22&oq=%22Radiopharmacrutical%22+OR+%22RPT%22+OR+%22RadioTherapeutics%22+OR+%22RadioTherapies%22+OR+%22Radioligand+Therapies%22+OR+%22RLTs%22&gs_lcrp=EgZjaHJvbWUyBggAEEUYOdIBCTc1NTg0ajFqN6gCCLACAfEFxrtQPZomvpzxBca7UD2aJr6c&sourceid=chrome&ie=UTF-8,"""Radiopharmacrutical"" OR ""RPT"" OR ""RadioTherapeutics"" OR ""RadioTherapies"" OR ""Radioligand Therapies"" OR ""RLTs"" - Google Search",ES_SCLC,news,7
+https://www.google.com/search?q=%22Small+Cell+Lung%22+OR+%22Small-Cell+Lung%22+OR+%22SCLC%22+OR+%22Oat+Cell+Carcinoma%22+OR+%22Oat-Cell+Carcinoma%22+OR+%22Oat+Cell+Lung+Cancer%22+OR+%22Oat+Cell+Lung+Carcinoma%22+OR+%22Small+Cell+Carcinoma+of+the+Lung%22+OR+%22High-Grade+Neuroendocrine+Carcinoma+of+the+Lung%22+OR+%22High+Grade+Neuroendocrine+Carcinoma+of+the+Lung%22+OR+%22Small+Cell+Neuroendocrine+Carcinoma+of+the+Lung%22&sca_esv=46de8ce3f677badb&sxsrf=AE3TifMpU-8WxVp7TgHEPKMM3haGYLl1mg:1748496592370&source=lnt&tbs=qdr:d&sa=X&ved=2ahUKEwil052y-ceNAxVNzzgGHbcUEOAQpwV6BAgEEAg&biw=1366&bih=599&dpr=1,SCLC keyword,ES_SCLC,news,8
+https://www.gsk.com/en-gb/innovation/pipeline/,GSK,ES_SCLC,company,7
+https://www.gsk.com/en-gb/investors/events-calendar/,gsk.com — Events Calendar,ES_SCLC,company,7
+https://www.gsk.com/en-gb/investors/quarterly-results/,Quarterly results | GSK,ES_SCLC,company,8
+https://www.gsk.com/en-gb/investors/quarterly-results/?p=1&ps=4,Quarterly results | GSK,ES_SCLC,company,8
+https://www.gsk.com/en-gb/investors/speeches-and-presentations/,gsk.com — Speeches And Presentations,ES_SCLC,company,7
+https://www.gsk.com/en-gb/media/press-releases/,GSK — Press Releases,ES_SCLC,company,8
+https://www.hanmipharm.com/about/investor-relations/ir/event/list.hm,Hanmi — IR Events,ES_SCLC,company,8
+https://www.hanmipharm.com/about/investor-relations/press/list.hm,Hanmi — Press,ES_SCLC,company,8
+https://www.hanmipharm.com/science/pipeline/innovative-rnd-pipeline.hm,Innovative R&D Pipeline | Hanmi Pharmaceutical,ES_SCLC,company,7
+https://www.helixon.com/news/,News  Helixon,ES_SCLC,company,8
+https://www.hengrui.com/en/investor.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",ES_SCLC,company,8
+https://www.hengrui.com/en/media/index.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",ES_SCLC,company,8
+https://www.hengrui.com/en/media/publication.html,Jiangsu Hengrui-Publications,ES_SCLC,investor,8
+https://www.hengrui.com/en/pipeline.html,恒瑞医药,ES_SCLC,company,8
+https://www.hengrui.com/investor/regularAnnouncement.html,恒瑞医药,ES_SCLC,company,8
+https://www.henlius.com/en/Investor-Presentation.html,Investor Relations-Information Disclosure,ES_SCLC,company,8
+https://www.henlius.com/en/News.html,Media-News,ES_SCLC,company,8
+https://www.henlius.com/en/Product.html,Henlius-Products in R&D,ES_SCLC,company,8
+https://www.henlius.com/en/ir-calendar.html,Henlius-Investor Relations-IR Calendar,ES_SCLC,investor,8
+https://www.henlius.com/en/news.html,Media-News,ES_SCLC,company,8
+https://www.hspharm.com/investment/announcement.jsp,"Announcements and Circulars-Jiangsu Hansoh Pharmaceutical Group Co., Ltd.",ES_SCLC,company,8
+https://www.hspharm.com/investment/investor-relations.htm,Hansoh Events,ES_SCLC,investor,7
+https://www.hspharm.com/news/company-news.jsp,Hansoh News,ES_SCLC,company,7
+https://www.hspharm.com/product/pro-center.htm,"Our Products-Hansoh Pharmaceutical Group Co., Ltd.",ES_SCLC,company,7
+https://www.huilunbio.com/company-news.html,News-Shanghai Yidian Pharmaceutical Technology Development,ES_SCLC,company,7
+https://www.hutch-med.com/news/news-press-releases/,HUTCHMED,ES_SCLC,company,8
+https://www.iconictherapeutics.com/in-the-media,In The Media | Iconic Therapeutics,ES_SCLC,company,8
+https://www.immutep.com/investors-media/events.html,Events | Immutep,ES_SCLC,company,5
+https://www.immutep.com/investors-media/press-releases/,Immutep | LAG-3 Immunotherapy for Cancer & Autoimmune Disease,ES_SCLC,company,8
+https://www.immutep.com/investors-media/whats-new/,Immutep | LAG-3 Immunotherapy for Cancer & Autoimmune Disease,ES_SCLC,company,8
+https://www.innate-pharma.com/media/all-press-releases,All press releases | Innate Pharma,ES_SCLC,company,8
+https://www.innate-pharma.com/products/pipeline-overview,Pipeline overview | Innate Pharma,ES_SCLC,company,8
+https://www.innate-pharma.com/science/publications-presentations,Publications & Presentations | Innate Pharma,ES_SCLC,investor,8
+https://www.innocarepharma.com/en/investor/news,Press Release | INNOCARE,ES_SCLC,company,8
+https://www.innolakebio.com/ProductLines/index.aspx,INNOLAKE BIOPHARM,ES_SCLC,company,8
+https://www.innolakebio.com/RecommendedNews/index.aspx,INNOLAKE BIOPHARM,ES_SCLC,company,8
+https://www.innoventbio.com/InvestorsAndMedia/PressRelease,Press Release,ES_SCLC,company,8
+https://www.innoventbio.com/ScienceAndProducts/Pipeline,Pipeline & Product Development,ES_SCLC,company,7
+https://www.innoventbio.com/ScienceAndProducts/Pipeline/Pipeline,Pipeline,ES_SCLC,company,8
+https://www.investor.jnj.com/events-and-presentations/default.aspx,Events & presentations | Johnson & Johnson,ES_SCLC,investor,8
+https://www.investor.jnj.com/news/default.aspx,News | Johnson & Johnson,ES_SCLC,company,7
+https://www.investor.jnj.com/pipeline/development-pipeline/default.aspx,| Johnson & Johnson,ES_SCLC,company,7
+https://www.ionovabio.com/en/companynews,Company News,ES_SCLC,company,8
+https://www.ipsen.com/investors/investor-events/,Investor Events at Ipsen | Engaging with Our Investor Community,ES_SCLC,investor,7
+https://www.ipsen.com/pipeline/,Ipsen's Development Pipeline | Innovative Healthcare Solutions,ES_SCLC,company,7
+https://www.ipsen.com/press-release/,Ipsen Press Releases | Latest News & Updates,ES_SCLC,company,7
+https://www.jacobiopharma.com/en/investor-relations/investor-calendar,Investor Calendar | Jacobio Pharma,ES_SCLC,company,8
+https://www.jacobiopharma.com/en/news/company,Company News | Jacobio Pharma,ES_SCLC,company,8
+https://www.jacobiopharma.com/en/pipeline/aurora-a,Aurora A Inhibitor | Jacobio Pharma,ES_SCLC,company,7
+https://www.jacobiopharma.com/en/publications,???? | Jacobio Pharma,ES_SCLC,investor,7
+https://www.jazzpharma.com/science/pipeline,Jazz Pipeline,ES_SCLC,company,7
+https://www.jnj.com/media-center/press-releases,Johnson & Johnson Press Releases,ES_SCLC,company,8
+https://www.junshipharma.com/en/investors/,Investors - Junshi Pharma,ES_SCLC,investor,8
+https://www.junshipharma.com/en/news-center/,News Center - Junshi Pharma,ES_SCLC,company,8
+https://www.junshipharma.com/en/rd-pipeline/,R&D Pipeline -Junshi Pharma,ES_SCLC,company,8
+https://www.jwtherapeutics.com/en/investor/investor-presentation/,Investor Presentation | JW Therapeutics,ES_SCLC,investor,8
+https://www.jwtherapeutics.com/en/media/press-release/,Press Release | JW Therapeutics,ES_SCLC,company,8
+https://www.jwtherapeutics.com/en/r-d-and-manufacturing/pipeline/,Pipeline | JW Therapeutics,ES_SCLC,company,8
+https://www.kluspharma.com/media,News (All) | KLUS Pharma,ES_SCLC,company,8
+https://www.kluspharma.com/pipeline,Pipeline | KLUS Pharma,ES_SCLC,company,7
+https://www.lantheus.com/category/event/,Event Archives - Lantheus,ES_SCLC,investor,8
+https://www.lantheus.com/category/press-release/,Press Release Archives - Lantheus,ES_SCLC,company,8
+https://www.leepharma.com/updates,News | Lee Pharma,ES_SCLC,company,8
+https://www.lilly.com/innovation/clinical-development-pipeline,Pipeline | Science | Eli Lilly and Company,ES_SCLC,company,8
+https://www.lilly.com/news,All News | Eli Lilly and Company,ES_SCLC,company,8
+https://www.lilly.com/news/press-releases,Eli Lilly — Press Releases,ES_SCLC,company,8
+https://www.luye.cn/lvye_en/InvestorServices.php?fid=1062,Corporate Governance - Investors - Luye Pharma Group,ES_SCLC,investor,8
+https://www.luye.cn/lvye_en/InvestorServices.php?fid=1140,Financial Results - Investors - Luye Pharma Group,ES_SCLC,investor,8
+https://www.luye.cn/lvye_en/innovate.php,Luye Pharma-pipeline,ES_SCLC,company,8
+https://www.luye.cn/lvye_en/news.php,News - Luye Pharma Group,ES_SCLC,company,8
+https://www.mainlinebiosciences.com/pipeline,mainlinebiosciences.com/pipeline,ES_SCLC,company,8
+https://www.medilinkthera.com/news/1,Medilink Therapeutics-PR,ES_SCLC,company,8
+https://www.medilinkthera.com/pipeline,Medilink Therapeutics-Pipeline,ES_SCLC,company,8
+https://www.merck.com/investor-relations/events-and-presentations/,Merck — Events & Presentations,ES_SCLC,company,8
+https://www.merck.com/media/news/,Merck — News Releases,ES_SCLC,company,8
+https://www.merck.com/research/product-pipeline/,Pipeline - Merck.com,ES_SCLC,company,8
+https://www.merck.com/research/publications/,Publications - Merck.com,ES_SCLC,investor,8
+https://www.merckgroup.com/en/events.html,Events Section-Merck KGaA,ES_SCLC,investor,8
+https://www.merckgroup.com/en/news.html,News Section | Merck,ES_SCLC,company,8
+https://www.merckgroup.com/en/research/healthcare-pipeline.html,Healthcare Pipeline-Merck KGaA,ES_SCLC,company,8
+https://www.minghuipharma.com/new,Minghui Pharmaceutical-NEWS,ES_SCLC,company,8
+https://www.mtarget.com/ABUS.html,mtarget.com: About Us,ES_SCLC,company,8
+https://www.mtarget.com/PIPE.html,mtarget.com: About Us,ES_SCLC,company,8
+https://www.mundipharma.com/media/press-releases,Press Releases | Mundipharma,ES_SCLC,company,5
+https://www.mundipharma.com/media/press-releases?tab=2025,Press Releases | Mundipharma,ES_SCLC,company,5
+https://www.mundipharma.com/therapeutic-areas,Therapeutic Areas | Mundipharma,ES_SCLC,company,5
+https://www.nervianoms.com/news-events-publications/,News/Events & Publications - Nerviano Medical Sciences,ES_SCLC,company,8
+https://www.nervianoms.com/pipeline/,Pipeline - NMS Portfolio - Nerviano Medical Sciences,ES_SCLC,company,8
+https://www.newavepharma.com/NewsCenter.html,News and Events,ES_SCLC,company,7
+https://www.newavepharma.com/PRODUCT.html,Pipelines,ES_SCLC,company,7
+https://www.novarockbio.com/home/news/,News - NovaRock Biotheraputics,ES_SCLC,company,8
+https://www.novartis.com/events,Events | Novartis,ES_SCLC,investor,8
+https://www.novartis.com/events/novartis-financial-results-q2-2025,Novartis Financial Results - Q2 2025 | Novartis,ES_SCLC,company,8
+https://www.novartis.com/investors/event-calendar,Event calendar | Novartis,ES_SCLC,company,8
+https://www.novartis.com/investors/financial-data,Novartis financial data | Novartis,ES_SCLC,investor,7
+https://www.novartis.com/news,News | Novartis,ES_SCLC,company,8
+https://www.novartis.com/news/newsroom,Newsroom | Novartis,ES_SCLC,company,7
+https://www.novartis.com/research-development/novartis-pipeline,Novartis Pipeline | Novartis,ES_SCLC,company,8
+https://www.noveltynobility.com/news/media.php,NOVELTY NOBILITY Inc.,ES_SCLC,company,7
+https://www.noveltynobility.com/pipeline/pipeline.php,NOVELTY NOBILITY Inc.,ES_SCLC,company,7
+https://www.noveltynobility.com/publication/publication.php,NOVELTY NOBILITY Inc.,ES_SCLC,investor,7
+https://www.obipharma.com/events/,Events - OBI Pharma ????,ES_SCLC,investor,8
+https://www.obipharma.com/investor-overview/financial-report/,Financial Report - OBI Pharma ????,ES_SCLC,investor,7
+https://www.obipharma.com/news/,News - OBI Pharma ????,ES_SCLC,company,8
+https://www.obipharma.com/publication-library/,Publication Library - OBI Pharma ????,ES_SCLC,company,7
+https://www.obipharma.com/what-we-do/pipeline-overview/,Pipeline - OBI Pharma ????,ES_SCLC,company,7
+https://www.onclive.com/news,News | OncLive,ES_SCLC,company,8
+https://www.oncoteq.ch/news/,News – Oncoteq,ES_SCLC,company,8
+https://www.ono-pharma.com/en/ir/calendar.html,"IR Calendar | Investors | ONO PHARMACEUTICAL CO., LTD.",ES_SCLC,company,8
+https://www.orion.fi/en/investors/ir-calendar/,IR Calendar,ES_SCLC,company,8
+https://www.oryzon.com/en/news-events/events,Events | Oryzon,ES_SCLC,investor,8
+https://www.otsuka.com/en/ir/calendar/,"IR Calendar | Investor Relations | Otsuka Holdings Co., Ltd.",ES_SCLC,company,8
+https://www.peptidream.com/en/ir/news/,IR News｜PEPTIDREAM INC ペプチドリーム株式会社,ES_SCLC,company,8
+https://www.pfizer.com/newsroom/press-releases,Pfizer — Press Releases,ES_SCLC,company,8
+https://www.pfizer.com/science/drug-product-pipeline,"New Drug Development Pipeline: Pfizer's Medicine, Vaccine Discovery | Pfizer",ES_SCLC,company,8
+https://www.phanesthera.com/latest-news/,"News - Phanes Therapeutics, Inc",ES_SCLC,company,8
+https://www.pharmacytimes.com/news,All News,ES_SCLC,company,8
+https://www.philogen.com/investors/investor-relations/,Investor Relations - Philogen Spa,ES_SCLC,company,8
+https://www.philogen.com/investors/webinars/,Webinars - Philogen Spa,ES_SCLC,company,8
+https://www.phrontlinebio.com/News.html,News-Phrontline Biopharma,ES_SCLC,company,8
+https://www.pmvpharma.com/pipeline/,Pipeline | rezatapopt | PMV Pharma,ES_SCLC,company,7
+https://www.precision-biotech.com/2025.html,"2025 Chongqing Precision Biotechnology Co., Ltd. - Official Website",ES_SCLC,company,7
+https://www.precision-biotech.com/FIELDS AND PIPELINE.html,"Fields and Pipelines Chongqing Precision Biotechnology Co., Ltd. - Official Website",ES_SCLC,company,7
+https://www.prnewswire.com/jp/news-releases/health-latest-news/pharmaceuticals-list/?page=1&pagesize=100,??? | PR Newswire,ES_SCLC,company,8
+https://www.prnewswire.com/news-releases/health-latest-news/fda-approval-list/,All FDA Approval News and Press Releases from PR Newswire,ES_SCLC,company,8
+https://www.pumabiotechnology.com/ir_events.html,Puma Biotechnology,ES_SCLC,company,5
+https://www.radiopharmtheranostics.com/abstracts-publications,Abstracts & publications | Radiopharm Theranostics,ES_SCLC,investor,8
+https://www.radiopharmtheranostics.com/our-pipeline,Our pipeline | Radiopharm Theranostics,ES_SCLC,company,8
+https://www.remegen.com/index.php?v=listing&cid=107,荣昌生物制药（烟台）股份有限公司_荣昌生物,ES_SCLC,company,8
+https://www.remegen.com/index.php?v=listing&cid=112&page=1,荣昌生物制药（烟台）股份有限公司_荣昌生物,ES_SCLC,company,8
+https://www.reuters.com/business/healthcare-pharmaceuticals/,Health & Pharma News | Latest Healthcare Stories | Reuters,ES_SCLC,company,8
+https://www.roche.com/investors,Roche | Investors,ES_SCLC,investor,8
+https://www.roche.com/investors/events,Roche — IR Events,ES_SCLC,company,8
+https://www.roche.com/media,Roche | Media,ES_SCLC,company,8
+https://www.roche.com/media/events,Roche | Media events,ES_SCLC,investor,8
+https://www.roche.com/media/releases,Roche — Media Releases,ES_SCLC,company,8
+https://www.roche.com/solutions/pipeline,Roche | Product Development Portfolio,ES_SCLC,company,8
+https://www.royaltypharma.com/investors/events/,Investor events | Royalty Pharma,ES_SCLC,investor,8
+https://www.royaltypharma.com/news/,News | Royalty Pharma,ES_SCLC,investor,8
+https://www.salubrisbio.com/about-us/,About Us - Salubris Bio,ES_SCLC,company,7
+https://www.salubrisbio.com/news/,News - Salubris Bio,ES_SCLC,company,8
+https://www.sanofi.com/en/media-room/press-releases,Latest Sanofi Press Releases and News | Sanofi,ES_SCLC,company,7
+https://www.sanofi.com/en/our-science/our-pipeline,Our Product Pipeline | Sanofi,ES_SCLC,company,7
+https://www.scitechdevelopment.com/news,News | SciTech Development | Fenretinide | ST-001 nanoFenretinide,ES_SCLC,company,7
+https://www.scitechdevelopment.com/product-pipeline,Product Pipeline | SciTech Development | Fenretinide | nanoFenretinide,ES_SCLC,company,7
+https://www.seagen.com/news,"News, Events, and Media Resources – Seagen",ES_SCLC,company,8
+https://www.simcere.com/en/,Simcere Pharmaceutical Group Limited,ES_SCLC,company,8
+https://www.simcere.com/en/news/news.aspx?mtt=17,Simcere Pharmaceutical Group Limited,ES_SCLC,company,8
+https://www.simnovabio.com/science?p=pipeline,Simnova,ES_SCLC,company,7
+https://www.sinobiopharm.com/en/investor-relations/Presentation/,sinobiopharm.com — Presentation,ES_SCLC,company,7
+https://www.sinobiopharm.com/en/news-center/dynamic/,Sino Biopharm,ES_SCLC,company,8
+https://www.sinobiopharm.com/news-center/dynamic/,Sinopharm News,ES_SCLC,company,8
+https://www.sinobiopharm.com/news-center/media-coverage/,Media Reports-SinoBiopharma,ES_SCLC,company,8
+https://www.sinobiopharm.com/rd-innovation/Pipeline-Tumor-area/,"Pipeline-Oncology-China Biopharmaceutical Co., Ltd.",ES_SCLC,company,8
+https://www.snbioscience.com/news/investor.php,SN BioScience,ES_SCLC,investor,8
+https://www.snbioscience.com/news/latestnews.php,SN BioScience,ES_SCLC,company,8
+https://www.snbioscience.com/rnd/pipeline.php,SN BioScience,ES_SCLC,company,8
+https://www.stcube.com/en/board/board.php?bo_table=press,STCube-PR,ES_SCLC,company,7
+https://www.stcube.com/en/m32.php,STCube,ES_SCLC,company,7
+https://www.stocktitan.net/news/fda-approvals.html,Stock Titan — FDA Approvals,ES_SCLC,news,6
+https://www.takeda.com/investors/events/,Investor Events and Presentations | Takeda Pharmaceuticals,ES_SCLC,investor,5
+https://www.takeda.com/newsroom/press-releases/,Press Releases | Takeda Pharmaceuticals,ES_SCLC,company,5
+https://www.takeda.com/science/pipeline/,Product Pipeline | Takeda Pharmaceuticals,ES_SCLC,company,5
+https://www.theratech.com/investors/news-events/press-releases,Press Releases | Theratechnologies Inc.,ES_SCLC,company,7
+https://www.theratech.com/medicines-pipeline/pipeline-and-science/oncology/th1902,Sudocetaxel zendusortide (TH1902) | Theratechnologies Inc.,ES_SCLC,company,7
+https://www.tolmar.com/news/events,Events | Tolmar,ES_SCLC,company,8
+https://www.totusmedicines.com/news,Totus | News,ES_SCLC,company,8
+https://www.transthera.com/En/Article/lists/category/news.html,"News - TransThera Sciences (Nanjing), Inc. — Transformative Therapy! TransThera",ES_SCLC,company,8
+https://www.transthera.com/En/Index/index,"Home - TransThera Sciences (Nanjing), Inc.  Transformative Therapy! TransThera",ES_SCLC,company,7
+https://www.tvm-lifescience.com/events/,Events - TVM Capital Life Science Venture Capital,ES_SCLC,company,5
+https://www.zailaboratory.com/rd/,Our R&D - Zai Lab,ES_SCLC,company,7
+https://www.zelgen.com/en/index.php/chanpinxian/,Zelgen-Zelgen Biopharmaceuticals,ES_SCLC,company,7
+https://www.zelgen.com/en/index.php/xinwenzhongxin/,Zelgen,ES_SCLC,company,7
+https://www.zelgen.com/xinwenzhongxin/,"News- Suzhou Zelgen Biopharmaceutical Co., Ltd.",ES_SCLC,investor,8
+https://www.zentalis.com/pipeline/pipeline,Pipeline - Zentalis Pharmaceuticals,ES_SCLC,company,8
+https://www.zymeworks.com/news/,News  Zymeworks,ES_SCLC,company,8
+https://www.zymeworks.com/pipeline/,Pipeline  Zymeworks,ES_SCLC,company,7
+https://xcovery.com/about-us/,» About Us,ES_SCLC,company,8
+https://xcovery.com/our-research/,» Our Research,ES_SCLC,company,8
+https://xencor.com/pipeline/,Xencor | Pipeline,ES_SCLC,company,5
+https://xynomicpharma.com/en/506-2/,XYNOMIC pharma,ES_SCLC,company,7
+https://xynomicpharma.com/en/investor-relations/,Investor Relations  XYNOMIC pharma,ES_SCLC,investor,7
+https://xynomicpharma.com/en/mediacenter/,Media Center  XYNOMIC pharma,ES_SCLC,company,7
+https://xynomicpharma.com/en/press-releases/,Press Releases  ????,ES_SCLC,company,7
+https://ymabs.com/our-science/radiopharmaceuticals/,Radiopharmaceuticals  Y-mAbs Therapeautics,ES_SCLC,company,8

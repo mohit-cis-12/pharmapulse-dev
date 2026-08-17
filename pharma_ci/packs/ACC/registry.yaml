@@ -1,0 +1,5 @@
+key: ACC
+label: Adenoid Cystic Carcinoma
+ct_gov_query: adenoid cystic carcinoma OR adenoid cystic cancer OR adenocystic carcinoma OR cylindroid adenocarcinoma
+activity_tier: standard
+onboarding_status: live

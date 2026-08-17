@@ -1,0 +1,679 @@
+url,name,feed_key,source_type,trust_score
+http://astonsci.com/bbs/?so_table=investor_en,Aston Sci.,BC_HRP,company,8
+http://betapharma.com/events/wclc/,WCLC - Beta Pharma,BC_HRP,company,8
+http://betapharma.com/news-and-events/,Beta Pharma | News & Events,BC_HRP,company,8
+http://en.baili-pharm.com/newsshow.aspx?mid=18&id=2137,"Sichuan Biokin Pharmaceutical Co.,Ltd",BC_HRP,company,8
+http://en.dualitybiologics.com/investor/index.html,Investor Relations,BC_HRP,investor,8
+http://en.dualitybiologics.com/news/index.html,News Center |Duality Bio,BC_HRP,company,8
+http://en.dualitybiologics.com/research/index.html,Science and Technology,BC_HRP,company,8
+http://investor.g1therapeutics.com/events-and-presentations,"Events & Presentations - G1 Therapeutics, Inc.",BC_HRP,investor,8
+http://investor.g1therapeutics.com/events/event-details/g1-therapeutics-3q-2023-financial-results,"G1 Therapeutics 3Q 2023 Financial Results - G1 Therapeutics, Inc.",BC_HRP,investor,8
+http://ir.macrogenics.com/events-and-presentations/events,"Events & Presentations | MacroGenics, Inc.",BC_HRP,investor,8
+http://www.baili-pharm.com/news.aspx?mid=18,BIOKIN,BC_HRP,company,8
+http://www.bebettermed.com/,BeBetter Med | Next-Generation Targeted Therapeutics,BC_HRP,company,8
+http://www.bebettermed.com/#press,BeBetter Med | Next-Generation Targeted Therapeutics,BC_HRP,company,8
+http://www.fd-zj.com/DesktopModules/HT/Big5/InvestorRelationship/AnnouncementsA.aspx,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,company,8
+http://www.fd-zj.com/DesktopModules/HT/Big5/News/Index.aspx?LS=1,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,company,8
+http://www.fd-zj.com/DesktopModules/HT/chinese/InvestorRelationship/Analysis.aspx,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,investor,8
+http://www.fd-zj.com/DesktopModules/HT/chinese/InvestorRelationship/AnnouncementsA.aspx,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,investor,8
+http://www.fd-zj.com/DesktopModules/HT/chinese/InvestorRelationship/Calendar.aspx,"Shanghai Fudan Zhangjiang Bio-Pharmaceutical Co., Ltd.",BC_HRP,investor,8
+http://www.fd-zj.com/DesktopModules/HT/chinese/News/Index.aspx?LS=1,上海复旦张江生物医药股份有限公司,BC_HRP,company,8
+http://www.kindpharmaceutical.com/,Andor Pharmaceuticals,BC_HRP,company,8
+http://www.kindpharmaceuticals.com/index.php/medicinal.html,安道药业,BC_HRP,company,8
+http://www.kindpharmaceuticals.com/index.php/news.html,安道药业,BC_HRP,company,8
+http://www.kindpharmaceuticals.com/index.php/news/presentations.html,安道药业,BC_HRP,company,8
+http://www.luoxin.cn/list.aspx?node=17,Media reports on Luoxin Group,BC_HRP,company,8
+http://www.luoxin.cn/list.aspx?node=53,Corporate Information-Luoxin Group,BC_HRP,company,8
+http://www.luoxin.cn/list.aspx?node=76&f=en,Luoxin Group,BC_HRP,company,8
+http://www.luoxin.cn/page.aspx?node=123&f=en,Luoxin Group,BC_HRP,company,8
+http://www.njcttq.com/index.php/media/hydt.html,"Industry News - Nanjing Chia Tai Tianqing Pharmaceutical Co., Ltd.",BC_HRP,company,8
+http://www.njcttq.com/index.php/media/xwfb.html,"Press Release - Nanjing Chia Tai Tianqing Pharmaceutical Co., Ltd.",BC_HRP,company,8
+http://www.njcttq.com/index.php/media/ztch.html,"Special Feature - Nanjing Chia Tai Tianqing Pharmaceutical Co., Ltd.",BC_HRP,company,8
+http://www.risen-pharma.com/en/news/id-1.html,news,BC_HRP,company,8
+http://www.tykmedicines.com/en/news/?type=corporate,新闻资讯,BC_HRP,company,8
+https://8five8tx.com/news,News | 858 Therapeutics,BC_HRP,company,8
+https://alloriontx.com/news/,News - Allorion Therapeutics,BC_HRP,company,8
+https://ambrx.com/pipeline/#pipeline_nav,Pipeline | Ambrx,BC_HRP,company,8
+https://aminextx.com/news/,News – Aminex,BC_HRP,company,8
+https://aminextx.com/science/publications/,Publications – Aminex,BC_HRP,company,8
+https://app.bpiq.com/pdufa-calendar,"PDUFA Dates, FDA Approval Dates | BiopharmIQ",BC_HRP,regulator,10
+https://app.pagescreen.io/capture,Pagescreen,BC_HRP,company,8
+https://arixbioscience.com/investor-relations/events-presentations,Events & Presentations - Arix Bioscience,BC_HRP,company,8
+https://ascopost.com/,TAP Homepage - The ASCO Post,BC_HRP,company,8
+https://ascopost.com/search-results/?q=Breast,Search Results - The ASCO Post,BC_HRP,company,8
+https://ascopubs.org/journal/jco,ASCO Publications,BC_HRP,company,8
+https://atavistikbio.com/news/,News & Publications - Atavistik Bio,BC_HRP,company,8
+https://atossatherapeutics.com/product-pipeline/,Atossa Therapeutics | A Clinical-Stage Biopharmaceutical Company,BC_HRP,company,8
+https://avenzotx.com/news/,News | Avenzo Therapeutics,BC_HRP,company,8
+https://avenzotx.com/pipeline-and-science/#clinical-trials,Pipeline & Science | Avenzo Therapeutics,BC_HRP,company,8
+https://avenzotx.com/pipeline-and-science/#posters-presentations,Pipeline & Science | Avenzo Therapeutics,BC_HRP,company,8
+https://beonemedicines.com/newsroom/,Cancer Newsroom and Resources | BeOne Medicines,BC_HRP,company,8
+https://beonemedicines.com/newsroom/corporate-press-kits/,Corporate Press Kits | BeOne Medicines,BC_HRP,company,8
+https://beonemedicines.com/newsroom/product-pipeline-media-resources/,Product and Pipeline Media Resources | BeOne Medicines,BC_HRP,company,8
+https://beonemedicines.com/science/pipeline/,BeOne Pipeline | BeOne Medicines,BC_HRP,company,8
+https://biologics.mckesson.com/news/,News & Updates | Biologics by McKesson,BC_HRP,company,8
+https://boundlessbio.com/publications,Publications – Boundless Bio,BC_HRP,company,8
+https://clinicaltrials.gov/search?cond=%28breast+OR+mammary%29+cancer,CT — ClinicalTrials.gov,BC_HRP,clinical,9
+https://cn.medilinkthera.com/news/1#ny-nav,Yilian Bio,BC_HRP,company,8
+https://cn.medilinkthera.com/news/2#ny-nav,Yilian Bio,BC_HRP,company,8
+https://cytomx.com/pipeline/,Pipeline - CytomX,BC_HRP,company,8
+https://dailynews.ascopubs.org/topics/breast-cancer,Breast Cancer | ASCO Daily News,BC_HRP,company,8
+https://dantari.com/#news,Home | Dantari,BC_HRP,company,8
+https://datroway.com/,DATROWAY® (datopotamab deruxtecan-dlnk) | Patient Information,BC_HRP,company,8
+https://datrowayhcp.com/,DATROWAY® (datopotamab deruxtecan-dlnk) | Information for HCPs,BC_HRP,company,8
+https://discoverelaine.com/,discoverelaine.com,BC_HRP,company,8
+https://ec.europa.eu/health/documents/community-register/html/reg_last.htm,Union Register of medicinal products - Public health - European Commission,BC_HRP,regulator,9
+https://ec.europa.eu/transparency/documents-register/search?query=eyJjYXRlZ29yeU9iamVjdHMiOltdLCJjYXRlZ29yaWVzIjpbXSwidHlwZU9iamVjdHMiOltdLCJ0eXBlcyI6W10sImRlcGFydG1lbnRPYmplY3RzIjpbXSwiZGVwYXJ0bWVudHMiOltdLCJsYW5ndWFnZSI6ImVuIiwia2V5d29yZHNTZWFyY2hUeXBlIjoiQVRfTEVBU1RfT05FIiwidGFyZ2V0IjoiVElUTEVfQU5EX0NPTlRFTlQiLCJzb3J0QnkiOiJET0NVTUVOVF9EQVRFX0RFU0MiLCJpc1JlZ3VsYXIiOnRydWUsImtleXdvcmRzIjoidnJheWxhciIsInJlZmVyZW5jZSI6IiIsInBhZ2UiOjF9,Register of Commission Documents,BC_HRP,regulator,9
+https://ellipses.life/connect/news/,News And Perspective | Ellipses Pharma,BC_HRP,company,8
+https://ellipses.life/news/,News And Perspective | Ellipses Pharma,BC_HRP,company,8
+https://en.dualitybiologics.com/research/index.html,Duality Biologics-Duality Biologics,BC_HRP,company,8
+https://en.innoventbio.com/InvestorsAndMedia/PressRelease,Press Release,BC_HRP,company,8
+https://en.kelun-biotech.com/,"Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,company,8
+https://en.kelun-biotech.com/news.aspx?mid=157,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,investor,8
+https://en.kelun-biotech.com/news.aspx?mid=159,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,investor,8
+https://en.kelun-biotech.com/news.aspx?mid=159#159,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,investor,8
+https://en.kelun-biotech.com/news.aspx?mid=188#188,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,investor,8
+https://en.kelun-biotech.com/news.aspx?mid=204#204,"Investor Relations - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,company,8
+https://en.kelun-biotech.com/newsCenter.aspx?mid=18,"Newsroom - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,company,8
+https://en.kelun-biotech.com/product.aspx?mid=165#165,"Technology & Product Pipeline - Sichuan Kelun-Biotech Biopharmaceutical Co., Ltd.",BC_HRP,company,8
+https://en.kindpharmaceutical.com/index.php/news.html,安道药业,BC_HRP,company,8
+https://en.laekna.com/InvestorRelations/FinancialResults,2023 - Financial Results - INVESTORS - Laekna,BC_HRP,investor,8
+https://en.laekna.com/InvestorRelations/IRCalendar,论坛活动 - IR Calendar - INVESTORS - Laekna,BC_HRP,company,8
+https://en.qilu-pharma.com/about_1.html,"Awards and Honors-Qilu pharmaceutical co.,ltd. | Caring through Science & Technology",BC_HRP,company,8
+https://en.qilu-pharma.com/news/1/,"Company News-Qilu pharmaceutical co.,ltd. | Caring through Science & Technology",BC_HRP,company,8
+https://en.qilu-pharma.com/news_lsit/1.html,"News-Qilu pharmaceutical co.,ltd. | Caring through Science & Technology",BC_HRP,company,8
+https://en.qilu-pharma.com/news_lsit/2.html,"Fast Track-Qilu pharmaceutical co.,ltd. | Caring through Science & Technology",BC_HRP,company,8
+https://en.simcere.com/news/news.aspx,Simcere,BC_HRP,company,8
+https://en.simcere.com/tzzen/gg.aspx,Simcere,BC_HRP,investor,8
+https://en.simcere.com/tzzen/tzz2.aspx,Simcere,BC_HRP,investor,8
+https://en.simcere.com/tzzen/tzz4.aspx,Simcere,BC_HRP,investor,8
+https://ensemtx.com/news/,News - Ensem Therapeutics,BC_HRP,company,8
+https://events.q4inc.com/attendee/754123838,Third Quarter 2023 Gilead Sciences Earnings Conference Call - Events Platform - Q4,BC_HRP,company,8
+https://evgen.com/news-media/,Regulatory News for Investors | Evgen Pharma plc,BC_HRP,company,8
+https://evgen.com/taxonomy_resources/corporate-presentations/,Corporate Presentations Archives - Evgen,BC_HRP,company,8
+https://forward-pharma.com/investors/general-meeting/,General Meeting – Forward Pharma,BC_HRP,company,8
+https://fusionpharma.com/fusion-scientific-presentations/,Fusion Pharma - Scientific Presentations,BC_HRP,company,8
+https://genorbio.com/cn/investor-relations/financial-report/,Genor bio,BC_HRP,investor,8
+https://genorbio.com/cn/investor-relations/investor-events/,Genor bio,BC_HRP,investor,8
+https://genorbio.com/en/media/corporate-news/,Genor Biopharma Co. Ltd | Corporate News,BC_HRP,company,8
+https://hibercell.com/news-publications/,News & Publications - HiberCell,BC_HRP,company,8
+https://hkexir.beonemedicines.com/zh-hant,BeOne Medicines HKEX – Investor Overview,BC_HRP,company,8
+https://hkexir.beonemedicines.com/zh-hant/events-and-presentations,活動與演示文稿 – BeOne Medicines HKEX,BC_HRP,investor,8
+https://hkexir.beonemedicines.com/zh-hant/filings-financials/financial-reports,財務報告 – BeOne Medicines HKEX,BC_HRP,company,8
+https://hkexir.beonemedicines.com/zh-hant/filings-financials/hkex-announcements,香港交易所公告 – BeOne Medicines HKEX,BC_HRP,investor,8
+https://hkexir.beonemedicines.com/zh-hant/governance/corporate-governance,公司治理文件 – BeOne Medicines HKEX,BC_HRP,investor,8
+https://hkexir.beonemedicines.com/zh-hant/news-events/pressreleases,新聞發佈 – BeOne Medicines HKEX,BC_HRP,company,8
+https://ibrance.pfizerpro.com/,Home Page | IBRANCE® (palbociclib) HCP | Safety Info,BC_HRP,company,8
+https://incyclixbio.com/news/,Latest News and Updates | Incyclix Bio,BC_HRP,company,8
+https://inluriyo.lilly.com/,"ER+, HER2−, ESR1-mutated MBC | Inluriyo™ (imlunestrant)",BC_HRP,company,8
+https://inluriyo.lilly.com/hcp,HCP Home | Inluriyo™ (imlunestrant),BC_HRP,company,8
+https://investor.incyte.com/events-presentations,Events & Presentations | Incyte,BC_HRP,investor,8
+https://investor.incyte.com/press-releases,Press Releases | Incyte,BC_HRP,investor,8
+https://investor.innoventbio.com/en/investors/webcasts-and-presentations,"Innovent Biologics, Inc. - Webcasts & Presentations",BC_HRP,investor,8
+https://investor.lilly.com/,investor.lilly.com,BC_HRP,company,7
+https://investor.lilly.com/financial-information/annual-reports,Annual Reports | Eli Lilly and Company,BC_HRP,investor,8
+https://investor.lilly.com/financial-information/fundamentals/income-statement,Interactive Financials | Eli Lilly and Company,BC_HRP,investor,8
+https://investor.lilly.com/financial-information/quarterly-results,Quarterly Results | Eli Lilly and Company,BC_HRP,investor,8
+https://investor.lilly.com/financial-information/sec-filings,SEC Filings,BC_HRP,investor,8
+https://investor.lilly.com/webcasts-and-presentations,Eli Lilly — Webcasts & Presentations,BC_HRP,company,8
+https://investor.pumabiotechnology.com/,"Overview | Puma Biotechnology, Inc.",BC_HRP,investor,8
+https://investor.pumabiotechnology.com/events-and-presentations/default.aspx,"Puma Biotechnology, Inc. - Events & Presentations",BC_HRP,investor,8
+https://investor.pumabiotechnology.com/news-events/events-presentations,Puma Biotechnology,BC_HRP,company,8
+https://investor.pumabiotechnology.com/news-releases/default.aspx,"Puma Biotechnology, Inc. - News Releases",BC_HRP,investor,8
+https://investor.seagen.com/events-and-presentations/default.aspx,Seagen - Events and presentations,BC_HRP,investor,8
+https://investor.verastem.com/news-releases,"Press Releases | Verastem, Inc.",BC_HRP,investor,8
+https://investors.abbvie.com/events-and-presentations/upcoming-events,Events | AbbVie,BC_HRP,investor,8
+https://investors.abbvie.com/events-and-presentations/upcoming-events?_ga=2.214383383.1814796909.1697457622-381177938.1697457621,Events | AbbVie,BC_HRP,investor,8
+https://investors.abbvie.com/events-and-presentations/upcoming-events?_gl=1*u3edx3*_ga*MzgxMTc3OTM4LjE2OTc0NTc2MjE.*_ga_5LEXD56YGK*MTcxMTczMDQxNy4yMDcuMC4xNzExNzMwNDE3LjAuMC4w&_ga=2.148956597.2009751432.1711348903-381177938.1697457621,Events | AbbVie,BC_HRP,investor,8
+https://investors.abbvie.com/financial-releases,Financial releases | AbbVie,BC_HRP,investor,8
+https://investors.abbvie.com/presentations,Presentations | AbbVie,BC_HRP,investor,8
+https://investors.abbvie.com/sec-filings,SEC filings | AbbVie,BC_HRP,investor,8
+https://investors.amgen.com/,Investors | Amgen Inc.,BC_HRP,investor,8
+https://investors.atossatherapeutics.com/events-presentations,"Atossa Therapeutics, Inc. | Events & Presentations",BC_HRP,investor,8
+https://investors.atossatherapeutics.com/financials-filings/annual-reports,Annual Reports - Atossa Therapeutics,BC_HRP,investor,8
+https://investors.atossatherapeutics.com/financials-filings/quarterly-results,Quarterly Results - Atossa Therapeutics,BC_HRP,investor,8
+https://investors.atossatherapeutics.com/financials-filings/sec-filings,SEC Filings - Atossa Therapeutics,BC_HRP,investor,8
+https://investors.atossatherapeutics.com/news-events/events-presentations,Events & Presentations - Atossa Therapeutics,BC_HRP,investor,8
+https://investors.atossatherapeutics.com/news-events/news-releases,News Releases - Atossa Therapeutics,BC_HRP,investor,8
+https://investors.atossatherapeutics.com/news-releases,"Atossa Therapeutics, Inc. | News Releases",BC_HRP,investor,8
+https://investors.atossatherapeutics.com/sec-filings,"Atossa Therapeutics, Inc. | SEC Filings",BC_HRP,investor,8
+https://investors.bbotx.com/news-events/news-releases,News Releases | BridgeBio Oncology Therapeutics,BC_HRP,investor,8
+https://investors.bicycletherapeutics.com/press-releases,Press Releases | Bicycle Therapeutics,BC_HRP,investor,8
+https://investors.biontech.de/events-presentations,Events & Presentations | BioNTech,BC_HRP,investor,8
+https://investors.biontech.de/events-presentations/,Events & Presentations | BioNTech,BC_HRP,investor,8
+https://investors.biontech.de/financials-filings/annual-reports,Annual Reports | BioNTech,BC_HRP,investor,8
+https://investors.biontech.de/financials-filings/financial-calendar,Financial Calendar | BioNTech,BC_HRP,investor,8
+https://investors.biontech.de/financials-filings/quarterly-reports,Quarterly Reports | BioNTech,BC_HRP,investor,8
+https://investors.biontech.de/financials-filings/sec-filings,SEC Filings | BioNTech,BC_HRP,investor,8
+https://investors.biontech.de/news/press-releases,News | BioNTech,BC_HRP,investor,8
+https://investors.boundlessbio.com/,"Overview – Boundless Bio, Inc.",BC_HRP,investor,8
+https://investors.boundlessbio.com/news-events/news-releases,"News Releases – Boundless Bio, Inc.",BC_HRP,investor,8
+https://investors.briacell.com/news-and-events,News and Events,BC_HRP,investor,8
+https://investors.cogentbio.com/news-releases,"Press Releases – Cogent Biosciences, Inc.",BC_HRP,investor,8
+https://investors.effector.com/events-and-presentations,Events & Presentations | eFFECTOR Therapeutics,BC_HRP,investor,8
+https://investors.gilead.com/events-and-presentations/,"Gilead Sciences, Inc. - Events & Presentations",BC_HRP,investor,8
+https://investors.gilead.com/events-and-presentations/default.aspx,Gilead — Events & Presentations,BC_HRP,company,8
+https://investors.gilead.com/financials/sec-filings/default.aspx,"Gilead Sciences, Inc. - Financials - SEC Filings",BC_HRP,investor,8
+https://investors.gilead.com/news/default.aspx,"Gilead Sciences, Inc. - News",BC_HRP,investor,8
+https://investors.gilead.com/overview/default.aspx,"Gilead Sciences, Inc. - Investor Relations",BC_HRP,investor,8
+https://investors.guardanthealth.com/events-and-presentations/default.aspx,Events & Presentations | Guardant Health Investor Relations,BC_HRP,investor,8
+https://investors.guardanthealth.com/financials/quarterly-results/default.aspx,Quarterly Results | Guardant Health Investor Relations,BC_HRP,investor,8
+https://investors.guardanthealth.com/press-releases/default.aspx,Press Releases | Guardant Health Investor Relations,BC_HRP,investor,8
+https://investors.leonabio.com/,Investor Relations | LeonaBio,BC_HRP,investor,8
+https://investors.leonabio.com/news-and-events/press-releases,Press Releases | LeonaBio,BC_HRP,investor,8
+https://investors.lumos-pharma.com/events-presentations,Events & Presentations | Lumos Pharma,BC_HRP,investor,8
+https://investors.nuvationbio.com/news/default.aspx,Nuvation Bio Inc. - News,BC_HRP,investor,8
+https://investors.onkuretherapeutics.com/news-events/events,Events - OnKure Therapeutics,BC_HRP,investor,8
+https://investors.onkuretherapeutics.com/news-events/news-releases,News Releases - OnKure Therapeutics,BC_HRP,investor,8
+https://investors.onkuretherapeutics.com/news-events/presentations,Presentations - OnKure Therapeutics,BC_HRP,investor,8
+https://investors.pfizer.com/Investors/Events--Presentations/default.aspx,investors.pfizer.com — Default.Aspx,BC_HRP,company,7
+https://investors.pfizer.com/Investors/Financials/SEC-Filings/default.aspx,Pfizer Inc. - Investor Relations - Financials - SEC Filings,BC_HRP,investor,8
+https://investors.pfizer.com/Investors/Overview/,Pfizer Inc. - Investor Relations,BC_HRP,investor,8
+https://investors.pfizer.com/Investors/Overview/default.aspx,Pfizer Inc. - Investor Relations,BC_HRP,investor,8
+https://investors.pfizer.com/Investors/news-events/default.aspx,Pfizer Inc. - Events & Presentations,BC_HRP,investor,8
+https://investors.preludetx.com/news-and-events/news-releases,News Releases - Prelude Therapeutics,BC_HRP,investor,8
+https://investors.senseibio.com/news-releases/,"News Releases | Sensei Biotherapeutics, Inc",BC_HRP,investor,8
+https://ir.adlainortye.com/events-and-presentations,ESMO 2023 - Utilizing H&E Images and Digital Pathology to Predict Response to Buparlisib in SCCHN | Adlai Nortye Limited,BC_HRP,investor,8
+https://ir.adlainortye.com/events-and-presentations/events,Events | Adlai Nortye Limited,BC_HRP,investor,8
+https://ir.ambrx.com/events-and-presentations/,Ambrx - Events & Presentations,BC_HRP,investor,8
+https://ir.ambrx.com/events-and-presentations/default.aspx,Ambrx - Events & Presentations,BC_HRP,investor,8
+https://ir.ambrx.com/events-and-presentations/events/default.aspx,Ambrx - Events & Presentations - Events Calendar,BC_HRP,investor,8
+https://ir.ambrx.com/events-and-presentations/presentations/default.aspx,Ambrx - Events & Presentations - Presentations,BC_HRP,investor,8
+https://ir.arvinas.com/events-and-presentations,Events and Presentations | Arvinas,BC_HRP,investor,8
+https://ir.arvinas.com/events-and-presentations/,Events and Presentations | Arvinas,BC_HRP,investor,8
+https://ir.arvinas.com/financials-and-sec-filings,Financials and SEC Filings | Arvinas,BC_HRP,investor,8
+https://ir.arvinas.com/press-releases,Press Releases | Arvinas,BC_HRP,investor,8
+https://ir.arvinas.com/press-releases/,Press Releases | Arvinas,BC_HRP,investor,8
+https://ir.ascentage.com/news-events/presentations,Presentation & Webcasts - Ascentage Pharma,BC_HRP,company,8
+https://ir.baili-pharm.com/cn/,Biokin,BC_HRP,investor,8
+https://ir.baili-pharm.com/cn/investor-relations/announcements-and-circulars/,BIOKIN | Investor relations,BC_HRP,investor,8
+https://ir.baili-pharm.com/cn/investor-relations/company-presentations/,推介材料 | 百利天恒,BC_HRP,investor,8
+https://ir.baili-pharm.com/cn/investor-relations/financial-reports/,BIOKIN,BC_HRP,investor,8
+https://ir.baili-pharm.com/en/investor-relations/announcements-and-circulars/,Announcements and Circulars | Biokin Pharma,BC_HRP,investor,8
+https://ir.beigene.com/news-events/events-presentations/,Events & Presentations – NASDAQ (US) Website,BC_HRP,investor,8
+https://ir.beigene.com/news-events/press-releases/,Press Releases – NASDAQ (US) Website,BC_HRP,investor,8
+https://ir.beigene.com/news-events/pressreleases?url_redirect=true,Press Releases – NASDAQ (US) Website,BC_HRP,investor,8
+https://ir.bellicum.com/news-and-events/events-and-presentations,Events & Presentations - Bellicum,BC_HRP,investor,8
+https://ir.beonemedicines.com/events-and-presentations,Events & Presentations – BeOne Medicines NASDAQ,BC_HRP,investor,8
+https://ir.beonemedicines.com/filings-financials/financial-document-library,Financial Document Library – BeOne Medicines NASDAQ,BC_HRP,investor,8
+https://ir.beonemedicines.com/filings-financials/sec-filings,SEC Filings – BeOne Medicines NASDAQ,BC_HRP,investor,8
+https://ir.beonemedicines.com/media-resources/pressreleases,Press Releases – BeOne Medicines NASDAQ,BC_HRP,investor,8
+https://ir.beonemedicines.com/news-events/pressreleases,Press Releases – BeOne Medicines NASDAQ,BC_HRP,investor,8
+https://ir.blueprintmedicines.com/,Overview | Blueprint Medicines Corp.,BC_HRP,investor,8
+https://ir.celcuity.com/,Investor Relations | Celcuity,BC_HRP,investor,8
+https://ir.celcuity.com/events-presentations,Events & Presentations | Celcuity,BC_HRP,investor,8
+https://ir.celcuity.com/events-presentations/,Events & Presentations – Celcuity – Investor Relations,BC_HRP,investor,8
+https://ir.celcuity.com/press-releases,Press Releases | Celcuity,BC_HRP,investor,8
+https://ir.celcuity.com/press-releases/,Press Releases – Celcuity – Investor Relations,BC_HRP,investor,8
+https://ir.celcuity.com/sec-filings,SEC Filings | Celcuity,BC_HRP,investor,8
+https://ir.exelixis.com/press-releases,Press Releases | Exelixis,BC_HRP,investor,8
+https://ir.fusionpharma.com/events-webcasts,Investors | Fusion Pharmaceuticals - Events & Presentations,BC_HRP,investor,8
+https://ir.genmab.com/genmab-news,Company News | Genmab,BC_HRP,investor,8
+https://ir.ideayabio.com/events#future:2026:4,Investor Relations | IDEAYA Biosciences - Events,BC_HRP,investor,8
+https://ir.ideayabio.com/news-releases,Investor Relations | IDEAYA Biosciences - News Releases,BC_HRP,investor,8
+https://ir.ikenaoncology.com/press-releases,Ikena Oncology | Press Releases,BC_HRP,investor,8
+https://ir.olema.com/financial-and-filings/quarterly-results,Olema Oncology – Better medicines for breast cancer and beyond – Quarterly Results,BC_HRP,investor,8
+https://ir.olema.com/financial-and-filings/sec-filings,Olema Oncology – Better medicines for breast cancer and beyond – SEC Filings,BC_HRP,investor,8
+https://ir.olema.com/news-and-events/events-and-presentations,Events and Presentations | Olema Oncology,BC_HRP,investor,8
+https://ir.olema.com/news-and-events/news-releases,News Releases | Olema Oncology,BC_HRP,investor,8
+https://ir.olema.com/sec-filings/sec-filing/4/0001162157-25-000005/,Olema Oncology – Better medicines for breast cancer and beyond – 0001162157-25-000005 – 4,BC_HRP,investor,8
+https://ir.relaytx.com/news-events/events-presentations,Events & Presentations | Relay Therapeutics,BC_HRP,investor,8
+https://ir.relaytx.com/news-events/press-releases,Press Releases | Relay Therapeutics,BC_HRP,investor,8
+https://ir.sihuanpharm.com/en/investor-relations/ir-calendar/,IR Calendar | Sihuan Pharmaceutical Holdings Group,BC_HRP,investor,8
+https://ir.tvarditherapeutics.com/press-releases,Current News | Tvardi Therapeutics,BC_HRP,company,8
+https://ir.verupharma.com/news-events/ir-calendar,IR Calendar :: Veru Inc. (VERU),BC_HRP,investor,8
+https://ir.verupharma.com/news-events/press-releases,Press Releases :: Veru Inc. (VERU),BC_HRP,investor,8
+https://iris.ema.europa.eu/,Home  · IRIS,BC_HRP,regulator,9
+https://lumos-pharma.com/news/,News | Lumos Pharma,BC_HRP,company,8
+https://lumos-pharma.com/presentations-publications/,Presentations & Publications | Lumos Pharma,BC_HRP,company,8
+https://marengotx.com/news-investors/?pag=1,News & Investors – Marengo Therapeutics,BC_HRP,company,8
+https://mbracetrx.com/news/,"News, Presentations, and Publications",BC_HRP,company,8
+https://media.ideayabio.com/,Newsroom | IDEAYA Biosciences - Newsroom,BC_HRP,company,8
+https://medilinkthera.com/,Medilink Therapeutics,BC_HRP,investor,8
+https://medilinkthera.com/news/1#ny-nav,Medilink Therapeutics,BC_HRP,company,8
+https://medilinkthera.com/news/4#ny-nav,Medilink Therapeutics,BC_HRP,company,8
+https://medilinkthera.com/pipeline,Medilink Therapeutics,BC_HRP,company,8
+https://menarinistemlineoncology.eazeeview.com/admin_panel/dashboard.php,Admin Panel,BC_HRP,company,8
+https://neotx.com/press-releases/,Press Releases – NeoTX,BC_HRP,company,8
+https://news.abbvie.com/?_ga=2.255134095.68451204.1698767081-1242436818.1698767081,News Center | AbbVie News Center,BC_HRP,company,8
+https://news.nate.com/search?q=Breast&o=T,Breast Search Results | Newest : Nate News,BC_HRP,news,8
+https://newsroom.astellas.com/news,Global News | Astellas,BC_HRP,company,8
+https://olema.com/pipeline/,Pipeline – Olema Oncology,BC_HRP,company,8
+https://olema.com/science/publications/,Publications – Olema Oncology,BC_HRP,company,8
+https://oncodaily.com/?s=Breast+cancer,Breast cancer,BC_HRP,news,8
+https://oncodaily.com/oncolibrary/breast-oncology,Breast Oncology - OncoDaily,BC_HRP,news,8
+https://oncolyticsbiotech.com/investor-overview/events/,Events | Oncolytics Biotech,BC_HRP,company,8
+https://oncolyticsbiotech.com/investor-overview/news/,Press Releases for Oncolytics Biotech | Oncolytics Biotech,BC_HRP,company,8
+https://oncolyticsbiotech.com/media/,"Publications, research, and news | Oncolytics Biotech",BC_HRP,company,8
+https://onkuretherapeutics.com/news-publications/press-releases/,OnKure Therapeutics - Press Releases,BC_HRP,company,8
+https://pharmacosmos.com/news-media/news-press,News & Press - Pharmacosmos,BC_HRP,company,8
+https://phoenixmd.ca/events,Events & Industry News — Phoenix Molecular Designs,BC_HRP,company,8
+https://phoenixmd.ca/latestnews,Latest News — Phoenix Molecular Designs,BC_HRP,company,8
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22ARX788%22+OR+%22ARX-788%22+OR+%22ARX+788%22%29+AND+%28%22Ambrx%2C+Inc.%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2,"PubMed — (""ARX788"" OR ""ARX-788"" OR ""ARX 788"") AND (""Ambrx, Inc.""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Afuresertib%22+OR+%222110183%22+OR+%22Afuresertib+hydrochloride%22+OR+%22ASB-183%22+OR+%22GSK-2110183%22+OR+%22GSK2110183B%22+OR+%22GSK2110183C%22+OR+%22LAE+002%22%29+AND+%28%22Laekna+Therapeutics%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Afuresertib"" OR ""2110183"" OR ""Afuresertib hydrochloride"" OR ""ASB-183"" OR ""GSK-2110183"" OR ""GSK2110183B"" OR ""GSK2110183C"" OR ""LAE 002"") AND (""Laekna Therapeutics""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") -",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BB-1701%22+OR+%22BB-1701%22+OR+%22BB+1701%22%29+AND+%28%22Eisai+Co+Ltd%2FBliss+Biopharmaceutical%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2,"PubMed — (""BB-1701"" OR ""BB-1701"" OR ""BB 1701"") AND (""Eisai Co Ltd/Bliss Biopharmaceutical""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22BL-B01D1%22+OR+%22BLB01D1%22+OR+%22BL+B01D1%22%29+AND+%28%22Sichuan+Baili+Pharmaceutical%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2,"PubMed — (""BL-B01D1"" OR ""BLB01D1"" OR ""BL B01D1"") AND (""Sichuan Baili Pharmaceutical""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Binimetinib%22+OR+%22ARRY-162%22+OR+%22ARRY162%22+OR+%22ARRY+162%22+OR+%22ARRY-438162%22+OR+%22ARRY438162%22+OR+%22ARRY+438162%22+OR+%22Balimek%22+OR+%22MEK-162%22+OR+%22MEK162%22+OR+%22MEK+162%22+OR+%22MEKTOVI%22+OR+%22ONO-7703%22+OR+%22ONO7703%22+OR+%22ONO+7703%22+OR+%22PF-06811462%22+OR+%22PF06811462%22+OR+%22PF+06811462%22%29+AND+%28%22Array+Biopharma%22+OR+%22Ono+Pharmaceutical%22+OR+%22Pierre+Fabre%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2,"PubMed — (""Binimetinib"" OR ""ARRY-162"" OR ""ARRY162"" OR ""ARRY 162"" OR ""ARRY-438162"" OR ""ARRY438162"" OR ""ARRY 438162"" OR ""Balimek"" OR ""MEK-162"" OR ""MEK162"" OR ""MEK 162"" OR ""MEKTOVI"" OR ""ONO-7703"" OR ""ONO7703"" OR ""ONO 7703"" OR ""PF-06811462"" OR",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Breast%22+OR+%22Mammary%22%29+AND+%28%22Cancer%22+OR+%22Neoplasms%22+OR+%22Tumor%22+OR+%22Malignant+neoplasm%22+OR+%22Tumour%22+OR+%22Malignancy%22+OR+%22Malignant+tumor%22+OR+%22Neoplasia%22+OR+%22Neoplastic+syndrome%22+OR+%22Malignant+tumour%22%29&filter=dates.2026%2F3%2F23-2026%2F3%2F24&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview,"PubMed — (""Breast"" OR ""Mammary"") AND (""Cancer"" OR ""Neoplasms"" OR ""Tumor"" OR ""Malignant neoplasm"" OR ""Tumour"" OR ""Malignancy"" OR ""Malignant tumor"" OR ""Neoplasia"" OR ""Neoplastic syndrome"" OR ""Malignant tumour"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22DB-1303%22+OR+%22DB1303%22+OR+%22DB+1303%22+OR+%22BNT+323%22+OR+%22BNT-323%22+OR+%22BNT323%22%29+AND+%28%22DualityBio%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""DB-1303"" OR ""DB1303"" OR ""DB 1303"" OR ""BNT 323"" OR ""BNT-323"" OR ""BNT323"") AND (""DualityBio""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Datopotamab+deruxtecan%22+OR+%22Dato-DXd%22+OR+%22DS+1062a%22+OR+%22DS-1062a%22+OR+%22DS1062a%22+OR+%22DS-1062%22+OR+%22DS1062%22+OR+%22DS+1062%22OR+%22S-1062a%22+OR+%22TROP2-directed+ADC%22%29+AND+%28%22Daiichi+Sankyo%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Datopotamab deruxtecan"" OR ""Dato-DXd"" OR ""DS 1062a"" OR ""DS-1062a"" OR ""DS1062a"" OR ""DS-1062"" OR ""DS1062"" OR ""DS 1062""OR ""S-1062a"" OR ""TROP2-directed ADC"") AND (""Daiichi Sankyo""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Disitamab+Vedotin+%2F+RC48-ADC%22+OR+%22Disitamab+Vedotin+%2F+RC48-ADC-48-ADC%22+OR+%22Disitamab+Vedotin+%2F+RC48-ADC+48-ADC%22%29+AND+%28%22RemeGen%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Disitamab Vedotin / RC48-ADC"" OR ""Disitamab Vedotin / RC48-ADC-48-ADC"" OR ""Disitamab Vedotin / RC48-ADC 48-ADC"") AND (""RemeGen""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Endoxifen%22+OR+%22%28Z%29-endoxifen%22%29+AND+%28%22Atossa+Therapeutics%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2,"PubMed — (""Endoxifen"" OR ""(Z)-endoxifen"") AND (""Atossa Therapeutics""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Enfortumab+vedotin%22+OR+%22PADCEV%22+OR+%22AGS-22C3%22+OR+%22AGS+22C3%22+OR+%22AGS22C3%22+OR+%22AGS-+2C3%22+OR+%22AGS-22CE%22+OR+%22AGS22CE%22+OR+%22AGS+22CE%22+OR+%22AGS-22M6E%22+OR+%22AGS22M6E%22+OR+%22AGS+22M6E%22+OR+%22AGS-22ME%22+OR+%22AGS22ME%22+OR+%22AGS+22ME%22+OR+%22AGS-M6%22+OR+%22AGSM6%22+OR+%22AGS+M6%22+OR+%22ASG-22CE%22+OR+%22ASG22CE%22+OR+%22ASG+22CE%22+OR+%22ASG-22M6E%22+OR+%22ASG22M6E%22+OR+%22ASG+22M6E%22+OR+%22ASG-22ME%22+OR+%22ASG22ME%22+OR+%22ASG+22ME%22+OR+%22Enfortumab%22+OR+%22Enfortumab+vedotin-ejfv%22%29+AND+%28%22Astellas+Pharma%22+OR+%22Seagen%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F21-3000%2F12%2F12&filter=dates.2024%2F2%2F1-2024%2F2%2F2,"PubMed — (""Enfortumab vedotin"" OR ""PADCEV"" OR ""AGS-22C3"" OR ""AGS 22C3"" OR ""AGS22C3"" OR ""AGS- 2C3"" OR ""AGS-22CE"" OR ""AGS22CE"" OR ""AGS 22CE"" OR ""AGS-22M6E"" OR ""AGS22M6E"" OR ""AGS 22M6E"" OR ""AGS-22ME"" OR ""AGS22ME"" OR ""AGS 22ME"" OR ""AGS-M6"" OR """,BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Fulvestrant%22+OR+%22Faslodex%22+OR+%22ICI+182780%22+OR+%22Trastuzumab+deruxtecan%22+OR+%22Enhertu%22+OR+%22DS-8201%22+OR+%22ENHERTU%22+OR+%22fam-trastuzumab+deruxtecan%22+OR+%22T-DXd%22+OR+%22VRN-101099%22+OR+%22Capivasertib%22+OR+%22Truqap%22+OR+%22AZD+5363%22+OR+%22Camizestrant%22+OR+%22AZD9833%22+OR+%22AZD-9833%22+OR+%22AZD+9833%22%29+AND+%28%22Astrazeneca%22+OR+%22Daiichi+Sankyo%2F+Astrazeneca%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Fulvestrant"" OR ""Faslodex"" OR ""ICI 182780"" OR ""Trastuzumab deruxtecan"" OR ""Enhertu"" OR ""DS-8201"" OR ""ENHERTU"" OR ""fam-trastuzumab deruxtecan"" OR ""T-DXd"" OR ""VRN-101099"" OR ""Capivasertib"" OR ""Truqap"" OR ""AZD 5363"" OR ""Camizestrant",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Gedatolisib%22+OR+%22PF-05212384%22+OR+%22PF05212384%22+OR+%22PF+05212384%22+OR+%22PF-5212384%22+OR+%22PF5212384%22+OR+%22PF+5212384%22+OR+%22PKI-587%22+OR+%22PKI587%22+OR+%22PKI-587%22%29+AND+%28%22Celcuity%22%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Gedatolisib"" OR ""PF-05212384"" OR ""PF05212384"" OR ""PF 05212384"" OR ""PF-5212384"" OR ""PF5212384"" OR ""PF 5212384"" OR ""PKI-587"" OR ""PKI587"" OR ""PKI-587"") AND (""Celcuity"") AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Re",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22HRS8080%22+RD+%22HRS+8080%22+RD+%22HRS-8080%22%29+AND+%28%22Shandong+Suncadia+Medicine+Co.%2C+Ltd.%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""HRS8080"" RD ""HRS 8080"" RD ""HRS-8080"") AND (""Shandong Suncadia Medicine Co., Ltd.""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Ipatasertib%22+OR+%22GCD+0068%22+OR+%22GCD-0068%22+OR+%22GCD0068%22+OR+%22GDC-0068%22+OR+%22GDC0068%22+OR+%22GDC+0068%22+OR+%22RG-7440%22+OR+%22RG7440%22+OR+%22RG+7440%22+OR+%22RO5532961%22+OR+%22RO-5532961%22+OR+%22RO+5532961%22%29+AND+%28%22Roche%22%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Ipatasertib"" OR ""GCD 0068"" OR ""GCD-0068"" OR ""GCD0068"" OR ""GDC-0068"" OR ""GDC0068"" OR ""GDC 0068"" OR ""RG-7440"" OR ""RG7440"" OR ""RG 7440"" OR ""RO5532961"" OR ""RO-5532961"" OR ""RO 5532961"") AND (""Roche"") AND (""Breast cancer"" OR ""HER2-"" OR",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Kisqali%22+OR+%22Ribociclib%22+OR+%22LEE-011%22+OR+%22LEE+011%22+OR+%22LEE011%22+OR+%22LEE-011A%22+OR+%22LEE011A%22+OR+%22LEE+011A%22+OR+%22Afinitor%22+OR+%22Everolimus%22+OR+%22Absorb%22+OR+%22Absorb+BVS%22+OR+%22Afinitor%22+OR+%22Afinitor+DISPERZ%22+OR+%22RAD-001%22+OR+%22SDZ+RAD%22+OR+%22Votubia%22+OR+%22Zortress%22+OR+%22Piqray%22+OR+%22Alpelisib%22+OR+%22Alpericive%22+OR+%22BYL-719%22+OR+%22BYL719%22+OR+%22BYL+719%22+OR+%22NVP-BYL-719%22+OR+%22Vijoice%22%29+AND+%28%22Novartis%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Kisqali"" OR ""Ribociclib"" OR ""LEE-011"" OR ""LEE 011"" OR ""LEE011"" OR ""LEE-011A"" OR ""LEE011A"" OR ""LEE 011A"" OR ""Afinitor"" OR ""Everolimus"" OR ""Absorb"" OR ""Absorb BVS"" OR ""Afinitor"" OR ""Afinitor DISPERZ"" OR ""RAD-001"" OR ""SDZ RAD"" OR ""V",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lasofoxifene%22+OR+%22CP-336156%22+OR+%22CP336156%22+OR+%22CP+336156%22+OR+%22CP-336156-CB%22+OR+%22Fablyn%22+OR+%22Lasofoxifene+tartrate%22+OR+%22Oporia%22%29+AND+%28%22Sermonix+Pharmaceuticals%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Lasofoxifene"" OR ""CP-336156"" OR ""CP336156"" OR ""CP 336156"" OR ""CP-336156-CB"" OR ""Fablyn"" OR ""Lasofoxifene tartrate"" OR ""Oporia"") AND (""Sermonix Pharmaceuticals""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - S",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Lerociclib%22+OR+%22GB491%22+OR+%22GB+491%22+OR+%22GB+491%22+OR+%22EQ-132%22+OR+%22EQ132%22+OR+%22EQ132%22+OR+%22G1T-38%22+OR+%22G1T38%22+OR+%22G1T+38%22%29+AND+%28%22Genor+Biopharma%22+OR+%22G1+Therapeutics%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Lerociclib"" OR ""GB491"" OR ""GB 491"" OR ""GB 491"" OR ""EQ-132"" OR ""EQ132"" OR ""EQ132"" OR ""G1T-38"" OR ""G1T38"" OR ""G1T 38"") AND (""Genor Biopharma"" OR ""G1 Therapeutics""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") -",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22NTQ1062%22+OR+%22NTQ+1062%22+OR+%22NTQ-1062%22%29+AND+%28%22Nanjing+Chia-tai+Tianqing+Pharmaceutical%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""NTQ1062"" OR ""NTQ 1062"" OR ""NTQ-1062"") AND (""Nanjing Chia-tai Tianqing Pharmaceutical""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22PRO1184%22+OR+%22PRO-1184%22+OR+%22PRO+1184%22%29+AND+%28%22ProfoundBio+US+Co%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""PRO1184"" OR ""PRO-1184"" OR ""PRO 1184"") AND (""ProfoundBio US Co[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Palazestrant%22+OR+%22OP-1250%22+OR+%22OP1250%22+OR+%22OP+1250%22%29+AND+%28%22Olema+Pharmaceuticals%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Palazestrant"" OR ""OP-1250"" OR ""OP1250"" OR ""OP 1250"") AND (""Olema Pharmaceuticals""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22SKB264%22+OR+%22SKB-264%22+OR+%22SKB264%22+OR+%22MK-2870%22+OR+%22MK2870%22+OR+%22MK+2870%22%29+AND+%28%22Kelun-Biotech%22+OR+%22Merck%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""SKB264"" OR ""SKB-264"" OR ""SKB264"" OR ""MK-2870"" OR ""MK2870"" OR ""MK 2870"") AND (""Kelun-Biotech"" OR ""Merck""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TFX06%22+OR+%22TFX+06%22+OR+%22TFX-06%22%29+AND+%28%22Shenzhen+Yangli+Pharmaceutical+Technology%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""TFX06"" OR ""TFX 06"" OR ""TFX-06"") AND (""Shenzhen Yangli Pharmaceutical Technology""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22TQB2102%22+OR+%22TQB+2102%22+OR+%22TQB-2102%22%29+AND+%28%22Chia+Tai+Tianqing+Pharmaceutical+Group%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview,"PubMed — (""TQB2102"" OR ""TQB 2102"" OR ""TQB-2102"") AND (""Chia Tai Tianqing Pharmaceutical Group"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Taragarestrant%22+OR+%22D0502%22+OR+%22D-0502%22+OR+%22D+0502%22+%29+AND+%28%22InventisBio%22%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Taragarestrant"" OR ""D0502"" OR ""D-0502"" OR ""D 0502"" ) AND (""InventisBio"") AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Trastuzumab+rezetecan%22+OR+%22SHR-A1811%22+OR+%22SHRA1811%22+OR+%22SHR+A1811%22%29+AND+%28%22Jiangsu+HengRui+Medicine%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Trastuzumab rezetecan"" OR ""SHR-A1811"" OR ""SHRA1811"" OR ""SHR A1811"") AND (""Jiangsu HengRui Medicine""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Trodelvy%22+OR+%22Sacituzumab+Govitecan%22+OR+%22GS-0132%22+OR+%22GS0132%22+OR+%22GS+0132%22+OR+%22hRS7-SN38%22+OR+%22IMMU-132%22+OR+%22IMMU132%22+OR+%22IMMU+132%22+OR+%22Sacituzumab+govitecan-hziy%22+OR+%22TROP-2-SN-38%22%29+AND+%28%22Gilead+Sciences%22+%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F29-3000%2F12%2F12,"PubMed — (""Trodelvy"" OR ""Sacituzumab Govitecan"" OR ""GS-0132"" OR ""GS0132"" OR ""GS 0132"" OR ""hRS7-SN38"" OR ""IMMU-132"" OR ""IMMU132"" OR ""IMMU 132"" OR ""Sacituzumab govitecan-hziy"" OR ""TROP-2-SN-38"") AND (""Gilead Sciences"" [Affiliation]) AND (""Bre",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Vepdegestrant%22+OR+%22ARV-471%22+OR+%22ARV471%22+OR+%22ARV+471%22+OR+%22PF-07850327%22+OR+%22PF07850327%22+OR+%22PF+07850327%22+%29+AND+%28%22Arvinas+AND+Pfizer%22%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Vepdegestrant"" OR ""ARV-471"" OR ""ARV471"" OR ""ARV 471"" OR ""PF-07850327"" OR ""PF07850327"" OR ""PF 07850327"" ) AND (""Arvinas AND Pfizer""[Affiliation]) AND (""Breast cancer"" OR ""HER2-"" OR ""HER2-negative"") - Search Results - PubMed",BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=%28%22Verzenio%22+OR+%22Abemaciclib%22+OR+%22Abemaciclib+mesylate%22+OR+%22Bemaciclib%22+OR+%22Bemaciclib+mesylate%22+OR+%22LY+2835219%22+OR+%22LY-2835219%22+OR+%22LY2835219%22+OR+%22Verzenios%22+OR+%22Imlunestrant%22+OR+%22Imlunestrant+tosylate+-+Eli+Lilly+and+Company%22+OR+%22LY-3484356%22+OR+%22LY3484356%22+OR+%22LY+3484356%22%29+AND+%28%22Eli+Lilly%27+%5BAffiliation%5D%29+AND+%28%22Breast+cancer%22+OR+%22HER2-%22+OR+%22HER2-negative%22%29&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview&filter=dates.2024%2F2%2F28-3000%2F12%2F12,"PubMed — (""Verzenio"" OR ""Abemaciclib"" OR ""Abemaciclib mesylate"" OR ""Bemaciclib"" OR ""Bemaciclib mesylate"" OR ""LY 2835219"" OR ""LY-2835219"" OR ""LY2835219"" OR ""Verzenios"" OR ""Imlunestrant"" OR ""Imlunestrant tosylate - Eli Lilly and Company"" OR """,BC_HRP,clinical,9
+https://pubmed.ncbi.nlm.nih.gov/?term=Afuresertib&filter=dates.2026%2F5%2F16-3000%2F12%2F12&filter=pubt.clinicaltrial&filter=pubt.meta-analysis&filter=pubt.randomizedcontrolledtrial&filter=pubt.review&filter=pubt.systematicreview,PubMed — Afuresertib - Search Results - PubMed,BC_HRP,clinical,9
+https://recalls-rappels.canada.ca/en?page=%2C0,"Find recalls, advisories and safety alerts - Canada.ca",BC_HRP,regulator,9
+https://regor.com/,"Pre-clinical target discovery, validation, and optimization - Regor Therapeutics Group",BC_HRP,company,8
+https://rhizen.com/news,News and Events / Media – Rhizen,BC_HRP,company,8
+https://rhizen.com/news/#latest_news,News and Events / Media – Rhizen,BC_HRP,company,8
+https://sapiencetherapeutics.com/news-events/events/,Events - Sapience Therapeutics,BC_HRP,company,8
+https://sapiencetherapeutics.com/news-events/press-releases/,Press Releases - Sapience Therapeutics,BC_HRP,company,8
+https://search.medscape.com/search/?q=breast%20cancer&age=-1DAY&page=1,Search | Medscape,BC_HRP,news,8
+https://sermonixpharma.com/lasofoxifene/,Lasofoxifene | Sermonix Pharmaceuticals,BC_HRP,company,8
+https://sermonixpharma.com/media/,Media | Sermonix Pharmaceuticals,BC_HRP,company,8
+https://sermonixpharma.com/medical-meetings/,Posters & Presentations | Scroll to bottom,BC_HRP,company,8
+https://sermonixpharma.com/news/,News | Sermonix Pharmaceuticals,BC_HRP,company,8
+https://sermonixpharma.com/the-elaine-2-study/,The Elaine 2 Study | Sermonix Pharmaceuticals,BC_HRP,company,8
+https://sermonixpharma.com/the-elaine-3-study/,The Elaine 3 Study | Sermonix Pharmaceuticals,BC_HRP,company,8
+https://sermonixpharma.com/the-elaine-study/,The Elaine Study | Sermonix Pharmaceuticals,BC_HRP,company,8
+https://smmttx.com/news/press-releases/default.aspx,Summit Therapeutics Inc. - News - Press Releases,BC_HRP,company,8
+https://stemline.com/news-and-media/,News & Media - Stemline Therapeutics,BC_HRP,company,8
+https://sunpharma.com/investors-annual-reports-of-subsidiary-companies/,Investors – Annual Reports of Subsidiary Companies - Sun Pharmaceutical Industries Ltd.,BC_HRP,company,8
+https://sunpharma.com/investors/investor-presentations/,Investors – Investor Presentations - Sun Pharmaceutical Industries Ltd.,BC_HRP,company,8
+https://sunpharma.com/media/?q=/%20media&/#press-releases,Media - Sun Pharmaceutical Industries Ltd.,BC_HRP,company,8
+https://syndevrx.com/category/news-events/,"SynDevRx News & Events Archives - SynDevRx, Inc.",BC_HRP,company,8
+https://syndevrx.com/metabo-oncology-news/,Other Related – SynDevRx,BC_HRP,company,8
+https://syndevrx.com/news/,"News - SynDevRx, Inc.",BC_HRP,company,8
+https://syndevrx.com/publications/,SDX Publications – SynDevRx,BC_HRP,company,8
+https://syndevrx.com/syndevrx-news-and-events/,SyndevRX News and Events – SynDevRx,BC_HRP,company,8
+https://systimmune.com/news/1,SystImmune,BC_HRP,company,8
+https://systimmune.com/systimmune-news.html,SystImmune - News,BC_HRP,company,8
+https://terremotobio.com/news/#press-releases,News | Terremoto,BC_HRP,company,8
+https://treadwelltx.com/news/,News | Treadwell Therapeutics,BC_HRP,company,8
+https://trpma.org.tw/eng/events,TRPMA,BC_HRP,company,8
+https://ttconcology.com/in-the-news/,In The News -,BC_HRP,company,8
+https://tvm-capital.com/eventsarchive/,Events - TVM Capital Life Science Venture Capital,BC_HRP,company,8
+https://us.eisai.com/media-center,"Media Center: News, Blogs, Articles and Media Resources | Eisai US",BC_HRP,company,8
+https://us.eisai.com/media-center/media-search?resourceType=Press%20Release,"Search for health care news, press releases, and articles | Eisai US",BC_HRP,company,8
+https://us.kisqali.com/early-breast-cancer,Early Breast Cancer Treatment (eBC) | KISQALI® (ribociclib),BC_HRP,company,8
+https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=report.page,Drugs@FDA: FDA-Approved Drugs,BC_HRP,regulator,9
+https://www.accessdata.fda.gov/scripts/cder/rems/index.cfm,Approved Risk Evaluation and Mitigation Strategies (REMS),BC_HRP,regulator,9
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/,Drug Safety-related Labeling Changes (SrLC),BC_HRP,regulator,9
+https://www.accessdata.fda.gov/scripts/cder/safetylabelingchanges/index.cfm,Drug Safety-related Labeling Changes (SrLC),BC_HRP,regulator,9
+https://www.accutarbio.com/news/,Accutar Biotech,BC_HRP,company,8
+https://www.accutarbio.com/publications/,Accutar Biotech,BC_HRP,company,8
+https://www.adlainortye.com/index.php/news?cid=26,Media,BC_HRP,company,8
+https://www.afinitor-hcp.com/,"AFINITOR® for TSC seizures, SEGA, and Renal Angiomyolipoma",BC_HRP,company,8
+https://www.alphamabonc.com/en/,Alphamab Oncology,BC_HRP,company,8
+https://www.alphamabonc.com/en/investors/notice.html,Announcements & Circulars-Alphamab Oncology,BC_HRP,company,8
+https://www.alphamabonc.com/en/news/press_release.html,Press Release-Alphamab Oncology,BC_HRP,company,8
+https://www.alphamabonc.com/investors/notice.html,Announcement and Circular - Corning Jerry,BC_HRP,investor,8
+https://www.alphamabonc.com/investors/presentation.html,Company Presentation - Corning Jerry,BC_HRP,company,8
+https://www.alphamabonc.com/news/media_report.html,Media Reports - Alphamab,BC_HRP,company,8
+https://www.alphamabonc.com/news/press_release.html,公司新闻-康宁杰瑞,BC_HRP,company,8
+https://www.amgen.com/newsroom,Newsroom | Amgen,BC_HRP,company,8
+https://www.annalsofoncology.org/inpress,Articles in Press: Annals of Oncology,BC_HRP,company,8
+https://www.artios.com/news-events/,News & Events - Artios Pharma,BC_HRP,company,8
+https://www.artios.com/press-release/,Press release Archives - Artios Pharma,BC_HRP,company,8
+https://www.arvinas.com/patients/clinical-trials/#1721115854318-666dc3ef-9f29,Clinical Trials | Arvinas,BC_HRP,investor,8
+https://www.arvinas.com/research-and-development/pipeline/,Pipeline | Arvinas,BC_HRP,company,8
+https://www.ascentage.com/news/press-releases/,Press Releases - Ascentage Pharma,BC_HRP,company,8
+https://www.astellas.com/en/innovation/pipeline,Major Pipeline | Astellas Pharma Inc.,BC_HRP,company,8
+https://www.astellas.com/en/investors,Investors | Astellas,BC_HRP,investor,8
+https://www.astellas.com/en/investors/financial-results-library#section-accordion-5db21cf877-0,"Financial Results, Earnings and Annual Reports | Astellas",BC_HRP,investor,8
+https://www.astellas.com/en/investors/ir-library,IR Calendar | Astellas Pharma Inc.,BC_HRP,company,8
+https://www.astrazeneca-us.com/media/press-releases.html,Press Releases,BC_HRP,company,8
+https://www.astrazeneca.com/investor-relations.html,Investor relations,BC_HRP,investor,8
+https://www.astrazeneca.com/investor-relations/events.html,Events,BC_HRP,company,8
+https://www.astrazeneca.com/investor-relations/results-and-presentations.html,AstraZeneca — Results & Presentations,BC_HRP,company,8
+https://www.astrazeneca.com/media-centre.html,Media Centre - AstraZeneca,BC_HRP,company,8
+https://www.astrazeneca.com/media-centre/articles.html,Articles - AstraZeneca,BC_HRP,company,8
+https://www.astrazeneca.com/media-centre/press-releases.html,AstraZeneca — Press Releases,BC_HRP,company,8
+https://www.astrazeneca.com/our-therapy-areas/pipeline.html,Pipeline - AstraZeneca,BC_HRP,company,8
+https://www.avastin.com/hcp.html,"Avastin® (bevacizumab) Efficacy, Safety, Dosing & Prescribing Information",BC_HRP,company,8
+https://www.avastin.com/patient/mcrc.html,How Avastin® (bevacizumab) works for the treatment of metastatic colorectal cancer (mCRC),BC_HRP,company,8
+https://www.bayer.com/en/calendar,Calendar | Bayer Global,BC_HRP,company,8
+https://www.bayer.com/en/investors/events,Let’s Sync Our Schedules | Bayer Global,BC_HRP,company,8
+https://www.bayer.com/media/en-us/,Newsroom Bayer,BC_HRP,company,8
+https://www.bettapharma.com/en.php/Investor/,"Announcement-Betta Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.bettapharma.com/en.php/Newdrug/projects,"Drug Project-Betta Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.biontech.com/int/en/home/media.html,Media,BC_HRP,company,8
+https://www.biontech.com/int/en/home/newsroom.html,Newsroom,BC_HRP,company,8
+https://www.biospace.com/news/research/,Clinical Research & Clinical Trials News | BioSpace,BC_HRP,news,8
+https://www.biostar-pharm.com/,"Beijing Huahao Zhongtian Biopharmaceutical Co., Ltd.",BC_HRP,company,8
+https://www.biostar-pharm.com/en/news.html,"Beijing Biostar Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.biotheryx.com/#news,Biotheryx,BC_HRP,company,8
+https://www.blissbiopharma.com/?_l=zh_CN,百力司康生物医药（杭州）有限公司,BC_HRP,company,8
+https://www.blissbiopharma.com/About?_l=en#History,"Bliss Biopharmaceutical (Hangzhou) Co., Ltd.",BC_HRP,company,8
+https://www.blissbiopharma.com/News,"Bliss Biopharmaceutical (Hangzhou) Co., Ltd.",BC_HRP,company,8
+https://www.blissbiopharma.com/News.html?_l=zh_CN,百力司康生物医药（杭州）有限公司,BC_HRP,company,8
+https://www.bms.com/investors.html,Investor relations - Bristol Myers Squibb,BC_HRP,company,8
+https://www.bms.com/investors/events-and-presentations.html,Events and presentations - Bristol Myers Squibb,BC_HRP,investor,8
+https://www.bms.com/media/press-releases.html,Pharmaceutical Press Releases & News - Bristol Myers Squibb,BC_HRP,company,8
+https://www.boehringer-ingelheim.com/press/all-press-releases,Boehringer Ingelheim — Press,BC_HRP,company,8
+https://www.businesswire.com/portal/site/home/news/industry/?vnsId=31250,Health | Business Wire,BC_HRP,news,8
+https://www.businesswire.com/portal/site/home/news/industry/?vnsId=31337,Science | Business Wire,BC_HRP,news,8
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/new-drug-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): New drug submissions under review - Canada.ca,BC_HRP,regulator,9
+https://www.canada.ca/en/health-canada/services/drug-health-product-review-approval/submissions-under-review/supplemental-submissions-under-review.html,Drug and Health Product Submissions Under Review (SUR): Supplemental submissions under review - Canada.ca,BC_HRP,regulator,9
+https://www.cancernetwork.com/search?cancernetwork_sanity_data%5Bquery%5D=Breast,CancerNetwork — Breast search,BC_HRP,news,6
+https://www.carricktherapeutics.com/news-media/ir-calendar,IR Calendar :: Carrick Therapeutics Limited,BC_HRP,company,8
+https://www.carricktherapeutics.com/news-media/press-releases,Press Releases :: Carrick Therapeutics Limited,BC_HRP,company,8
+https://www.celcuity.com/clinical-trials/viktoria-1/,Clinical trial,BC_HRP,company,8
+https://www.celcuity.com/clinical-trials/viktoria-2/,VIKTORIA-2: Breast Cancer - Celcuity,BC_HRP,company,8
+https://www.celcuity.com/our-pipeline/,Our Pipeline - Celcuity,BC_HRP,company,8
+https://www.chugai-pharm.co.jp/english/ir/event/index.html,"Events & Presentations | Investor Relations | CHUGAI PHARMACEUTICAL CO., LTD.",BC_HRP,company,8
+https://www.cspc.com.hk/en/global/home.php,cspc.com.hk — Home.Php,BC_HRP,company,7
+https://www.cspc.com.hk/en/ir/announcements.php,CSPC Pharmaceutical Group Limited - Investor Relations > Announcements & Notices,BC_HRP,company,8
+https://www.cttq.com/,"Chia Tai Tianqing Pharmaceutical Group Co., Ltd._Chia Tai Tianqing Pharmaceutical Group Co., Ltd.",BC_HRP,company,8
+https://www.cttq.com/news/mei-ti-guan-zhu-list-0.htm,媒体关注_正大天晴药业集团股份有限公司,BC_HRP,company,8
+https://www.cttq.com/news/xin-wen-zi-xun-list-0.htm,"News_Chia Tai Tianqing Pharmaceutical Group Co., Ltd.",BC_HRP,company,8
+https://www.daiichisankyo.com/investors/,Shareholders & Investors - Daiichi Sankyo,BC_HRP,company,8
+https://www.daiichisankyo.com/investors/ir_news/,IR News - Investors - Daiichi Sankyo,BC_HRP,investor,8
+https://www.daiichisankyo.com/investors/library/materials/,IR Presentation Material - IR Library - Investors - Daiichi Sankyo,BC_HRP,company,8
+https://www.daiichisankyo.com/investors/library/materials/index.html,IR Presentation Material - IR Library - Investors - Daiichi Sankyo,BC_HRP,investor,8
+https://www.daiichisankyo.com/investors/library/quarterly_result/,Financial Results Presentation Material - IR Library - Investors - Daiichi Sankyo,BC_HRP,investor,8
+https://www.daiichisankyo.com/investors/library/reference_information/,Reference Information - IR Library - Investors - Daiichi Sankyo,BC_HRP,investor,8
+https://www.daiichisankyo.com/media/,Media - Daiichi Sankyo,BC_HRP,company,8
+https://www.daiichisankyo.com/media/press_release/,Press Releases - Media - Daiichi Sankyo,BC_HRP,company,8
+https://www.daiichisankyo.com/rd/pipeline/?cator=42&cmid=1387#pipelineList,Our Pipeline - Research & Development - Daiichi Sankyo,BC_HRP,company,8
+https://www.debiopharm.com/press-releases/,Press Releases - Debiopharm,BC_HRP,company,8
+https://www.diamedica.com/investors/events-presentations,"Events & Presentations :: DiaMedica Therapeutics, Inc. (DMAC)",BC_HRP,company,8
+https://www.dragonflytx.com/news,News | Dragonfly,BC_HRP,company,8
+https://www.dualitybiologics.com/,"Yingen Biotech, a global leader in antibody-drug conjugates (ADCs)",BC_HRP,company,8
+https://www.dualitybiologics.com/investor/index.html,Investor Relations,BC_HRP,investor,8
+https://www.dualitybiologics.com/news/index.html,News Center,BC_HRP,company,8
+https://www.eddingpharm.com/en/invest.html?type=1,Genor Biopharma Co. Ltd | Investor Events,BC_HRP,investor,8
+https://www.eddingpharm.com/en/invest.html?type=2,Genor Biopharma Co. Ltd | Presentations,BC_HRP,investor,8
+https://www.eddingpharm.com/en/invest.html?type=3,Investor Relations,BC_HRP,investor,8
+https://www.eddingpharm.com/en/news.html,EDDING Genor,BC_HRP,company,8
+https://www.eddingpharm.com/en/technology.html,Genor Biopharma Co. Ltd | Pipeline,BC_HRP,company,8
+https://www.eddingpharm.com/invest.html?type=2,Genor bio,BC_HRP,investor,8
+https://www.eddingpharm.com/invest.html?type=3,Genor Biopharma Co. Ltd | Financial Reports,BC_HRP,investor,8
+https://www.eddingpharm.com/news.html,News,BC_HRP,company,8
+https://www.edgewoodoncology.com/news,Blog 3 — Edgewood Oncology,BC_HRP,company,8
+https://www.eisai.co.jp/ir/library/settlement/index.html,"Financial Results Announcement Related Materials | IR Materials Room | Eisai Co., Ltd.",BC_HRP,investor,8
+https://www.eisai.co.jp/irupdate/index.rdf,"IR Calendar | To Our Shareholders and Investors | Eisai Co., Ltd.",BC_HRP,investor,8
+https://www.eisai.co.jp/news/index.rdf,"News Release: 2026 | Eisai Co., Ltd.",BC_HRP,company,8
+https://www.eisai.com/index.html,"Eisai Co., Ltd.｜A human health care company",BC_HRP,company,8
+https://www.eisai.com/ir/event/calendar/index.html,"IR Calendar | IR Events & Calendar | Eisai Co., Ltd.",BC_HRP,company,8
+https://www.eisai.com/news/index.rdf,"News Release：2023 | Eisai Co., Ltd.",BC_HRP,company,8
+https://www.eisai.com/update/index.rdf,"IR Events | Investors | Eisai Co., Ltd.",BC_HRP,investor,8
+https://www.ema.europa.eu/en/committees/chmp/chmp-agendas-minutes-highlights,"CHMP: Agendas, minutes and highlights | European Medicines Agency",BC_HRP,regulator,9
+https://www.ema.europa.eu/en/committees/committee-medicinal-products-human-use-chmp,EMA — CHMP,BC_HRP,regulator,10
+https://www.ema.europa.eu/en/committees/pharmacovigilance-risk-assessment-committee-prac,ema.europa.eu — Pharmacovigilance Risk Assessment Committee Prac,BC_HRP,regulator,10
+https://www.ema.europa.eu/en/events/upcoming-events,ema.europa.eu — Upcoming Events,BC_HRP,regulator,10
+https://www.ema.europa.eu/en/homepage,European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/human-regulatory-overview/marketing-authorisation,Marketing authorisation | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/signal-management/prac-recommendations-safety-signals,PRAC recommendations on safety signals | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/medicines/human/EPAR/etcamah,Etcamah | European Medicines Agency (EMA),BC_HRP,regulator,10
+https://www.ema.europa.eu/en/medicines/medicines-human-use-under-evaluation,Medicines for human use under evaluation | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/medicines/therapeutic-areas-latest-updates/cancer,Cancer | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/news,EMA — News,BC_HRP,regulator,10
+https://www.ema.europa.eu/en/news-and-events/publications/newsletters,Newsletters | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/news-events/whats-new,EMA — What's New,BC_HRP,regulator,10
+https://www.ema.europa.eu/en/news-events/whats-new?f%5B0%5D=ema_whats_new_categories%3A83&f%5B1%5D=ema_whats_new_categories%3A86,What's new | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.ema.europa.eu/en/news.xml,Search | European Medicines Agency (EMA),BC_HRP,regulator,9
+https://www.en.sbpgroup.com/investor-relations/information-disclosure/p2/#submenu,Information Disclosure-Sino Biopharm,BC_HRP,company,8
+https://www.en.sinobiopharm.com/news-center/,News-Sino Biopharm,BC_HRP,company,8
+https://www.enhertu.com/,ENHERTU® (fam-trastuzumab deruxtecan-nxki) | Official Patient Website,BC_HRP,company,8
+https://www.enhertuhcp.com/en,ENHERTU® (fam-trastuzumab deruxtecan-nxki) | Official HCP Site,BC_HRP,company,8
+https://www.escugen.com.cn/,"Shanghai Shijian Biotechnology Co., Ltd.",BC_HRP,company,8
+https://www.escugen.com.cn/en/experiment,The on-going clinical trials - Clinical Trials - 上海诗健生物科技有限公司,BC_HRP,company,8
+https://www.escugen.com.cn/en/news,News Center - News Center - 上海诗健生物科技有限公司,BC_HRP,company,8
+https://www.escugen.com.cn/news,"News Center - Shanghai Shijian Biotechnology Co., Ltd.",BC_HRP,company,8
+https://www.esmoopen.com/action/doSearch?type=quicksearch&text1=Breast+cancer&field1=AllField&startPage=0&sortBy=Earliest,ESMO Open - Search Results,BC_HRP,company,8
+https://www.exelixis.com/,Shaping the Future of Oncology for Patients l Exelixis,BC_HRP,company,8
+https://www.fda.gov/about-fda/oncology-center-excellence/oce-meetings-and-workshops,OCE Meetings and Workshops | FDA,BC_HRP,regulator,9
+https://www.fda.gov/advisory-committees/advisory-committee-calendar,Advisory Committee Calendar | FDA,BC_HRP,regulator,9
+https://www.fda.gov/advisory-committees/recently-updated-advisory-committee-materials,Recently Updated Advisory Committee Materials | FDA,BC_HRP,regulator,9
+https://www.fda.gov/drugs/cder-foia-electronic-reading-room/frequently-requested-or-proactively-posted-compliance-records,Frequently Requested or Proactively Posted Compliance Records | FDA,BC_HRP,regulator,9
+https://www.fda.gov/drugs/resources-information-approved-drugs/oncology-cancerhematologic-malignancies-approval-notifications,Oncology (Cancer)/Hematologic Malignancies Approval Notifications | FDA,BC_HRP,regulator,9
+https://www.fda.gov/drugs/warning-letters-and-notice-violation-letters-pharmaceutical-companies/untitled-letters,Untitled Letters | FDA,BC_HRP,regulator,9
+https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters,Warning Letters | FDA,BC_HRP,regulator,9
+https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops,"FDA Meetings, Conferences and Workshops | FDA",BC_HRP,regulator,9
+https://www.fda.gov/news-events/fda-newsroom/press-announcements,FDA — Press Announcements,BC_HRP,regulator,10
+https://www.fdatracker.com/fda-calendar/,FDA Calendar – FDA Tracker,BC_HRP,regulator,9
+https://www.fiercebiotech.com/search-results?fulltext_search=Breast%20cancer&sort_by=field_date_published&domain=all&dns=fiercehealthcare_com%2Cfiercebiotech_com%2Cfiercepharma_com%2C,Breast cancer | Fierce Biotech,BC_HRP,news,8
+https://www.fiercepharma.com/,Fierce Pharma,BC_HRP,news,6
+https://www.forward-pharm.com/news/,News-Forward Pharmaceuticals,BC_HRP,company,8
+https://www.forward-pharm.com/pipeline/5.html,FWD1802-Forward Pharmaceuticals,BC_HRP,company,8
+https://www.fosunpharma.com/en/innovate/pipeline.html,R&D Pipeline_R&D_Fosun Pharma,BC_HRP,company,8
+https://www.fosunpharma.com/en/investor/,Investor Relations_Fosun Pharma,BC_HRP,company,8
+https://www.fosunpharma.com/en/investor/finance.html,Financial Report_Investor Relations_Fosun Pharma,BC_HRP,investor,8
+https://www.fosunpharma.com/en/investor/h_notice.html,H-Shares_Announcements_Investor Relations_Fosun Pharma,BC_HRP,company,8
+https://www.fosunpharma.com/en/investor/materials.html,Investor Presentation Materials_Investor Relations_Fosun Pharma,BC_HRP,investor,8
+https://www.fosunpharma.com/en/news/,Press Release_News_Fosun Pharma,BC_HRP,company,8
+https://www.fosunpharma.com/en/news/data.html,Media Resources_News_Fosun Pharma,BC_HRP,company,8
+https://www.fosunpharma.com/en/news/dynamic.html,Member Companies News_News_Fosun Pharma,BC_HRP,company,8
+https://www.fosunpharma.com/investor/finance.html,财务报告_投资者关系-复星医药,BC_HRP,investor,8
+https://www.fosunpharma.com/investor/materials.html,Investor Presentation Materials - Investor Relations - Fosun Pharma,BC_HRP,investor,8
+https://www.fosunpharma.com/news/media.html,Media Focus_Media Reports_News Center - Fosun Pharma,BC_HRP,company,8
+https://www.frontiersin.org/journals/oncology,Frontiers in Oncology,BC_HRP,company,8
+https://www.frontiersin.org/journals/oncology/articles?query=Breast%20cancer&section=Breast%20Cancer,Frontiers in Oncology — Breast Cancer articles,BC_HRP,company,8
+https://www.g1therapeutics.com/science/pipeline/,"Pipeline Development | trilaciclib | lerociclib | Rintodestrant (G1T48) | G1 Therapeutics, Inc.",BC_HRP,company,8
+https://www.gene.com/media/press-releases,Genentech: Press Releases,BC_HRP,company,8
+https://www.genmab.com/investor-relations,Investor Relations | Genmab,BC_HRP,investor,8
+https://www.genorbio.com/en/investor-relations/investor-events/,Genor Biopharma Co. Ltd | Investor Events,BC_HRP,company,8
+https://www.genscigroup.com/en/news/media,"Press Releases-Changchun GeneScience Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.gilead.com/news#news_news%20years%20tag=2025,Newsroom | Gilead,BC_HRP,company,8
+https://www.gilead.com/news-and-press/press-room/press-releases,Press Releases | Gilead,BC_HRP,company,8
+https://www.gilead.com/science/pipeline,"Virology, Inflammation, & Oncology Pipeline | Gilead",BC_HRP,company,8
+"https://www.globenewswire.com/search/industry/health%252520care,health%252520care%252520equipment%252520&%252520services,health%252520care%252520providers,medical%252520equipment,medical%252520services,medical%252520supplies,pharmaceuticals,pharmaceuticals%252520&%252520biotechnology?page=1&pageSize=50",Press Release Distribution and Management,BC_HRP,news,8
+https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency,Medicines and Healthcare products Regulatory Agency - GOV.UK,BC_HRP,regulator,9
+https://www.gov.uk/government/publications/marketing-authorisations-granted-in-2025,Marketing authorisations granted in 2025 - GOV.UK,BC_HRP,regulator,9
+https://www.gov.uk/government/publications/medicines-that-cannot-be-parallel-exported-from-the-uk,Medicines that you cannot export from the UK or hoard - GOV.UK,BC_HRP,regulator,9
+https://www.gov.uk/search/guidance-and-regulation?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,Guidance and regulation - GOV.UK,BC_HRP,regulator,9
+https://www.gov.uk/search/news-and-communications?level_one_taxon=8124ead8-8ebc-4faf-88ad-dd5cbcc92ba8&level_two_taxon=cebc01ee-f70a-4397-a552-622e10b62508&order=updated-newest,News and communications - GOV.UK,BC_HRP,regulator,9
+https://www.gsk.com/en-gb/investors/events-calendar/,gsk.com — Events Calendar,BC_HRP,company,7
+https://www.gsk.com/en-gb/investors/quarterly-results/,Quarterly results | GSK,BC_HRP,company,8
+https://www.gsk.com/en-gb/investors/quarterly-results/?p=1&ps=4,Quarterly results | GSK,BC_HRP,company,8
+https://www.gsk.com/en-gb/investors/speeches-and-presentations/,gsk.com — Speeches And Presentations,BC_HRP,company,7
+https://www.gsk.com/en-gb/media/press-releases/,GSK — Press Releases,BC_HRP,company,8
+https://www.gsk.com/en-gb/media/press-releases/?ps=20&latestArticles=true,Press releases | GSK,BC_HRP,company,8
+https://www.guardanthealthamea.com/news-events/#1566381307078-06cb8898-e5ee,News & Events - Guardant360 | Guardant Health AMEA,BC_HRP,company,8
+https://www.guardanthealthamea.com/newsroom/,Newsroom - Guardant Health AMEA,BC_HRP,company,8
+https://www.hcp.novartis.com/products/kisqali/metastatic-breast-cancer/,KISQALI® (ribociclib) Treatment: 1L HR+/HER2- mBC | HCP,BC_HRP,company,8
+https://www.hengrui.com/en/investor.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.hengrui.com/en/investor/announcements.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.hengrui.com/en/investor/eventsAndPresentations.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",BC_HRP,investor,8
+https://www.hengrui.com/en/media/index.html,"Jiangsu Hengrui Pharmaceuticals Co., Ltd.",BC_HRP,company,8
+https://www.hengrui.com/en/pipeline.html,恒瑞医药,BC_HRP,company,8
+https://www.hengrui.com/investor/eventsAndPresentations.html,Hengrui,BC_HRP,company,8
+https://www.hengrui.com/investor/provisionalNotice.html,Hengrui Medicine — Provisional Notices,BC_HRP,investor,8
+https://www.hengrui.com/investor/regularAnnouncement.html,恒瑞医药,BC_HRP,company,8
+https://www.hengrui.com/media/gongsi.html,Hengrui Medicine,BC_HRP,company,8
+https://www.hengrui.com/media/index.html,恒瑞医药,BC_HRP,company,8
+https://www.henlius.com/en/Investor-Presentation.html,Investor Relations-Information Disclosure,BC_HRP,company,8
+https://www.henlius.com/en/News.html,Media-News,BC_HRP,company,8
+https://www.henlius.com/en/information-disclosure.html,Investor Relations-Information Disclosure,BC_HRP,company,8
+https://www.henlius.com/en/news.html,Media-News,BC_HRP,company,8
+https://www.hinovapharma.com/en/news/,Press Releases - Hinova Pharmaceuticals Inc.,BC_HRP,company,8
+https://www.hinovapharma.com/gonggao/#sA_s0,"Company Announcement - Haichuang Pharmaceutical Co., Ltd.",BC_HRP,company,8
+https://www.hinovapharma.com/news/,"Company News - Haichuang Pharmaceutical Co., Ltd.",BC_HRP,company,8
+https://www.hspharm.com/investment/announcement.jsp,"Announcements and Circulars-Jiangsu Hansoh Pharmaceutical Group Co., Ltd.",BC_HRP,company,8
+https://www.hutch-med.com/news/news-press-releases/,HUTCHMED,BC_HRP,company,8
+https://www.ibrance.com/about-ibrance,About IBRANCE® (palbociclib) For mBC | Safety Info,BC_HRP,company,8
+https://www.iconictherapeutics.com/in-the-media,In The Media | Iconic Therapeutics,BC_HRP,company,8
+https://www.immutep.com/investors-media/events/,Events | Immutep,BC_HRP,company,8
+https://www.immutep.com/investors-media/press-releases.html,Press Releases | Immutep,BC_HRP,company,8
+https://www.immutep.com/investors-media/press-releases/,Immutep | LAG-3 Immunotherapy for Cancer & Autoimmune Disease,BC_HRP,company,8
+https://www.immutep.com/investors-media/whats-new/,Immutep | LAG-3 Immunotherapy for Cancer & Autoimmune Disease,BC_HRP,company,8
+https://www.inventisbio.com/,"Yifang Biotechnology (Shanghai) Co., Ltd.",BC_HRP,company,8
+https://www.inventisbio.com/%e4%bc%81%e4%b8%9a%e5%85%ac%e5%91%8a/,"Company Announcement – ​​Yifang Biotechnology (Shanghai) Co., Ltd.",BC_HRP,company,8
+https://www.inventisbio.com/%e9%a6%96%e9%a1%b5/%e6%96%b0%e9%97%bb%e8%b5%84%e8%ae%af/,"News & Information – Yifang Biotechnology (Shanghai) Co., Ltd.",BC_HRP,company,8
+https://www.inventisbio.com/en/news-information/,News Information – 益方生物科技（上海）股份有限公司,BC_HRP,company,8
+https://www.investor.jnj.com/events-and-presentations/default.aspx,Events & presentations | Johnson & Johnson,BC_HRP,investor,8
+https://www.ionovabio.com/en/companynews,Company News,BC_HRP,company,8
+https://www.jacobiopharma.com/en/investor-relations/investor-calendar,Investor Calendar | Jacobio Pharma,BC_HRP,company,8
+https://www.jacobiopharma.com/en/news/company,Company News | Jacobio Pharma,BC_HRP,company,8
+https://www.jnj.com/media-center/press-releases,Johnson & Johnson Press Releases,BC_HRP,company,8
+https://www.kelun-biotech.com/,"Sichuan Kelun Biotech Co., Ltd.",BC_HRP,company,8
+https://www.kelun-biotech.com/news.aspx?mid=159#159,"Investor Relations - Sichuan Kelun Biotech Co., Ltd.",BC_HRP,investor,8
+https://www.kelun-biotech.com/news.aspx?mid=204#204,"Investor Relations - Sichuan Kelun Biotech Co., Ltd.",BC_HRP,investor,8
+https://www.kelun-biotech.com/newsCenter.aspx?mid=18,"News Center - Sichuan Kelun Biotech Co., Ltd.",BC_HRP,company,8
+https://www.kindpharmaceutical.com/index.php/news.html,Andao Pharmaceutical,BC_HRP,company,8
+https://www.kisqali-hcp.com/,HR+/HER2- eBC & mBC Treatment | KISQALI® (ribociclib) | HCP,BC_HRP,company,8
+https://www.kluspharma.com/media,News (All) | KLUS Pharma,BC_HRP,company,8
+https://www.laekna.com/,Laekna,BC_HRP,company,8
+https://www.laekna.com/InvestorRelations/AnnouncementsCirculars,2026 - Announcements and Circulars - INVESTORS - Laekna,BC_HRP,investor,8
+https://www.laekna.com/InvestorRelations/FinancialResults,2025 - Financial Results - INVESTORS - Laekna,BC_HRP,investor,8
+https://www.laekna.com/InvestorRelations/IRCalendar,论坛活动 - IR Calendar - INVESTORS - Laekna,BC_HRP,investor,8
+https://www.laekna.com/newsroom/MediaCoverage,Media Coverage - NEWS - Laekna,BC_HRP,company,8
+https://www.laekna.com/newsroom/PressReleases,Press Releases - NEWS - Laekna,BC_HRP,company,8
+https://www.leonabio.com/news/,News – Athira Pharma,BC_HRP,company,8
+https://www.lilly.com/hcp/congresses?tab=upcoming&therapeutic-areas=oncology,Publications & Presentations | Loxo Oncology,BC_HRP,company,8
+https://www.lilly.com/news/press-releases,Eli Lilly — Press Releases,BC_HRP,company,8
+https://www.lilly.com/science/research-development/pipeline,Clinical Development Pipeline | Medicines in Development | Eli Lilly and Company,BC_HRP,company,8
+https://www.lynparza.com/,LYNPARZA® (olaparib) - Official Patient Website,BC_HRP,company,8
+https://www.lynparzahcp.com/,"PARP Inhibitor for Certain Ovarian, Breast, Prostate and Pancreatic Cancers – LYNPARZA® (olaparib)",BC_HRP,company,8
+https://www.medilinkthera.com/news/1#ny-nav,Medilink Therapeutics,BC_HRP,company,8
+https://www.menarini.com/en-us/news.html,News - Menarini Group,BC_HRP,company,8
+https://www.merck.com/investor-relations/,Investor relations - Merck.com,BC_HRP,investor,8
+https://www.merck.com/investor-relations/events-and-presentations/,Merck — Events & Presentations,BC_HRP,company,8
+https://www.merck.com/investor-relations/financial-information/,Financial information - Merck.com,BC_HRP,investor,8
+https://www.merck.com/investor-relations/financial-information/sec-filings/,SEC filings - Merck.com,BC_HRP,investor,8
+https://www.merck.com/media/news/,Merck — News Releases,BC_HRP,company,8
+https://www.merck.com/research/product-pipeline/,Pipeline - Merck.com,BC_HRP,company,8
+https://www.merckgroup.com/en/news.html,News Section | Merck,BC_HRP,company,8
+https://www.minervabio.com/news/,Science News - Minerva Biotechnologies | Minerva Biotechnologies,BC_HRP,company,8
+https://www.mixonline.jp/news/tabid64.html,mixonline.jp — Tabid64,BC_HRP,news,7
+https://www.monterosatx.com/news/,Monte Rosa Therapeutics - News,BC_HRP,company,8
+https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1419,NCCN guidelines,BC_HRP,company,8
+https://www.nccn.org/home/news,News-NCCN guidelines,BC_HRP,company,8
+https://www.nccn.org/professionals/physician_gls/pdf/breast.pdf,breast.pdf,BC_HRP,company,8
+https://www.nikangtx.com/news/,News – Nikang Therapeutics,BC_HRP,company,8
+https://www.nmpa.gov.cn/yaopin/ypjgdt/index.html,药品监管工作,BC_HRP,regulator,9
+https://www.novartis.com.cn/news/news-archive,Press Release | Novartis Group Chinese Official Website,BC_HRP,company,8
+https://www.novartis.com/ca-en/news/news-archive,News Archive | Novartis Canada,BC_HRP,company,8
+https://www.novartis.com/investors,Investors | Novartis,BC_HRP,investor,8
+https://www.novartis.com/investors/event-calendar,Event calendar | Novartis,BC_HRP,company,8
+https://www.novartis.com/investors/financial-data/quarterly-results,Novartis quarterly financial results | Novartis,BC_HRP,investor,8
+https://www.novartis.com/news,News | Novartis,BC_HRP,company,8
+https://www.novartis.com/research-development/novartis-pipeline,Novartis Pipeline | Novartis,BC_HRP,company,8
+https://www.novartis.com/us-en/content/piqray-alpelisib,PIQRAY® (alpelisib) tablets HR+/HER2- Advanced Breast Cancer Treatment,BC_HRP,company,8
+https://www.novartis.com/us-en/news/news-archive,News Archive | Novartis United States of America,BC_HRP,company,8
+https://www.obipharma.com/category/news/,News - OBI Pharma 台灣浩鼎,BC_HRP,company,8
+https://www.onclive.com/clinical/breast-cancer,Breast Cancer | Clinical Oncology News & Insights | OncLive,BC_HRP,news,8
+https://www.onclive.com/search?onclive_sanity_data%5Bquery%5D=Breast%20cancer,Search | Onclive,BC_HRP,news,8
+https://www.onclive.com/search?onclive_sanity_data%5Bquery%5D=HER2-,HER2- | Onclive,BC_HRP,news,8
+https://www.oncoteq.ch/news/,News – Oncoteq,BC_HRP,company,8
+https://www.ono-pharma.com/en/ir/calendar.html,"IR Calendar | Investors | ONO PHARMACEUTICAL CO., LTD.",BC_HRP,company,8
+https://www.ono-pharma.com/en/news,"2023. | News | ONO PHARMACEUTICAL CO., LTD.",BC_HRP,company,8
+https://www.orion.fi/en/investors/ir-calendar/,IR Calendar,BC_HRP,company,8
+https://www.orionpharma.com/newsroom/,Newsroom,BC_HRP,company,8
+https://www.orionpharma.com/newsroom/all-news/?,All news,BC_HRP,company,8
+https://www.orionpharma.com/newsroom/all-news/?type=Releases,Newsroom-listing,BC_HRP,company,8
+https://www.orserdu.com/,ER+/HER2- ESR1m mBC Treatment | ORSERDU™ (elacestrant),BC_HRP,company,8
+https://www.orserduhcp.com/,Oral ER+/HER2- ESR1m mBC Treatment | ORSERDU® (elacestrant),BC_HRP,company,8
+https://www.otsuka.com/en/ir/calendar/,"IR Calendar | Investor Relations | Otsuka Holdings Co., Ltd.",BC_HRP,company,8
+https://www.peptidream.com/en/ir/news/,IR News｜PEPTIDREAM INC ペプチドリーム株式会社,BC_HRP,company,8
+https://www.pfizer.com/newsroom,Pfizer — Newsroom,BC_HRP,company,8
+https://www.pfizer.com/newsroom/press-releases,Pfizer — Press Releases,BC_HRP,company,8
+https://www.pfizer.com/newsroom/updates-and-statements,Updates and Statements | Pfizer,BC_HRP,company,8
+https://www.pfizer.com/science/drug-product-pipeline,"New Drug Development Pipeline: Pfizer's Medicine, Vaccine Discovery | Pfizer",BC_HRP,company,8
+https://www.pharmaand.com/news/,news - pharma&,BC_HRP,company,8
+https://www.philogen.com/investors/investor-relations/,Investor Relations - Philogen Spa,BC_HRP,company,8
+https://www.philogen.com/investors/webinars/,Webinars - Philogen Spa,BC_HRP,company,8
+https://www.philogen.com/press-releases-events/press-releases/,Press Releases - Philogen Spa,BC_HRP,company,8
+https://www.prnewswire.com/news-releases/health-latest-news/health-latest-news-list/,All Health News and Press Releases from PR Newswire,BC_HRP,news,8
+https://www.prnewswire.com/news/regor-therapeutics-group/,Regor Therapeutics Group,BC_HRP,company,8
+https://www.pumabiotechnology.com/,"Puma Biotechnology, Inc.",BC_HRP,company,8
+https://www.pumabiotechnology.com/news/news.html,2025 News Releases,BC_HRP,company,8
+https://www.qilu-pharma.com/news_lsit/6781560.html,Qilu News_Qilu Pharmaceutical | Expressing Our Love Through Technology,BC_HRP,company,8
+https://www.regulations.gov/search?filter=Afinitor&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=ENHERTU,Regulations.gov - Enhertu,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=ENHERTU&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=Fulvestrant&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=INLURIYO,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=Ibrance&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=Piqray&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=Trodelvy&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=VEPPANU,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=Verzenio&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=kisqali&sortBy=commentEndDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=mounjaro&sortBy=postedDate&sortDirection=desc,Regulations.gov,BC_HRP,regulator,9
+https://www.regulations.gov/search?filter=orserdu&sortBy=postedDate&sortDirection=desc,Regulations.gov- Orserdu,BC_HRP,regulator,9
+https://www.remegen.cn/?lang=1,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,investor,8
+https://www.remegen.cn/?v=listing&cid=39&page=2,"Rongchang Biopharmaceutical (Yantai) Co., Ltd. _ Rongchang Bio",BC_HRP,company,8
+https://www.remegen.cn/index.php?v=listing&cid=173,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.cn/index.php?v=listing&cid=174,"Rongchang Biopharmaceutical (Yantai) Co., Ltd. _ Rongchang Bio",BC_HRP,investor,8
+https://www.remegen.cn/index.php?v=listing&cid=176,Remegen,BC_HRP,company,8
+https://www.remegen.cn/index.php?v=listing&cid=178,Remgen + circular,BC_HRP,company,8
+https://www.remegen.cn/index.php?v=listing&cid=38#gsdt,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.cn/index.php?v=listing&cid=38#mtbd,"Rongchang Biopharmaceutical (Yantai) Co., Ltd. _ Rongchang Bio",BC_HRP,company,8
+https://www.remegen.cn/index.php?v=listing&cid=39,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/?v=listing&cid=112,Remegen,BC_HRP,investor,8
+https://www.remegen.com/?v=listing&cid=114,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/?v=listing&cid=114#gsdt,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/?v=listing&cid=114#mtbd,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/?v=listing&cid=190,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/index.php?v=listing&cid=107,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/index.php?v=listing&cid=112&page=1,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.remegen.com/index.php?v=listing&cid=200,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,investor,8
+https://www.remegen.com/index.php?v=listing&cid=207,荣昌生物制药（烟台）股份有限公司_荣昌生物,BC_HRP,company,8
+https://www.rigel.com/investors/news-events/events-presentations,"Events & Presentations :: Rigel Pharmaceuticals, Inc. (RIGL)",BC_HRP,company,8
+https://www.rigel.com/investors/news-events/press-releases,"Press Releases :: Rigel Pharmaceuticals, Inc. (RIGL)",BC_HRP,company,8
+https://www.roche.com/investors,Roche | Investors,BC_HRP,investor,8
+https://www.roche.com/investors/events,Roche — IR Events,BC_HRP,company,8
+https://www.roche.com/investors/reports,Roche | Reporting,BC_HRP,investor,8
+https://www.roche.com/investors/updates,Roche | Investor updates,BC_HRP,company,8
+https://www.roche.com/media,Roche | Media,BC_HRP,company,8
+https://www.roche.com/media/events,Roche | Media events,BC_HRP,investor,8
+https://www.roche.com/media/releases,Roche — Media Releases,BC_HRP,company,8
+https://www.roche.com/solutions/pipeline,Roche | Product Development Portfolio,BC_HRP,company,8
+https://www.salubrisbio.com/news/,News - Salubris Bio,BC_HRP,company,8
+https://www.sbpgroup.com/,"Sino Biopharmaceutical: Health Technology, Warming More Lives",BC_HRP,company,8
+https://www.sbpgroup.com/en/investor-relations/information-disclosure/#submenu,信息披露-中国生物制药有限公司,BC_HRP,company,8
+https://www.sbpgroup.com/investor-relations/information-disclosure/#submenu,信息披露-中国生物制药有限公司,BC_HRP,investor,8
+https://www.sbpgroup.com/news-center/#submenu,新闻中心-中国生物制药有限公司,BC_HRP,company,8
+https://www.sciqst.com/,Sciqst generates your literature review,BC_HRP,company,8
+https://www.seagen.com/news,"News, Events, and Media Resources – Seagen",BC_HRP,company,8
+https://www.sihuanpharm.com/en/news/achievements.html,Press Releases — Sihuan Pharmaceutical,BC_HRP,company,8
+https://www.simcere.com/en/news/news.aspx?mtt=17,Simcere Pharmaceutical Group Limited,BC_HRP,company,8
+https://www.simcere.com/index.aspx,先声药业官网,BC_HRP,company,8
+https://www.simcere.com/tzzfan/tzz2.aspx,Simcere Pharmaceutical official website,BC_HRP,investor,8
+https://www.simcere.com/tzzfan/tzz3.aspx,Simcere Pharmaceutical official website,BC_HRP,company,8
+https://www.simcere.com/tzzfan/tzz4.aspx,Simcere Pharmaceutical official website,BC_HRP,investor,8
+https://www.sinobiopharm.com/en/investor-relations/information-disclosure/#submenu,Sino Biopharm,BC_HRP,investor,8
+https://www.targetedonc.com/,"Targeted Oncology - Immunotherapy, Biomarkers, and Cancer Pathways",BC_HRP,news,8
+https://www.targetedonc.com/clinical/breast,Breast Cancer | Oncology News & Insights | Targeted Oncology,BC_HRP,news,8
+https://www.targetedonc.com/news,"News | Targeted Oncology - Immunotherapy, Biomarkers, and Cancer Pathways",BC_HRP,news,8
+https://www.tga.gov.au/resources/alerts,Alerts | Therapeutic Goods Administration (TGA),BC_HRP,regulator,9
+https://www.tga.gov.au/resources/auspmd,Australian prescription medicine decision summaries | Therapeutic Goods Administration (TGA),BC_HRP,regulator,9
+https://www.tga.gov.au/resources/guidance?f%5B0%5D=guidance_product_type%3A1303&f%5B1%5D=guidance_product_type%3A1307&f%5B2%5D=guidance_product_type%3A1321&keywords=&sort_by=updated_date_sort&sort_field=updated_date_sort,Guidance | Therapeutic Goods Administration (TGA),BC_HRP,regulator,9
+https://www.tolmar.com/news/events,Events | Tolmar,BC_HRP,company,8
+https://www.tolmar.com/news/press,Press | Tolmar,BC_HRP,company,8
+https://www.totusmedicines.com/category?searchTitle=Press%20Releases,Totus | Category,BC_HRP,company,8
+https://www.totusmedicines.com/news,Totus | News,BC_HRP,company,8
+https://www.transthera.com/En/Article/lists/category/news.html,"News - TransThera Sciences (Nanjing), Inc. — Transformative Therapy! TransThera",BC_HRP,company,8
+https://www.trodelvy.com/,TRODELVY® (sacituzumab govitecan-hziy),BC_HRP,company,8
+https://www.trodelvyhcp.com/,TRODELVY® (sacituzumab govitecan-hziy) | Official HCP Site,BC_HRP,company,8
+https://www.truqap.com/,Truqap,BC_HRP,company,8
+https://www.truqaphcp.com/,Truqap (Capivasertib)-HCP,BC_HRP,company,8
+https://www.tykmedicines.com/en/news/?type=corporate,新闻资讯,BC_HRP,company,8
+https://www.us.genmab.com/company/news/press-releases,ProfoundBio,BC_HRP,company,8
+https://www.us.kisqali.com/metastatic-breast-cancer/,"KISQALI® (ribociclib) for HR+, HER2- Metastatic Breast Cancer",BC_HRP,company,8
+https://www.us.piqray.com/,Treatment with PIQRAY® (alpelisib) tablets,BC_HRP,company,8
+https://www.verzenio.com/,"HR+, HER2- Early and Metastatic Breast Cancer Treatment | Verzenio® (abemaciclib)",BC_HRP,company,8
+https://www.verzenio.com/hcp,Verzenio® (abemaciclib) for Health Care Professionals,BC_HRP,company,8
+https://www.xml-sitemaps.com/,XML Sitemaps Generator,BC_HRP,company,8
+https://www.zentalis.com/pipeline/pipeline,Pipeline - Zentalis Pharmaceuticals,BC_HRP,company,8
+https://www.zymeworks.com/category/press-release/,Press Release Archives — Zymeworks,BC_HRP,company,8
+https://www.zymeworks.com/publications/,Publications Archive — Zymeworks,BC_HRP,company,8

@@ -1,0 +1,42 @@
+# MYB content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
+rna myb degrader
+myb inhibitor
+myb protein
+c-myb
+b-myb
+v-myb
+mybl1
+mybl2
+v- myb avian myeloblastosis
+myb-nfib
+myb::nfib
+myb/nfib
+myb nfib fusion
+myb-nfib fusion
+nfib fusion
+myb rearrangement
+myb translocation
+myb-driven
+myb oncogene
+myb proto-oncogene
+myb dysregulation
+myb activation
+myb overexpression
+myb dependent
+myb degrader
+myb inhibition
+myb poison exon
+myb pre-mrna degrader
+myb mrna degrader
+myb mrna degradation
+myb transcript degrader
+myb transcript degradation
+myb rna degrader
+myb rna splicing
+myb rna-targeting
+myb alternative splicing
+myb splicing modulator
+myb nonsense-mediated decay
+myb protein reduction
+a-myb

@@ -1,0 +1,5 @@
+key: ES_SCLC
+label: ES-SCLC (Extensive-Stage Small Cell Lung Cancer)
+ct_gov_query: "extensive-stage small cell lung cancer" OR "ES-SCLC" OR "ES SCLC" OR "small cell lung cancer" OR SCLC OR "neuroendocrine carcinoma" OR NECs
+activity_tier: standard
+onboarding_status: active

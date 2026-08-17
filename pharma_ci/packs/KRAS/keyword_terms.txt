@@ -1,22 +1,5 @@
-# KRAS (parent) content-classification vocabulary -> therapy_areas.keyword_terms.
-#
-# Scanned against article title+body by app.materiality.content_indications to decide
-# whether an article is ABOUT the KRAS programme (sets article_feeds.is_content).
-# Matching is WORD-BOUNDARY, case-insensitive, and only terms >= 4 chars are ever
-# considered (app.query_builder._term_pattern) -- so a bare "RAS" could not match even
-# if it were listed.
-#
-# This is the PARENT feed: broad MoA / biomarker / tracked-asset-class signal, shared
-# across all three tumour feeds. Tumour names live in the child feeds' own files, not
-# here -- routing to KRAS_PDAC / KRAS_NSCLC / KRAS_CRC happens because each child's own
-# vocabulary matches independently, not because this file mentions them.
-#
-# TERM HYGIENE: never add a bare "RAS". In cardiology and nephrology RAS is the
-# renin-angiotensin system and "RAS inhibitor" means an ACE inhibitor or ARB, which
-# would flood the feed with hypertension and kidney literature. Every RAS token below
-# is inside a compound phrase for exactly that reason.
-
-# -- core biomarker / mutation --
+# KRAS content vocabulary -> therapy_areas.keyword_terms
+# exported from the live feed; edit here, re-apply to update.
 kras
 kras mutation
 kras-mutant
@@ -41,14 +24,11 @@ q61h
 q61k
 kras inhibitor
 kras degrader
-# closed forms — publishers write these without the space, and matching is literal
 krasg12c
 krasg12d
 krasg12v
 krasq61
 mkras
-
-# -- pathway / class --
 pan-kras
 pan kras
 pan-ras
@@ -70,8 +50,6 @@ sos1 inhibitor
 shp2
 shp2 inhibitor
 farnesyl transferase
-
-# -- tracked assets: RAS-directed INN stems (the -rasib class) --
 sotorasib
 lumakras
 adagrasib
@@ -90,11 +68,6 @@ fulzerasib
 opnurasib
 avutometinib
 darlifarnib
-
-# -- tracked assets: development codes with no INN stem --
-# Without these an article that names only the code is retrieved but never CLASSIFIED,
-# so it lands in no feed at all. content_indications reads this file; the Google/PubMed
-# queries read assets.json. Both lanes need the term.
 rmc-6236
 rmc-9805
 rmc-6291

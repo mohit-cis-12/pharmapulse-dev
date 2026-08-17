@@ -1,0 +1,2770 @@
+[
+ {
+  "slug": "asset-astex-pharmaceuticals-co-only-442e6b",
+  "asset": "Acute myeloid leukemia",
+  "company": "Astex Pharmaceuticals; ASTX; Taiho Oncology; Otsuka Holdings",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Astex Pharmaceuticals\" OR \"ASTX\" OR \"Taiho Oncology\" OR \"Otsuka Holdings\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-astrazeneca-co-only-b85ff8",
+  "asset": "Acute myeloid leukemia",
+  "company": "AstraZeneca; AZN",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"AstraZeneca\" OR \"AZN\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-johnson-johnson-co-only-979038",
+  "asset": "Acute myeloid leukemia",
+  "company": "Johnson & Johnson; JNJ",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Johnson & Johnson\" OR \"JNJ\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sunshine-lake-pharma-co-only-3d21a8",
+  "asset": "Acute myeloid leukemia",
+  "company": "Sunshine Lake Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Sunshine Lake Pharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pfizer-co-only-1a8e0f",
+  "asset": "Acute myeloid leukemia",
+  "company": "Pfizer; PFE",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Pfizer\" OR \"PFE\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-curis-co-only-2df22e",
+  "asset": "Acute myeloid leukemia",
+  "company": "Curis; CRIS",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Curis\" OR \"CRIS\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sumitomo-pharma-co-only-7f3b68",
+  "asset": "Acute myeloid leukemia",
+  "company": "Sumitomo Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Sumitomo Pharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sellas-life-sciences-co-only-0e0da7",
+  "asset": "Acute myeloid leukemia",
+  "company": "SELLAS Life Sciences; SLS",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"SELLAS Life Sciences\" OR \"SLS\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hutchmed-co-only-2f8f2c",
+  "asset": "Acute myeloid leukemia",
+  "company": "HUTCHMED; HCM",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"HUTCHMED\" OR \"HCM\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-celgene-co-only-ae4633",
+  "asset": "Acute myeloid leukemia",
+  "company": "Celgene; CELG",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Celgene\" OR \"CELG\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ascentage-pharma-co-only-e412f1",
+  "asset": "Acute myeloid leukemia",
+  "company": "Ascentage Pharma; 6855.HK",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Ascentage Pharma\" OR \"6855.HK\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-priothera-co-only-5f0b8a",
+  "asset": "Acute myeloid leukemia",
+  "company": "Priothera",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Priothera\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rigel-therapeutics-co-only-5c12cf",
+  "asset": "Acute myeloid leukemia",
+  "company": "Rigel Therapeutics; RIGL",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Rigel Therapeutics\" OR \"RIGL\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-abbvie-co-only-dadac2",
+  "asset": "Acute myeloid leukemia",
+  "company": "AbbVie; ABBV; Incyte; INCY",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"AbbVie\" OR \"ABBV\" OR \"Incyte\" OR \"INCY\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-daiichi-sankyo-co-only-4e1db4",
+  "asset": "Acute myeloid leukemia",
+  "company": "Daiichi Sankyo",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Daiichi Sankyo\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-remix-therapeutics-co-only-d0e4e6",
+  "asset": "Acute myeloid leukemia",
+  "company": "Remix Therapeutics; RMTX",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Remix Therapeutics\" OR \"RMTX\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-syndax-pharmaceuticals-co-only-56a307",
+  "asset": "Acute myeloid leukemia",
+  "company": "Syndax Pharmaceuticals; SNDX",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Syndax Pharmaceuticals\" OR \"SNDX\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ryvu-therapeutics-co-only-bc096f",
+  "asset": "Acute myeloid leukemia",
+  "company": "Ryvu Therapeutics; RVU",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Ryvu Therapeutics\" OR \"RVU\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-novartis-co-only-4489f4",
+  "asset": "Acute myeloid leukemia",
+  "company": "Novartis; NOVN",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Novartis\" OR \"NOVN\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-antengene-corporation-co-only-06a963",
+  "asset": "Acute myeloid leukemia",
+  "company": "Antengene Corporation",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Antengene Corporation\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-servier-pharmaceutical-co-only-ff2230",
+  "asset": "Acute myeloid leukemia",
+  "company": "Servier Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Servier Pharmaceutical\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tscan-therapeutics-co-only-833729",
+  "asset": "Acute myeloid leukemia",
+  "company": "TScan Therapeutics; TCRX",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"TScan Therapeutics\" OR \"TCRX\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mendus-ab-co-only-9feb17",
+  "asset": "Acute myeloid leukemia",
+  "company": "Mendus AB; Mendus; IMMU",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Mendus AB\" OR \"Mendus\" OR \"IMMU\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jazz-pharmaceuticals-co-only-fbc0ea",
+  "asset": "Acute myeloid leukemia",
+  "company": "Jazz Pharmaceuticals; JAZZ",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Jazz Pharmaceuticals\" OR \"JAZZ\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-astellas-pharma-co-only-585ee2",
+  "asset": "Acute myeloid leukemia",
+  "company": "Astellas Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Astellas Pharma\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sanofi-co-only-989634",
+  "asset": "Acute myeloid leukemia",
+  "company": "Sanofi; SAN",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Sanofi\" OR \"SAN\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-kura-oncology-co-only-19c634",
+  "asset": "Acute myeloid leukemia",
+  "company": "Kura Oncology; KURA",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Kura Oncology\" OR \"KURA\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-roche-co-only-101451",
+  "asset": "Acute myeloid leukemia",
+  "company": "Roche; ROP",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Roche\" OR \"ROP\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-arcellx-co-only-7d1f32",
+  "asset": "Acute myeloid leukemia",
+  "company": "Arcellx",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Arcellx\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-takeda-co-only-146ca8",
+  "asset": "Acute myeloid leukemia",
+  "company": "Takeda; TAK",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Takeda\" OR \"TAK\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-polaris-group-co-only-79d559",
+  "asset": "Acute myeloid leukemia",
+  "company": "Polaris Group",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Polaris Group\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-affimed-gmbh-co-only-3aec6f",
+  "asset": "Acute myeloid leukemia",
+  "company": "Affimed GmbH; Affimed",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Affimed GmbH\" OR \"Affimed\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-yake-biotechnology-co-only-a8ac90",
+  "asset": "Acute myeloid leukemia",
+  "company": "Yake Biotechnology",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Yake Biotechnology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-persongen-biotherapeutics-co-only-2e717a",
+  "asset": "Acute myeloid leukemia",
+  "company": "PersonGen BioTherapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"PersonGen BioTherapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hrain-biotechnology-co-only-a2f71e",
+  "asset": "Acute myeloid leukemia",
+  "company": "Hrain Biotechnology",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Hrain Biotechnology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-avencell-co-only-b1d654",
+  "asset": "Acute myeloid leukemia",
+  "company": "AvenCell",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"AvenCell\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-faron-pharmaceuticals-co-only-a43d1a",
+  "asset": "Acute myeloid leukemia",
+  "company": "Faron Pharmaceuticals; FARN",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Faron Pharmaceuticals\" OR \"FARN\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sichuan-baili-pharmaceutical-co-only-faeb0c",
+  "asset": "Acute myeloid leukemia",
+  "company": "Sichuan Baili Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Sichuan Baili Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-biomea-fusion-co-only-132737",
+  "asset": "Acute myeloid leukemia",
+  "company": "Biomea Fusion",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Biomea Fusion\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bio-path-holdings-co-only-4a8fbb",
+  "asset": "Acute myeloid leukemia",
+  "company": "Bio-Path Holdings; BPTH",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Bio-Path Holdings\" OR \"BPTH\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bioray-pharmaceutical-co-only-7c1d36",
+  "asset": "Acute myeloid leukemia",
+  "company": "BioRay Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BioRay Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bluesphere-bio-co-only-342904",
+  "asset": "Acute myeloid leukemia",
+  "company": "BlueSphere Bio",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BlueSphere Bio\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hebei-senlang-biotechnology-co-only-4f6e84",
+  "asset": "Acute myeloid leukemia",
+  "company": "Hebei Senlang Biotechnology",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Hebei Senlang Biotechnology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-caribou-biosciences-co-only-79b3ce",
+  "asset": "Acute myeloid leukemia",
+  "company": "Caribou Biosciences; CRBU",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Caribou Biosciences\" OR \"CRBU\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-advesya-sas-co-only-b87da7",
+  "asset": "Acute myeloid leukemia",
+  "company": "Advesya SAS; Advesya",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Advesya SAS\" OR \"Advesya\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-keystone-nano-co-only-70ce0c",
+  "asset": "Acute myeloid leukemia",
+  "company": "Keystone Nano",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Keystone Nano\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-arog-pharmaceuticals-co-only-e807cc",
+  "asset": "Acute myeloid leukemia",
+  "company": "Arog Pharmaceuticals; AROG",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Arog Pharmaceuticals\" OR \"AROG\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-flamingo-therapeutics-nv-co-only-7462ae",
+  "asset": "Acute myeloid leukemia",
+  "company": "Flamingo Therapeutics NV",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Flamingo Therapeutics NV\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ellipses-pharma-co-only-29c038",
+  "asset": "Acute myeloid leukemia",
+  "company": "Ellipses Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Ellipses Pharma\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shengke-pharmaceuticals-co-only-f7e5f2",
+  "asset": "Acute myeloid leukemia",
+  "company": "Shengke Pharmaceuticals",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Shengke Pharmaceuticals\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zeno-therapeutics-co-only-7c67f1",
+  "asset": "Acute myeloid leukemia",
+  "company": "Zeno Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Zeno Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-veraxa-biotech-co-only-3c90f7",
+  "asset": "Acute myeloid leukemia",
+  "company": "VERAXA Biotech; VRXAW",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"VERAXA Biotech\" OR \"VRXAW\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-changchun-genescience-pharmaceutical-co--24f5fc",
+  "asset": "Acute myeloid leukemia",
+  "company": "Changchun GeneScience Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Changchun GeneScience Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-beijing-innocare-pharma-co-only-f9b2cb",
+  "asset": "Acute myeloid leukemia",
+  "company": "Beijing InnoCare Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Beijing InnoCare Pharma\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-immuneonco-biopharmaceuticals-co-only-f76930",
+  "asset": "Acute myeloid leukemia",
+  "company": "ImmuneOnco Biopharmaceuticals",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"ImmuneOnco Biopharmaceuticals\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cellcentric-co-only-6ba976",
+  "asset": "Acute myeloid leukemia",
+  "company": "CellCentric",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"CellCentric\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-kyowa-kirin-co-only-2eb559",
+  "asset": "Acute myeloid leukemia",
+  "company": "Kyowa Kirin",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Kyowa Kirin\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-karyopharm-therapeutics-co-only-dc39b0",
+  "asset": "Acute myeloid leukemia",
+  "company": "Karyopharm Therapeutics; KPTI",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Karyopharm Therapeutics\" OR \"KPTI\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-beijing-qingyi-taike-pharmaceutical-tech-e38dc0",
+  "asset": "Acute myeloid leukemia",
+  "company": "Beijing Qingyi Taike Pharmaceutical Technology",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Beijing Qingyi Taike Pharmaceutical Technology\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-newave-pharmaceutical-inc-co-only-5a36ee",
+  "asset": "Acute myeloid leukemia",
+  "company": "Newave Pharmaceutical Inc; Newave Pharmaceutical; Guangzhou Lupeng Pharmaceutical Company",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Newave Pharmaceutical Inc\" OR \"Newave Pharmaceutical\" OR \"Guangzhou Lupeng Pharmaceutical Company\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-puretech-co-only-c96e67",
+  "asset": "Acute myeloid leukemia",
+  "company": "PureTech; PRTC",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"PureTech\" OR \"PRTC\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-base-therapeutics-co-only-d3564a",
+  "asset": "Acute myeloid leukemia",
+  "company": "Base Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Base Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nanjing-chia-tai-tianqing-pharmaceutical-5a9622",
+  "asset": "Acute myeloid leukemia",
+  "company": "Nanjing Chia-tai Tianqing Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Nanjing Chia-tai Tianqing Pharmaceutical\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-incyte-co-only-88bcf4",
+  "asset": "Acute myeloid leukemia",
+  "company": "Incyte; INCY",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Incyte\" OR \"INCY\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bgi-co-only-deaf00",
+  "asset": "Acute myeloid leukemia",
+  "company": "BGI",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BGI\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-targetrx-co-only-8cb51c",
+  "asset": "Acute myeloid leukemia",
+  "company": "TargetRx",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"TargetRx\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-chia-tai-tianqing-pharmaceutical-co-only-b4eb12",
+  "asset": "Acute myeloid leukemia",
+  "company": "Chia Tai Tianqing Pharmaceutical; CTTQ",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Chia Tai Tianqing Pharmaceutical\" OR \"CTTQ\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hangzhou-weben-pharma-co-only-c5f2d2",
+  "asset": "Acute myeloid leukemia",
+  "company": "Hangzhou Weben Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Hangzhou Weben Pharma\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-novaonco-therapeutics-co-only-5c2be0",
+  "asset": "Acute myeloid leukemia",
+  "company": "NovaOnco Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"NovaOnco Therapeutics\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-marker-therapeutics-co-only-7d8074",
+  "asset": "Acute myeloid leukemia",
+  "company": "Marker Therapeutics; MRKR",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Marker Therapeutics\" OR \"MRKR\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mabwell-shanghai-bioscience-co-only-5b0056",
+  "asset": "Acute myeloid leukemia",
+  "company": "Mabwell Bioscience",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Mabwell Bioscience\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ab-science-co-only-a325a2",
+  "asset": "Acute myeloid leukemia",
+  "company": "AB Science",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"AB Science\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-advanced-biodesign-co-only-730c56",
+  "asset": "Acute myeloid leukemia",
+  "company": "Advanced BioDesign",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Advanced BioDesign\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-akeso-co-only-5272ee",
+  "asset": "Acute myeloid leukemia",
+  "company": "Akeso",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Akeso\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-icell-gene-therapeutics-co-only-7191c3",
+  "asset": "Acute myeloid leukemia",
+  "company": "iCell Gene Therapeutics; iCar Bio Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"iCell Gene Therapeutics\" OR \"iCar Bio Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-carbiogene-therapeutics-co-co-only-332056",
+  "asset": "Acute myeloid leukemia",
+  "company": "Carbiogene Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Carbiogene Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-apollo-therapeutics-co-only-80c02f",
+  "asset": "Acute myeloid leukemia",
+  "company": "Apollo Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Apollo Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-arce-therapeutics-co-only-e7170f",
+  "asset": "Acute myeloid leukemia",
+  "company": "ARCE Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"ARCE Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aurigene-discovery-technologies-limited--f0bb1c",
+  "asset": "Acute myeloid leukemia",
+  "company": "Aurigene Discovery Technologies Limited",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Aurigene Discovery Technologies Limited\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-auron-therapeutics-co-only-554baf",
+  "asset": "Acute myeloid leukemia",
+  "company": "Auron Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Auron Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-avencell-europe-gmbh-co-only-86b45d",
+  "asset": "Acute myeloid leukemia",
+  "company": "AvenCell Europe GmbH; AvenCell Europe",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"AvenCell Europe GmbH\" OR \"AvenCell Europe\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eilean-therapeutics-co-only-bd1633",
+  "asset": "Acute myeloid leukemia",
+  "company": "Eilean Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Eilean Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-blossomhill-therapeutics-co-only-a98aeb",
+  "asset": "Acute myeloid leukemia",
+  "company": "BlossomHill Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BlossomHill Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-race-oncology-co-only-b1a216",
+  "asset": "Acute myeloid leukemia",
+  "company": "Race Oncology; RAC",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Race Oncology\" OR \"RAC\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bms-co-only-5e1a84",
+  "asset": "Acute myeloid leukemia",
+  "company": "BMS; Bristol-Myers Squibb; BMY",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BMS\" OR \"Bristol-Myers Squibb\" OR \"BMY\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bionova-pharmaceuticals-co-only-33d0bf",
+  "asset": "Acute myeloid leukemia",
+  "company": "BioNova Pharmaceuticals; Chen Suning",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BioNova Pharmaceuticals\" OR \"Chen Suning\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shanghai-bensen-pharmaceutical-co-only-7e8d48",
+  "asset": "Acute myeloid leukemia",
+  "company": "Shanghai Bensen Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Shanghai Bensen Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-biotheryx-co-only-aa8495",
+  "asset": "Acute myeloid leukemia",
+  "company": "BioTheryX",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BioTheryX\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-byondis-b-v-co-only-59f9f9",
+  "asset": "Acute myeloid leukemia",
+  "company": "Byondis",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Byondis\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cleave-therapeutics-co-only-078c62",
+  "asset": "Acute myeloid leukemia",
+  "company": "Cleave Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Cleave Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-chongqing-precision-biotech-co-only-e3bd54",
+  "asset": "Acute myeloid leukemia",
+  "company": "Chongqing Precision Biotech; Essen Biotech",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Chongqing Precision Biotech\" OR \"Essen Biotech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mustang-bio-co-only-4d81af",
+  "asset": "Acute myeloid leukemia",
+  "company": "Mustang Bio",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Mustang Bio\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hangzhou-qihan-biotech-co-only-a8e5db",
+  "asset": "Acute myeloid leukemia",
+  "company": "Hangzhou Qihan Biotech",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Hangzhou Qihan Biotech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cero-therapeutics-co-only-0185ec",
+  "asset": "Acute myeloid leukemia",
+  "company": "CERo Therapeutics; CERO",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"CERo Therapeutics\" OR \"CERO\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cullgen-co-only-c1c420",
+  "asset": "Acute myeloid leukemia",
+  "company": "Cullgen",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Cullgen\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gracell-biotechnology-shanghai-co-only-d84d0d",
+  "asset": "Acute myeloid leukemia",
+  "company": "Gracell Biotechnology Shanghai",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Gracell Biotechnology Shanghai\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hangzhou-qihangene-biotech-co-only-a99175",
+  "asset": "Acute myeloid leukemia",
+  "company": "Hangzhou Qihangene Biotech",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Hangzhou Qihangene Biotech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cullinan-therapeutics-co-only-8cad66",
+  "asset": "Acute myeloid leukemia",
+  "company": "Cullinan Therapeutics; CGEM",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Cullinan Therapeutics\" OR \"CGEM\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-crispr-therapeutics-co-only-0195b4",
+  "asset": "Acute myeloid leukemia",
+  "company": "CRISPR Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"CRISPR Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-oncoverity-co-only-6da11f",
+  "asset": "Acute myeloid leukemia",
+  "company": "OncoVerity",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"OncoVerity\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cyclacel-pharmaceuticals-co-only-fe98f9",
+  "asset": "Acute myeloid leukemia",
+  "company": "Cyclacel Pharmaceuticals",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Cyclacel Pharmaceuticals\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-debiopharm-international-sa-co-only-ce5521",
+  "asset": "Acute myeloid leukemia",
+  "company": "Debiopharm International SA",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Debiopharm International SA\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-oncoceutics-co-only-4c72aa",
+  "asset": "Acute myeloid leukemia",
+  "company": "Oncoceutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Oncoceutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-stelexis-biosciences-co-only-240ad6",
+  "asset": "Acute myeloid leukemia",
+  "company": "Stelexis BioSciences",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Stelexis BioSciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-fosun-pharma-co-only-73e2e1",
+  "asset": "Acute myeloid leukemia",
+  "company": "Fosun Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Fosun Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-genmab-co-only-a6d072",
+  "asset": "Acute myeloid leukemia",
+  "company": "Genmab",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Genmab\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-galecto-biotech-ab-co-only-b35780",
+  "asset": "Acute myeloid leukemia",
+  "company": "Galecto Biotech AB; Galecto Biotech",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Galecto Biotech AB\" OR \"Galecto Biotech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-glubio-therapeutics-co-only-aa33db",
+  "asset": "Acute myeloid leukemia",
+  "company": "GluBio Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"GluBio Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sichuan-baili-pharmaceutical-co-co-only-83a5af",
+  "asset": "Acute myeloid leukemia",
+  "company": "Sichuan Baili Pharmaceutical; SystImmune",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Sichuan Baili Pharmaceutical\" OR \"SystImmune\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hibercell-co-only-83314f",
+  "asset": "Acute myeloid leukemia",
+  "company": "HiberCell",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"HiberCell\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hemogenyx-pharma-co-only-9e7db8",
+  "asset": "Acute myeloid leukemia",
+  "company": "Hemogenyx Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Hemogenyx Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tarapeutics-science-co-only-e0ee67",
+  "asset": "Acute myeloid leukemia",
+  "company": "Tarapeutics Science",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Tarapeutics Science\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-oryzon-genomics-co-only-ccbf7c",
+  "asset": "Acute myeloid leukemia",
+  "company": "Oryzon Genomics; ORY",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Oryzon Genomics\" OR \"ORY\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imbioray-hangzhou-biomedicine-co-co-only-c62b97",
+  "asset": "Acute myeloid leukemia",
+  "company": "Imbioray Biomedicine",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Imbioray Biomedicine\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imcheck-therapeutics-co-only-66f14d",
+  "asset": "Acute myeloid leukemia",
+  "company": "ImCheck Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"ImCheck Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gcp-service-international-west-gmbh-co-o-e3fd9a",
+  "asset": "Acute myeloid leukemia",
+  "company": "GCP-Service International West GmbH; GCP-Service International West",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"GCP-Service International West GmbH\" OR \"GCP-Service International West\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inatherys-co-only-b9066c",
+  "asset": "Acute myeloid leukemia",
+  "company": "INATHERYS",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"INATHERYS\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inmune-bio-co-only-94ddb1",
+  "asset": "Acute myeloid leukemia",
+  "company": "INmune Bio; INMB",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"INmune Bio\" OR \"INMB\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-immune-onc-therapeutics-co-only-41e39e",
+  "asset": "Acute myeloid leukemia",
+  "company": "Immune-Onc Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Immune-Onc Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-actinium-pharmaceuticals-co-only-e38114",
+  "asset": "Acute myeloid leukemia",
+  "company": "Actinium Pharmaceuticals; ATNM",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Actinium Pharmaceuticals\" OR \"ATNM\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lin-bioscience-co-only-61e1cb",
+  "asset": "Acute myeloid leukemia",
+  "company": "Lin BioScience",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Lin BioScience\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-moleculin-biotech-co-only-3cbc79",
+  "asset": "Acute myeloid leukemia",
+  "company": "Moleculin Biotech; MBRX",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Moleculin Biotech\" OR \"MBRX\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lomond-therapeutics-holdings-co-only-c6ce2b",
+  "asset": "Acute myeloid leukemia",
+  "company": "Lomond Therapeutics Holdings",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Lomond Therapeutics Holdings\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-miltenyi-biomedicine-co-only-4fc8a0",
+  "asset": "Acute myeloid leukemia",
+  "company": "Miltenyi Biomedicine",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Miltenyi Biomedicine\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aptevo-therapeutics-co-only-878b40",
+  "asset": "Acute myeloid leukemia",
+  "company": "Aptevo Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Aptevo Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cspc-pharmaceutical-co-only-bc5b87",
+  "asset": "Acute myeloid leukemia",
+  "company": "CSPC Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"CSPC Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-molecular-partners-co-only-a43b51",
+  "asset": "Acute myeloid leukemia",
+  "company": "Molecular Partners; MOLN",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Molecular Partners\" OR \"MOLN\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-betta-pharmaceuticals-co-only-126bc8",
+  "asset": "Acute myeloid leukemia",
+  "company": "Betta Pharmaceuticals; Meryx, Inc; Meryx",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Betta Pharmaceuticals\" OR \"Meryx, Inc\" OR \"Meryx\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cantargia-co-only-d53195",
+  "asset": "Acute myeloid leukemia",
+  "company": "Cantargia",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Cantargia\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nkarta-co-only-dbf963",
+  "asset": "Acute myeloid leukemia",
+  "company": "Nkarta; NKTX",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Nkarta\" OR \"NKTX\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nerviano-medical-sciences-co-only-aaedd0",
+  "asset": "Acute myeloid leukemia",
+  "company": "Nerviano Medical Sciences",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Nerviano Medical Sciences\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-netris-pharma-co-only-ebc286",
+  "asset": "Acute myeloid leukemia",
+  "company": "NETRIS Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"NETRIS Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-treadwell-therapeutics-inc-co-only-c83cd3",
+  "asset": "Acute myeloid leukemia",
+  "company": "Treadwell Therapeutics, Inc; Treadwell Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Treadwell Therapeutics, Inc\" OR \"Treadwell Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tc-biopharm-co-only-5653a7",
+  "asset": "Acute myeloid leukemia",
+  "company": "TC Biopharm",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"TC Biopharm\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-otsuka-holdings-co-only-7a1339",
+  "asset": "Acute myeloid leukemia",
+  "company": "Otsuka Holdings",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Otsuka Holdings\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-merck-co-co-only-08b9a9",
+  "asset": "Acute myeloid leukemia",
+  "company": "Merck & Co; MSD; Merck Sharp & Dohme; Merck; MRK",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Merck & Co\" OR \"MSD\" OR \"Merck Sharp & Dohme\" OR \"Merck\" OR \"MRK\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pharmaengine-co-only-6f953f",
+  "asset": "Acute myeloid leukemia",
+  "company": "PharmaEngine",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"PharmaEngine\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-precigen-co-only-5d8b01",
+  "asset": "Acute myeloid leukemia",
+  "company": "Precigen; PGEN",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Precigen\" OR \"PGEN\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-prelude-therapeutics-co-only-95eb6a",
+  "asset": "Acute myeloid leukemia",
+  "company": "Prelude Therapeutics; BeiGene; ONC",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Prelude Therapeutics\" OR \"BeiGene\" OR \"ONC\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-changzhou-qianhong-bio-pharma-co-only-441e98",
+  "asset": "Acute myeloid leukemia",
+  "company": "Changzhou Qianhong Bio-pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Changzhou Qianhong Bio-pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-laguna-biotherapeutics-co-only-260102",
+  "asset": "Acute myeloid leukemia",
+  "company": "Laguna Biotherapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Laguna Biotherapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-qilu-pharmaceutical-co-co-only-b1c88c",
+  "asset": "Acute myeloid leukemia",
+  "company": "Qilu Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Qilu Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-delta-fly-pharma-co-only-490f83",
+  "asset": "Acute myeloid leukemia",
+  "company": "Delta-Fly Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Delta-Fly Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nanjing-bioheng-biotech-co-only-9affad",
+  "asset": "Acute myeloid leukemia",
+  "company": "Nanjing Bioheng Biotech",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Nanjing Bioheng Biotech\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-chordia-therapeutics-co-only-b69473",
+  "asset": "Acute myeloid leukemia",
+  "company": "Chordia Therapeutics; Theradex",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Chordia Therapeutics\" OR \"Theradex\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-2seventy-bio-co-only-935371",
+  "asset": "Acute myeloid leukemia",
+  "company": "2Seventy bio",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"2Seventy bio\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-menarini-group-co-only-d0f4bc",
+  "asset": "Acute myeloid leukemia",
+  "company": "Menarini Group",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Menarini Group\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-senti-biosciences-co-only-592f89",
+  "asset": "Acute myeloid leukemia",
+  "company": "Senti Biosciences; SNTI",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Senti Biosciences\" OR \"SNTI\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jiangsu-hengrui-medicine-co-only-4c8eab",
+  "asset": "Acute myeloid leukemia",
+  "company": "Jiangsu HengRui Medicine",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Jiangsu HengRui Medicine\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-beigene-co-only-d772ac",
+  "asset": "Acute myeloid leukemia",
+  "company": "BeiGene",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"BeiGene\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zhejiang-acea-pharmaceutical-co-co-only-dbc2c2",
+  "asset": "Acute myeloid leukemia",
+  "company": "Zhejiang ACEA Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Zhejiang ACEA Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-stemline-therapeutics-co-only-4f9537",
+  "asset": "Acute myeloid leukemia",
+  "company": "Stemline Therapeutics",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Stemline Therapeutics\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eli-lilly-and-company-co-only-5f9cc2",
+  "asset": "Acute myeloid leukemia",
+  "company": "Eli Lilly and Company; LLY",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Eli Lilly and Company\" OR \"LLY\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aptose-biosciences-co-only-849312",
+  "asset": "Acute myeloid leukemia",
+  "company": "Aptose Biosciences; APTO",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Aptose Biosciences\" OR \"APTO\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vincerx-pharma-co-only-6402fa",
+  "asset": "Acute myeloid leukemia",
+  "company": "Vincerx Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Vincerx Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shijiazhuang-yiling-pharmaceutical-co-on-9cd7f1",
+  "asset": "Acute myeloid leukemia",
+  "company": "Shijiazhuang Yiling Pharmaceutical",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Shijiazhuang Yiling Pharmaceutical\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pacylex-pharma-co-only-a75404",
+  "asset": "Acute myeloid leukemia",
+  "company": "Pacylex Pharma",
+  "google_string": "(\"Acute myeloid leukemia\" OR \"AML leukemia\" OR \"acute myelogenous leukemia\" OR \"acute nonlymphocytic leukemia\" OR \"Acute Myeloblastic Leukemias\" OR \"Acute myelocytic leukemia\" OR \"Acute non lymphoblastic leukemia\" OR \"Acute granulocytic leukemia\") AND (\"Pacylex Pharma\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-astx030-55c454",
+  "asset": "ASTX030",
+  "company": "",
+  "google_string": "(\"ASTX030\" OR \"ASTX-030\" OR \"ASTX 030\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inqovi-decitabine-cedazuridine-39a427",
+  "asset": "INQOVI (Decitabine + Cedazuridine)",
+  "company": "",
+  "google_string": "(\"INQOVI (Decitabine + Cedazuridine)\" OR \"Decitabine/Cedazuridine\" OR \"Decitabine-Cedazuridine\" OR \"INQOVI\" OR \"Decitabine + Cedazuridine\" OR \"Decitabine\" OR \"Cedazuridine\" OR \"DEC-C\" OR \"ASTX727\" OR \"ASTX 727\" OR \"ASTX-727\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-azd3632-595996",
+  "asset": "AZD3632",
+  "company": "",
+  "google_string": "(\"AZD3632\" OR \"AZD-3632\" OR \"AZD 3632\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bleximenib-081910",
+  "asset": "Bleximenib",
+  "company": "",
+  "google_string": "(\"Bleximenib\" OR \"JNJ-75276617\" OR \"JNJ75276617\" OR \"JNJ 75276617\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-clifutinib-99ddfb",
+  "asset": "Clifutinib",
+  "company": "",
+  "google_string": "(\"Clifutinib\" OR \"HEC73543\" OR \"HEC-73543\" OR \"HEC 73543\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-daurismo-60eefd",
+  "asset": "DAURISMO",
+  "company": "",
+  "google_string": "(\"DAURISMO\" OR \"Glasdegib\" OR \"PF-04449913\" OR \"PF04449913\" OR \"PF 04449913\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-emavusertib-936bff",
+  "asset": "Emavusertib",
+  "company": "",
+  "google_string": "(\"Emavusertib\" OR \"CA 4948\" OR \"CA-4948\" OR \"CA4948\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-enzomenib-e49f16",
+  "asset": "Enzomenib",
+  "company": "",
+  "google_string": "(\"Enzomenib\" OR \"DSP-5336\" OR \"DSP5336\" OR \"DSP 5336\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-galinpepimut-s-72d03d",
+  "asset": "Galinpepimut-S",
+  "company": "",
+  "google_string": "(\"Galinpepimut-S\" OR \"SLS-001\" OR \"SLS 001\" OR \"SLS001\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hmpl-306-b32bbc",
+  "asset": "HMPL-306",
+  "company": "",
+  "google_string": "(\"HMPL-306\" OR \"HMPL306\" OR \"HMPL 306\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-idhifa-e86dff",
+  "asset": "IDHIFA",
+  "company": "",
+  "google_string": "(\"IDHIFA\" OR \"Enasidenib\" OR \"AG-221\" OR \"AG221\" OR \"AG 221\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lisaftoclax-d2e3f1",
+  "asset": "Lisaftoclax",
+  "company": "",
+  "google_string": "(\"Lisaftoclax\" OR \"APG-2575\" OR \"APG2575\" OR \"APG 2575\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mocravimod-6649f1",
+  "asset": "Mocravimod",
+  "company": "",
+  "google_string": "(\"Mocravimod\" OR \"KRP203\" OR \"KRP 203\" OR \"KRP-203\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rezlidhia-d04958",
+  "asset": "REZLIDHIA",
+  "company": "",
+  "google_string": "(\"REZLIDHIA\" OR \"Olutasidenib\" OR \"FT-2102\" OR \"FT2102\" OR \"FT 2102\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pivekimab-sunirine-3d5ada",
+  "asset": "Pivekimab sunirine",
+  "company": "",
+  "google_string": "(\"Pivekimab sunirine\" OR \"IMGN-632\" OR \"IMGN632\" OR \"IMGN 632\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vanflyta-b3819f",
+  "asset": "VANFLYTA",
+  "company": "",
+  "google_string": "(\"VANFLYTA\" OR \"Quizartinib\" OR \"AC220\" OR \"AC-220\" OR \"AC 220\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rem-422-92156c",
+  "asset": "REM-422",
+  "company": "",
+  "google_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-revuforj-d0c66e",
+  "asset": "REVUFORJ",
+  "company": "",
+  "google_string": "(\"REVUFORJ\" OR \"Revumenib\" OR \"SNDX-5613-0700\" OR \"SNDX 5613 0700\" OR \"SNDX-5613-0710\" OR \"SNDX 5613 0710\" OR \"SNDX-5613-0708\" OR \"SNDX 5613 0708\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rvu120-311b27",
+  "asset": "RVU120",
+  "company": "",
+  "google_string": "(\"RVU120\" OR \"RVU-120\" OR \"RVU 120\" OR \"Romaciclib\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rydapt-aa1f71",
+  "asset": "RYDAPT",
+  "company": "",
+  "google_string": "(\"RYDAPT\" OR \"Midostaurin\" OR \"PKC412\" OR \"PKC-412\" OR \"PKC 412\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-selinexor-f8f20e",
+  "asset": "Selinexor",
+  "company": "",
+  "google_string": "(\"Selinexor\" OR \"KPT-330\" OR \"KPT330\" OR \"KPT 330\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tibsovo-adb138",
+  "asset": "TIBSOVO",
+  "company": "",
+  "google_string": "(\"TIBSOVO\" OR \"Ivosidenib\" OR \"AG-120\" OR \"AG 120\" OR \"AG120\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tsc-100-fee213",
+  "asset": "TSC-100",
+  "company": "",
+  "google_string": "(\"TSC-100\" OR \"TSC 100\" OR \"TSC100\" OR \"TSC-101\" OR \"TSC 101\" OR \"TSC101\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ven-aza-ddd59d",
+  "asset": "Ven + Aza",
+  "company": "",
+  "google_string": "(\"Ven + Aza\" OR \"Venetoclax + Azacitidine\" OR \"Venetoclax/Azacitidin\" OR \"Venetoclax-Azacitidin\" OR \"VENCLEXTA + VIDAZA\" OR \"VENCLEXTA + Onureg\" OR \"ABT-199 + U-18496\" OR \"ABT199 + U18496\" OR \"ABT 199 + U 18496\" OR \"ABT-199 + 5-AC\" OR \"ABT199 + 5AC\" OR \"ABT 199 + 5 AC\" OR \"ABT-199 + 5-AZC\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-venetoclax-low-dose-cytarabine-7b8124",
+  "asset": "Venetoclax + Low-dose Cytarabine",
+  "company": "",
+  "google_string": "(\"Venetoclax + Low-dose Cytarabine\" OR \"Venetoclax/Low-dose Cytarabine\" OR \"Venetoclax-Low-dose Cytarabine\" OR \"ABT-199 + U-19920\" OR \"ABT199 + U19920\" OR \"ABT 199 + U 19920\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vididencel-f9e5d6",
+  "asset": "Vididencel",
+  "company": "",
+  "google_string": "(\"Vididencel\" OR \"DCP-001\" OR \"DCP 001\" OR \"DCP001\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vyxeos-c04c73",
+  "asset": "VYXEOS",
+  "company": "",
+  "google_string": "(\"VYXEOS\" OR \"CPX-351\" OR \"CPX351\" OR \"CPX 351\" OR \"JZP-351\" OR \"JZP351\" OR \"JZP 351\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-xospata-6abb9a",
+  "asset": "XOSPATA",
+  "company": "",
+  "google_string": "(\"XOSPATA\" OR \"Gilteritinib\" OR \"ASP2215\" OR \"ASP 2215\" OR \"ASP-2215\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mylotarg-347e43",
+  "asset": "MYLOTARG",
+  "company": "",
+  "google_string": "(\"MYLOTARG\" OR \"Gemtuzumab ozogamicin\" OR \"J9203\" OR \"J-9203\" OR \"J 9203\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-clofarabine-cytarabine-f3b94d",
+  "asset": "Clofarabine + Cytarabine",
+  "company": "",
+  "google_string": "(\"Clofarabine + Cytarabine\" OR \"Cytarabine-Clofarabine\" OR \"NSC 606869 + ARA-C\" OR \"NSC-606869 + NSC-63878\" OR \"NSC606869 + NSC63878\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-komzifti-39f509",
+  "asset": "KOMZIFTI",
+  "company": "",
+  "google_string": "(\"KOMZIFTI\" OR \"Ziftomenib\" OR \"KO-539\" OR \"KO 539\" OR \"KO539\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-7-3-regimen-a39655",
+  "asset": "7+3 regimen",
+  "company": "",
+  "google_string": "(\"7+3 regimen\" OR \"7+3 chemotherapy\" OR \"Cytarabine + Daunorubicin\" OR \"Cytarabine-Daunorubicin\" OR \"ARA-C + FI-6339\" OR \"ARA C + FI 6339\" OR \"ARAC + FI6339\" OR \"NSC-63878 + FI-6339\" OR \"NSC 63878 + FI 6339\" OR \"CHX-3311 + RP-13057\" OR \"CHX3311 + RP13057\" OR \"CHX 3311 + RP 13057\" OR \"Daunorubicin\" OR \"FI-6339\" OR \"FI 6339\" OR \"RP-13057\" OR \"RP13057\" OR \"RP 13057\" OR \"daunomycin\" OR \"Cytarabine + Idarubicin\" OR \"Cytarabine-Idarubicin\" OR \"ARA-C + IMI-30\" OR \"ARAC + IMI30\" OR \"ARA C + IMI 30\" OR \"NSC-63878 + SC-33428\" OR \"NSC63878 + SC33428\" OR \"NSC 63878 + SC 33428\" OR \"NSC-63878 + NSC-256439\" OR \"NSC63878 + NSC256439\" OR \"NSC 63878 + NSC 256439\" OR \"Idarubicin\" OR \"Idamycin\" OR \"IMI-30\" OR \"IMI30\" OR \"IMI 30\" OR \"SC-33428\" OR \"SC33428\" OR \"SC 33428\" OR \"NSC-256439\" OR \"NSC256439\" OR \"NSC 256439\" OR \"FI6339\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cladribine-53ddc3",
+  "asset": "Cladribine",
+  "company": "",
+  "google_string": "(\"Cladribine\" OR \"2-CdA\" OR \"2CdA\" OR \"2 CdA\" OR \"cladribine phosphate\" OR \"Cytarabine\" OR \"Ara-C\" OR \"cytosine arabinoside\" OR \"cytosine arabinoside hydrochloride\" OR \"Idarubicin\" OR \"Idamycin\" OR \"4-demethoxydaunorubicin\" OR \"4-DMDR\" OR \"CLIA regimen\" OR \"CLIA chemotherapy\" OR \"CLIA induction\" OR \"CLIA + Ven\" OR \"CLIA-Ven\" OR \"CLIA/Ven\" OR \"CLIA plus venetoclax\" OR \"CLIA + venetoclax\" OR \"Cladribine/Cytarabine/Idarubicin + Venetoclax\" OR \"venetoclax\" OR \"Venclexta\" OR \"ABT-199\" OR \"ABT199\" OR \"ABT 199\" OR \"GDC-0199\" OR \"GDC0199\" OR \"GDC 0199\" OR \"venetoclax regimen\" OR \"venetoclax combination\" OR \"CLIA-VEN regimen\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-onureg-9717c8",
+  "asset": "ONUREG",
+  "company": "",
+  "google_string": "(\"ONUREG\" OR \"Vidaza\" OR \"Azacitidine\" OR \"U-18496\" OR \"U18496\" OR \"U 18496\" OR \"NSC-102816\" OR \"NSC102816\" OR \"NSC 102816\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-flag-ida-ven-cfb54a",
+  "asset": "FLAG-IDA + Ven",
+  "company": "",
+  "google_string": "(\"FLAG-IDA + Ven\" OR \"FLAG IDA + Ven\" OR \"FLAG-IDA (Fludarabine + Ara-C + G-CSF + Ida­rubi­cin)\" OR \"FLAG-IDA-Ven\" OR \"FLAG-IDA/Ven\" OR \"FLAG-IDA (Fludarabine + Ara-C + G-CSF + Idarubicin)\" OR \"FLAG IDA (Fludarabine + Ara C + G CSF + Idarubicin)\")",
+  "priority": "high",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-abbv-787-76598c",
+  "asset": "ABBV-787",
+  "company": "",
+  "google_string": "(\"ABBV-787\" OR \"ABBV787\" OR \"ABBV 787\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aclx-002-7f964d",
+  "asset": "ACLX-002",
+  "company": "",
+  "google_string": "(\"ACLX-002\" OR \"ACLX002\" OR \"ACLX 002\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-adclec-syn1-ea370e",
+  "asset": "ADCLEC.syn1",
+  "company": "",
+  "google_string": "(\"ADCLEC.syn1\" OR \"ADCLECsyn1\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-adi-peg-20-a63f3e",
+  "asset": "ADI-PEG 20",
+  "company": "",
+  "google_string": "(\"ADI-PEG 20\" OR \"ADIPEG20\" OR \"ADI PEG 20\" OR \"ADIPEG-20\" OR \"ADIPEG 20\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-afm28-3a7811",
+  "asset": "AFM28",
+  "company": "",
+  "google_string": "(\"AFM28\" OR \"AFM-28\" OR \"AFM 28\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-anti-cd7-car-t-aa8eaf",
+  "asset": "Anti-CD7 CAR-T",
+  "company": "",
+  "google_string": "(\"Anti-CD7 CAR-T\" OR \"CD7-CAR-T\" OR \"CD7CART\" OR \"CD7 CAR-T\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-anti-flt3-car-t-07dc18",
+  "asset": "Anti-FLT3 CAR-T",
+  "company": "",
+  "google_string": "(\"Anti-FLT3 CAR-T\" OR \"FLT3-CAR-T\" OR \"FLT3CART\" OR \"FLT3 CAR-T\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-anti-human-ci-135-flt3-car-t-1643c8",
+  "asset": "Anti-human CI-135 FLT3 CAR-T",
+  "company": "",
+  "google_string": "(\"Anti-human CI-135 FLT3 CAR-T\" OR \"CI-135-CAR-T\" OR \"CI135CART\" OR \"CI 135 CAR-T\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-avc-201-allo-revcar01-t-de07e3",
+  "asset": "AVC-201 Allo-RevCAR01-T",
+  "company": "",
+  "google_string": "(\"AVC-201 Allo-RevCAR01-T\" OR \"AVC-201\" OR \"AVC201\" OR \"AVC 201\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bexmarilimab-987b47",
+  "asset": "Bexmarilimab",
+  "company": "",
+  "google_string": "(\"Bexmarilimab\" OR \"HMBD-001\" OR \"HMBD001\" OR \"HMBD 001\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bl-m11d1-403ce4",
+  "asset": "BL-M11D1",
+  "company": "",
+  "google_string": "(\"BL-M11D1\" OR \"BLM11D1\" OR \"BLM 11D1\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bmf-500-5d4380",
+  "asset": "BMF-500",
+  "company": "",
+  "google_string": "(\"BMF-500\" OR \"BMF500\" OR \"BMF 500\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bp1002-1736e6",
+  "asset": "BP1002",
+  "company": "",
+  "google_string": "(\"BP1002\" OR \"BP-1002\" OR \"BP 1002\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-br108-f29eb6",
+  "asset": "BR108",
+  "company": "",
+  "google_string": "(\"BR108\" OR \"BR-108\" OR \"BR 108\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bsb-1001-ff143f",
+  "asset": "BSB-1001",
+  "company": "",
+  "google_string": "(\"BSB-1001\" OR \"BSB1001\" OR \"BSB 1001\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-car-t-cells-c0997b",
+  "asset": "CAR-γδT cells",
+  "company": "",
+  "google_string": "(\"CAR-γδT cells\" OR \"CAR γδT cells\" OR \"CAR-gammadeltaT cells\" OR \"CAR gammadeltaT cells\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cb-012-a60040",
+  "asset": "CB-012",
+  "company": "",
+  "google_string": "(\"CB-012\" OR \"CB012\" OR \"CB 012\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cctx-001-68e91e",
+  "asset": "CCTx-001",
+  "company": "",
+  "google_string": "(\"CCTx-001\" OR \"CCTx001\" OR \"CCTx 001\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ceramide-nanoliposome-c7952c",
+  "asset": "Ceramide NanoLiposome",
+  "company": "",
+  "google_string": "(\"Ceramide NanoLiposome\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-crenolanib-besylate-4ff6dc",
+  "asset": "Crenolanib besylate",
+  "company": "",
+  "google_string": "(\"Crenolanib besylate\" OR \"CP-868596\" OR \"CP868596\" OR \"CP 868596\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-danvatirsen-3b6ea1",
+  "asset": "Danvatirsen",
+  "company": "",
+  "google_string": "(\"Danvatirsen\" OR \"AZD9150\" OR \"AZD-9150\" OR \"AZD 9150\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ep0042-1ab3be",
+  "asset": "EP0042",
+  "company": "",
+  "google_string": "(\"EP0042\" OR \"EP-0042\" OR \"EP 0042\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-euthare-155008-4aaf63",
+  "asset": "Euthare-155008",
+  "company": "",
+  "google_string": "(\"Euthare-155008\" OR \"ETH155008\" OR \"ETH 155008\" OR \"Euthare155008\" OR \"Euthare 155008\" OR \"ETH-155008\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ex-02-5102ba",
+  "asset": "EX-02",
+  "company": "",
+  "google_string": "(\"EX-02\" OR \"EX 02\" OR \"EX02\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-flysyn-15f9e1",
+  "asset": "FLYSYN",
+  "company": "",
+  "google_string": "(\"FLYSYN\" OR \"4G8-SDIEM\" OR \"4G8SDIEM\" OR \"4G8 SDIEM\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gdx012-a9e0cb",
+  "asset": "GDX012",
+  "company": "",
+  "google_string": "(\"GDX012\" OR \"GDX 012\" OR \"GDX-012\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gentulizumab-b6e88d",
+  "asset": "Gentulizumab",
+  "company": "",
+  "google_string": "(\"Gentulizumab\" OR \"Gensci059-Ia-B\" OR \"Gensci059 Ia B\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-icp-248-9eecea",
+  "asset": "ICP-248",
+  "company": "",
+  "google_string": "(\"ICP-248\" OR \"ICP248\" OR \"ICP 248\" OR \"Mesutoclax\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imm01-fe1f0b",
+  "asset": "IMM01",
+  "company": "",
+  "google_string": "(\"IMM01\" OR \"IMM 01\" OR \"IMM-01\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inobrodib-6548a5",
+  "asset": "Inobrodib",
+  "company": "",
+  "google_string": "(\"Inobrodib\" OR \"CCS-1477\" OR \"CCS1477\" OR \"CCS 1477\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jnj-90189892-e34250",
+  "asset": "JNJ-90189892",
+  "company": "",
+  "google_string": "(\"JNJ-90189892\" OR \"JNJ90189892\" OR \"JNJ 90189892\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-kk2845-45d3c0",
+  "asset": "KK2845",
+  "company": "",
+  "google_string": "(\"KK2845\" OR \"KK-2845\" OR \"KK 2845\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-kpt-9274-eb2ec3",
+  "asset": "KPT-9274",
+  "company": "",
+  "google_string": "(\"KPT-9274\" OR \"KPT9274\" OR \"KPT 9274\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lilrb4-star-t-cells-8cce90",
+  "asset": "LILRB4 STAR-T cells",
+  "company": "",
+  "google_string": "(\"LILRB4 STAR-T cells\" OR \"YTS104-002\" OR \"YTS-104-002\" OR \"YTS 104 002\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lp-118-e478dc",
+  "asset": "LP-118",
+  "company": "",
+  "google_string": "(\"LP-118\" OR \"LP118\" OR \"LP 118\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lyt-200-a57e33",
+  "asset": "LYT-200",
+  "company": "",
+  "google_string": "(\"LYT-200\" OR \"LYT 200\" OR \"LYT200\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-navitoclax-3cce9f",
+  "asset": "Navitoclax",
+  "company": "",
+  "google_string": "(\"Navitoclax\" OR \"ABT-263\" OR \"ABT263\" OR \"ABT 263\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nk520-d5c206",
+  "asset": "NK520",
+  "company": "",
+  "google_string": "(\"NK520\" OR \"NK-520\" OR \"NK 520\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nkg2d-car-t-cells-3cac3d",
+  "asset": "NKG2D CAR T-cells",
+  "company": "",
+  "google_string": "(\"NKG2D CAR T-cells\" OR \"NKG2D-001\" OR \"NKG2D001\" OR \"NKG2D 001\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ntq2494-e59ce0",
+  "asset": "NTQ2494",
+  "company": "",
+  "google_string": "(\"NTQ2494\" OR \"NTQ-2494\" OR \"NTQ 2494\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pemigatinib-0555e5",
+  "asset": "Pemigatinib",
+  "company": "",
+  "google_string": "(\"Pemigatinib\" OR \"INC054828\" OR \"INC-054828\" OR \"INC 054828\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sea-cd70-2531a9",
+  "asset": "SEA-CD70",
+  "company": "",
+  "google_string": "(\"SEA-CD70\" OR \"SEA CD70\" OR \"PF-08046040\" OR \"PF08046040\" OR \"PF 08046040\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sls009-f5051a",
+  "asset": "SLS009",
+  "company": "",
+  "google_string": "(\"SLS009\" OR \"Tambiciclib\" OR \"SLS-009\" OR \"SLS 009\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-targeted-aml1-eto-neoantigen-cytotoxic-t-b87848",
+  "asset": "Targeted AML1-ETO neoantigen cytotoxic T cells",
+  "company": "",
+  "google_string": "(\"Targeted AML1-ETO neoantigen cytotoxic T cells\" OR \"BGI-007\" OR \"BGI007\" OR \"BGI 007\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tgrx-814-0a6b99",
+  "asset": "TGRX-814",
+  "company": "",
+  "google_string": "(\"TGRX-814\" OR \"TGRX 814\" OR \"TGRX814\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tqb2618-50b479",
+  "asset": "TQB2618",
+  "company": "",
+  "google_string": "(\"TQB2618\" OR \"TQB-2618\" OR \"TQB 2618\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tqb2928-783b76",
+  "asset": "TQB2928",
+  "company": "",
+  "google_string": "(\"TQB2928\" OR \"TQ-B2928\" OR \"TQ B2928\" OR \"TQB-2928\" OR \"TQB 2928\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-wbc100-566a1b",
+  "asset": "WBC100",
+  "company": "",
+  "google_string": "(\"WBC100\" OR \"WBC-100\" OR \"WBC 100\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-xs-04-af606b",
+  "asset": "XS-04",
+  "company": "",
+  "google_string": "(\"XS-04\" OR \"XS 04\" OR \"XS04\")",
+  "priority": "low",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zedenoleucel-059399",
+  "asset": "Zedenoleucel",
+  "company": "",
+  "google_string": "(\"Zedenoleucel\" OR \"MT-401-OTS\" OR \"MT 401 OTS\" OR \"MT401OTS\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-6mw3211-6f867b",
+  "asset": "6MW3211",
+  "company": "",
+  "google_string": "(\"6MW3211\" OR \"6MW-3211\" OR \"6MW 3211\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ab8939-9ed308",
+  "asset": "AB8939",
+  "company": "",
+  "google_string": "(\"AB8939\" OR \"AB-8939\" OR \"AB 8939\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-abd-3001-72ae0e",
+  "asset": "ABD-3001",
+  "company": "",
+  "google_string": "(\"ABD-3001\" OR \"ABD3001\" OR \"ABD 3001\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ak117-36bd5b",
+  "asset": "AK117",
+  "company": "",
+  "google_string": "(\"AK117\" OR \"Ligufalimab\" OR \"AK-117\" OR \"AK 117\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-alrizomadlin-f133b7",
+  "asset": "Alrizomadlin",
+  "company": "",
+  "google_string": "(\"Alrizomadlin\" OR \"APG-115\" OR \"APG115\" OR \"APG 115\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-anti-cd33-car-t-cells-37380d",
+  "asset": "Anti-CD33 CAR-T cells",
+  "company": "",
+  "google_string": "(\"Anti-CD33 CAR-T cells\" OR \"CD33-CAR-T\" OR \"CD33CART\" OR \"CD33 CAR-T\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-anti-ilt3-car-t-7fe23e",
+  "asset": "Anti-ILT3 CAR-T",
+  "company": "",
+  "google_string": "(\"Anti-ILT3 CAR-T\" OR \"ILT3-CAR-T\" OR \"ILT3CART\" OR \"ILT3 CAR-T\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-apl-4098-4240d5",
+  "asset": "APL-4098",
+  "company": "",
+  "google_string": "(\"APL-4098\" OR \"APL4098\" OR \"APL 4098\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ard103-df10b7",
+  "asset": "ARD103",
+  "company": "",
+  "google_string": "(\"ARD103\" OR \"ARD 103\" OR \"ARD-103\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-aur103-fbcfd8",
+  "asset": "AUR103",
+  "company": "",
+  "google_string": "(\"AUR103\" OR \"AUR-103\" OR \"AUR 103\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-autx-703-cd14b5",
+  "asset": "AUTX-703",
+  "company": "",
+  "google_string": "(\"AUTX-703\" OR \"AUTX703\" OR \"AUTX 703\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-avc-101-c78231",
+  "asset": "AVC-101",
+  "company": "",
+  "google_string": "(\"AVC-101\" OR \"UniCAR02-T-CD123\" OR \"AVC101\" OR \"AVC 101\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-balamenib-1b2d9d",
+  "asset": "Balamenib",
+  "company": "",
+  "google_string": "(\"Balamenib\" OR \"ZE63-0302\" OR \"ZE630302\" OR \"ZE 63-0302\" OR \"ZE-630302\" OR \"ZE 630302\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bh-30236-7a5a73",
+  "asset": "BH-30236",
+  "company": "",
+  "google_string": "(\"BH-30236\" OR \"BH30236\" OR \"BH 30236\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bisantrene-b2e23c",
+  "asset": "Bisantrene",
+  "company": "",
+  "google_string": "(\"Bisantrene\" OR \"CL-216942\" OR \"CL216942\" OR \"CL 216942\" OR \"RC110\" OR \"RC 110\" OR \"RC-110\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bms-986497-4653e2",
+  "asset": "BMS-986497",
+  "company": "",
+  "google_string": "(\"BMS-986497\" OR \"ORM-6151\" OR \"ORM6151\" OR \"ORM 6151\" OR \"BMS986497\" OR \"BMS 986497\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bn104-157e62",
+  "asset": "BN104",
+  "company": "",
+  "google_string": "(\"BN104\" OR \"BN-104\" OR \"BN 104\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-bs-hh-002-sa-323d91",
+  "asset": "BS HH 002.SA",
+  "company": "",
+  "google_string": "(\"BS HH 002.SA\" OR \"BS-HH-002-SA\" OR \"BSHH002SA\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-btx-a51-19d5b2",
+  "asset": "BTX-A51",
+  "company": "",
+  "google_string": "(\"BTX-A51\" OR \"BTXA51\" OR \"BTX A51\" OR \"BTXA-51\" OR \"BTXA 51\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-byon4413-ef77eb",
+  "asset": "BYON4413",
+  "company": "",
+  "google_string": "(\"BYON4413\" OR \"BYON-4413\" OR \"BYON 4413\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cb-5339-028ffa",
+  "asset": "CB-5339",
+  "company": "",
+  "google_string": "(\"CB-5339\" OR \"CB5339\" OR \"CB 5339\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cd123-car-t-cells-4d7701",
+  "asset": "CD123 CAR-T cells",
+  "company": "",
+  "google_string": "(\"CD123 CAR-T cells\" OR \"CD123-CAR-T\" OR \"CD123CART\" OR \"CD123 CAR-T\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cd123-cart-cd28-cd3-b5fd72",
+  "asset": "CD123 CART/CD28/CD3",
+  "company": "",
+  "google_string": "(\"CD123 CART/CD28/CD3\" OR \"CD123-CD28-CD3z\" OR \"CD123CD28CD3z\" OR \"CD123 CD28 CD3z\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cd123-cd33-cart-cells-0cf55c",
+  "asset": "CD123/CD33 CART cells",
+  "company": "",
+  "google_string": "(\"CD123/CD33 CART cells\" OR \"CD123-CD33-CART\" OR \"CD123CD33CART\" OR \"CD123 CD33 CART\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cd33-cll1-dual-car-nk-1ea2a0",
+  "asset": "CD33/CLL1 dual CAR-NK",
+  "company": "",
+  "google_string": "(\"CD33/CLL1 dual CAR-NK\" OR \"CD33-CLL1-CAR-NK\" OR \"CD33CLL1CARNK\" OR \"CD33 CLL1 CAR-NK\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cer-1236-8618e8",
+  "asset": "CER-1236",
+  "company": "",
+  "google_string": "(\"CER-1236\" OR \"CER1236\" OR \"CER 1236\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cg009301-134297",
+  "asset": "CG009301",
+  "company": "",
+  "google_string": "(\"CG009301\" OR \"CG-009301\" OR \"CG 009301\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cll1-and-cd38-dual-car-t-69d6ca",
+  "asset": "CLL1 and CD38 dual CAR-T",
+  "company": "",
+  "google_string": "(\"CLL1 and CD38 dual CAR-T\" OR \"CLL1-CD38-CAR-T\" OR \"CLL1CD38CART\" OR \"CLL1 CD38 CAR-T\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cll1-car-nk-cell-injection-276f31",
+  "asset": "CLL1 CAR-NK cell injection",
+  "company": "",
+  "google_string": "(\"CLL1 CAR-NK cell injection\" OR \"CLL1-CAR-NK\" OR \"CLL1CARNK\" OR \"CLL1 CAR-NK\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cln-049-505b7f",
+  "asset": "CLN-049",
+  "company": "",
+  "google_string": "(\"CLN-049\" OR \"CLN049\" OR \"CLN 049\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ctx131-cca400",
+  "asset": "CTX131",
+  "company": "",
+  "google_string": "(\"CTX131\" OR \"CTX-131\" OR \"CTX 131\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cusatuzumab-4559c3",
+  "asset": "Cusatuzumab",
+  "company": "",
+  "google_string": "(\"Cusatuzumab\" OR \"CULM20236\" OR \"CULM-20236\" OR \"CULM 20236\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-cyc140-2a95ea",
+  "asset": "CYC140",
+  "company": "",
+  "google_string": "(\"CYC140\" OR \"CYC-140\" OR \"CYC 140\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-debio-1562m-811ab3",
+  "asset": "Debio-1562M",
+  "company": "",
+  "google_string": "(\"Debio-1562M\" OR \"Debio1562M\" OR \"Debio 1562M\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-dordaviprone-ca2468",
+  "asset": "Dordaviprone",
+  "company": "",
+  "google_string": "(\"Dordaviprone\" OR \"ONC-201\" OR \"ONC201\" OR \"ONC 201\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eganelisib-11f3a2",
+  "asset": "Eganelisib",
+  "company": "",
+  "google_string": "(\"Eganelisib\" OR \"STLX-EGA-001\" OR \"STLX EGA 001\" OR \"STLXEGA001\" OR \"STLXEGA-001\" OR \"STLXEGA 001\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-eltanexor-e268ee",
+  "asset": "Eltanexor",
+  "company": "",
+  "google_string": "(\"Eltanexor\" OR \"KPT-8602\" OR \"KPT8602\" OR \"KPT 8602\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rozlytrek-0b96ff",
+  "asset": "Rozlytrek",
+  "company": "",
+  "google_string": "(\"Rozlytrek\" OR \"Entrectinib\" OR \"RXDX-101\" OR \"RXDX101\" OR \"RXDX 101\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-fcn-338-05a123",
+  "asset": "FCN-338",
+  "company": "",
+  "google_string": "(\"FCN-338\" OR \"FCN338\" OR \"FCN 338\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gen3018-35560b",
+  "asset": "GEN3018",
+  "company": "",
+  "google_string": "(\"GEN3018\" OR \"GEN-3018\" OR \"GEN 3018\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gb3226-e5e905",
+  "asset": "GB3226",
+  "company": "",
+  "google_string": "(\"GB3226\" OR \"GB-3226\" OR \"GB 3226\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-glb-001-96f678",
+  "asset": "GLB-001",
+  "company": "",
+  "google_string": "(\"GLB-001\" OR \"GLB001\" OR \"GLB 001\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-gnc-035-3e4f29",
+  "asset": "GNC-035",
+  "company": "",
+  "google_string": "(\"GNC-035\" OR \"GNC035\" OR \"GNC 035\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hc-7366-cede23",
+  "asset": "HC-7366",
+  "company": "",
+  "google_string": "(\"HC-7366\" OR \"HC7366\" OR \"HC 7366\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hg-ct-1-e90c72",
+  "asset": "HG-CT-1",
+  "company": "",
+  "google_string": "(\"HG-CT-1\" OR \"HGCT1\" OR \"HG CT 1\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-hyml-122-a6d91f",
+  "asset": "HYML-122",
+  "company": "",
+  "google_string": "(\"HYML-122\" OR \"HYML 122\" OR \"HYML122\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-iadademstat-19ff34",
+  "asset": "Iadademstat",
+  "company": "",
+  "google_string": "(\"Iadademstat\" OR \"ORY-1001\" OR \"ORY1001\" OR \"ORY 1001\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ibr733-cell-injection-24dca5",
+  "asset": "IBR733 Cell Injection",
+  "company": "",
+  "google_string": "(\"IBR733 Cell Injection\" OR \"IBR-733\" OR \"IBR 733\" OR \"IBR733\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-icovamenib-f34b80",
+  "asset": "Icovamenib",
+  "company": "",
+  "google_string": "(\"Icovamenib\" OR \"BMF-219\" OR \"BMF219\" OR \"BMF 219\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ict01-b37aac",
+  "asset": "ICT01",
+  "company": "",
+  "google_string": "(\"ICT01\" OR \"ICT-01\" OR \"ICT 01\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-il3-car-t-cells-99530a",
+  "asset": "IL3 CAR T-cells",
+  "company": "",
+  "google_string": "(\"IL3 CAR T-cells\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-imetelstat-700faa",
+  "asset": "Imetelstat",
+  "company": "",
+  "google_string": "(\"Imetelstat\" OR \"GRN163L\" OR \"GRN-163L\" OR \"GRN 163L\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ina-03-d4aabe",
+  "asset": "INA-03",
+  "company": "",
+  "google_string": "(\"INA-03\" OR \"INA03\" OR \"INA 03\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-inkmune-a587f9",
+  "asset": "INKmune",
+  "company": "",
+  "google_string": "(\"INKmune\" OR \"INK-mune\" OR \"INK mune\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-io-202-afb64f",
+  "asset": "IO-202",
+  "company": "",
+  "google_string": "(\"IO-202\" OR \"IO202\" OR \"IO 202\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-iomab-b-60318f",
+  "asset": "Iomab-B",
+  "company": "",
+  "google_string": "(\"Iomab-B\" OR \"131I-Apamistamab\" OR \"131IApamistamab\" OR \"131I Apamistamab\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-jnj-89853413-65d378",
+  "asset": "JNJ-89853413",
+  "company": "",
+  "google_string": "(\"JNJ-89853413\" OR \"JNJ 89853413\" OR \"JNJ89853413\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lbs-007-79a2f7",
+  "asset": "LBS-007",
+  "company": "",
+  "google_string": "(\"LBS-007\" OR \"LBS007\" OR \"LBS 007\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lintuzumab-ac225-0fba1a",
+  "asset": "Lintuzumab-Ac225",
+  "company": "",
+  "google_string": "(\"Lintuzumab-Ac225\" OR \"Actimab-A\" OR \"ActimabA\" OR \"Actimab A\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-liposomal-annamycin-b7ac32",
+  "asset": "Liposomal Annamycin",
+  "company": "",
+  "google_string": "(\"Liposomal Annamycin\" OR \"L-ANN\" OR \"ANNARC\" OR \"MB-108\" OR \"MB108\" OR \"MB 108\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lomonitinib-e08a87",
+  "asset": "Lomonitinib",
+  "company": "",
+  "google_string": "(\"Lomonitinib\" OR \"ZE-460134\" OR \"ZE460134\" OR \"ZE 460134\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lonitoclax-63308d",
+  "asset": "Lonitoclax",
+  "company": "",
+  "google_string": "(\"Lonitoclax\" OR \"ZE50-0134\" OR \"ZE500134\" OR \"ZE 50-0134\" OR \"ZE-500134\" OR \"ZE 500134\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-lp-108-565eaf",
+  "asset": "LP-108",
+  "company": "",
+  "google_string": "(\"LP-108\" OR \"LP108\" OR \"LP 108\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mb-dnpm1-tcr-1-5d8995",
+  "asset": "MB-dNPM1-TCR.1",
+  "company": "",
+  "google_string": "(\"MB-dNPM1-TCR.1\" OR \"MB dNPM1 TCR.1\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mipletamig-b9d60d",
+  "asset": "Mipletamig",
+  "company": "",
+  "google_string": "(\"Mipletamig\" OR \"APVO-436\" OR \"APVO436\" OR \"APVO 436\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mitoxantrone-hydrochloride-liposome-a101ab",
+  "asset": "Mitoxantrone Hydrochloride Liposome",
+  "company": "",
+  "google_string": "(\"Mitoxantrone Hydrochloride Liposome\" OR \"PLM-60\" OR \"PLM60\" OR \"PLM 60\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mp0533-952c05",
+  "asset": "MP0533",
+  "company": "",
+  "google_string": "(\"MP0533\" OR \"MP-0533\" OR \"MP 0533\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-mrx-2843-5577f4",
+  "asset": "MRX-2843",
+  "company": "",
+  "google_string": "(\"MRX-2843\" OR \"MRX2843\" OR \"MRX 2843\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nadunolimab-c7356b",
+  "asset": "Nadunolimab",
+  "company": "",
+  "google_string": "(\"Nadunolimab\" OR \"CAN04\" OR \"CAN 04\" OR \"CAN-04\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nkx-101-d36e2f",
+  "asset": "NKX-101",
+  "company": "",
+  "google_string": "(\"NKX-101\" OR \"NKX101\" OR \"NKX 101\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nms-03592088-e79dbe",
+  "asset": "NMS-03592088",
+  "company": "",
+  "google_string": "(\"NMS-03592088\" OR \"NMS03592088\" OR \"NMS 03592088\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-nms-03597812-1f0b4e",
+  "asset": "NMS-03597812",
+  "company": "",
+  "google_string": "(\"NMS-03597812\" OR \"NMS03597812\" OR \"NMS 03597812\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-np137-f24a56",
+  "asset": "NP137",
+  "company": "",
+  "google_string": "(\"NP137\" OR \"NP-137\" OR \"NP 137\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ocifisertib-ca17da",
+  "asset": "Ocifisertib",
+  "company": "",
+  "google_string": "(\"Ocifisertib\" OR \"CFI-400945\" OR \"CFI400945\" OR \"CFI 400945\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-omnimmune-d94ef8",
+  "asset": "OmnImmune",
+  "company": "",
+  "google_string": "(\"OmnImmune\" OR \"TCB-008\" OR \"TCB008\" OR \"TCB 008\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-opb-111077-98ddd1",
+  "asset": "OPB-111077",
+  "company": "",
+  "google_string": "(\"OPB-111077\" OR \"OPB111077\" OR \"OPB 111077\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pembrolizumab-057661",
+  "asset": "Pembrolizumab",
+  "company": "",
+  "google_string": "(\"Pembrolizumab\" OR \"MK-3475\" OR \"MK3475\" OR \"MK 3475\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-pep07-2c3354",
+  "asset": "PEP07",
+  "company": "",
+  "google_string": "(\"PEP07\" OR \"PEP-07\" OR \"PEP 07\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ponatinib-0aae25",
+  "asset": "Ponatinib",
+  "company": "",
+  "google_string": "(\"Ponatinib\" OR \"AP-24534\" OR \"AP24534\" OR \"AP 24534\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-prgn-3006-t-cells-4dc11e",
+  "asset": "PRGN-3006 T Cells",
+  "company": "",
+  "google_string": "(\"PRGN-3006 T Cells\" OR \"PRGN-3006\" OR \"PRGN3006\" OR \"PRGN 3006\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-prt2527-55feec",
+  "asset": "PRT2527",
+  "company": "",
+  "google_string": "(\"PRT2527\" OR \"PRT-2527\" OR \"PRT 2527\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-qhrd-107-d98852",
+  "asset": "QHRD-107",
+  "company": "",
+  "google_string": "(\"QHRD-107\" OR \"QHRD107\" OR \"QHRD 107\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-quail-100-d10c6a",
+  "asset": "QUAIL-100",
+  "company": "",
+  "google_string": "(\"QUAIL-100\" OR \"QUAIL100\" OR \"QUAIL 100\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-qlf-32101-d85b94",
+  "asset": "QLF-32101",
+  "company": "",
+  "google_string": "(\"QLF-32101\" OR \"QLF32101\" OR \"QLF 32101\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-radgocitabine-1ca7e5",
+  "asset": "Radgocitabine",
+  "company": "",
+  "google_string": "(\"Radgocitabine\" OR \"DFP-10917\" OR \"DFP10917\" OR \"DFP 10917\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rd13-02-cell-infusion-270749",
+  "asset": "RD13-02 cell infusion",
+  "company": "",
+  "google_string": "(\"RD13-02 cell infusion\" OR \"RD13 02\" OR \"RD-13-02\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-rogocekib-fce623",
+  "asset": "Rogocekib",
+  "company": "",
+  "google_string": "(\"Rogocekib\" OR \"CTX-712\" OR \"CTX712\" OR \"CTX 712\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ruserontinib-2aee86",
+  "asset": "Ruserontinib",
+  "company": "",
+  "google_string": "(\"Ruserontinib\" OR \"SKLB-1028\" OR \"SKLB1028\" OR \"SKLB 1028\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-ruxolitinib-d9d89d",
+  "asset": "Ruxolitinib",
+  "company": "",
+  "google_string": "(\"Ruxolitinib\" OR \"INCB 018424\" OR \"INCB-018424\" OR \"INCB018424\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sc-daric33-1b7435",
+  "asset": "SC-DARIC33",
+  "company": "",
+  "google_string": "(\"SC-DARIC33\" OR \"SC DARIC33\" OR \"SC DARIC 33\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sel24-953bd2",
+  "asset": "SEL24",
+  "company": "",
+  "google_string": "(\"SEL24\" OR \"SEL 24\" OR \"SEL-24\" OR \"MEN1703\" OR \"MEN-1703\" OR \"MEN 1703\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-senti-202-997c5c",
+  "asset": "SENTI-202",
+  "company": "",
+  "google_string": "(\"SENTI-202\" OR \"SENTI 202\" OR \"SENTI202\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-shr-1702-7e77e7",
+  "asset": "SHR-1702",
+  "company": "",
+  "google_string": "(\"SHR-1702\" OR \"SHR 1702\" OR \"SHR1702\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sonrotoclax-c82d49",
+  "asset": "Sonrotoclax",
+  "company": "",
+  "google_string": "(\"Sonrotoclax\" OR \"BGB-11417\" OR \"BGB 11417\" OR \"BGB11417\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-sti-8591-ce663b",
+  "asset": "STI-8591",
+  "company": "",
+  "google_string": "(\"STI-8591\" OR \"STI8591\" OR \"STI 8591\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-syhx1903-97d7ea",
+  "asset": "SYHX1903",
+  "company": "",
+  "google_string": "(\"SYHX1903\" OR \"SYHX-1903\" OR \"SYHX 1903\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-taa05-cell-injection-e9b942",
+  "asset": "TAA05 cell injection",
+  "company": "",
+  "google_string": "(\"TAA05 cell injection\" OR \"TAA05\" OR \"TAA-05\" OR \"TAA 05\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tagraxofusp-2b9dcd",
+  "asset": "Tagraxofusp",
+  "company": "",
+  "google_string": "(\"Tagraxofusp\" OR \"SL-401\" OR \"SL 401\" OR \"SL401\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-talzenna-5ca959",
+  "asset": "TALZENNA",
+  "company": "",
+  "google_string": "(\"TALZENNA\" OR \"Talazoparib\" OR \"BMN 673\" OR \"BMN-673\" OR \"BMN673\" OR \"PF-06944076\" OR \"PF06944076\" OR \"PF 06944076\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-temuterkib-93b153",
+  "asset": "Temuterkib",
+  "company": "",
+  "google_string": "(\"Temuterkib\" OR \"LY3214996\" OR \"LY-3214996\" OR \"LY 3214996\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-tuspetinib-77aef1",
+  "asset": "Tuspetinib",
+  "company": "",
+  "google_string": "(\"Tuspetinib\" OR \"HM43239\" OR \"HM-43239\" OR \"HM 43239\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-vip943-72b982",
+  "asset": "VIP943",
+  "company": "",
+  "google_string": "(\"VIP943\" OR \"VIP-943\" OR \"VIP 943\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-xy0206-a287d0",
+  "asset": "XY0206",
+  "company": "",
+  "google_string": "(\"XY0206\" OR \"XY-0206\" OR \"XY 0206\")",
+  "priority": "medium",
+  "group_no": 1
+ },
+ {
+  "slug": "asset-zelenirstat-e0f1de",
+  "asset": "Zelenirstat",
+  "company": "",
+  "google_string": "(\"Zelenirstat\" OR \"PCLX-001\" OR \"PCLX 001\" OR \"PCLX001\")",
+  "priority": "medium",
+  "group_no": 1
+ }
+]

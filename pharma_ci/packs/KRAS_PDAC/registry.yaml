@@ -1,0 +1,6 @@
+key: KRAS_PDAC
+label: KRAS — Pancreatic (PDAC)
+ct_gov_query: "pancreatic ductal adenocarcinoma" OR "pancreatic adenocarcinoma" OR PDAC OR "pancreatic cancer"
+activity_tier: paused
+onboarding_status: active
+parent_key: KRAS
