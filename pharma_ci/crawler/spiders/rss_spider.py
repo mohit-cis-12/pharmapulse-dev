@@ -29,6 +29,7 @@ from app.models.document import (
 )
 from crawler.pacing import human_pause, maybe_macro_pause, pick_user_agent
 from crawler.spiders.base_spider import BaseSpider, content_hash, url_hash
+from crawler.stealth_fetcher import proxy_url_for_requests
 
 logger = logging.getLogger(__name__)
 
@@ -115,10 +116,13 @@ def run_rss_crawl(source) -> dict:
         "new_raw_doc_ids": [],
     }
 
-    proxies = None
-    if settings.proxy_pool_enabled and source.requires_proxy:
-        proxies = settings.proxy_pool_url
-        counts["proxy_used"] = True
+    # Tier-3 bandwidth is metered and opt-in per source. `proxy_url_for_requests` also rejects a
+    # placeholder endpoint and carries the credentials, neither of which reading
+    # `settings.proxy_pool_url` here did. `proxy_used` is set from what we ACTUALLY got back,
+    # not from what we intended — it used to be set before the fetch, so it reported a proxy
+    # that may never have been reached.
+    proxies = proxy_url_for_requests() if source.requires_proxy else None
+    counts["proxy_used"] = proxies is not None
 
     timeout = settings.default_request_timeout
     # Realistic browser UA per request — many news sites 403 anything that

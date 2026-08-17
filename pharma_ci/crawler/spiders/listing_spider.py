@@ -453,7 +453,14 @@ def run_listing_crawl(source) -> dict:
         status_code, tier_name = 200, "api"
     else:
         # 1. Stealth-fetch the listing page (HTTP-first unless forced to a browser).
-        res = stealth_fetch(source.url, force_browser=cfg.get("force_browser", False))
+        #    Tier 3 (residential proxy) is metered, so it is opt-in per source — the same
+        #    ``requires_proxy`` flag rss_spider and proxy_middleware already respect.
+        wants_proxy = bool(getattr(source, "requires_proxy", False))
+        res = stealth_fetch(
+            source.url,
+            force_browser=cfg.get("force_browser", False),
+            allow_proxy=wants_proxy,
+        )
         if not res.ok:
             raise RuntimeError(
                 f"listing fetch failed (status={res.status}, tier={res.tier}, "
@@ -470,7 +477,9 @@ def run_listing_crawl(source) -> dict:
             # is JS-rendered — render it in a real browser and try the cheap
             # tiers again.
             if len(candidates) < min_links and res.tier == "http":
-                rendered = stealth_fetch(source.url, force_browser=True)
+                rendered = stealth_fetch(
+                    source.url, force_browser=True, allow_proxy=wants_proxy
+                )
                 if rendered.ok:
                     more = _extract_cheap(
                         rendered.html, rendered.final_url or base, cfg, mode

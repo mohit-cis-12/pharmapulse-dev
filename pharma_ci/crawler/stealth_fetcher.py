@@ -13,7 +13,11 @@ one that returns a real page:
   Tier 1 is blocked, or forced for known-JS sources (Google News).
 * **Tier 3 — ``browser_proxy``** Tier 2 routed through the residential proxy pool
   (``PROXY_POOL_*`` in ``.env``). Last resort when even the stealth browser is
-  blocked from our datacenter IP.
+  blocked from our datacenter IP. **Opt-in per source and off by default**: the
+  bandwidth is metered, so it runs only for sources flagged ``requires_proxy``.
+  A placeholder endpoint is rejected outright — see :func:`_proxy_unusable_reason`,
+  which exists because production ran for months with the shipped template
+  ``http://proxy-provider:port`` while a truthiness check reported it "configured".
 
 Every call returns a normalised :class:`FetchResult` so callers don't care which
 tier produced the page.
@@ -51,6 +55,10 @@ _BLOCK_MARKERS = (
 # HTTP statuses that mean "blocked / rate-limited" rather than "really gone".
 _BLOCK_STATUSES = frozenset({401, 403, 406, 407, 409, 423, 429})
 
+# Statuses a *proxy* emits about itself, not about the page behind it. These say our pool is
+# misconfigured, out of credit, or refusing us — never that the publisher is unreachable.
+_PROXY_LAYER_STATUSES = frozenset({407, 502, 503, 504})
+
 # Markers that specifically indicate a Cloudflare challenge (vs a generic block).
 _CLOUDFLARE_MARKERS = (
     "just a moment", "cf-chl", "/cdn-cgi/challenge", "cloudflare",
@@ -86,9 +94,86 @@ class FetchResult:
         return has_content and not self.blocked and 200 <= self.status < 400
 
 
-def _proxy_string() -> str | None:
-    """Build a ``http://user:pass@host:port`` proxy URL for the HTTP tier."""
-    if not (settings.proxy_pool_enabled and settings.proxy_pool_url):
+#: Hosts and credentials the shipped ``.env.example`` carries. Production was found running with
+#: every one of them: ``PROXY_POOL_URL=http://proxy-provider:port`` and 15-character
+#: ``your_proxy_user`` / ``your_proxy_pass``. Nothing was ever bought.
+_PLACEHOLDER_HOSTS = frozenset({
+    "proxy-provider", "your_proxy_host", "proxy.example.com", "example.com", "changeme",
+})
+_PLACEHOLDER_CREDS = frozenset({
+    "your_proxy_user", "your_proxy_pass", "username", "password", "changeme",
+})
+
+#: Warn once per reason, not once per fetch — a blocked-source sweep would otherwise emit
+#: thousands of identical lines and bury the one that matters.
+_warned_reasons: set[str] = set()
+
+
+def _proxy_unusable_reason() -> str | None:
+    """Why the configured pool cannot be used, or ``None`` when it is fit to use.
+
+    **Truthiness is not configuration.** Both gates here used to read
+    ``if settings.proxy_pool_enabled and settings.proxy_pool_url``, and the placeholder
+    ``"http://proxy-provider:port"`` is a perfectly truthy string. So flipping
+    ``PROXY_POOL_ENABLED=true`` against the shipped template would have sent tier 3 at a host
+    that does not resolve — paying a full browser launch on *every* blocked fetch, silently
+    falling back, and reporting success-shaped nothing. That is the exact
+    "looks configured, does nothing" failure this crawler keeps being bitten by, so the
+    placeholder is rejected explicitly rather than left to fail at connect time.
+    """
+    url = (settings.proxy_pool_url or "").strip()
+    if not url:
+        return "PROXY_POOL_URL is empty"
+
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url if "://" in url else f"http://{url}")
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return f"PROXY_POOL_URL has no host: {url!r}"
+    if host in _PLACEHOLDER_HOSTS:
+        return f"PROXY_POOL_URL is the shipped placeholder host {host!r} — no pool was purchased"
+    try:
+        port = parsed.port                      # raises when the port is the literal 'port'
+    except ValueError:
+        return f"PROXY_POOL_URL has a non-numeric port — it is still the template: {url!r}"
+    if port is None:
+        return f"PROXY_POOL_URL has no port: {url!r}"
+    if (settings.proxy_username or "").strip().lower() in _PLACEHOLDER_CREDS:
+        return "PROXY_USERNAME is the shipped placeholder value"
+    if (settings.proxy_password or "").strip().lower() in _PLACEHOLDER_CREDS:
+        return "PROXY_PASSWORD is the shipped placeholder value"
+    return None
+
+
+def _proxy_configured() -> bool:
+    """True when the pool is switched on AND its endpoint is real.
+
+    A cleanly-disabled pool is the normal state and logs nothing. The loud path is the dangerous
+    one: someone set ``PROXY_POOL_ENABLED=true``, believes tier 3 is working, and it is not.
+    """
+    if not settings.proxy_pool_enabled:
+        return False
+    reason = _proxy_unusable_reason()
+    if reason is None:
+        return True
+    if reason not in _warned_reasons:
+        _warned_reasons.add(reason)
+        logger.error(
+            "proxy pool is ENABLED but unusable — tier 3 stays off. %s. "
+            "Run scripts/preflight_proxy_pool.py after configuring a real provider.", reason,
+        )
+    return False
+
+
+def proxy_url_for_requests() -> str | None:
+    """A ``http://user:pass@host:port`` proxy URL for plain HTTP clients, or ``None``.
+
+    Shared with ``rss_spider``, which previously read ``settings.proxy_pool_url`` directly and so
+    (a) would have used the placeholder and (b) dropped ``PROXY_USERNAME``/``PROXY_PASSWORD``
+    on the floor — an authenticating pool would have answered every RSS fetch with a 407.
+    """
+    if not _proxy_configured():
         return None
     url = settings.proxy_pool_url
     if settings.proxy_username and "@" not in url:
@@ -99,9 +184,13 @@ def _proxy_string() -> str | None:
     return url
 
 
-def _proxy_dict() -> dict | None:
-    """Build a Playwright-style proxy dict for the browser tiers."""
-    if not (settings.proxy_pool_enabled and settings.proxy_pool_url):
+def proxy_settings_dict() -> dict | None:
+    """A ``{server, username, password}`` proxy dict, or ``None`` when unusable.
+
+    Playwright's shape, and also what ``ProxyMiddleware`` needs (Scrapy wants the bare endpoint
+    in ``meta['proxy']`` with the credentials in a ``Proxy-Authorization`` header).
+    """
+    if not _proxy_configured():
         return None
     proxy: dict[str, str] = {"server": settings.proxy_pool_url}
     if settings.proxy_username:
@@ -208,14 +297,19 @@ def stealth_fetch(
     url: str,
     *,
     force_browser: bool = False,
-    allow_proxy: bool = True,
+    allow_proxy: bool = False,
 ) -> FetchResult:
     """Fetch ``url`` as stealthily as needed, escalating only on a block.
 
     :param force_browser: Skip the HTTP tier and go straight to the stealth
         browser. Set for known-JS / heavily-protected sources (e.g. Google News).
-    :param allow_proxy: Permit the final proxied browser tier when a proxy pool
-        is configured. Disable to cap a run at the free tiers.
+    :param allow_proxy: Permit the final proxied browser tier. **Defaults to
+        off**, because residential proxy bandwidth is metered and this function
+        is called once per article as well as once per listing — an
+        always-on tier 3 would bill the whole platform for the ~28 sources that
+        actually need it. Callers that hold a :class:`~app.models.source.Source`
+        pass ``source.requires_proxy``, the same per-source opt-in that
+        ``rss_spider`` and ``middleware.proxy_middleware`` already honour.
     :returns: A :class:`FetchResult`; check ``.ok`` before trusting ``.html``.
 
     The browser tiers always run with ``solve_cloudflare=True``: we only reach
@@ -251,13 +345,26 @@ def stealth_fetch(
         result = retried
 
     # Tier 3 — stealth browser through the residential proxy pool.
-    proxy = _proxy_dict() if allow_proxy else None
+    proxy = proxy_settings_dict() if allow_proxy else None
     if proxy is not None:
         logger.info("stealth: browser blocked for %s — retrying via proxy pool", url)
         proxied = _browser_fetch(
             url, solve_cloudflare=_is_cloudflare(result.html), proxy=proxy
         )
-        if proxied.ok or proxied.status:
+        if proxied.ok:
             return proxied
+        # A proxy-LAYER failure is ours, not the publisher's, and must not overwrite what the
+        # publisher actually said. `if proxied.ok or proxied.status` used to return it anyway, so
+        # a misconfigured pool would stamp "407" over every real 403/404 in
+        # `source_crawl_runs.error` — destroying the very attribution the crawl-error fix exists
+        # to protect, and making a billing/credentials problem look like 28 dead publishers.
+        if proxied.status in _PROXY_LAYER_STATUSES or not proxied.status:
+            logger.error(
+                "proxy pool failed at the proxy layer for %s (status=%s, error=%s) — keeping the "
+                "publisher's own result. Check the pool's credentials and balance.",
+                url, proxied.status, proxied.error,
+            )
+            return result
+        return proxied
 
     return result

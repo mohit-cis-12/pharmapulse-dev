@@ -10,7 +10,7 @@ from __future__ import annotations
 import base64
 import logging
 
-from app.config import settings
+from crawler.stealth_fetcher import proxy_settings_dict
 
 logger = logging.getLogger(__name__)
 
@@ -19,10 +19,13 @@ class ProxyMiddleware:
     """Attach a proxy (and auth header) to requests that ask for one."""
 
     def __init__(self) -> None:
-        self.enabled = settings.proxy_pool_enabled
-        self.proxy_url = settings.proxy_pool_url
-        self.username = settings.proxy_username
-        self.password = settings.proxy_password
+        # Resolved through the shared validator rather than read from settings directly, so a
+        # placeholder endpoint cannot reach a request. Read once: a Scrapy middleware is
+        # constructed per crawl, which is exactly the refresh cadence we want.
+        cfg = proxy_settings_dict() or {}
+        self.proxy_url = cfg.get("server") or ""
+        self.username = cfg.get("username") or ""
+        self.password = cfg.get("password") or ""
 
     @classmethod
     def from_crawler(cls, crawler):  # noqa: D102 - Scrapy hook
@@ -30,7 +33,7 @@ class ProxyMiddleware:
 
     def process_request(self, request, spider):
         """Route opted-in requests through the proxy pool."""
-        if not self.enabled or not self.proxy_url:
+        if not self.proxy_url:
             return None
         # Only proxy requests explicitly flagged by the spider / source config.
         if not request.meta.get("requires_proxy"):
