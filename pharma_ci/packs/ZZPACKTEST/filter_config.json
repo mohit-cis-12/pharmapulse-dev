@@ -1,0 +1,7 @@
+{
+  "include_keywords": ["zzpacktest signal"],
+  "exclude_keywords": ["zzpacktest noise"],
+  "blocked_publishers": [],
+  "recency_hours": 168,
+  "ai_relevance_enabled": true
+}
