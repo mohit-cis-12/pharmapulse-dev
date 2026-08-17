@@ -65,11 +65,35 @@ def normalize(
     """Map ``value`` to its canonical form via the alias table.
 
     Falls back to the input value when there is no alias entry.
+
+    Resolution FOLLOWS THE CHAIN. A single hop leaves the table's own transitive entries
+    inconsistent, which defeats the point of aliasing: measured on staging, 12 aliases point at a
+    name that is itself aliased, so
+
+        "NVS"      -> "Novartis"                     (one hop, stops here)
+        "Novartis" -> "Novartis Pharmaceuticals"     (one hop, stops here)
+
+    left the same company under TWO canonical names, and articles about it never grouped. Same for
+    ``"IAB 57" -> "IAB57" -> "177Lu-DOTAGA-IAB57"``.
+
+    CYCLES are real in the data, not hypothetical: ``lb2102 -> DJI136`` and ``dji136 -> LB2102``
+    are mutual, so a naive loop would never terminate. The visited-set makes a cycle stop at the
+    last name reached and, because iteration order is fixed by the starting value, the result is
+    deterministic — the same input always yields the same canonical, which is what entity grouping
+    actually requires. The underlying data problem is a curation fix; `lint_entity_aliases.py`
+    reports it. The hop cap is a belt-and-braces bound.
     """
     if alias_type is not None:
-        canonical = alias_map.get((value.lower(), alias_type.value))
-        if canonical:
-            return canonical
+        seen = {value.lower()}
+        current = value
+        for _hop in range(8):
+            canonical = alias_map.get((current.lower(), alias_type.value))
+            if not canonical or canonical.lower() in seen:
+                break
+            seen.add(canonical.lower())
+            current = canonical
+        if current != value:
+            return current
     # INN molecule names are lowercase by WHO convention — case-canonicalize
     # so "Semaglutide" and "semaglutide" don't fragment into two entities.
     if alias_type == AliasEntityType.molecule:

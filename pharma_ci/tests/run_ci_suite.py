@@ -111,6 +111,12 @@ SUITE = [
     # near-identical (>=0.999) alive pairs lacked it on both sides, while 672 of the 697
     # uncollapsed pairs shared the scalar feed_key the old path used.
     "test_dedup_scope",
+    # Alias resolution CONVERGES and a cycle cannot hang. Single-hop resolution left one company
+    # under two canonical names whenever the table is transitive — staging has 12 such chains
+    # ("NVS" -> "Novartis" stopped there while "Novartis" -> "Novartis Pharmaceuticals"), so the
+    # articles never grouped. Following the chain naively is unsafe too: lb2102 <-> DJI136 is a
+    # genuine mutual pair in the data and would loop forever. Pins both halves.
+    "test_alias_resolution",
     # The workbook compiler decides nothing and fails closed. A client workbook's real hazard is
     # not parsing — it is the row of judgement calls a person makes while parsing, which leaves no
     # trace afterwards. Pins that the sheet -> artefact -> feed mapping is DECLARED (artefact:null

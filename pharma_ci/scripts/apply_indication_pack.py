@@ -350,10 +350,33 @@ def apply_pack(pack: Path, manifest: dict, *, with_alert_criteria: bool) -> dict
     else:
         note("sources", True, "not in this pack")
 
-    # 5-6. stages with no reusable loader ---------------------------------------------------
+    # 5. trial acronyms ---------------------------------------------------------------------
+    # `set_trial_acronyms.load` owns this table. An earlier version of this runner claimed no
+    # loader existed and reported the stage as NOT APPLIED — wrong, and exactly the kind of claim
+    # that has to be checked rather than asserted: KRAS already carried trial-acro-kras-1..3 rules,
+    # which is what prompted the recheck.
+    f = pack / "trial_acronyms.csv"
+    if f.is_file():
+        from sqlalchemy import func as _func
+
+        from app.models.feed_config import KeywordRule as _KR
+
+        def _acro_n():
+            with SessionLocal() as d:
+                return d.execute(select(_func.count()).select_from(_KR).where(
+                    _KR.feed_key == feed, _KR.slug.like("trial-acro-%"))).scalar() or 0
+        before = _acro_n()
+        from scripts.set_trial_acronyms import load as _load_acro
+        # Refresh-idempotent by slug (`trial-acro-<feed>-<n>`); chunked because one rule per
+        # acronym would be hundreds of near-identical rows.
+        rc = _load_acro(feed, f, chunk=30, priority="high")
+        note("trial_acronyms", rc == 0,
+             f"{before} -> {_acro_n()} acronym rule(s); loader rc={rc}")
+    else:
+        note("trial_acronyms", True, "not in this pack")
+
+    # 6. stages that must not fire implicitly ------------------------------------------------
     for stage, fname, why in (
-        ("trial_acronyms", "trial_acronyms.csv",
-         "no loader owns this table yet; the rules are seeded by seed_keyword_rules.py"),
         ("watchlist", "watchlist.txt",
          "loading a watchlist FETCHES each trial from CT.gov. That is a network stage, and it "
          "must not fire implicitly from an onboarding command — run "
