@@ -151,6 +151,17 @@ SUITE = [
     # fetch METHOD (wrong method = polled but yields nothing) and the rule SHAPE (one rule per
     # trial, so matched_rule_id identifies WHICH trial hit).
     "test_opml_and_trial_rules",
+    # A trial an analyst NAMES must appear, whatever a search would have returned.
+    # fetch_landscape_studies is the ONLY way a trial has ever entered the landscape and it is a
+    # DISCOVERY tool — condition query, interventional only, Phase 1-4 only, capped at 200 by
+    # last-update. Measured on production 2026-08-17: 107 of the 142 trials on the KRAS workbook
+    # existed in NO landscape table, lost four independent ways (observational, no phase at all —
+    # an expanded-access programme scores 0 — beyond the 200, or a condition that does not match).
+    # Pins that the by-ID path applies NONE of those filters, that the sync is STRICTLY ADDITIVE
+    # (landscape_trials.indication is a single 1:1 column and _upsert_trial setattr's every key, so
+    # re-syncing would relabel a KRAS_PDAC trial onto KRAS and off its child feed), and that it
+    # propagates — trial_indications is what the API, entitlements and scope gateway actually read.
+    "test_tracked_trial_sync",
     # Alias resolution CONVERGES and a cycle cannot hang. Single-hop resolution left one company
     # under two canonical names whenever the table is transitive — staging has 12 such chains
     # ("NVS" -> "Novartis" stopped there while "Novartis" -> "Novartis Pharmaceuticals"), so the

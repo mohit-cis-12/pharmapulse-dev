@@ -217,6 +217,105 @@ def fetch_landscape_studies(query: str | None, max_results: int = 200, *,
     return out
 
 
+#: CT.gov accepts a comma-separated `filter.ids`; batch so a long analyst list stays inside a
+#: sane URL length.
+_ID_BATCH = 50
+
+
+def fetch_studies_by_id(nct_ids, *, indication: str = "") -> list[dict]:
+    """Fetch SPECIFIC studies by registry ID, bypassing every filter the query path applies.
+
+    `fetch_landscape_studies` is a discovery tool: it asks a CONDITION query, keeps only
+    interventional Phase 1-4 studies, and stops at ``max_results`` sorted by last-update. Each of
+    those is right for discovery and wrong for a trial an analyst has explicitly named — measured
+    on production 2026-08-17, **107 of 142 trials on the KRAS workbook existed in no landscape
+    table at all**, and there are four independent ways to lose one:
+
+    * it is OBSERVATIONAL, so ``AREA[StudyType]INTERVENTIONAL`` excludes it;
+    * it has no phase — an expanded-access programme scores ``phase_rank`` 0, and the query path
+      keeps only ``>= 1``. The Daraxonrasib (RMC-6236) row that reached the KRAS feed on
+      2026-08-17 is exactly this: ``[AVAILABLE] Expanded Access Program``;
+    * it sits outside the 200 most-recently-updated for that indication;
+    * its condition text does not match the indication's ``ctgov_query``.
+
+    **An analyst naming a trial is authoritative.** Whether it appears must not depend on whether
+    a search happens to return it, so this path applies none of those filters — no phase floor, no
+    study-type filter, no cap. Same parser, so the rows are identical in shape to the query path.
+    """
+    ids = [str(i).strip().upper() for i in (nct_ids or []) if str(i).strip()]
+    if not ids:
+        return []
+    out: list[dict] = []
+    for start in range(0, len(ids), _ID_BATCH):
+        batch = ids[start:start + _ID_BATCH]
+        resp = httpx.get(
+            _API,
+            params={"filter.ids": ",".join(batch), "pageSize": str(len(batch)),
+                    "countTotal": "false"},
+            timeout=_TIMEOUT, headers={"Accept": "application/json"},
+        )
+        resp.raise_for_status()
+        for study in (resp.json().get("studies") or []):
+            parsed = _parse_study(study, (indication or "").upper())
+            if parsed:                      # deliberately NO phase_rank floor here
+                out.append(parsed)
+    logger.info("ct.gov by-id: %s of %s requested studies for %s",
+                len(out), len(ids), indication or "(no indication)")
+    return out
+
+
+def sync_trial_ids(db: Session, indication: str, nct_ids, *,
+                   propagate: bool = True) -> dict:
+    """Upsert explicitly-tracked trials into the landscape, then PROPAGATE them.
+
+    Propagation is not optional bookkeeping: ``landscape_trials`` is not what the API, the
+    entitlements check or the scope gateway read — ``trial_indications`` is. A populated landscape
+    with an empty propagation is a feed that shows zero trials after a sync that reported success,
+    which is a failure this repo has already shipped once. `backfill_trial_indications` is reused
+    rather than writing the plane directly because that write is plane-guarded
+    (``assert_holds_plane`` refuses uncoordinated writers) and is idempotent via ON CONFLICT.
+
+    Returns ``{"requested", "fetched", "missing", "propagated"}``. ``missing`` is reported, never
+    swallowed: a registry ID that CT.gov does not return is either a typo in the workbook or a
+    withdrawn record, and both are things a human needs to see.
+    """
+    ind = (indication or "").strip().upper()
+    requested = [str(i).strip().upper() for i in (nct_ids or []) if str(i).strip()]
+    rows = fetch_studies_by_id(requested, indication=ind)
+    got = {r["nct_id"] for r in rows}
+
+    # STRICTLY ADDITIVE. `_upsert_trial` setattr's every key, so re-syncing a trial the landscape
+    # already holds would overwrite its `indication` — and `landscape_trials.indication` is a
+    # single 1:1 column, so a trial sitting under KRAS_PDAC would be silently moved to KRAS and
+    # off the child feed it belongs to. 35 of the KRAS workbook's 142 trials are in exactly that
+    # position. Existing rows are therefore left completely alone and reported, not rewritten:
+    # this path exists to add what is MISSING, never to relabel what an earlier sync classified.
+    existing = {
+        r[0] for r in db.execute(
+            select(LandscapeTrial.nct_id).where(LandscapeTrial.nct_id.in_(list(got) or [""]))
+        ).all()
+    } if got else set()
+
+    added = 0
+    for row in rows:
+        row.pop("_investigators", None)
+        row.pop("_pcd_struct", None)
+        if row["nct_id"] in existing:
+            continue
+        _upsert_trial(db, row)
+        added += 1
+    db.commit()
+
+    propagated = 0
+    if propagate and added:
+        from app.backfill import backfill_trial_indications
+        propagated = (backfill_trial_indications(db) or {}).get("rows", 0)
+
+    return {"requested": len(requested), "fetched": len(rows), "added": added,
+            "already_present": sorted(existing), "missing": sorted(set(requested) - got),
+            "propagated": propagated}
+
+
 def _upsert_trial(db: Session, row: dict) -> LandscapeTrial:
     existing = db.execute(
         select(LandscapeTrial).where(LandscapeTrial.nct_id == row["nct_id"])
