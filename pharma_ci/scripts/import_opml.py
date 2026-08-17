@@ -32,6 +32,7 @@ but its ``source_feeds`` link is still ensured, so re-running repairs a missing 
 from __future__ import annotations
 
 import argparse
+import csv
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -100,6 +101,26 @@ def parse_opml(path: Path) -> list[dict]:
     return out
 
 
+def read_feeds(path: Path) -> list[dict]:
+    """Feed entries from an ``.opml`` OR a reviewed ``.csv`` (``url,name,folder``).
+
+    The CSV form exists because an OPML is verbose and awkward to eyeball — a 186-feed export runs
+    to 50 KB of duplicated title attributes — while what actually gets loaded is three fields per
+    row. Exporting to CSV first lets a human read exactly what will be created, and is the form
+    that survives being moved between machines.
+    """
+    if path.suffix.lower() == ".csv":
+        with path.open(newline="", encoding="utf-8-sig") as fh:
+            return [
+                {"url": (r.get("url") or "").strip(),
+                 "name": (r.get("name") or "").strip()[:200],
+                 "folder": (r.get("folder") or "").strip()}
+                for r in csv.DictReader(fh)
+                if (r.get("url") or "").strip().startswith("http")
+            ]
+    return parse_opml(path)
+
+
 def _ensure_link(db, source_id, feed_key: str) -> int:
     """Idempotently link a source to a feed in the authoritative N:M plane."""
     exists = db.execute(
@@ -115,7 +136,8 @@ def _ensure_link(db, source_id, feed_key: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("opml", help="path to the .opml file")
+    ap.add_argument("opml", help="path to the .opml file, or a reviewed .csv "
+                                 "with url,name,folder columns")
     ap.add_argument("--feed", required=True, help="indication feed key, e.g. KRAS")
     ap.add_argument("--apply", action="store_true", help="write. Omit for a dry run (default).")
     ap.add_argument("--batch", default="opml", help="crawl_batch_group for the new sources")
@@ -125,7 +147,7 @@ def main() -> int:
     if not path.exists():
         print(f"import_opml: file not found: {path}")
         return 2
-    entries = parse_opml(path)
+    entries = read_feeds(path)
     feed = args.feed.strip().upper()
 
     print(f"\nimport_opml — {path.name}, feed {feed}"
