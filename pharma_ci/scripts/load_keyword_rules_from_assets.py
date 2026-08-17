@@ -144,19 +144,30 @@ def _group_no(asset: dict, mode: str) -> int:
     return 1
 
 
-def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by: str) -> int:
+def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by: str,
+         owned_by_pack: str | None = None) -> int:
+    """Load asset rules into ``feed_key``.
+
+    ``owned_by_pack`` stamps the pack lineage onto every row this call creates or claims. It is
+    what makes a later deactivation safe: a row with no owner was written by an analyst (or
+    predates provenance) and is never eligible to be retired by a pack.
+    """
     feed_key = feed_key.strip().upper()
     data = json.loads(assets_path.read_text(encoding="utf-8"))
-    inserted = skipped = no_terms = 0
+    inserted = skipped = no_terms = adopted = reactivated = 0
     with SessionLocal() as db:
         if not is_valid_feed(db, feed_key):
             print(f"load_keyword_rules: {feed_key} is not a registered/enabled feed — register it first.")
             return 2
-        existing_slugs = {
-            s for s in db.execute(
-                select(KeywordRule.slug).where(KeywordRule.feed_key == feed_key)
-            ).scalars().all() if s
+        # Load the ROWS, not just the slugs. Skipping on slug membership alone made re-applying a
+        # pack a no-op that printed success — including for a rule an earlier pack run had
+        # deactivated, so the documented "re-apply the pack to roll back" was silently false.
+        existing = {
+            r.slug: r for r in db.execute(
+                select(KeywordRule).where(KeywordRule.feed_key == feed_key)
+            ).scalars().all() if r.slug
         }
+        existing_slugs = set(existing)
         pos = db.execute(
             select(KeywordRule.position).where(KeywordRule.feed_key == feed_key)
             .order_by(KeywordRule.position.desc()).limit(1)
@@ -188,7 +199,21 @@ def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by
             # have nothing to match.
             slug = (a.get("slug") or "").strip() or _slugify(a.get("asset") or asset_terms[0])
             if slug in existing_slugs:
-                skipped += 1
+                # The pack declares this rule, so the pack owns it — claim it if unclaimed, which
+                # is what `--adopt` relies on to establish provenance for rows that predate it.
+                row = existing[slug]
+                if owned_by_pack and not row.owned_by_pack:
+                    row.owned_by_pack = owned_by_pack
+                    adopted += 1
+                # ADOPT, don't blindly skip: a rule this pack lineage previously deactivated comes
+                # back when the pack declares it again. `deactivated_by_run IS NULL` on an inactive
+                # row means a HUMAN switched it off, and that decision is never overridden here.
+                if not row.active and row.deactivated_by_run is not None:
+                    row.active = True
+                    row.deactivated_by_run = None
+                    reactivated += 1
+                else:
+                    skipped += 1
                 continue
             existing_slugs.add(slug)
 
@@ -204,6 +229,7 @@ def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by
                 group_no=_group_no(a, group_by),
                 position=pos,
                 slug=slug,
+                owned_by_pack=owned_by_pack,
             ))
             inserted += 1
         db.commit()
@@ -212,6 +238,9 @@ def load(feed_key: str, assets_path: Path, *, synthesize_missing: bool, group_by
     bump_registry_version()
     print(f"load_keyword_rules: feed {feed_key} — inserted {inserted}, skipped {skipped} existing, "
           f"{no_terms} asset(s) with no usable terms.")
+    if adopted or reactivated:
+        print(f"load_keyword_rules: claimed {adopted} existing row(s) for pack "
+              f"{owned_by_pack!r}, reactivated {reactivated} previously retired by a pack.")
     return 0
 
 
@@ -224,9 +253,14 @@ def main() -> int:
     ap.add_argument("--group-by", choices=["moa", "priority", "none"], default="none",
                     help="how to assign group_no (1-4 competition category); default none=1, "
                          "refine after competition groups exist")
+    ap.add_argument("--owned-by-pack", default=None,
+                    help="stamp this pack lineage on every row created or claimed. Required "
+                         "before those rows can ever be retired by a deactivation run — an "
+                         "unowned row is assumed to be an analyst's and is never touched.")
     args = ap.parse_args()
     return load(args.feed_key, Path(args.assets_json),
-                synthesize_missing=args.synthesize_missing, group_by=args.group_by)
+                synthesize_missing=args.synthesize_missing, group_by=args.group_by,
+                owned_by_pack=args.owned_by_pack)
 
 
 if __name__ == "__main__":

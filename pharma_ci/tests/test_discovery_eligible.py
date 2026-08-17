@@ -51,6 +51,24 @@ def src(rel: str) -> str:
     return (_ROOT / rel).read_text(encoding="utf-8")
 
 
+def consults(rel: str, column: str) -> bool:
+    """True if this module actually READS ``column`` — attribute access or SQL, never a comment.
+
+    Was a plain substring search, which is unsound in the direction that matters: it fails on a
+    file that merely *explains* the column. `app/keyword_rules.py` now documents why it filters on
+    `active` but deliberately not on `discovery_eligible` — exactly the distinction this test
+    exists to protect — and a substring check flagged that comment as a violation. Attribute
+    access plus SQL text is strictly more precise, so a real regression is still caught.
+    """
+    tree = ast.parse(src(rel))
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Attribute) and n.attr == column:
+            return True
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and column in n.value:
+            return True          # a raw-SQL reference counts as consulting it
+    return False
+
+
 #: The frontend tree is NOT shipped into the api image — `/app` is the pharma_ci root and there is
 #: no sibling `src/`. These checks therefore run on a developer checkout and are SKIPPED in the
 #: container, loudly. Crashing the suite in the environment it is meant to run in is worse than
@@ -123,7 +141,7 @@ def main() -> int:
     print("\n-- QUALIFICATION never reads the column: one matching authority --")
     for rel in ("app/keyword_rules.py", "app/materiality.py"):
         check(f"{rel} does not consult discovery_eligible",
-              "discovery_eligible" not in src(rel),
+              not consults(rel, "discovery_eligible"),
               "a rule must always be able to qualify an article that reached us another way")
     qb = src("app/query_builder.py")
     for fn in ("match_entry_to_rules", "topical_hit", "match_entry_to_all_feeds"):

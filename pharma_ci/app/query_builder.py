@@ -526,6 +526,7 @@ def feed_queries(
             for r in db.execute(
                 select(KeywordRule)
                 .where(KeywordRule.feed_key == feed_key,
+                       KeywordRule.active.is_(True),
                        KeywordRule.discovery_eligible.is_(True))
                 .order_by(KeywordRule.tab.asc(), KeywordRule.position.asc())
             ).scalars().all()

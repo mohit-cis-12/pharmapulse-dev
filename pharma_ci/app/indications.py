@@ -263,7 +263,7 @@ def live_glossary(db: Session, feed_keys, company: str | None, user_vocab: str |
             return ()
         rows = _safe_query(db, lambda: db.execute(
             select(KeywordRule.tab, KeywordRule.terms, KeywordRule.priority)
-            .where(KeywordRule.feed_key.in_(keys))
+            .where(KeywordRule.feed_key.in_(keys), KeywordRule.active.is_(True))
         ).all())
         if not rows:
             return ()

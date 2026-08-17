@@ -137,21 +137,41 @@ def verify_feed(db, feed: str) -> Report:
           "EMPTY — the content router will match nothing for this feed")
 
     # ── 3. keyword rules ───────────────────────────────────────────────────────────────────
-    n_rules = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k", k=feed)
+    # ACTIVE rules, not all rules. An inactive rule neither discovers nor qualifies, so counting
+    # every row would certify a feed that admits almost nothing: retire 370 of 372 through the
+    # deactivation mode and an unfiltered count still reports "372 rules" and passes.
+    n_rules = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k AND active", k=feed)
+    n_inactive = _scalar(db,
+        "SELECT count(*) FROM keyword_rules WHERE feed_key=:k AND NOT active", k=feed)
     if is_child:
         # Zero is CORRECT here. The asset roster lives on the parent, and a child that duplicated
         # it would double every rule and split ownership of the same slugs across two feeds.
-        n_parent = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k",
+        n_parent = _scalar(db, "SELECT count(*) FROM keyword_rules WHERE feed_key=:k AND active",
                            k=row.parent_key)
         r.add("keyword rules (inherited from parent)", n_parent > 0,
               f"{n_rules} own + {n_parent} on {row.parent_key} — a tumour view routes on its "
               "vocabulary, not on its own asset rules")
     else:
-        r.add("keyword rules exist", n_rules > 0, f"{n_rules} rules")
+        r.add("keyword rules exist", n_rules > 0, f"{n_rules} active rules")
         if 0 < n_rules < _THIN_RULES:
             r.add("rule depth", False,
-                  f"only {n_rules} rules — under admission-by-keyword this feed admits almost "
-                  "nothing", warn=True)
+                  f"only {n_rules} active rules — under admission-by-keyword this feed admits "
+                  "almost nothing", warn=True)
+    # An inactive row stamped with a run but absent from the ledger was retired by something that
+    # did not record it — the one state `--reactivate` cannot reverse. Skipped entirely when the
+    # ledger table is absent, so this stays correct on a database that predates the migration.
+    has_ledger = _scalar(db, "SELECT count(*) FROM information_schema.tables "
+                             "WHERE table_name='pack_row_actions'") or 0
+    if n_inactive and has_ledger:
+        orphaned = _scalar(db, """
+            SELECT count(*) FROM keyword_rules kr
+            WHERE kr.feed_key=:k AND NOT kr.active AND kr.deactivated_by_run IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM pack_row_actions a
+                              WHERE a.feed_key = kr.feed_key AND a.identity = kr.slug)
+        """, k=feed)
+        r.add("every pack-retired rule is reversible", orphaned == 0,
+              f"{n_inactive} inactive rule(s); {orphaned} carry a run stamp with no ledger row",
+              warn=True)
 
     # ── 4. slug integrity — the merge key the resolver depends on ──────────────────────────
     null_slugs = _scalar(db,

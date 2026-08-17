@@ -120,6 +120,28 @@ SUITE = [
     # a remote failure still counts exactly as before, including reaching failed at 5 — because
     # regressing THAT would make dead sites look healthy forever.
     "test_crawl_error_attribution",
+    # A placeholder proxy must behave as DISABLED. Production was found carrying the shipped
+    # template in every proxy field (PROXY_POOL_URL=http://proxy-provider:port, credentials
+    # "your_proxy_user"/"your_proxy_pass"), while every gate tested that string for TRUTHINESS —
+    # which it passes. So "is the proxy configured?" answered yes for months with no provider
+    # bought, and flipping PROXY_POOL_ENABLED would have fired tier 3 at a host that does not
+    # resolve on every blocked fetch: a browser launch each time, silent fallback, nothing
+    # reported. Also pins COST — tier 3 is metered and stealth_fetch runs once per ARTICLE, so
+    # it defaults to off and obeys the per-source requires_proxy opt-in the other two proxy
+    # paths already honoured.
+    "test_proxy_tier_guard",
+    # An indication pack may retire its OWN rules, and nothing else, and always reversibly. The
+    # client spec requires deactivation ("make missing records inactive only through an explicit
+    # approved deactivation mode") because applying additively takes AML 346 -> 537 rules with two
+    # config generations both live and both matching. The dangerous half is provenance, not the
+    # flag: keyword_rules recorded WHO created a row nowhere, so "missing from the new pack" and
+    # "an analyst typed this last week" were the same observation — a plain set-difference would
+    # have disabled 100% of analyst-authored rules on its first run. owned_by_pack makes that
+    # unrepresentable. Also pins the three traps this repo has already hit: a flag no reader
+    # consults is cosmetic (discovery_eligible is deliberately ignored by the matcher), the UI
+    # rebuilds a tab by DELETE-then-INSERT so an un-round-tripped column is destroyed on every
+    # save, and reconcile_schema creates a new column BARE and voids a later NOT NULL DEFAULT.
+    "test_pack_deactivation",
     # Alias resolution CONVERGES and a cycle cannot hang. Single-hop resolution left one company
     # under two canonical names whenever the table is transitive — staging has 12 such chains
     # ("NVS" -> "Novartis" stopped there while "Novartis" -> "Novartis Pharmaceuticals"), so the

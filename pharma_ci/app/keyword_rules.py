@@ -44,9 +44,14 @@ def _by_feed_plain(db: Session) -> dict[str, list[dict]]:
     """Cached plain-dict view of all enabled feeds' keyword rules (JSON-safe for the cache)."""
     def fetch() -> dict[str, list[dict]]:
         enabled = set(get_enabled_keys(db))
+        # `active` is filtered HERE, on the matching path, which is the difference between this
+        # column and `discovery_eligible` above it. An indication pack that retires a rule must
+        # stop that rule qualifying articles, or "deactivation" would only stop it fetching and
+        # the retired vocabulary would keep banding a client's feed forever.
         rows = db.execute(
             select(KeywordRule.feed_key, KeywordRule.id, KeywordRule.terms,
                    KeywordRule.priority, KeywordRule.group_no)
+            .where(KeywordRule.active.is_(True))
         ).all()
         out: dict[str, list[dict]] = {}
         for fk, rid, terms, prio, grp in rows:

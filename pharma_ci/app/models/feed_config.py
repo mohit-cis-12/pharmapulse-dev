@@ -71,6 +71,19 @@ class KeywordRule(Base):
     # `query_builder.feed_queries`. Defaults TRUE so every existing rule keeps its behaviour;
     # narrowing is an explicit act. Owned by add_keyword_rule_discovery_eligible.py.
     discovery_eligible = Column(Boolean, nullable=False, default=True, server_default="true")
+    # Is this rule live? Unlike `discovery_eligible` above, this one IS consulted on the matching
+    # path — an inactive rule neither discovers nor qualifies, or "deactivation" would be
+    # cosmetic. Owned by add_pack_deactivation.py.
+    active = Column(Boolean, nullable=False, default=True, server_default="true")
+    # Which pack lineage created this row. NULL means no pack ever claimed it — an analyst wrote
+    # it, or it predates provenance — and a NULL row is NEVER eligible for pack deactivation.
+    # Without this column "missing from the new pack" and "hand-authored" are the same
+    # observation, and the first deactivation run would silently delete every analyst rule.
+    owned_by_pack = Column(String(64), nullable=True)
+    # Which pack run switched it off. `active=False AND deactivated_by_run IS NULL` means a HUMAN
+    # disabled it, and no pack may quietly re-enable it — the same rule that stops
+    # heal_internal_failures resurrecting a `paused` source.
+    deactivated_by_run = Column(PGUUID(as_uuid=True), nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

@@ -215,6 +215,20 @@ def save_keyword_rules(
     # content-derived one: deterministic from its own terms, stable across re-saves, and
     # collision-free via a hash — the same scheme the asset loader uses, so a UI-created rule and a
     # pack-created rule are indistinguishable downstream.
+    # This save is a full DELETE-then-INSERT of the tab, so anything the UI does not send is
+    # DESTROYED, not merely left alone. `active` / `owned_by_pack` / `deactivated_by_run` are
+    # server-owned — the analyst screen has no concept of a pack lineage — so they are captured by
+    # slug here and carried across the rebuild. Without this, one unrelated "Save changes" would
+    # resurrect every rule an indication pack had retired AND orphan the whole tab from its pack,
+    # making it permanently ineligible for deactivation. The comment below records the same class
+    # of bug already happening once, to `discovery_eligible`.
+    carried = {
+        r.slug: (r.active, r.owned_by_pack, r.deactivated_by_run)
+        for r in db.execute(
+            select(KeywordRule).where(KeywordRule.feed_key == key, KeywordRule.tab == tab)
+        ).scalars().all()
+        if r.slug
+    }
     db.execute(
         delete(KeywordRule).where(
             KeywordRule.feed_key == key, KeywordRule.tab == tab
@@ -228,10 +242,19 @@ def save_keyword_rules(
         if slug in seen_slugs:
             slug = f"{slug}-{i}"
         seen_slugs.add(slug)
+        prev_active, prev_owner, prev_run = carried.get(slug, (True, None, None))
+        # An analyst explicitly toggling `active` OWNS that decision: clearing `deactivated_by_run`
+        # marks the row human-disabled, which is what stops a later pack apply re-enabling it
+        # behind their back.
+        if rule.active is not None and rule.active != prev_active:
+            new_active, new_run = rule.active, None
+        else:
+            new_active, new_run = prev_active, prev_run
         db.add(KeywordRule(
             feed_key=key, tab=tab, terms=rule.terms or {},
             priority=rule.priority or "medium",
             group_no=rule.group_no or 1, position=i, slug=slug,
+            active=new_active, owned_by_pack=prev_owner, deactivated_by_run=new_run,
             # Round-tripped for exactly the reason `slug` is. A full-replace save that omits a
             # column resets it to the model default on every row — so an analyst who narrowed a
             # 1,600-rule roster's discovery set would find the whole roster sweeping Google again

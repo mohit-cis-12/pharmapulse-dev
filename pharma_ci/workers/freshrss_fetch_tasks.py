@@ -301,7 +301,8 @@ def fetch_publisher_feed(self, feed_key: str) -> dict:
         with SessionLocal() as db:
             rules = (
                 db.execute(
-                    select(KeywordRule).where(KeywordRule.feed_key == feed_key)
+                    select(KeywordRule).where(KeywordRule.feed_key == feed_key,
+                                              KeywordRule.active.is_(True))
                 )
                 .scalars()
                 .all()
@@ -579,7 +580,8 @@ def fetch_all_feeds(self) -> dict:
             fcfg_by_feed: dict[str, dict] = {}
             for fk in feed_keys:
                 fr = db.execute(
-                    select(KeywordRule).where(KeywordRule.feed_key == fk)
+                    select(KeywordRule).where(KeywordRule.feed_key == fk,
+                                              KeywordRule.active.is_(True))
                 ).scalars().all()
                 fr.sort(key=lambda r: priority_rank.get(r.priority or "low", 3))
                 rules_by_feed[fk] = fr

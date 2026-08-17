@@ -287,7 +287,8 @@ def tracked_companies_for_feed(db: Session, feed_key: str) -> set[str]:
 
     out: set[str] = set()
     rows = db.execute(
-        select(KeywordRule.terms).where(KeywordRule.feed_key == feed_key)
+        select(KeywordRule.terms).where(KeywordRule.feed_key == feed_key,
+                                        KeywordRule.active.is_(True))
     ).scalars().all()
     for terms in rows:
         for c in (terms or {}).get("company", []) or []:

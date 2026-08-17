@@ -50,6 +50,13 @@ class KeywordRuleRead(BaseModel):
     # flagged one compiles into a Google News query. Returned so the UI can show it — and, more
     # importantly, send it back on save.
     discovery_eligible: bool = True
+    # Is the rule live at all? An inactive rule neither discovers NOR qualifies. Returned so the
+    # UI can badge a rule an indication pack retired, instead of showing it looking identical to
+    # every live rule while it silently matches nothing.
+    active: bool = True
+    # Which pack lineage owns the row; None means an analyst wrote it and no pack may retire it.
+    # Read-only to the UI — surfaced so the screen can say "managed by the AML pack".
+    owned_by_pack: str | None = None
 
 
 class KeywordRuleInput(BaseModel):
@@ -60,6 +67,10 @@ class KeywordRuleInput(BaseModel):
     # None, not False, is the "not sent" signal. An older client that omits the field must not be
     # read as asking to disable discovery — see the save path for why a reset here is expensive.
     discovery_eligible: bool | None = None
+    # Same None-means-not-sent contract, and it matters more here: read as False, an older client
+    # would deactivate a whole tab on save; read as True, it would resurrect every rule a pack had
+    # retired. Absent means "leave whatever the server already had".
+    active: bool | None = None
     # Constrained, not free-form. The article inherits this value verbatim as its band, so a typo
     # ("Hgih") no longer degrades gracefully — it maps to no Priority member, and with the
     # materiality badge gone the card would render with a completely empty status row. Reject it
