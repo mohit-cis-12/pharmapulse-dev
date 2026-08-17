@@ -66,7 +66,7 @@ def main() -> int:
     with SessionLocal() as db:
         rows = []
         for needle in needles:
-            rows += db.execute(text("""
+            found = db.execute(text("""
                 SELECT s.id, coalesce(s.name,'(unnamed)'), s.url, cast(s.status as text),
                   (SELECT count(1) FROM source_crawl_runs r WHERE r.source_id=s.id
                      AND r.started_at > now()-interval '30 days'),
@@ -78,13 +78,16 @@ def main() -> int:
                 FROM sources s
                 WHERE (s.name ILIKE :n OR s.url ILIKE :n) AND s.status <> 'paused'
             """), {"n": f"%{needle}%"}).all()
+            # Carry the needle that matched: the "is it doing its job?" test below asks whether
+            # this source's own search term ever appears in what it produced.
+            rows += [(needle, *r) for r in found]
 
         seen, cands = set(), []
-        for sid, name, url, status, runs, arts, routed in rows:
+        for needle, sid, name, url, status, runs, arts, routed in rows:
             if sid in seen:
                 continue
             seen.add(sid)
-            cands.append((sid, name, url, status, runs, arts, routed))
+            cands.append((sid, name, url, status, runs, arts, routed, needle))
 
         if not cands:
             print("  Nothing to pause — already done, or these sources are not on this "
@@ -92,7 +95,7 @@ def main() -> int:
             return 0
 
         print(f"  {len(cands)} source(s) to pause:")
-        for _sid, name, url, status, runs, arts, routed in cands:
+        for _sid, name, url, status, runs, arts, routed, _needle in cands:
             print(f"    {name[:44]:<46} {status:<9} runs30d={runs:<5} articles={arts:<5} "
                   f"reached_a_feed={routed}")
             print(f"      {url[:96]}")
@@ -100,11 +103,35 @@ def main() -> int:
         total_routed = sum(c[6] for c in cands)
         print(f"\n  together they produced {total_arts} article(s) in 30 days, of which "
               f"{total_routed} reached any feed.")
-        if total_routed:
-            # A source that DOES route something is not dead, whatever the group says.
-            print("  [REFUSED] at least one of these still reaches a feed — that is not a dead")
-            print("            source. Review the list before pausing anything.\n")
+
+        # "Does it route anything?" is the WRONG question, and asking it nearly kept five useless
+        # sources alive. Measured on production 2026-08-17, these five delivered 2,880 articles of
+        # which 10 routed — and every one of those ten was an accidental cross-match, not asset
+        # literature: BI3706674 contributed "Tetrastigma hemsleyanum ameliorates alcohol-associated
+        # liver disease" (to ALD), JAB-BX600 contributed "Semaglutide for MASH in India". A random
+        # paper that happens to mention a tracked disease is not this source doing its job.
+        #
+        # The right question is whether the source delivers what it EXISTS for: does any article it
+        # produced so much as mention the term it searches for? If not, it is dead for its purpose
+        # however much volume it moves. A source that DOES mention its own term is genuinely
+        # working and is refused here, which is the property worth keeping.
+        on_purpose = 0
+        for sid, name, _url, _st, _runs, _arts, _routed, needle in cands:
+            hits = db.execute(text("""
+                SELECT count(1) FROM articles a
+                WHERE a.source_id = :s AND a.created_at > now()-interval '30 days'
+                  AND (a.title ILIKE :n OR coalesce(a.cleaned_text,'') ILIKE :n)
+            """), {"s": str(sid), "n": f"%{needle}%"}).scalar() or 0
+            if hits:
+                on_purpose += 1
+                print(f"    [KEEP] {name[:40]} — {hits} article(s) mention {needle!r}, "
+                      "its own search term")
+        if on_purpose:
+            print(f"\n  [REFUSED] {on_purpose} source(s) DO deliver their own subject matter. "
+                  "That is a working source.\n")
             return 2
+        print("  NOT ONE of them produced an article mentioning the term it searches for — "
+              "dead for its purpose.")
 
         if args.apply:
             db.execute(text("UPDATE sources SET status='paused' WHERE id = ANY(CAST(:ids AS uuid[]))"),

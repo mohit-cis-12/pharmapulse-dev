@@ -90,9 +90,15 @@ def main() -> int:
             print(f"  {len(res['missing'])} ID(s) CT.gov did not return "
                   f"(typo, or withdrawn): {', '.join(res['missing'][:10])}"
                   + (" …" if len(res["missing"]) > 10 else ""))
+        # DISTINCT: trial_indications is an N:M plane, so one trial tracked under both KRAS and
+        # KRAS_PDAC is two rows. Counting rows printed "151 of 142", which is nonsense.
         after = db.execute(text(
+            "SELECT count(DISTINCT nct_id) FROM trial_indications WHERE nct_id = ANY(:ids)"),
+            {"ids": ids}).scalar()
+        rows_n = db.execute(text(
             "SELECT count(1) FROM trial_indications WHERE nct_id = ANY(:ids)"), {"ids": ids}).scalar()
-        print(f"  tracked trials now visible via trial_indications: {after} of {len(ids)}")
+        print(f"  tracked trials now visible via trial_indications: {after} of {len(ids)} "
+              f"({rows_n} membership rows — a trial can sit under a parent AND a child feed)")
         print("  (trial_indications is what the API, entitlements and scope gateway read —")
         print("   a populated landscape with empty propagation shows a client zero trials.)\n")
     return 0
