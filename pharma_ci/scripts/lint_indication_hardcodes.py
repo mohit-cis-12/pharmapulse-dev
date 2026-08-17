@@ -32,8 +32,27 @@ ALLOW_FILES = {
     "app/clinicaltrials_landscape.py",  # INDICATION_QUERIES seed/fallback
     "app/skills_runtime.py",            # _INDICATIONS offline fallback
     "app/llm.py",                       # _DEFAULT_TRACKED_AREAS fallback
+    # KNOWN_FEEDS — the LEGACY single-valued routing gate. `_feed_keys_for_source` reads the
+    # authoritative N:M `source_feeds` plane first and only falls back to this when a source has
+    # no link rows yet, so it is a fallback in the same sense as the entries above. It is
+    # allowlisted rather than ignored: measured on production 2026-08-17, 257 of 3,402 sources
+    # still have no source_feeds row and reach this gate, and 4 of them match no key at all and
+    # therefore route nowhere. Delete the gate once that number is zero.
+    "crawler/spiders/listing_spider.py",
+    # Both surfaced only once rule (b) below existed — they are collection literals, which the
+    # old detector was structurally unable to see. Both are genuine registry-unavailable
+    # fallbacks, in the same sense as the entries above, and REMOVING them would be worse than
+    # keeping them: the caller would get an empty vocabulary instead of a degraded one.
+    "app/screening/model.py",           # FALLBACK_INDICATIONS, "when the registry is empty"
+    "workers/enrich_tasks.py",          # except-branch fallback, logs "registry unavailable"
 }
-SCAN_DIRS = ("app", "workers")
+# NB the shared hazard these fallbacks encode: every one of them degrades to MASH/AUD/ALD only.
+# If the therapy_areas read ever fails, the other ten live indications silently vanish rather
+# than erroring — the same root as "a fresh init reproduces only 3 indications".
+# `crawler` was NOT scanned until 2026-08-17, which is exactly where the one surviving live gate
+# lives — so this linter reported PASS while KNOWN_FEEDS was in use. A blind spot in the check
+# that exists to prevent re-hardcoding is worse than no check, because it is trusted.
+SCAN_DIRS = ("app", "workers", "crawler")
 
 
 def _keys_in(s: str) -> set[str]:
@@ -60,11 +79,25 @@ def scan_file(path: Path) -> list[tuple[int, list[str], str]]:
     docstrings = _docstring_node_ids(tree)
     out: list[tuple[int, list[str], str]] = []
     for node in ast.walk(tree):
+        # (a) two or more keys inside ONE string — e.g. "MASH and AUD only".
         if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
             found = _keys_in(node.value)
             if len(found) >= 2:
                 snippet = " ".join(node.value.split())[:70]
                 out.append((node.lineno, sorted(found), snippet))
+        # (b) a COLLECTION of single-key strings — ("MASH", "AUD", "ALD"). This was the whole
+        # point of the linter and it could not see it: each element is its own Constant holding
+        # exactly one key, so rule (a) scores 1 and never fires. Every real hardcode in this
+        # repo takes this shape — `KNOWN_FEEDS = (...)`, `return {"MASH", "AUD", "ALD"}` — so
+        # the check passed for months while the gates it forbids were live.
+        elif isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+            found: set[str] = set()
+            for el in node.elts:
+                if isinstance(el, ast.Constant) and isinstance(el.value, str):
+                    found |= _keys_in(el.value)
+            if len(found) >= 2:
+                out.append((node.lineno, sorted(found),
+                            "collection literal enumerating the indication list"))
     return out
 
 
