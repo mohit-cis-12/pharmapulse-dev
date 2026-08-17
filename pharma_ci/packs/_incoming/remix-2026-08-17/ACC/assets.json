@@ -1,0 +1,398 @@
+[
+ {
+  "asset": "NCT06118086 | Remix Therapeutics",
+  "company": "Remix Therapeutics; Remix; Remix Therapeutics, Inc.; RemixTherapeutics; RMTX",
+  "google_string": "(\"Remix Therapeutics\" OR \"Remix\" OR \"Remix Therapeutics, Inc.\" OR \"RemixTherapeutics\" OR \"RMTX\") AND (\"NCT06118086\" OR \"ARIA trial\" OR \"ARIA study\" OR \"Remix ARIA\")",
+  "priority": "high"
+ },
+ {
+  "asset": "REM-422",
+  "company": "Remix Therapeutics; Remix; Remix Therapeutics, Inc.; RemixTherapeutics; RMTX",
+  "google_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\") AND (\"Remix Therapeutics\" OR \"Remix\" OR \"Remix Therapeutics, Inc.\" OR \"RemixTherapeutics\" OR \"RMTX\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05884320 | Gilead Sciences",
+  "company": "Gilead Sciences; Gilead; Gilead Sciences, Inc.; GileadSciences; GILD",
+  "google_string": "(\"Gilead Sciences\" OR \"Gilead\" OR \"Gilead Sciences, Inc.\" OR \"GileadSciences\" OR \"GILD\") AND (\"NCT05884320\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Sacituzumab-Govitecan",
+  "company": "Gilead Sciences; Gilead; Gilead Sciences, Inc.; GileadSciences; GILD",
+  "google_string": "(\"Sacituzumab-Govitecan\" OR \"Sacituzumab Govitecan\" OR \"GS-0132\" OR \"hRS7-SN38 antibody drug conjugate\" OR \"IMMU-132\" OR \"IMMU0132\" OR \"Isactuzumab govitecan\" OR \"Sacituzumab govitecan-hziy\" OR \"TRODELVY\" OR \"Trodelvy\" OR \"TROP-2-SN-38\") AND (\"Gilead Sciences\" OR \"Gilead\" OR \"Gilead Sciences, Inc.\" OR \"GileadSciences\" OR \"GILD\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06891560 | Astellas Pharma",
+  "company": "Astellas Pharma; Astellas; Astellas Pharma Inc.; AstellasPharma",
+  "google_string": "(\"Astellas Pharma\" OR \"Astellas\" OR \"Astellas Pharma Inc.\" OR \"AstellasPharma\") AND (\"NCT06891560\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Enfortumab-Vedotin",
+  "company": "Astellas Pharma; Astellas; Astellas Pharma Inc.; AstellasPharma",
+  "google_string": "(\"Enfortumab-Vedotin\" OR \"Enfortumab Vedotin\" OR \"AGS-22C3\" OR \"AGS 22C3\" OR \"AGS 22M6E\" OR \"AGS-22M6E\" OR \"Enfortumab\" OR \"Enfortumab vedotin-ejfv\") AND (\"Astellas Pharma\" OR \"Astellas\" OR \"Astellas Pharma Inc.\" OR \"AstellasPharma\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT07162480 | Astrazeneca",
+  "company": "Astrazeneca; AstraZeneca PLC; AstraZenecaPLC; Astra; Zeneca; Astra AB; AstraAB; Zeneca Group; ZenecaGroup; Zeneca Group PLC; ZenecaGroupPLC; AZN",
+  "google_string": "(\"Astrazeneca\" OR \"AstraZeneca PLC\" OR \"AstraZenecaPLC\" OR \"Astra\" OR \"Zeneca\" OR \"Astra AB\" OR \"AstraAB\" OR \"Zeneca Group\" OR \"ZenecaGroup\" OR \"Zeneca Group PLC\" OR \"ZenecaGroupPLC\" OR \"AZN\") AND (\"NCT07162480\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Puxitatug-Samrotecan",
+  "company": "Astrazeneca; AstraZeneca PLC; AstraZenecaPLC; Astra; Zeneca; Astra AB; AstraAB; Zeneca Group; ZenecaGroup; Zeneca Group PLC; ZenecaGroupPLC; AZN",
+  "google_string": "(\"Puxitatug-Samrotecan\" OR \"Puxitatug Samrotecan\" OR \"AZD-8205\" OR \"AZD8205\" OR \"AZD 8205\") AND (\"Astrazeneca\" OR \"AstraZeneca PLC\" OR \"AstraZenecaPLC\" OR \"Astra\" OR \"Zeneca\" OR \"Astra AB\" OR \"AstraAB\" OR \"Zeneca Group\" OR \"ZenecaGroup\" OR \"Zeneca Group PLC\" OR \"ZenecaGroupPLC\" OR \"AZN\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05774899 | Cellestia Biotech AG",
+  "company": "Cellestia Biotech AG; Cellestia; CellestiaBiotechAG; Cellestia Biotech; CellestiaBiotech",
+  "google_string": "(\"Cellestia Biotech AG\" OR \"Cellestia\" OR \"CellestiaBiotechAG\" OR \"Cellestia Biotech\" OR \"CellestiaBiotech\") AND (\"NCT05774899\")",
+  "priority": "high"
+ },
+ {
+  "asset": "CB-103",
+  "company": "Cellestia Biotech AG; Cellestia; CellestiaBiotechAG; Cellestia Biotech; CellestiaBiotech",
+  "google_string": "(\"CB-103\" OR \"CB103\" OR \"CB 103\" OR \"Limantrafin\") AND (\"Cellestia Biotech AG\" OR \"Cellestia\" OR \"CellestiaBiotechAG\" OR \"Cellestia Biotech\" OR \"CellestiaBiotech\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04140526 | OncoC4",
+  "company": "OncoC4; Onco C4",
+  "google_string": "(\"OncoC4\" OR \"Onco C4\") AND (\"NCT04140526\")",
+  "priority": "high"
+ },
+ {
+  "asset": "ONC-392",
+  "company": "OncoC4; Onco C4",
+  "google_string": "(\"ONC-392\" OR \"ONC392\" OR \"ONC 392\" OR \"BNT-316\" OR \"BNT316\" OR \"BNT 316\" OR \"humanized anti-CTLA4 IgG1 monoclonal antibody\") AND (\"OncoC4\" OR \"Onco C4\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04785196 | Ascentage Pharma",
+  "company": "Ascentage Pharma; Ascentage; Ascentage Pharma Group International; Ascentage Pharma Group; 6855 HK; AscentagePharma",
+  "google_string": "(\"Ascentage Pharma\" OR \"Ascentage\" OR \"Ascentage Pharma Group International\" OR \"Ascentage Pharma Group\" OR \"6855 HK\" OR \"AscentagePharma\") AND (\"NCT04785196\")",
+  "priority": "high"
+ },
+ {
+  "asset": "APG-115",
+  "company": "Ascentage Pharma; Ascentage; Ascentage Pharma Group International; Ascentage Pharma Group; 6855 HK; AscentagePharma",
+  "google_string": "(\"APG-115\" OR \"APG115\" OR \"APG 115\" OR \"Alrizomadlin\") AND (\"Ascentage Pharma\" OR \"Ascentage\" OR \"Ascentage Pharma Group International\" OR \"Ascentage Pharma Group\" OR \"6855 HK\" OR \"AscentagePharma\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05052255 | Ryvu therapeutics",
+  "company": "Ryvu therapeutics; Ryvu; Ryvu Therapeutics S.A.; Ryvutherapeutics; RVU",
+  "google_string": "(\"Ryvu therapeutics\" OR \"Ryvu\" OR \"Ryvu Therapeutics S.A.\" OR \"Ryvutherapeutics\" OR \"RVU\") AND (\"NCT05052255\")",
+  "priority": "high"
+ },
+ {
+  "asset": "SEL-120",
+  "company": "Ryvu therapeutics; Ryvu; Ryvu Therapeutics S.A.; Ryvutherapeutics; RVU",
+  "google_string": "(\"SEL-120\" OR \"SEL120\" OR \"SEL 120\" OR \"RVU-120\" OR \"RVU 120\" OR \"RVU120\" OR \"Romaciclib\") AND (\"Ryvu therapeutics\" OR \"Ryvu\" OR \"Ryvu Therapeutics S.A.\" OR \"Ryvutherapeutics\" OR \"RVU\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06403436 | Tolremo",
+  "company": "Tolremo; Tolremo Therapeutics",
+  "google_string": "(\"Tolremo\" OR \"Tolremo Therapeutics\") AND (\"NCT06403436\")",
+  "priority": "high"
+ },
+ {
+  "asset": "TT125-802",
+  "company": "Tolremo; Tolremo Therapeutics",
+  "google_string": "(\"TT125-802\" OR \"TT125802\" OR \"TT125 802\") AND (\"Tolremo\" OR \"Tolremo Therapeutics\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT03556228 | VM Oncology",
+  "company": "VM Oncology; VM; VMOncology",
+  "google_string": "(\"VM Oncology\" OR \"VM\" OR \"VMOncology\") AND (\"NCT03556228\")",
+  "priority": "high"
+ },
+ {
+  "asset": "VMD-928",
+  "company": "VM Oncology; VM; VMOncology",
+  "google_string": "(\"VMD-928\" OR \"VMD928\" OR \"VMD 928\") AND (\"VM Oncology\" OR \"VM\" OR \"VMOncology\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05377996 | Servier",
+  "company": "Servier; Les Laboratoires Servier; Servier SAS; Servier Laboratories",
+  "google_string": "(\"Servier\" OR \"Les Laboratoires Servier\" OR \"Servier SAS\" OR \"Servier Laboratories\") AND (\"NCT05377996\" OR \"EMBLEM trial\" OR \"EMBLEM study\" OR \"Servier EMBLEM\")",
+  "priority": "high"
+ },
+ {
+  "asset": "XMT-1660",
+  "company": "Servier; Les Laboratoires Servier; Servier SAS; Servier Laboratories",
+  "google_string": "(\"XMT-1660\" OR \"XMT1660\" OR \"XMT 1660\" OR \"Emiltatug-Ledadotin\" OR \"EmiltatugLedadotin\" OR \"Emiltatug Ledadotin\" OR \"B7-H4 ADC - Mersana Therapeutics\" OR \"B7-H4 targeting antibody drug conjugate - Mersana Therapeutics\" OR \"DAY-501\" OR \"Emi-Le\" OR \"EmiLe\") AND (\"Servier\" OR \"Les Laboratoires Servier\" OR \"Servier SAS\" OR \"Servier Laboratories\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06462183 | Rgenta Therapeutics",
+  "company": "Rgenta Therapeutics; Rgenta; RgentaTherapeutics",
+  "google_string": "(\"Rgenta Therapeutics\" OR \"Rgenta\" OR \"RgentaTherapeutics\") AND (\"NCT06462183\")",
+  "priority": "high"
+ },
+ {
+  "asset": "RGT-61159",
+  "company": "Rgenta Therapeutics; Rgenta; RgentaTherapeutics",
+  "google_string": "(\"RGT-61159\" OR \"RGT61159\" OR \"RGT 61159\") AND (\"Rgenta Therapeutics\" OR \"Rgenta\" OR \"RgentaTherapeutics\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06781567 | Hitgen",
+  "company": "Hitgen; HitGen Inc.",
+  "google_string": "(\"Hitgen\" OR \"HitGen Inc.\") AND (\"NCT06781567\")",
+  "priority": "high"
+ },
+ {
+  "asset": "HG-146",
+  "company": "Hitgen; HitGen Inc.",
+  "google_string": "(\"HG-146\" OR \"HG146\" OR \"HG 146\") AND (\"Hitgen\" OR \"HitGen Inc.\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06805617 | Summit therapeutics",
+  "company": "Summit therapeutics; Summit; Summit Therapeutics, Inc.; Summittherapeutics; SMMT",
+  "google_string": "(\"Summit therapeutics\" OR \"Summit\" OR \"Summit Therapeutics, Inc.\" OR \"Summittherapeutics\" OR \"SMMT\") AND (\"NCT06805617\" OR \"I-MAC trial\" OR \"I-MAC study\" OR \"Summit I-MAC\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Ivonescimab",
+  "company": "Summit therapeutics; Summit; Summit Therapeutics, Inc.; Summittherapeutics; SMMT",
+  "google_string": "(\"Ivonescimab\" OR \"AK-112\" OR \"AK112\" OR \"AK 112\" OR \"Evoximab\" OR \"PD-1/VEGF bi-specific antibody - Akeso Biopharma\" OR \"SMT-112\") AND (\"Summit therapeutics\" OR \"Summit\" OR \"Summit Therapeutics, Inc.\" OR \"Summittherapeutics\" OR \"SMMT\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06805825 | Novelty Nobility",
+  "company": "Novelty Nobility; NoveltyNobility",
+  "google_string": "(\"Novelty Nobility\" OR \"NoveltyNobility\") AND (\"NCT06805825\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NN-3201",
+  "company": "Novelty Nobility; NoveltyNobility",
+  "google_string": "(\"NN-3201\" OR \"NN3201\" OR \"NN 3201\") AND (\"Novelty Nobility\" OR \"NoveltyNobility\")",
+  "priority": "high"
+ },
+ {
+  "asset": "KCT0011322 | Pin therapeutics",
+  "company": "Pin therapeutics; Pintherapeutics",
+  "google_string": "(\"Pin therapeutics\" OR \"Pintherapeutics\") AND (\"KCT0011322\")",
+  "priority": "high"
+ },
+ {
+  "asset": "PIN-5018",
+  "company": "Pin therapeutics; Pintherapeutics",
+  "google_string": "(\"PIN-5018\" OR \"PIN5018\" OR \"PIN 5018\") AND (\"Pin therapeutics\" OR \"Pintherapeutics\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05808634 | BioAtla",
+  "company": "BioAtla; BioAtla, Inc.; BCAB",
+  "google_string": "(\"BioAtla\" OR \"BioAtla, Inc.\" OR \"BCAB\") AND (\"NCT05808634\")",
+  "priority": "high"
+ },
+ {
+  "asset": "BA-3182",
+  "company": "BioAtla; BioAtla, Inc.; BCAB",
+  "google_string": "(\"BA-3182\" OR \"BA3182\" OR \"BA 3182\" OR \"BA-3182\" OR \"CAB EpCAM x CAB-CD3 bispecific antibody - BioAtla\") AND (\"BioAtla\" OR \"BioAtla, Inc.\" OR \"BCAB\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05074940 | Janssen",
+  "company": "Janssen; Janssen Pharmaceuticals; Janssen Biotech; Johnson & Johnson; J&J",
+  "google_string": "(\"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"Johnson & Johnson\" OR \"J&J\") AND (\"NCT05074940\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Amivantamab",
+  "company": "Janssen; Janssen Pharmaceuticals; Janssen Biotech; Johnson & Johnson; J&J",
+  "google_string": "(\"Amivantamab\" OR \"Amivantamab-vmjw\" OR \"Bispecific EGFR-cMet antibody\" OR \"CNTO4424\" OR \"CNT-O4424\" OR \"CNT O4424\" OR \"EGFR-MET bispecific antibody\" OR \"EGFRxcMET bispecific antibody\" OR \"JNJ 6372\" OR \"JNJ-61186372\" OR \"JNJ 61186372\" OR \"JNJ 6372\" OR \"JNJ6372\" OR \"JNJ-6372\" OR \"Liverivant\" OR \"RYBREVANT\") AND (\"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"Johnson & Johnson\" OR \"J&J\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05924256 | Fudan University",
+  "company": "Fudan University; Fudan; Fudan University Shanghai; FudanUniversity",
+  "google_string": "(\"Fudan University\" OR \"Fudan\" OR \"Fudan University Shanghai\" OR \"FudanUniversity\") AND (\"NCT05924256\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "SHR-A1921",
+  "company": "Fudan University; Fudan; Fudan University Shanghai; FudanUniversity",
+  "google_string": "(\"SHR-A1921\" OR \"SHRA1921\" OR \"SHR A1921\") AND (\"Fudan University\" OR \"Fudan\" OR \"Fudan University Shanghai\" OR \"FudanUniversity\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT02978625 | National Cancer Institute",
+  "company": "National Cancer Institute; NCI; NationalCancerInstitute",
+  "google_string": "(\"National Cancer Institute\" OR \"NCI\" OR \"NationalCancerInstitute\") AND (\"NCT02978625\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Talimogene-Laherparepvec",
+  "company": "National Cancer Institute; NCI; NationalCancerInstitute",
+  "google_string": "(\"Talimogene-Laherparepvec\" OR \"Talimogene Laherparepvec\" OR \"IMLYGIC\" OR \"JS1/34.5- /47-/GM-CSF\" OR \"JS1/34.5  /47-/GM CSFOncoVEX\" OR \"OncoVEX GM-CSF\" OR \"T-VEC\") AND (\"National Cancer Institute\" OR \"NCI\" OR \"NationalCancerInstitute\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT01558661 | Pfizer",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\") AND (\"NCT01558661\" OR \"NCT03990571\" OR \"NCT02859012\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Axitinib",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Axitinib\" OR \"AG-013736\" OR \"AG 013736\" OR \"AG013736\" OR \"Inlyta\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT02780310 | Eisai",
+  "company": "Eisai; Eisai Co., Ltd.",
+  "google_string": "(\"Eisai\" OR \"Eisai Co., Ltd.\") AND (\"NCT02780310\" OR \"NCT04209660\" OR \"NCT02860936\" OR \"NCT02780310\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Lenvatinib",
+  "company": "Eisai; Eisai Co., Ltd.",
+  "google_string": "(\"Lenvatinib\" OR \"E 7080\" OR \"E-708\" OR \"E708\" OR \"ER-203492-00\" OR \"ER 203492 00\" OR \"ER20349200\" OR \"Kisplyx\" OR \"KYSPLIX\" OR \"Lenvatinib mesylate\" OR \"LENVIMA\" OR \"Lenvima\" OR \"MK 7902\" OR \"MK-7902\" OR \"MK7902\" OR \"ACC-LEN14\" OR \"ACCLEN14\" OR \"ACC LEN14\") AND (\"Eisai\" OR \"Eisai Co., Ltd.\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT01703455 | Bayer",
+  "company": "Bayer; Bayer AG; Bayer HealthCare; BAYN",
+  "google_string": "(\"Bayer\" OR \"Bayer AG\" OR \"Bayer HealthCare\" OR \"BAYN\") AND (\"NCT01703455\")",
+  "priority": "high"
+ },
+ {
+  "asset": "sorafenib",
+  "company": "Bayer; Bayer AG; Bayer HealthCare; BAYN",
+  "google_string": "(\"sorafenib\" OR \"BAY 43-9006 Tosylate\" OR \"BAY 43-9006\" OR \"BAY439006\" OR \"BAY 54-9085\" OR \"BAY 54 9085\" OR \"BAY549085\" OR \"BAY-43-9006\" OR \"Nexavar\" OR \"Sorafenib tosilate\" OR \"Sorafenib tosylate\") AND (\"Bayer\" OR \"Bayer AG\" OR \"Bayer HealthCare\" OR \"BAYN\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06145308 | Peking Union Medical College",
+  "company": "Peking Union Medical College; PUMC; Peking Union Medical College Hospital; Chinese Academy of Medical Sciences; PekingUnionMedicalCollege",
+  "google_string": "(\"Peking Union Medical College\" OR \"PUMC\" OR \"Peking Union Medical College Hospital\" OR \"Chinese Academy of Medical Sciences\" OR \"PekingUnionMedicalCollege\") AND (\"NCT06145308\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AL-3818",
+  "company": "Peking Union Medical College; PUMC; Peking Union Medical College Hospital; Chinese Academy of Medical Sciences; PekingUnionMedicalCollege",
+  "google_string": "(\"AL-3818\" OR \"AL3818\" OR \"AL 3818\" OR \"ALTN\" OR \"Anlotinib\" OR \"Anlotinib hydrochloride\" OR \"Catequentinib Hydrochloride\" OR \"FOCUS V\") AND (\"Peking Union Medical College\" OR \"PUMC\" OR \"Peking Union Medical College Hospital\" OR \"Chinese Academy of Medical Sciences\" OR \"PekingUnionMedicalCollege\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Apatinib",
+  "company": "Peking Union Medical College; PUMC; Peking Union Medical College Hospital; Chinese Academy of Medical Sciences; PekingUnionMedicalCollege",
+  "google_string": "(\"Apatinib\" OR \"YN-968D1\" OR \"YN968D1\" OR \"YN 968D1\") AND (\"Peking Union Medical College\" OR \"PUMC\" OR \"Peking Union Medical College Hospital\" OR \"Chinese Academy of Medical Sciences\" OR \"PekingUnionMedicalCollege\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Anlotinib",
+  "company": "Peking Union Medical College; PUMC; Peking Union Medical College Hospital; Chinese Academy of Medical Sciences; PekingUnionMedicalCollege",
+  "google_string": "(\"Anlotinib\" OR \"AL-3818\" OR \"AL3818\" OR \"AL 3818\") AND (\"Peking Union Medical College\" OR \"PUMC\" OR \"Peking Union Medical College Hospital\" OR \"Chinese Academy of Medical Sciences\" OR \"PekingUnionMedicalCollege\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06638931 | BMS",
+  "company": "BMS; Bristol Myers Squibb; Bristol-Myers Squibb; BristolMyersSquibb; Bristol Myers; BristolMyers Squibb; BMY",
+  "google_string": "(\"BMS\" OR \"Bristol Myers Squibb\" OR \"Bristol-Myers Squibb\" OR \"BristolMyersSquibb\" OR \"Bristol Myers\" OR \"BristolMyers Squibb\" OR \"BMY\") AND (\"NCT06638931\" OR \"ANTARES trial\" OR \"ANTARES study\" OR \"BMS ANTARES\" OR \"NCT02978625\" OR \"NCT03146650\" OR \"NCT03172624\" OR \"NCT02834013\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Nivolumab",
+  "company": "BMS; Bristol Myers Squibb; Bristol-Myers Squibb; BristolMyersSquibb; Bristol Myers; BristolMyers Squibb; BMY",
+  "google_string": "(\"Nivolumab\" OR \"BMS-936558\" OR \"BMS936558\" OR \"BMS 986298\" OR \"MDX-1106\" OR \"MDX1106\" OR \"MDX 1106\" OR \"NIVO\" OR \"Nivolumab BMS\" OR \"ONO-0123\" OR \"ONO0123\" OR \"ONO 0123\" OR \"ONO-4538\" OR \"ONO4538\" OR \"ONO 4538\" OR \"Opdivo\") AND (\"BMS\" OR \"Bristol Myers Squibb\" OR \"Bristol-Myers Squibb\" OR \"BristolMyersSquibb\" OR \"Bristol Myers\" OR \"BristolMyers Squibb\" OR \"BMY\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT07682675 | UNICANCER",
+  "company": "UNICANCER",
+  "google_string": "(\"UNICANCER\") AND (\"NCT07682675\" OR \"ZANACC trial\" OR \"ZANACC study\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Zanzalintinib",
+  "company": "UNICANCER",
+  "google_string": "(\"Zanzalintinib\" OR \"UC-HNG-2607\" OR \"UC HNG 2607\" OR \"UCHNG2607\") AND (\"UNICANCER\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06184035 | Spago Nanomedical AB",
+  "company": "Spago Nanomedical AB; Spago; Spago Nanomedical; SpagoNanomedicalAB; SpagoNanomedical",
+  "google_string": "(\"Spago Nanomedical AB\" OR \"Spago\" OR \"Spago Nanomedical\" OR \"SpagoNanomedicalAB\" OR \"SpagoNanomedical\") AND (\"NCT06184035\" OR \"Tumorad trial\" OR \"Tumorad study\" OR \"Spago Tumorad\")",
+  "priority": "high"
+ },
+ {
+  "asset": "177-Lu-SN201",
+  "company": "Spago Nanomedical AB; Spago; Spago Nanomedical; SpagoNanomedicalAB; SpagoNanomedical",
+  "google_string": "(\"177-Lu-SN201\" OR \"Lu-SN201\" OR \"SN201\" OR \"Tumorad-01\" OR \"Tumorad01\" OR \"Tumorad 01\") AND (\"Spago Nanomedical AB\" OR \"Spago\" OR \"Spago Nanomedical\" OR \"SpagoNanomedicalAB\" OR \"SpagoNanomedical\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04973683 | M.D. Anderson Cancer Center",
+  "company": "M.D. Anderson Cancer Center; MD Anderson; University of Texas MD Anderson Cancer Center; MD Anderson Cancer Center; MDAndersonCancerCenter; M D Anderson Cancer Center",
+  "google_string": "(\"M.D. Anderson Cancer Center\" OR \"MD Anderson\" OR \"University of Texas MD Anderson Cancer Center\" OR \"MD Anderson Cancer Center\" OR \"MDAndersonCancerCenter\" OR \"M D Anderson Cancer Center\") AND (\"NCT04973683\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AL101",
+  "company": "M.D. Anderson Cancer Center; MD Anderson; University of Texas MD Anderson Cancer Center; MD Anderson Cancer Center; MDAndersonCancerCenter; M D Anderson Cancer Center",
+  "google_string": "(\"AL101\" OR \"AL-101\" OR \"AL 101\") AND (\"M.D. Anderson Cancer Center\" OR \"MD Anderson\" OR \"University of Texas MD Anderson Cancer Center\" OR \"MD Anderson Cancer Center\" OR \"MDAndersonCancerCenter\" OR \"M D Anderson Cancer Center\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06774963 | NextCure",
+  "company": "NextCure; NextCure, Inc.; NXTC",
+  "google_string": "(\"NextCure\" OR \"NextCure, Inc.\" OR \"NXTC\") AND (\"NCT06774963\")",
+  "priority": "high"
+ },
+ {
+  "asset": "LNCB74",
+  "company": "NextCure; NextCure, Inc.; NXTC",
+  "google_string": "(\"LNCB74\" OR \"LNC-B74\" OR \"LNC B74\") AND (\"NextCure\" OR \"NextCure, Inc.\" OR \"NXTC\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT07662681 | Jiao Tong University",
+  "company": "Jiao Tong University; Shanghai Jiao Tong University; SJTU; JiaoTongUniversity",
+  "google_string": "(\"Jiao Tong University\" OR \"Shanghai Jiao Tong University\" OR \"SJTU\" OR \"JiaoTongUniversity\") AND (\"NCT07662681\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Camrelizumab",
+  "company": "Jiao Tong University; Shanghai Jiao Tong University; SJTU; JiaoTongUniversity",
+  "google_string": "(\"Camrelizumab\" OR \"SHR-1210\" OR \"SHR1210\" OR \"SHR 1210\" OR \"H9H-2026-T295-2\" OR \"SH9H 2026 T295 2\") AND (\"Jiao Tong University\" OR \"Shanghai Jiao Tong University\" OR \"SJTU\" OR \"JiaoTongUniversity\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04974866 | Qingdao Central Hospital",
+  "company": "Qingdao Central Hospital; QingdaoCentralHospital",
+  "google_string": "(\"Qingdao Central Hospital\" OR \"QingdaoCentralHospital\") AND (\"NCT04974866\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "EGFR-TK Inhibitor",
+  "company": "Qingdao Central Hospital; QingdaoCentralHospital",
+  "google_string": "(\"EGFR-TK Inhibitor\" OR \"EGFR-TKI\" OR \"EEGFR tyrosine kinase inhibitor\" OR \"EGFR-targeting TKI\") AND (\"Qingdao Central Hospital\" OR \"QingdaoCentralHospital\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07464366 | Fudan University",
+  "company": "Fudan University; Fudan; Fudan University Shanghai; FudanUniversity",
+  "google_string": "(\"Fudan University\" OR \"Fudan\" OR \"Fudan University Shanghai\" OR \"FudanUniversity\") AND (\"NCT07464366\" OR \"TSEMPRMSGC\" OR \"FUSCC-SGC-001\" OR \"FUSCC SGC 001\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "MRG003",
+  "company": "Fudan University; Fudan; Fudan University Shanghai; FudanUniversity",
+  "google_string": "(\"MRG003\" OR \"MRG 003\" OR \"MRG-003\" OR \"Becotatug vedotin\") AND (\"Fudan University\" OR \"Fudan\" OR \"Fudan University Shanghai\" OR \"FudanUniversity\")",
+  "priority": "medium"
+ }
+]

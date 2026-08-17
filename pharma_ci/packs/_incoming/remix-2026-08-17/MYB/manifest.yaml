@@ -1,0 +1,5 @@
+feed_key: MYB
+pack_version: 2
+source_workbook: AML_ACC_MYB_Production_Rules_Applied.xlsx
+source_workbook_sha256: 8169c2810882ca121c7ab0165d5b84cacca02330871224a56fa0424d5baa0328
+# compiled by scripts/compile_workbook_to_pack.py — see mapping for sheet semantics

@@ -1,0 +1,2282 @@
+[
+ {
+  "asset": "NCT04256317 | Astex Pharmaceuticals",
+  "company": "Astex Pharmaceuticals; Astex; Astex Pharmaceuticals, Inc.; Astex Pharma; AstexPharmaceuticals; ASTX; Taiho Oncology; Taiho; Taiho Pharmaceutical Co., Ltd.; Taiho Pharma; TaihoOncology; Otsuka Holdings; Otsuka; Otsuka Holdings Co., Ltd.; Otsuka Pharmaceutical Co., Ltd.; OtsukaHoldings",
+  "google_string": "(\"Astex Pharmaceuticals\" OR \"Astex\" OR \"Astex Pharmaceuticals, Inc.\" OR \"Astex Pharma\" OR \"AstexPharmaceuticals\" OR \"ASTX\" OR \"Taiho Oncology\" OR \"Taiho\" OR \"Taiho Pharmaceutical Co., Ltd.\" OR \"Taiho Pharma\" OR \"TaihoOncology\" OR \"Otsuka Holdings\" OR \"Otsuka\" OR \"Otsuka Holdings Co., Ltd.\" OR \"Otsuka Pharmaceutical Co., Ltd.\" OR \"OtsukaHoldings\") AND (\"NCT04256317\" OR \"AZTOUND trial\" OR \"AZTOUND study\" OR \"Astex AZTOUND\")",
+  "priority": "high"
+ },
+ {
+  "asset": "ASTX030",
+  "company": "Astex Pharmaceuticals; Astex; Astex Pharmaceuticals, Inc.; Astex Pharma; AstexPharmaceuticals; ASTX; Taiho Oncology; Taiho; Taiho Pharmaceutical Co., Ltd.; Taiho Pharma; TaihoOncology; Otsuka Holdings; Otsuka; Otsuka Holdings Co., Ltd.; Otsuka Pharmaceutical Co., Ltd.; OtsukaHoldings",
+  "google_string": "(\"ASTX030\" OR \"ASTX-030\" OR \"ASTX030\" OR \"ASTX 030\") AND (\"Astex Pharmaceuticals\" OR \"Astex\" OR \"Astex Pharmaceuticals, Inc.\" OR \"Astex Pharma\" OR \"AstexPharmaceuticals\" OR \"ASTX\" OR \"Taiho Oncology\" OR \"Taiho\" OR \"Taiho Pharmaceutical Co., Ltd.\" OR \"Taiho Pharma\" OR \"TaihoOncology\" OR \"Otsuka Holdings\" OR \"Otsuka\" OR \"Otsuka Holdings Co., Ltd.\" OR \"Otsuka Pharmaceutical Co., Ltd.\" OR \"OtsukaHoldings\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT03306264 | Astex Pharmaceuticals",
+  "company": "Astex Pharmaceuticals; Astex; Astex Pharmaceuticals, Inc.; Astex Pharma; AstexPharmaceuticals; ASTX; Otsuka Holdings; Otsuka; Otsuka Holdings Co., Ltd.; Otsuka Pharmaceutical Co., Ltd.; OtsukaHoldings",
+  "google_string": "(\"Astex Pharmaceuticals\" OR \"Astex\" OR \"Astex Pharmaceuticals, Inc.\" OR \"Astex Pharma\" OR \"AstexPharmaceuticals\" OR \"ASTX\" OR \"Otsuka Holdings\" OR \"Otsuka\" OR \"Otsuka Holdings Co., Ltd.\" OR \"Otsuka Pharmaceutical Co., Ltd.\" OR \"OtsukaHoldings\") AND (\"NCT03306264\" OR \"NCT04746235\" OR \"NCT04774393\" OR \"NCT06113289\" OR \"NCT04817241\" OR \"NCT04657081\" OR \"NCT04953897\" OR \"NCT04953910\" OR \"NCT06191978\" OR \"ASCERTAIN-V trial\" OR \"ASCERTAIN-V study\" OR \"Astex ASCERTAIN-V\" OR \"ASCERTAIN V trial\" OR \"ASCERTAIN V study\" OR \"Astex ASCERTAIN V\")",
+  "priority": "high"
+ },
+ {
+  "asset": "INQOVI (Decitabine + Cedazuridine)",
+  "company": "Astex Pharmaceuticals; Astex; Astex Pharmaceuticals, Inc.; Astex Pharma; AstexPharmaceuticals; ASTX; Otsuka Holdings; Otsuka; Otsuka Holdings Co., Ltd.; Otsuka Pharmaceutical Co., Ltd.; OtsukaHoldings",
+  "google_string": "(\"INQOVI (Decitabine + Cedazuridine)\" OR \"Decitabine/Cedazuridine\" OR \"Decitabine-Cedazuridine\" OR \"INQOVI\" OR \"Decitabine + Cedazuridine\" OR \"INQOVI\" OR \"Decitabine\" OR \"Cedazuridine\" OR \"DEC-C\" OR \"DEC C\" OR \"ASTX727\" OR \"ASTX 727\" OR \"ASTX-727\") AND (\"Astex Pharmaceuticals\" OR \"Astex\" OR \"Astex Pharmaceuticals, Inc.\" OR \"Astex Pharma\" OR \"AstexPharmaceuticals\" OR \"ASTX\" OR \"Otsuka Holdings\" OR \"Otsuka\" OR \"Otsuka Holdings Co., Ltd.\" OR \"Otsuka Pharmaceutical Co., Ltd.\" OR \"OtsukaHoldings\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT07155226 | AstraZeneca",
+  "company": "AstraZeneca; AstraZeneca PLC; AstraZenecaPLC; Astra; Zeneca; Astra AB; AstraAB; Zeneca Group; ZenecaGroup; Zeneca Group PLC; ZenecaGroupPLC; AZN",
+  "google_string": "(\"AstraZeneca\" OR \"AstraZeneca PLC\" OR \"AstraZenecaPLC\" OR \"Astra\" OR \"Zeneca\" OR \"Astra AB\" OR \"AstraAB\" OR \"Zeneca Group\" OR \"ZenecaGroup\" OR \"Zeneca Group PLC\" OR \"ZenecaGroupPLC\" OR \"AZN\") AND (\"NCT07155226\" OR \"MOMENTUM trial\" OR \"MOMENTUM study\" OR \"AstraZeneca MOMENTUM\")",
+  "priority": "high"
+ },
+ {
+  "asset": "AZD3632",
+  "company": "AstraZeneca; AstraZeneca PLC; AstraZenecaPLC; Astra; Zeneca; Astra AB; AstraAB; Zeneca Group; ZenecaGroup; Zeneca Group PLC; ZenecaGroupPLC; AZN",
+  "google_string": "(\"AZD3632\" OR \"AZD-3632\" OR \"AZD3632\" OR \"AZD 3632\") AND (\"AstraZeneca\" OR \"AstraZeneca PLC\" OR \"AstraZenecaPLC\" OR \"Astra\" OR \"Zeneca\" OR \"Astra AB\" OR \"AstraAB\" OR \"Zeneca Group\" OR \"ZenecaGroup\" OR \"Zeneca Group PLC\" OR \"ZenecaGroupPLC\" OR \"AZN\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06852222 | Johnson & Johnson",
+  "company": "Johnson & Johnson; Johnson and Johnson; JohnsonandJohnson; J&J; Janssen; Janssen Pharmaceuticals; Janssen Biotech; JohnsonJohnson; JNJ",
+  "google_string": "(\"Johnson & Johnson\" OR \"Johnson and Johnson\" OR \"JohnsonandJohnson\" OR \"J&J\" OR \"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"JohnsonJohnson\" OR \"JNJ\") AND (\"NCT06852222\" OR \"CT07223814\" OR \"NCT04811560\" OR \"NCT05453903\" OR \"cAMeLot-2 trial\" OR \"cAMeLot-2 study\" OR \"Johnson & Johnson cAMeLot-2\" OR \"cAMeLot-1 trial\" OR \"cAMeLot-1 study\" OR \"Johnson & Johnson cAMeLot-1\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Bleximenib",
+  "company": "Johnson & Johnson; Johnson and Johnson; JohnsonandJohnson; J&J; Janssen; Janssen Pharmaceuticals; Janssen Biotech; JohnsonJohnson; JNJ",
+  "google_string": "(\"Bleximenib\" OR \"JNJ-75276617\" OR \"JNJ75276617\" OR \"JNJ 75276617\") AND (\"Johnson & Johnson\" OR \"Johnson and Johnson\" OR \"JohnsonandJohnson\" OR \"J&J\" OR \"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"JohnsonJohnson\" OR \"JNJ\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05586074 | Sunshine Lake Pharma",
+  "company": "Sunshine Lake Pharma; Sunshine Lake Pharmaceuticals; Sunshine Lake Pharma Co., Ltd.; SunshineLakePharma",
+  "google_string": "(\"Sunshine Lake Pharma\" OR \"Sunshine Lake Pharmaceuticals\" OR \"Sunshine Lake Pharma Co., Ltd.\" OR \"SunshineLakePharma\") AND (\"NCT05586074\" OR \"NCT05133882\" OR \"NCT04827069\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Clifutinib",
+  "company": "Sunshine Lake Pharma; Sunshine Lake Pharmaceuticals; Sunshine Lake Pharma Co., Ltd.; SunshineLakePharma",
+  "google_string": "(\"Clifutinib\" OR \"HEC73543\" OR \"HEC-73543\" OR \"HEC 73543\") AND (\"Sunshine Lake Pharma\" OR \"Sunshine Lake Pharmaceuticals\" OR \"Sunshine Lake Pharma Co., Ltd.\" OR \"SunshineLakePharma\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT01546038 | Pfizer",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\") AND (\"NCT01546038\" OR \"BRIGHT AML 1003 trial\" OR \"BRIGHT AML 1003 study\" OR \"Pfizer BRIGHT AML 1003\" OR \"BRIGHT-AML-1003 trial\" OR \"BRIGHT-AML-1003 study\" OR \"Pfizer BRIGHT-AML-1003\")",
+  "priority": "high"
+ },
+ {
+  "asset": "DAURISMO",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"DAURISMO\" OR \"Glasdegib\" OR \"PF-04449913\" OR \"PF04449913\" OR \"PF 04449913\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04278768 | Curis",
+  "company": "Curis; Curis, Inc.; CRIS",
+  "google_string": "(\"Curis\" OR \"Curis, Inc.\" OR \"CRIS\") AND (\"NCT04278768\" OR \"2023-505828-58-00\" OR \"EUCT:2023-505828-58-00\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Emavusertib",
+  "company": "Curis; Curis, Inc.; CRIS",
+  "google_string": "(\"Emavusertib\" OR \"CA 4948\" OR \"CA-4948\" OR \"CA4948\") AND (\"Curis\" OR \"Curis, Inc.\" OR \"CRIS\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04988555 | Sumitomo Pharma",
+  "company": "Sumitomo Pharma; Sumitomo Dainippon Pharma; Sumitomo Pharma Co., Ltd.; SumitomoPharma",
+  "google_string": "(\"Sumitomo Pharma\" OR \"Sumitomo Dainippon Pharma\" OR \"Sumitomo Pharma Co., Ltd.\" OR \"SumitomoPharma\") AND (\"NCT04988555\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Enzomenib",
+  "company": "Sumitomo Pharma; Sumitomo Dainippon Pharma; Sumitomo Pharma Co., Ltd.; SumitomoPharma",
+  "google_string": "(\"Enzomenib\" OR \"DSP-5336\" OR \"DSP5336\" OR \"DSP 5336\") AND (\"Sumitomo Pharma\" OR \"Sumitomo Dainippon Pharma\" OR \"Sumitomo Pharma Co., Ltd.\" OR \"SumitomoPharma\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04229979 | SELLAS Life Sciences",
+  "company": "SELLAS Life Sciences; SELLAS; SELLAS Life Sciences Group, Inc.; SELLAS Life Sciences Group; SELLASLifeSciences; SLS",
+  "google_string": "(\"SELLAS Life Sciences\" OR \"SELLAS\" OR \"SELLAS Life Sciences Group, Inc.\" OR \"SELLAS Life Sciences Group\" OR \"SELLASLifeSciences\" OR \"SLS\") AND (\"NCT04229979\" OR \"REGAL trial\" OR \"REGAL study\" OR \"SELLAS REGAL\" OR \"NCT03761914\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Galinpepimut-S",
+  "company": "SELLAS Life Sciences; SELLAS; SELLAS Life Sciences Group, Inc.; SELLAS Life Sciences Group; SELLASLifeSciences; SLS",
+  "google_string": "(\"Galinpepimut-S\" OR \"SLS-001\" OR \"SLS 001\" OR \"SLS001\") AND (\"SELLAS Life Sciences\" OR \"SELLAS\" OR \"SELLAS Life Sciences Group, Inc.\" OR \"SELLAS Life Sciences Group\" OR \"SELLASLifeSciences\" OR \"SLS\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04764474 | HUTCHMED",
+  "company": "HUTCHMED; Hutchison China MediTech; Hutchmed (China) Limited; HCM",
+  "google_string": "(\"HUTCHMED\" OR \"Hutchison China MediTech\" OR \"Hutchmed (China) Limited\" OR \"HCM\") AND (\"NCT04764474\" OR \"NCT06387069\")",
+  "priority": "high"
+ },
+ {
+  "asset": "HMPL-306",
+  "company": "HUTCHMED; Hutchison China MediTech; Hutchmed (China) Limited; HCM",
+  "google_string": "(\"HMPL-306\" OR \"HMPL-306\" OR \"HMPL306\" OR \"HMPL 306\") AND (\"HUTCHMED\" OR \"Hutchison China MediTech\" OR \"Hutchmed (China) Limited\" OR \"HCM\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT01915498 | Celgene",
+  "company": "Celgene; Celgene Corporation; Celgene Corp.; Bristol Myers Squibb; BMS; CELG",
+  "google_string": "(\"Celgene\" OR \"Celgene Corporation\" OR \"Celgene Corp.\" OR \"Bristol Myers Squibb\" OR \"BMS\" OR \"CELG\") AND (\"NCT01915498\")",
+  "priority": "high"
+ },
+ {
+  "asset": "IDHIFA",
+  "company": "Celgene; Celgene Corporation; Celgene Corp.; Bristol Myers Squibb; BMS; CELG",
+  "google_string": "(\"IDHIFA\" OR \"Enasidenib\" OR \"AG-221\" OR \"AG221\" OR \"AG 221\") AND (\"Celgene\" OR \"Celgene Corporation\" OR \"Celgene Corp.\" OR \"Bristol Myers Squibb\" OR \"BMS\" OR \"CELG\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06401603 | Ascentage Pharma",
+  "company": "Ascentage Pharma; Ascentage; Ascentage Pharma Group International; Ascentage Pharma Group; 6855 HK; AscentagePharma",
+  "google_string": "(\"Ascentage Pharma\" OR \"Ascentage\" OR \"Ascentage Pharma Group International\" OR \"Ascentage Pharma Group\" OR \"6855 HK\" OR \"AscentagePharma\") AND (\"NCT06401603\" OR \"NCT04964518\" OR \"NCT04501120\" OR \"NCT06389292\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Lisaftoclax",
+  "company": "Ascentage Pharma; Ascentage; Ascentage Pharma Group International; Ascentage Pharma Group; 6855 HK; AscentagePharma",
+  "google_string": "(\"Lisaftoclax\" OR \"APG-2575\" OR \"APG2575\" OR \"APG 2575\") AND (\"Ascentage Pharma\" OR \"Ascentage\" OR \"Ascentage Pharma Group International\" OR \"Ascentage Pharma Group\" OR \"6855 HK\" OR \"AscentagePharma\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05429632 | Priothera",
+  "company": "Priothera; Priothera Ltd.",
+  "google_string": "(\"Priothera\" OR \"Priothera Ltd.\") AND (\"NCT05429632\" OR \"MO-TRANS trial\" OR \"MO-TRANS study\" OR \"Priothera MO-TRANS\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Mocravimod",
+  "company": "Priothera; Priothera Ltd.",
+  "google_string": "(\"Mocravimod\" OR \"KRP203\" OR \"KRP 203\" OR \"KRP-203\") AND (\"Priothera\" OR \"Priothera Ltd.\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT07471841 | Rigel Therapeutics",
+  "company": "Rigel Therapeutics; Rigel; Rigel Pharmaceuticals; Rigel Pharmaceuticals, Inc.; RigelTherapeutics; RIGL",
+  "google_string": "(\"Rigel Therapeutics\" OR \"Rigel\" OR \"Rigel Pharmaceuticals\" OR \"Rigel Pharmaceuticals, Inc.\" OR \"RigelTherapeutics\" OR \"RIGL\") AND (\"NCT07471841\" OR \"NCT07604064\" OR \"NCT05564390\" OR \"MYELOMATCH trial\" OR \"MYELOMATCH study\" OR \"Rigel MYELOMATCH\" OR \"NCT07130695\" OR \"NCT06445959\")",
+  "priority": "high"
+ },
+ {
+  "asset": "REZLIDHIA",
+  "company": "Rigel Therapeutics; Rigel; Rigel Pharmaceuticals; Rigel Pharmaceuticals, Inc.; RigelTherapeutics; RIGL",
+  "google_string": "(\"REZLIDHIA\" OR \"Olutasidenib\" OR \"FT-2102\" OR \"FT2102\" OR \"FT 2102\") AND (\"Rigel Therapeutics\" OR \"Rigel\" OR \"Rigel Pharmaceuticals\" OR \"Rigel Pharmaceuticals, Inc.\" OR \"RigelTherapeutics\" OR \"RIGL\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04086264 | AbbVie",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\") AND (\"NCT04086264\" OR \"NCT03386513\" OR \"NCT06034470\" OR \"NCT07306832\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Pivekimab sunirine",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"Pivekimab sunirine\" OR \"IMGN-632\" OR \"IMGN632\" OR \"IMGN 632\") AND (\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT02668653 | Daiichi Sankyo",
+  "company": "Daiichi Sankyo; Daiichi Sankyo Co., Ltd.; Daiichi Sankyo Company, Limited; DaiichiSankyo",
+  "google_string": "(\"Daiichi Sankyo\" OR \"Daiichi Sankyo Co., Ltd.\" OR \"Daiichi Sankyo Company, Limited\" OR \"DaiichiSankyo\") AND (\"NCT02668653\" OR \"NCT06578247\" OR \"NCT06824168\" OR \"QuANTUM-First trial\" OR \"QuANTUM-First study\" OR \"Daiichi Sankyo QuANTUM-First\" OR \"QuANTUM-WILD trial\" OR \"QuANTUM-WILD study\" OR \"Daiichi Sankyo QuANTUM-WILD\")",
+  "priority": "high"
+ },
+ {
+  "asset": "VANFLYTA",
+  "company": "Daiichi Sankyo; Daiichi Sankyo Co., Ltd.; Daiichi Sankyo Company, Limited; DaiichiSankyo",
+  "google_string": "(\"VANFLYTA\" OR \"Quizartinib\" OR \"AC220\" OR \"AC-220\" OR \"AC 220\") AND (\"Daiichi Sankyo\" OR \"Daiichi Sankyo Co., Ltd.\" OR \"Daiichi Sankyo Company, Limited\" OR \"DaiichiSankyo\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06297941 | Remix Therapeutics",
+  "company": "Remix Therapeutics; Remix; Remix Therapeutics, Inc.; RemixTherapeutics; RMTX",
+  "google_string": "(\"Remix Therapeutics\" OR \"Remix\" OR \"Remix Therapeutics, Inc.\" OR \"RemixTherapeutics\" OR \"RMTX\") AND (\"NCT06297941\")",
+  "priority": "high"
+ },
+ {
+  "asset": "REM-422",
+  "company": "Remix Therapeutics; Remix; Remix Therapeutics, Inc.; RemixTherapeutics; RMTX",
+  "google_string": "(\"REM-422\" OR \"REM-422\" OR \"REM422\" OR \"REM 422\") AND (\"Remix Therapeutics\" OR \"Remix\" OR \"Remix Therapeutics, Inc.\" OR \"RemixTherapeutics\" OR \"RMTX\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05360160 | Syndax Pharmaceuticals",
+  "company": "Syndax Pharmaceuticals; Syndax; Syndax Pharmaceuticals, Inc.; SyndaxPharmaceuticals; SNDX",
+  "google_string": "(\"Syndax Pharmaceuticals\" OR \"Syndax\" OR \"Syndax Pharmaceuticals, Inc.\" OR \"SyndaxPharmaceuticals\" OR \"SNDX\") AND (\"NCT05360160\" OR \"SAVE trial\" OR \"SAVE study\" OR \"Syndax SAVE\" OR \"NCT04065399\" OR \"AUGMENT-101 trial\" OR \"AUGMENT-101 study\" OR \"Syndax AUGMENT-101\" OR \"A\" OR \"NCT06652438\" OR \"HOVON trial\" OR \"HOVON study\" OR \"Syndax HOVON\" OR \"NCT07211958\" OR \"NCT06177067\" OR \"NCT05886049\" OR \"NCT05326516\" OR \"AUGMENT-102 trial\" OR \"AUGMENT-102 study\" OR \"Syndax AUGMENT-102\" OR \"NCT06226571\" OR \"NCT06284486\" OR \"NCT06313437\" OR \"NCT05761171\" OR \"NCT06575296\" OR \"NCT07356154\" OR \"NCT06652438\" OR \"NCT07212023\" OR \"NCT07686107\" OR \"NCT06313437\" OR \"REVEAL-ND NPM1 trial\" OR \"REVEAL-ND NPM1 study\" OR \"Syndax REVEAL-ND NPM1\" OR \"REVEAL ND NPM1 trial\" OR \"REVEAL ND NPM1 study\" OR \"Syndax REVEAL ND NPM1\" OR \"RAVAN trial\" OR \"RAVAN study\" OR \"Syndax RAVAN\")",
+  "priority": "high"
+ },
+ {
+  "asset": "REVUFORJ",
+  "company": "Syndax Pharmaceuticals; Syndax; Syndax Pharmaceuticals, Inc.; SyndaxPharmaceuticals; SNDX",
+  "google_string": "(\"REVUFORJ\" OR \"Revumenib\" OR \"SNDX-5613-0700\" OR \"SNDX 5613 0700\" OR \"SNDX-5613-0710\" OR \"SNDX 5613 0710\" OR \"SNDX-5613-0708\" OR \"SNDX 5613 0708\") AND (\"Syndax Pharmaceuticals\" OR \"Syndax\" OR \"Syndax Pharmaceuticals, Inc.\" OR \"SyndaxPharmaceuticals\" OR \"SNDX\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06268574 | Ryvu Therapeutics",
+  "company": "Ryvu Therapeutics; Ryvu; Ryvu Therapeutics S.A.; RyvuTherapeutics; RVU",
+  "google_string": "(\"Ryvu Therapeutics\" OR \"Ryvu\" OR \"Ryvu Therapeutics S.A.\" OR \"RyvuTherapeutics\" OR \"RVU\") AND (\"NCT06268574\" OR \"NCT06191263\" OR \"NCT06987058\" OR \"NCT04021368\" OR \"RIVER-52 trial\" OR \"RIVER-52 study\" OR \"Ryvu RIVER-52\" OR \"RIVER-81 trial\" OR \"RIVER-81 study\" OR \"Ryvu RIVER-81\")",
+  "priority": "high"
+ },
+ {
+  "asset": "RVU120",
+  "company": "Ryvu Therapeutics; Ryvu; Ryvu Therapeutics S.A.; RyvuTherapeutics; RVU",
+  "google_string": "(\"RVU120\" OR \"RVU-120\" OR \"RVU 120\" OR \"Romaciclib\") AND (\"Ryvu Therapeutics\" OR \"Ryvu\" OR \"Ryvu Therapeutics S.A.\" OR \"RyvuTherapeutics\" OR \"RVU\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT03591510 | Novartis",
+  "company": "Novartis; Novartis AG; Novartis Pharma AG; NOVN",
+  "google_string": "(\"Novartis\" OR \"Novartis AG\" OR \"Novartis Pharma AG\" OR \"NOVN\") AND (\"NCT03591510\")",
+  "priority": "high"
+ },
+ {
+  "asset": "RYDAPT",
+  "company": "Novartis; Novartis AG; Novartis Pharma AG; NOVN",
+  "google_string": "(\"RYDAPT\" OR \"Midostaurin\" OR \"PKC412\" OR \"PKC-412\" OR \"PKC 412\") AND (\"Novartis\" OR \"Novartis AG\" OR \"Novartis Pharma AG\" OR \"NOVN\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05726110 | Antengene Corporation",
+  "company": "Antengene Corporation; Antengene; Antengene Corp.; Antengene Corporation Limited; AntengeneCorporation",
+  "google_string": "(\"Antengene Corporation\" OR \"Antengene\" OR \"Antengene Corp.\" OR \"Antengene Corporation Limited\" OR \"AntengeneCorporation\") AND (\"NCT05726110\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Selinexor",
+  "company": "Antengene Corporation; Antengene; Antengene Corp.; Antengene Corporation Limited; AntengeneCorporation",
+  "google_string": "(\"Selinexor\" OR \"KPT-330\" OR \"KPT330\" OR \"KPT 330\") AND (\"Antengene Corporation\" OR \"Antengene\" OR \"Antengene Corp.\" OR \"Antengene Corporation Limited\" OR \"AntengeneCorporation\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT03173248 | Servier Pharmaceutical",
+  "company": "Servier Pharmaceutical; Les Laboratoires Servier; Servier SAS; Servier Laboratories; ServierPharmaceutical",
+  "google_string": "(\"Servier Pharmaceutical\" OR \"Les Laboratoires Servier\" OR \"Servier SAS\" OR \"Servier Laboratories\" OR \"ServierPharmaceutical\") AND (\"NCT03173248\" OR \"NCT02074839\" OR \"AGILE trial\" OR \"AGILE study\" OR \"Servier AGILE\")",
+  "priority": "high"
+ },
+ {
+  "asset": "TIBSOVO",
+  "company": "Servier Pharmaceutical; Les Laboratoires Servier; Servier SAS; Servier Laboratories; ServierPharmaceutical",
+  "google_string": "(\"TIBSOVO\" OR \"Ivosidenib\" OR \"AG-120\" OR \"AG 120\" OR \"AG120\") AND (\"Servier Pharmaceutical\" OR \"Les Laboratoires Servier\" OR \"Servier SAS\" OR \"Servier Laboratories\" OR \"ServierPharmaceutical\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05473910 | TScan Therapeutics",
+  "company": "TScan Therapeutics; TScan; T Scan; TScan Therapeutics, Inc.; TScanTherapeutics; TCRX",
+  "google_string": "(\"TScan Therapeutics\" OR \"TScan\" OR \"T Scan\" OR \"TScan Therapeutics, Inc.\" OR \"TScanTherapeutics\" OR \"TCRX\") AND (\"NCT05473910\" OR \"NCT07702578\")",
+  "priority": "high"
+ },
+ {
+  "asset": "TSC-100",
+  "company": "TScan Therapeutics; TScan; T Scan; TScan Therapeutics, Inc.; TScanTherapeutics; TCRX",
+  "google_string": "(\"TSC-100\" OR \"TSC 100\" OR \"TSC100\" OR \"TSC-101\" OR \"TSC 101\" OR \"TSC101\") AND (\"TScan Therapeutics\" OR \"TScan\" OR \"T Scan\" OR \"TScan Therapeutics, Inc.\" OR \"TScanTherapeutics\" OR \"TCRX\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT02993523 | Abbvie",
+  "company": "Abbvie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"Abbvie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\") AND (\"NCT02993523\" OR \"NCT03069352\" OR \"NCT02203773\" OR \"VIALE-A trial\" OR \"VIALE-A study\" OR \"AbbVie VIALE-A\" OR \"VIALE-C trial\" OR \"VIALE-C study\" OR \"AbbVie VIALE-C\" OR \"VIALE A trial\" OR \"VIALE A study\" OR \"AbbVie VIALE A\" OR \"VIALE C trial\" OR \"VIALE C study\" OR \"AbbVie VIALE C\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Ven + Aza",
+  "company": "Abbvie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"Ven + Aza\" OR \"Venetoclax + Azacitidine\" OR \"Venetoclax/Azacitidin\" OR \"Venetoclax-Azacitidin\" OR \"VENCLEXTA + VIDAZA\" OR \"VENCLEXTA + Onureg\" OR \"ABT-199 + U-18496\" OR \"ABT199 + U18496\" OR \"ABT 199 + U 18496\" OR \"ABT-199 + 5-AC\" OR \"ABT199 + 5AC\" OR \"ABT 199 + 5 AC\" OR \"ABT-199 + 5-AZC\" OR \"ABT199 + 5AC\" OR \"ABT 199 + 5 AC\") AND (\"Abbvie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT02287233 | Celgene",
+  "company": "Celgene; Celgene Corporation; Celgene Corp.; Bristol Myers Squibb; BMS; CELG",
+  "google_string": "(\"Celgene\" OR \"Celgene Corporation\" OR \"Celgene Corp.\" OR \"Bristol Myers Squibb\" OR \"BMS\" OR \"CELG\") AND (\"NCT02287233\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Venetoclax + Low-dose Cytarabine",
+  "company": "Celgene; Celgene Corporation; Celgene Corp.; Bristol Myers Squibb; BMS; CELG",
+  "google_string": "(\"Venetoclax + Low-dose Cytarabine\" OR \"Venetoclax/Low-dose Cytarabine\" OR \"Venetoclax-Low-dose Cytarabine\" OR \"ABT-199 + U-19920\" OR \"ABT199 + U19920\" OR \"ABT 199 + U 19920\") AND (\"Celgene\" OR \"Celgene Corporation\" OR \"Celgene Corp.\" OR \"Bristol Myers Squibb\" OR \"BMS\" OR \"CELG\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT03697707 | Mendus AB",
+  "company": "Mendus AB; Mendus; Immunicum AB; Immunicum; MendusAB; IMMU",
+  "google_string": "(\"Mendus AB\" OR \"Mendus\" OR \"Immunicum AB\" OR \"Immunicum\" OR \"MendusAB\" OR \"IMMU\") AND (\"NCT03697707\" OR \"ADVANCE-II trial\" OR \"ADVANCE-II study\" OR \"Mendus ADVANCE-II\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Vididencel",
+  "company": "Mendus AB; Mendus; Immunicum AB; Immunicum; MendusAB; IMMU",
+  "google_string": "(\"Vididencel\" OR \"DCP-001\" OR \"DCP 001\" OR \"DCP001\") AND (\"Mendus AB\" OR \"Mendus\" OR \"Immunicum AB\" OR \"Immunicum\" OR \"MendusAB\" OR \"IMMU\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT05024552 | Jazz Pharmaceuticals",
+  "company": "Jazz Pharmaceuticals; Jazz; Jazz Pharmaceuticals plc; JazzPharmaceuticals",
+  "google_string": "(\"Jazz Pharmaceuticals\" OR \"Jazz\" OR \"Jazz Pharmaceuticals plc\" OR \"JazzPharmaceuticals\") AND (\"NCT05024552\")",
+  "priority": "high"
+ },
+ {
+  "asset": "VYXEOS",
+  "company": "Jazz Pharmaceuticals; Jazz; Jazz Pharmaceuticals plc; JazzPharmaceuticals",
+  "google_string": "(\"VYXEOS\" OR \"CPX-351\" OR \"CPX351\" OR \"CPX 351\" OR \"JZP-351\" OR \"JZP351\" OR \"JZP 351\") AND (\"Jazz Pharmaceuticals\" OR \"Jazz\" OR \"Jazz Pharmaceuticals plc\" OR \"JazzPharmaceuticals\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT04027309 | Astellas Pharma",
+  "company": "Astellas Pharma; Astellas; Astellas Pharma Inc.; AstellasPharma",
+  "google_string": "(\"Astellas Pharma\" OR \"Astellas\" OR \"Astellas Pharma Inc.\" OR \"AstellasPharma\") AND (\"NCT04027309\" OR \"HOVON 156 AML trial\" OR \"HOVON 156 AML study\" OR \"Astellas HOVON 156\" OR \"HOVON-156-AML trial\" OR \"HOVON-156-AML study\" OR \"Astellas HOVON-156-AML\" OR \"NCT05520567\" OR \"NCT07425808\" OR \"FIT-AML trial\" OR \"FIT-AML study\" OR \"Astellas FIT-AML study\" OR \"PASHA trial\" OR \"PASHA study\" OR \"Astellas PASHA\" OR \"NCT07425808\")",
+  "priority": "high"
+ },
+ {
+  "asset": "XOSPATA",
+  "company": "Astellas Pharma; Astellas; Astellas Pharma Inc.; AstellasPharma",
+  "google_string": "(\"XOSPATA\" OR \"Gilteritinib\" OR \"ASP2215\" OR \"ASP 2215\" OR \"ASP-2215\") AND (\"Astellas Pharma\" OR \"Astellas\" OR \"Astellas Pharma Inc.\" OR \"AstellasPharma\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT00372593 | Pfizer",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\") AND (\"NCT00372593\" OR \"AAML 0531 trial\" OR \"AAML 0531 study\" OR \"Pfizer AAML 0531\" OR \"AAM-L0531 trial\" OR \"AAM-L0531 study\" OR \"Pfizer AAM-L0531 trial\" OR \"NCT00091234\" OR \"AML-19 trial\" OR \"AML-19 study\" OR \"Pfizer AML-19\" OR \"AML19 trial\" OR \"AML19 study\" OR \"Pfizer AML19\" OR \"NCT00927498\" OR \"ALFA trial\" OR \"ALFA study\" OR \"Pfizer ALFA\" OR \"ALFA 0701 trial\" OR \"ALFA 0701 study\" OR \"Pfizer ALFA 0701\" OR \"ALFA-0701 trial\" OR \"ALFA-0701 study\" OR \"Pfizer ALFA-0701\" OR \"ALFA0701 trial\" OR \"ALFA0701 study\" OR \"Pfizer ALFA0701\" OR \"MyloFrance-1 trial\" OR \"MyloFrance-1 study\" OR \"Pfizer MyloFrance-1\")",
+  "priority": "high"
+ },
+ {
+  "asset": "MYLOTARG",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"MYLOTARG\" OR \"Gemtuzumab ozogamicin\" OR \"J9203\" OR \"J-9203\" OR \"J 9203\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT00317642 | Sanofi",
+  "company": "Sanofi; Sanofi S.A.; Sanofi-Aventis; Aventis; SAN",
+  "google_string": "(\"Sanofi\" OR \"Sanofi S.A.\" OR \"Sanofi-Aventis\" OR \"Aventis\" OR \"SAN\") AND (\"NCT00317642\" OR \"CLASSIC I trial\" OR \"CLASSIC I study\" OR \"Sanofi CLASSIC I\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Clofarabine + Cytarabine",
+  "company": "Sanofi; Sanofi S.A.; Sanofi-Aventis; Aventis; SAN",
+  "google_string": "(\"Clofarabine + Cytarabine\" OR \"Cytarabine-Clofarabine\" OR \"NSC 606869 + ARA-C\" OR \"NSC-606869 + NSC-63878\" OR \"NSC606869 + NSC63878\" OR \"NSC606869 + NSC63878\") AND (\"Sanofi\" OR \"Sanofi S.A.\" OR \"Sanofi-Aventis\" OR \"Aventis\" OR \"SAN\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT07007312 | Kura Oncology",
+  "company": "Kura Oncology; Kura; Kura Oncology, Inc.; KuraOncology",
+  "google_string": "(\"Kura Oncology\" OR \"Kura\" OR \"Kura Oncology, Inc.\" OR \"KuraOncology\") AND (\"NCT07007312\" OR \"NCT04067336\" OR \"KOMET-001 trial\" OR \"KOMET-001 study\" OR \"Kura KOMET-001\" OR \"KOMET 001\" OR \"NCT06001788\" OR \"KOMET-008 trial\" OR \"KOMET-008 study\" OR \"Kura KOMET-008\" OR \"KOMET 008 trial\" OR \"KOMET 008 study\" OR \"Kura KOMET008\" OR \"NCT05735184\" OR \"KOMET-007 trial\" OR \"KOMET-007 study\" OR \"Kura KOMET-007\" OR \"NCT06448013\" OR \"NCT06440135\" OR \"NCT05738538\" OR \"NCT06397027\" OR \"NCT06376162\" OR \"NCT05848687\" OR \"NCT06930352\" OR \"NCT07355335\" OR \"NCT07623616\" OR \"NCT07411586\" OR \"KO-MEN-017 trial\" OR \"KO-MEN-017 study\" OR \"Kura KO-MEN-017 trial\" OR \"KO MEN 017 trial\" OR \"KO MEN 017 study\" OR \"Kura KO MEN 017\" OR \"KO-MEN-J001 trial\" OR \"KO-MEN-J001 study\" OR \"Kura KO-MEN-J001\" OR \"KO MEN J001 trial\" OR \"KO MEN J001 study\" OR \"Kura KO MEN J001\")",
+  "priority": "high"
+ },
+ {
+  "asset": "KOMZIFTI",
+  "company": "Kura Oncology; Kura; Kura Oncology, Inc.; KuraOncology",
+  "google_string": "(\"KOMZIFTI\" OR \"Ziftomenib\" OR \"KO-539\" OR \"KO 539\" OR \"KO539\") AND (\"Kura Oncology\" OR \"Kura\" OR \"Kura Oncology, Inc.\" OR \"KuraOncology\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT00931138 | Pfizer",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\") AND (\"NCT00931138\" OR \"ALFA 9801 trial\" OR \"ALFA study\" OR \"Pfizer ALFA 9801\")",
+  "priority": "high"
+ },
+ {
+  "asset": "7+3 regimen",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"7+3 regimen\" OR \"7+3 chemotherapy\" OR \"Cytarabine + Daunorubicin\" OR \"Cytarabine-Daunorubicin\" OR \"ARA-C + FI-6339\" OR \"ARA C + FI 6339\" OR \"ARAC + FI6339\" OR \"NSC-63878 + FI-6339\" OR \"NSC 63878 + FI 6339\" OR \"NSC 63878 + FI 6339\" OR \"CHX-3311 + RP-13057\" OR \"CHX3311 + RP13057\" OR \"CHX 3311 + RP 13057\" OR \"Daunorubicin\" OR \"FI-6339\" OR \"FI 6339\" OR \"FI 6339\" OR \"RP-13057\" OR \"RP13057\" OR \"RP 13057\" OR \"daunomycin\" OR \"Cytarabine + Idarubicin\" OR \"Cytarabine-Idarubicin\" OR \"ARA-C + IMI-30\" OR \"ARAC + IMI30\" OR \"ARA C + IMI 30\" OR \"NSC-63878 + SC-33428\" OR \"NSC63878 + SC33428\" OR \"NSC 63878 + SC 33428\" OR \"NSC-63878 + NSC-256439\" OR \"NSC63878 + NSC256439\" OR \"NSC 63878 + NSC 256439\" OR \"Idarubicin\" OR \"Idamycin\" OR \"IMI-30\" OR \"IMI30\" OR \"IMI 30\" OR \"SC-33428\" OR \"SC33428\" OR \"SC 33428\" OR \"NSC-256439\" OR \"NSC256439\" OR \"NSC 256439\" OR \"SC-33428\" OR \"SC33428\" OR \"SC 33428\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT02115295 | Roche",
+  "company": "Roche; Roche Holding AG; F. Hoffmann-La Roche; Hoffmann-La Roche; Genentech; ROP",
+  "google_string": "(\"Roche\" OR \"Roche Holding AG\" OR \"F. Hoffmann-La Roche\" OR \"Hoffmann-La Roche\" OR \"Genentech\" OR \"ROP\") AND (\"NCT02115295\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Cladribine",
+  "company": "Roche; Roche Holding AG; F. Hoffmann-La Roche; Hoffmann-La Roche; Genentech; ROP",
+  "google_string": "(\"Cladribine\" OR \"2-CdA\" OR \"2CdA\" OR \"2 CdA\" OR \"CdA\" OR \"cladribine phosphate\" OR \"Cytarabine\" OR \"Ara-C\" OR \"AraC\" OR \"Ara C\" OR \"cytosine arabinoside\" OR \"cytosine arabinoside hydrochloride\" OR \"Idarubicin\" OR \"Idamycin\" OR \"4-demethoxydaunorubicin\" OR \"4-DMDR\" OR \"CLIA\" OR \"CLIA regimen\" OR \"CLIA chemotherapy\" OR \"CLIA induction\" OR \"CLIA + Ven\" OR \"CLIA-Ven\" OR \"CLIA/Ven\" OR \"CLIA plus venetoclax\" OR \"CLIA + venetoclax\" OR \"Cladribine/Cytarabine/Idarubicin + Venetoclax\" OR \"venetoclax\" OR \"Venclexta\" OR \"ABT-199\" OR \"ABT199\" OR \"ABT 199\" OR \"GDC-0199\" OR \"GDC0199\" OR \"GDC 0199\" OR \"venetoclax regimen\" OR \"venetoclax combination\" OR \"CLIA-VEN\" OR \"CLIA-VEN regimen\") AND (\"Roche\" OR \"Roche Holding AG\" OR \"F. Hoffmann-La Roche\" OR \"Hoffmann-La Roche\" OR \"Genentech\" OR \"ROP\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT01757535 | Celgene",
+  "company": "Celgene; Celgene Corporation; Celgene Corp.; Bristol Myers Squibb; BMS; CELG",
+  "google_string": "(\"Celgene\" OR \"Celgene Corporation\" OR \"Celgene Corp.\" OR \"Bristol Myers Squibb\" OR \"BMS\" OR \"CELG\") AND (\"NCT01757535\" OR \"QUAZAR AML-001 trial\" OR \"QUAZAR AML-001 study\" OR \"Celgene QUAZAR AML-001 trial\" OR \"NCT05413018\")",
+  "priority": "high"
+ },
+ {
+  "asset": "ONUREG",
+  "company": "Celgene; Celgene Corporation; Celgene Corp.; Bristol Myers Squibb; BMS; CELG",
+  "google_string": "(\"ONUREG\" OR \"Vidaza\" OR \"Azacitidine\" OR \"U-18496\" OR \"U18496\" OR \"U 18496\" OR \"NSC-102816\" OR \"NSC102816\" OR \"NSC 102816\") AND (\"Celgene\" OR \"Celgene Corporation\" OR \"Celgene Corp.\" OR \"Bristol Myers Squibb\" OR \"BMS\" OR \"CELG\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT03214562 | AbbVie",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\") AND (\"NCT03214562\")",
+  "priority": "high"
+ },
+ {
+  "asset": "FLAG-IDA + Ven",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"FLAG-IDA + Ven\" OR \"FLAG IDA + Ven\" OR \"FLAG-IDA + Ven\" OR \"FLAG-IDA (Fludarabine + Ara-C + G-CSF + Ida­rubi­cin)\" OR \"FLAG-IDA-Ven\" OR \"FLAG-IDA/Ven\") AND (\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06068868 | AbbVie",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\") AND (\"NCT06068868\")",
+  "priority": "low"
+ },
+ {
+  "asset": "ABBV-787",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"ABBV-787\" OR \"ABBV-787\" OR \"ABBV787\" OR \"ABBV 787\") AND (\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05457010 | Arcellx",
+  "company": "Arcellx; Arcellx, Inc.",
+  "google_string": "(\"Arcellx\" OR \"Arcellx, Inc.\") AND (\"NCT05457010\")",
+  "priority": "low"
+ },
+ {
+  "asset": "ACLX-002",
+  "company": "Arcellx; Arcellx, Inc.",
+  "google_string": "(\"ACLX-002\" OR \"ACLX002\" OR \"ACLX 002\") AND (\"Arcellx\" OR \"Arcellx, Inc.\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05748197 | Takeda",
+  "company": "Takeda; Takeda Pharmaceutical; Takeda Pharma; Takeda Pharmaceutical Company Limited; TAK",
+  "google_string": "(\"Takeda\" OR \"Takeda Pharmaceutical\" OR \"Takeda Pharma\" OR \"Takeda Pharmaceutical Company Limited\" OR \"TAK\") AND (\"NCT05748197\")",
+  "priority": "low"
+ },
+ {
+  "asset": "ADCLEC.syn1",
+  "company": "Takeda; Takeda Pharmaceutical; Takeda Pharma; Takeda Pharmaceutical Company Limited; TAK",
+  "google_string": "(\"ADCLEC.syn1\" OR \"ADCLECsyn1\") AND (\"Takeda\" OR \"Takeda Pharmaceutical\" OR \"Takeda Pharma\" OR \"Takeda Pharmaceutical Company Limited\" OR \"TAK\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05001828 | Polaris Group",
+  "company": "Polaris Group; Polaris; Polaris Group (Taiwan); PolarisGroup",
+  "google_string": "(\"Polaris Group\" OR \"Polaris\" OR \"Polaris Group (Taiwan)\" OR \"PolarisGroup\") AND (\"NCT05001828\")",
+  "priority": "low"
+ },
+ {
+  "asset": "ADI-PEG 20",
+  "company": "Polaris Group; Polaris; Polaris Group (Taiwan); PolarisGroup",
+  "google_string": "(\"ADI-PEG 20\" OR \"ADIPEG20\" OR \"ADI PEG 20\") AND (\"Polaris Group\" OR \"Polaris\" OR \"Polaris Group (Taiwan)\" OR \"PolarisGroup\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05817058 | Affimed GmbH",
+  "company": "Affimed GmbH; Affimed; Affimed N.V.; AffimedGmbH",
+  "google_string": "(\"Affimed GmbH\" OR \"Affimed\" OR \"Affimed N.V.\" OR \"AffimedGmbH\") AND (\"NCT05817058\")",
+  "priority": "low"
+ },
+ {
+  "asset": "AFM28",
+  "company": "Affimed GmbH; Affimed; Affimed N.V.; AffimedGmbH",
+  "google_string": "(\"AFM28\" OR \"AFM-28\" OR \"AFM 28\") AND (\"Affimed GmbH\" OR \"Affimed\" OR \"Affimed N.V.\" OR \"AffimedGmbH\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04599556 | Yake Biotechnology",
+  "company": "Yake Biotechnology; Yake Bio; Yake Biotechnology Co., Ltd.; YakeBiotechnology",
+  "google_string": "(\"Yake Biotechnology\" OR \"Yake Bio\" OR \"Yake Biotechnology Co., Ltd.\" OR \"YakeBiotechnology\") AND (\"NCT04599556\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Anti-CD7 CAR-T",
+  "company": "Yake Biotechnology; Yake Bio; Yake Biotechnology Co., Ltd.; YakeBiotechnology",
+  "google_string": "(\"Anti-CD7 CAR-T\" OR \"CD7-CAR-T\" OR \"CD7CART\" OR \"CD7 CAR-T\") AND (\"Yake Biotechnology\" OR \"Yake Bio\" OR \"Yake Biotechnology Co., Ltd.\" OR \"YakeBiotechnology\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05023707 | PersonGen BioTherapeutics",
+  "company": "PersonGen BioTherapeutics; PersonGen; PersonGen BioTherapeutics (Suzhou) Co., Ltd.; PersonGenBioTherapeutics",
+  "google_string": "(\"PersonGen BioTherapeutics\" OR \"PersonGen\" OR \"PersonGen BioTherapeutics (Suzhou) Co., Ltd.\" OR \"PersonGenBioTherapeutics\") AND (\"NCT05023707\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Anti-FLT3 CAR-T",
+  "company": "PersonGen BioTherapeutics; PersonGen; PersonGen BioTherapeutics (Suzhou) Co., Ltd.; PersonGenBioTherapeutics",
+  "google_string": "(\"Anti-FLT3 CAR-T\" OR \"FLT3-CAR-T\" OR \"FLT3CART\" OR \"FLT3 CAR-T\") AND (\"PersonGen BioTherapeutics\" OR \"PersonGen\" OR \"PersonGen BioTherapeutics (Suzhou) Co., Ltd.\" OR \"PersonGenBioTherapeutics\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06760260 | Hrain Biotechnology",
+  "company": "Hrain Biotechnology; Hrain; Hrain Biotechnology Co., Ltd.; HrainBiotechnology",
+  "google_string": "(\"Hrain Biotechnology\" OR \"Hrain\" OR \"Hrain Biotechnology Co., Ltd.\" OR \"HrainBiotechnology\") AND (\"NCT06760260\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Anti-human CI-135 FLT3 CAR-T",
+  "company": "Hrain Biotechnology; Hrain; Hrain Biotechnology Co., Ltd.; HrainBiotechnology",
+  "google_string": "(\"Anti-human CI-135 FLT3 CAR-T\" OR \"CI-135-CAR-T\" OR \"CI135CART\" OR \"CI 135 CAR-T\") AND (\"Hrain Biotechnology\" OR \"Hrain\" OR \"Hrain Biotechnology Co., Ltd.\" OR \"HrainBiotechnology\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05949125 | AvenCell",
+  "company": "AvenCell; AvenCell Therapeutics; AvenCell Europe",
+  "google_string": "(\"AvenCell\" OR \"AvenCell Therapeutics\" OR \"AvenCell Europe\") AND (\"NCT05949125\")",
+  "priority": "low"
+ },
+ {
+  "asset": "AVC-201 Allo-RevCAR01-T",
+  "company": "AvenCell; AvenCell Therapeutics; AvenCell Europe",
+  "google_string": "(\"AVC-201 Allo-RevCAR01-T\" OR \"AVC-201\" OR \"AVC201\" OR \"AVC 201\") AND (\"AvenCell\" OR \"AvenCell Therapeutics\" OR \"AvenCell Europe\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05428969 | Faron Pharmaceuticals",
+  "company": "Faron Pharmaceuticals; Faron; Faron Pharmaceuticals Ltd.; FaronPharmaceuticals; FARN",
+  "google_string": "(\"Faron Pharmaceuticals\" OR \"Faron\" OR \"Faron Pharmaceuticals Ltd.\" OR \"FaronPharmaceuticals\" OR \"FARN\") AND (\"NCT05428969\" OR \"BEXMAB trial\" OR \"BEXMAB study\" OR \"Faron BEXMAB\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Bexmarilimab",
+  "company": "Faron Pharmaceuticals; Faron; Faron Pharmaceuticals Ltd.; FaronPharmaceuticals; FARN",
+  "google_string": "(\"Bexmarilimab\" OR \"HMBD-001\" OR \"HMBD001\" OR \"HMBD 001\") AND (\"Faron Pharmaceuticals\" OR \"Faron\" OR \"Faron Pharmaceuticals Ltd.\" OR \"FaronPharmaceuticals\" OR \"FARN\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05924750 | Sichuan Baili Pharmaceutical",
+  "company": "Sichuan Baili Pharmaceutical; Sichuan Baili Pharmaceutical Co., Ltd.; Baili; SystImmune; SichuanBailiPharmaceutical",
+  "google_string": "(\"Sichuan Baili Pharmaceutical\" OR \"Sichuan Baili Pharmaceutical Co., Ltd.\" OR \"Baili\" OR \"SystImmune\" OR \"SichuanBailiPharmaceutical\") AND (\"NCT05924750\" OR \"NCT06714591\")",
+  "priority": "low"
+ },
+ {
+  "asset": "BL-M11D1",
+  "company": "Sichuan Baili Pharmaceutical; Sichuan Baili Pharmaceutical Co., Ltd.; Baili; SystImmune; SichuanBailiPharmaceutical",
+  "google_string": "(\"BL-M11D1\" OR \"BLM11D1\" OR \"BLM 11D1\") AND (\"Sichuan Baili Pharmaceutical\" OR \"Sichuan Baili Pharmaceutical Co., Ltd.\" OR \"Baili\" OR \"SystImmune\" OR \"SichuanBailiPharmaceutical\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05918692 | Biomea Fusion",
+  "company": "Biomea Fusion; Biomea; Biomea Fusion, Inc.; BiomeaFusion",
+  "google_string": "(\"Biomea Fusion\" OR \"Biomea\" OR \"Biomea Fusion, Inc.\" OR \"BiomeaFusion\") AND (\"NCT05918692\")",
+  "priority": "low"
+ },
+ {
+  "asset": "BMF-500",
+  "company": "Biomea Fusion; Biomea; Biomea Fusion, Inc.; BiomeaFusion",
+  "google_string": "(\"BMF-500\" OR \"BMF500\" OR \"BMF 500\") AND (\"Biomea Fusion\" OR \"Biomea\" OR \"Biomea Fusion, Inc.\" OR \"BiomeaFusion\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05190471 | Bio-Path Holdings",
+  "company": "Bio-Path Holdings; BioPath; Bio-Path; Bio-Path Holdings, Inc.; Bio Path Holdings; BioPath Holdings; BioPathHoldings; BPTH",
+  "google_string": "(\"Bio-Path Holdings\" OR \"BioPath\" OR \"Bio-Path\" OR \"Bio-Path Holdings, Inc.\" OR \"Bio Path Holdings\" OR \"BioPath Holdings\" OR \"BioPathHoldings\" OR \"BPTH\") AND (\"NCT05190471\")",
+  "priority": "low"
+ },
+ {
+  "asset": "BP1002",
+  "company": "Bio-Path Holdings; BioPath; Bio-Path; Bio-Path Holdings, Inc.; Bio Path Holdings; BioPath Holdings; BioPathHoldings; BPTH",
+  "google_string": "(\"BP1002\" OR \"BP-1002\" OR \"BP 1002\") AND (\"Bio-Path Holdings\" OR \"BioPath\" OR \"Bio-Path\" OR \"Bio-Path Holdings, Inc.\" OR \"Bio Path Holdings\" OR \"BioPath Holdings\" OR \"BioPathHoldings\" OR \"BPTH\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06018506 | BioRay Pharmaceutical",
+  "company": "BioRay Pharmaceutical; BioRay; BioRay Pharmaceutical Co., Ltd.; BioRayPharmaceutical",
+  "google_string": "(\"BioRay Pharmaceutical\" OR \"BioRay\" OR \"BioRay Pharmaceutical Co., Ltd.\" OR \"BioRayPharmaceutical\") AND (\"NCT06018506\")",
+  "priority": "low"
+ },
+ {
+  "asset": "BR108",
+  "company": "BioRay Pharmaceutical; BioRay; BioRay Pharmaceutical Co., Ltd.; BioRayPharmaceutical",
+  "google_string": "(\"BR108\" OR \"BR-108\" OR \"BR 108\") AND (\"BioRay Pharmaceutical\" OR \"BioRay\" OR \"BioRay Pharmaceutical Co., Ltd.\" OR \"BioRayPharmaceutical\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06704152 | BlueSphere Bio",
+  "company": "BlueSphere Bio; BlueSphere; Blue Sphere Bio; BlueSphereBio",
+  "google_string": "(\"BlueSphere Bio\" OR \"BlueSphere\" OR \"Blue Sphere Bio\" OR \"BlueSphereBio\") AND (\"NCT06704152\")",
+  "priority": "low"
+ },
+ {
+  "asset": "BSB-1001",
+  "company": "BlueSphere Bio; BlueSphere; Blue Sphere Bio; BlueSphereBio",
+  "google_string": "(\"BSB-1001\" OR \"BSB1001\" OR \"BSB 1001\") AND (\"BlueSphere Bio\" OR \"BlueSphere\" OR \"Blue Sphere Bio\" OR \"BlueSphereBio\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05388305 | Hebei Senlang Biotechnology",
+  "company": "Hebei Senlang Biotechnology; Senlang; Hebei Senlang Biotechnology Co., Ltd.; HebeiSenlangBiotechnology",
+  "google_string": "(\"Hebei Senlang Biotechnology\" OR \"Senlang\" OR \"Hebei Senlang Biotechnology Co., Ltd.\" OR \"HebeiSenlangBiotechnology\") AND (\"NCT05388305\")",
+  "priority": "low"
+ },
+ {
+  "asset": "CAR-γδT cells",
+  "company": "Hebei Senlang Biotechnology; Senlang; Hebei Senlang Biotechnology Co., Ltd.; HebeiSenlangBiotechnology",
+  "google_string": "(\"CAR-γδT cells\" OR \"CAR γδT cells\") AND (\"Hebei Senlang Biotechnology\" OR \"Senlang\" OR \"Hebei Senlang Biotechnology Co., Ltd.\" OR \"HebeiSenlangBiotechnology\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06128044 | Caribou Biosciences",
+  "company": "Caribou Biosciences; Caribou; Caribou Biosciences, Inc.; CaribouBiosciences; CRBU",
+  "google_string": "(\"Caribou Biosciences\" OR \"Caribou\" OR \"Caribou Biosciences, Inc.\" OR \"CaribouBiosciences\" OR \"CRBU\") AND (\"NCT06128044\" OR \"AMpLify\")",
+  "priority": "low"
+ },
+ {
+  "asset": "CB-012",
+  "company": "Caribou Biosciences; Caribou; Caribou Biosciences, Inc.; CaribouBiosciences; CRBU",
+  "google_string": "(\"CB-012\" OR \"CB012\" OR \"CB 012\") AND (\"Caribou Biosciences\" OR \"Caribou\" OR \"Caribou Biosciences, Inc.\" OR \"CaribouBiosciences\" OR \"CRBU\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06281847 | Advesya SAS",
+  "company": "Advesya SAS; Advesya; AdvesyaSAS",
+  "google_string": "(\"Advesya SAS\" OR \"Advesya\" OR \"AdvesyaSAS\") AND (\"NCT06281847\" OR \"RESOLVE AML001 trial\" OR \"RESOLVE AML001 study\" OR \"Advesya RESOLVE AML001\")",
+  "priority": "low"
+ },
+ {
+  "asset": "CCTx-001",
+  "company": "Advesya SAS; Advesya; AdvesyaSAS",
+  "google_string": "(\"CCTx-001\" OR \"CCTx001\" OR \"CCTx 001\") AND (\"Advesya SAS\" OR \"Advesya\" OR \"AdvesyaSAS\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04716452 | Keystone Nano",
+  "company": "Keystone Nano; Keystone Nano, Inc.; KeystoneNano",
+  "google_string": "(\"Keystone Nano\" OR \"Keystone Nano, Inc.\" OR \"KeystoneNano\") AND (\"NCT04716452\" OR \"KNAN2001 trial\" OR \"KNAN2001 study\" OR \"Keystone Nano KNAN2001\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Ceramide NanoLiposome",
+  "company": "Keystone Nano; Keystone Nano, Inc.; KeystoneNano",
+  "google_string": "(\"Ceramide NanoLiposome\" OR \"CNL\") AND (\"Keystone Nano\" OR \"Keystone Nano, Inc.\" OR \"KeystoneNano\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT03258931 | Arog Pharmaceuticals",
+  "company": "Arog Pharmaceuticals; Arog; Arog Pharmaceuticals, Inc.; ArogPharmaceuticals",
+  "google_string": "(\"Arog Pharmaceuticals\" OR \"Arog\" OR \"Arog Pharmaceuticals, Inc.\" OR \"ArogPharmaceuticals\") AND (\"NCT03258931\" OR \"NCT03250338\" OR \"NCT02400281\" OR \"ARO-021 trial\" OR \"ARO-021 study\" OR \"Arog ARO-021\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Crenolanib besylate",
+  "company": "Arog Pharmaceuticals; Arog; Arog Pharmaceuticals, Inc.; ArogPharmaceuticals",
+  "google_string": "(\"Crenolanib besylate\" OR \"CP-868596\" OR \"CP868596\" OR \"CP 868596\") AND (\"Arog Pharmaceuticals\" OR \"Arog\" OR \"Arog Pharmaceuticals, Inc.\" OR \"ArogPharmaceuticals\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05986240 | Flamingo Therapeutics NV",
+  "company": "Flamingo Therapeutics NV; Flamingo; Flamingo Therapeutics; FlamingoTherapeuticsNV; FlamingoTherapeutics",
+  "google_string": "(\"Flamingo Therapeutics NV\" OR \"Flamingo\" OR \"Flamingo Therapeutics\" OR \"FlamingoTherapeuticsNV\" OR \"FlamingoTherapeutics\") AND (\"NCT05986240\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Danvatirsen",
+  "company": "Flamingo Therapeutics NV; Flamingo; Flamingo Therapeutics; FlamingoTherapeuticsNV; FlamingoTherapeutics",
+  "google_string": "(\"Danvatirsen\" OR \"AZD9150\" OR \"AZD-9150\" OR \"AZD 9150\") AND (\"Flamingo Therapeutics NV\" OR \"Flamingo\" OR \"Flamingo Therapeutics\" OR \"FlamingoTherapeuticsNV\" OR \"FlamingoTherapeutics\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04581512 | Ellipses Pharma",
+  "company": "Ellipses Pharma; Ellipses; Ellipses Pharma Ltd.; EllipsesPharma",
+  "google_string": "(\"Ellipses Pharma\" OR \"Ellipses\" OR \"Ellipses Pharma Ltd.\" OR \"EllipsesPharma\") AND (\"NCT04581512\")",
+  "priority": "low"
+ },
+ {
+  "asset": "EP0042",
+  "company": "Ellipses Pharma; Ellipses; Ellipses Pharma Ltd.; EllipsesPharma",
+  "google_string": "(\"EP0042\" OR \"EP-0042\" OR \"EP 0042\") AND (\"Ellipses Pharma\" OR \"Ellipses\" OR \"Ellipses Pharma Ltd.\" OR \"EllipsesPharma\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05758610 | Shengke Pharmaceuticals",
+  "company": "Shengke Pharmaceuticals; Shengke; Shengke Pharmaceuticals Co., Ltd.; ShengkePharmaceuticals",
+  "google_string": "(\"Shengke Pharmaceuticals\" OR \"Shengke\" OR \"Shengke Pharmaceuticals Co., Ltd.\" OR \"ShengkePharmaceuticals\") AND (\"NCT05758610\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Euthare-155008",
+  "company": "Shengke Pharmaceuticals; Shengke; Shengke Pharmaceuticals Co., Ltd.; ShengkePharmaceuticals",
+  "google_string": "(\"Euthare-155008\" OR \"ETH155008\" OR \"ETH 155008\") AND (\"Shengke Pharmaceuticals\" OR \"Shengke\" OR \"Shengke Pharmaceuticals Co., Ltd.\" OR \"ShengkePharmaceuticals\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06642025 | Zeno Therapeutics",
+  "company": "Zeno Therapeutics; Zeno; Zeno Therapeutics, Inc.; ZenoTherapeutics",
+  "google_string": "(\"Zeno Therapeutics\" OR \"Zeno\" OR \"Zeno Therapeutics, Inc.\" OR \"ZenoTherapeutics\") AND (\"NCT06642025\")",
+  "priority": "low"
+ },
+ {
+  "asset": "EX-02",
+  "company": "Zeno Therapeutics; Zeno; Zeno Therapeutics, Inc.; ZenoTherapeutics",
+  "google_string": "(\"EX-02\" OR \"EX02\" OR \"EX 02\") AND (\"Zeno Therapeutics\" OR \"Zeno\" OR \"Zeno Therapeutics, Inc.\" OR \"ZenoTherapeutics\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT02789254 | VERAXA Biotech",
+  "company": "VERAXA Biotech; Veraxa; Veraxa Biotech AG; VERAXABiotech; VRXAW",
+  "google_string": "(\"VERAXA Biotech\" OR \"Veraxa\" OR \"Veraxa Biotech AG\" OR \"VERAXABiotech\" OR \"VRXAW\") AND (\"NCT02789254\" OR \"FLYSYN-101 trial\" OR \"FLYSYN-101 study\" OR \"VERAXA FLYSYN-101\")",
+  "priority": "low"
+ },
+ {
+  "asset": "FLYSYN",
+  "company": "VERAXA Biotech; Veraxa; Veraxa Biotech AG; VERAXABiotech; VRXAW",
+  "google_string": "(\"FLYSYN\" OR \"4G8-SDIEM\" OR \"4G8SDIEM\" OR \"4G8 SDIEM\") AND (\"VERAXA Biotech\" OR \"Veraxa\" OR \"Veraxa Biotech AG\" OR \"VERAXABiotech\" OR \"VRXAW\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05886491 | Takeda",
+  "company": "Takeda; Takeda Pharmaceutical; Takeda Pharma; Takeda Pharmaceutical Company Limited; TAK",
+  "google_string": "(\"Takeda\" OR \"Takeda Pharmaceutical\" OR \"Takeda Pharma\" OR \"Takeda Pharmaceutical Company Limited\" OR \"TAK\") AND (\"NCT05886491\")",
+  "priority": "low"
+ },
+ {
+  "asset": "GDX012",
+  "company": "Takeda; Takeda Pharmaceutical; Takeda Pharma; Takeda Pharmaceutical Company Limited; TAK",
+  "google_string": "(\"GDX012\" OR \"GDX 012\" OR \"GDX-012\") AND (\"Takeda\" OR \"Takeda Pharmaceutical\" OR \"Takeda Pharma\" OR \"Takeda Pharmaceutical Company Limited\" OR \"TAK\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05263271 | Changchun GeneScience Pharmaceutical",
+  "company": "Changchun GeneScience Pharmaceutical; GeneScience; Changchun GeneScience Pharmaceutical Co., Ltd.; ChangchunGeneSciencePharmaceutical",
+  "google_string": "(\"Changchun GeneScience Pharmaceutical\" OR \"GeneScience\" OR \"Changchun GeneScience Pharmaceutical Co., Ltd.\" OR \"ChangchunGeneSciencePharmaceutical\") AND (\"NCT05263271\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Gentulizumab",
+  "company": "Changchun GeneScience Pharmaceutical; GeneScience; Changchun GeneScience Pharmaceutical Co., Ltd.; ChangchunGeneSciencePharmaceutical",
+  "google_string": "(\"Gentulizumab\" OR \"Gensci059-Ia-B\" OR \"Gensci059 Ia B\") AND (\"Changchun GeneScience Pharmaceutical\" OR \"GeneScience\" OR \"Changchun GeneScience Pharmaceutical Co., Ltd.\" OR \"ChangchunGeneSciencePharmaceutical\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06656494 | Beijing InnoCare Pharma",
+  "company": "Beijing InnoCare Pharma; InnoCare; InnoCare Pharma; InnoCare Pharma Limited; BeijingInnoCarePharma",
+  "google_string": "(\"Beijing InnoCare Pharma\" OR \"InnoCare\" OR \"InnoCare Pharma\" OR \"InnoCare Pharma Limited\" OR \"BeijingInnoCarePharma\") AND (\"NCT06656494\")",
+  "priority": "low"
+ },
+ {
+  "asset": "ICP-248",
+  "company": "Beijing InnoCare Pharma; InnoCare; InnoCare Pharma; InnoCare Pharma Limited; BeijingInnoCarePharma",
+  "google_string": "(\"ICP-248\" OR \"ICP248\" OR \"ICP 248\" OR \"Mesutoclax\") AND (\"Beijing InnoCare Pharma\" OR \"InnoCare\" OR \"InnoCare Pharma\" OR \"InnoCare Pharma Limited\" OR \"BeijingInnoCarePharma\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05140811 | ImmuneOnco Biopharmaceuticals",
+  "company": "ImmuneOnco Biopharmaceuticals; ImmuneOnco; Immune-Onc; ImmuneOncoBiopharmaceuticals",
+  "google_string": "(\"ImmuneOnco Biopharmaceuticals\" OR \"ImmuneOnco\" OR \"Immune-Onc\" OR \"ImmuneOncoBiopharmaceuticals\") AND (\"NCT05140811\")",
+  "priority": "low"
+ },
+ {
+  "asset": "IMM01",
+  "company": "ImmuneOnco Biopharmaceuticals; ImmuneOnco; Immune-Onc; ImmuneOncoBiopharmaceuticals",
+  "google_string": "(\"IMM01\" OR \"IMM01\" OR \"IMM 01\") AND (\"ImmuneOnco Biopharmaceuticals\" OR \"ImmuneOnco\" OR \"Immune-Onc\" OR \"ImmuneOncoBiopharmaceuticals\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04068597 | CellCentric",
+  "company": "CellCentric; CellCentric Ltd.",
+  "google_string": "(\"CellCentric\" OR \"CellCentric Ltd.\") AND (\"NCT04068597\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Inobrodib",
+  "company": "CellCentric; CellCentric Ltd.",
+  "google_string": "(\"Inobrodib\" OR \"CCS-1477\" OR \"CCS1477\" OR \"CCS 1477\") AND (\"CellCentric\" OR \"CellCentric Ltd.\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06651229 | Johnson & Johnson",
+  "company": "Johnson & Johnson; Johnson and Johnson; JohnsonandJohnson; J&J; Janssen; Janssen Pharmaceuticals; Janssen Biotech; JohnsonJohnson; JNJ",
+  "google_string": "(\"Johnson & Johnson\" OR \"Johnson and Johnson\" OR \"JohnsonandJohnson\" OR \"J&J\" OR \"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"JohnsonJohnson\" OR \"JNJ\") AND (\"NCT06651229\")",
+  "priority": "low"
+ },
+ {
+  "asset": "JNJ-90189892",
+  "company": "Johnson & Johnson; Johnson and Johnson; JohnsonandJohnson; J&J; Janssen; Janssen Pharmaceuticals; Janssen Biotech; JohnsonJohnson; JNJ",
+  "google_string": "(\"JNJ-90189892\" OR \"JNJ90189892\" OR \"JNJ 90189892\") AND (\"Johnson & Johnson\" OR \"Johnson and Johnson\" OR \"JohnsonandJohnson\" OR \"J&J\" OR \"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"JohnsonJohnson\" OR \"JNJ\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06812104 | Kyowa Kirin",
+  "company": "Kyowa Kirin; Kyowa; Kyowa Kirin Co., Ltd.; Kyowa Hakko Kirin; KyowaKirin",
+  "google_string": "(\"Kyowa Kirin\" OR \"Kyowa\" OR \"Kyowa Kirin Co., Ltd.\" OR \"Kyowa Hakko Kirin\" OR \"KyowaKirin\") AND (\"NCT06812104\")",
+  "priority": "low"
+ },
+ {
+  "asset": "KK2845",
+  "company": "Kyowa Kirin; Kyowa; Kyowa Kirin Co., Ltd.; Kyowa Hakko Kirin; KyowaKirin",
+  "google_string": "(\"KK2845\" OR \"KK-2845\" OR \"KK 2845\") AND (\"Kyowa Kirin\" OR \"Kyowa\" OR \"Kyowa Kirin Co., Ltd.\" OR \"Kyowa Hakko Kirin\" OR \"KyowaKirin\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04914845 | Karyopharm Therapeutics",
+  "company": "Karyopharm Therapeutics; Karyopharm; Karyopharm Therapeutics Inc.; KaryopharmTherapeutics; KPTI",
+  "google_string": "(\"Karyopharm Therapeutics\" OR \"Karyopharm\" OR \"Karyopharm Therapeutics Inc.\" OR \"KaryopharmTherapeutics\" OR \"KPTI\") AND (\"NCT04914845\")",
+  "priority": "low"
+ },
+ {
+  "asset": "KPT-9274",
+  "company": "Karyopharm Therapeutics; Karyopharm; Karyopharm Therapeutics Inc.; KaryopharmTherapeutics; KPTI",
+  "google_string": "(\"KPT-9274\" OR \"KPT9274\" OR \"KPT 9274\") AND (\"Karyopharm Therapeutics\" OR \"Karyopharm\" OR \"Karyopharm Therapeutics Inc.\" OR \"KaryopharmTherapeutics\" OR \"KPTI\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05548088 | Beijing Qingyi Taike Pharmaceutical Technology",
+  "company": "Beijing Qingyi Taike Pharmaceutical Technology; Qingyi Taike; Beijing Qingyi Taike Pharmaceutical Technology Co., Ltd.; BeijingQingyiTaikePharmaceuticalTechnology",
+  "google_string": "(\"Beijing Qingyi Taike Pharmaceutical Technology\" OR \"Qingyi Taike\" OR \"Beijing Qingyi Taike Pharmaceutical Technology Co., Ltd.\" OR \"BeijingQingyiTaikePharmaceuticalTechnology\") AND (\"NCT05548088\")",
+  "priority": "low"
+ },
+ {
+  "asset": "LILRB4 STAR-T cells",
+  "company": "Beijing Qingyi Taike Pharmaceutical Technology; Qingyi Taike; Beijing Qingyi Taike Pharmaceutical Technology Co., Ltd.; BeijingQingyiTaikePharmaceuticalTechnology",
+  "google_string": "(\"LILRB4 STAR-T cells\" OR \"YTS104-002\" OR \"YTS-104-002\" OR \"YTS 104 002\") AND (\"Beijing Qingyi Taike Pharmaceutical Technology\" OR \"Qingyi Taike\" OR \"Beijing Qingyi Taike Pharmaceutical Technology Co., Ltd.\" OR \"BeijingQingyiTaikePharmaceuticalTechnology\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04771572 | Newave Pharmaceutical Inc",
+  "company": "Newave Pharmaceutical Inc; Newave; Newave Pharma; NewavePharmaceuticalInc; Newave Pharmaceutical; NewavePharmaceutical",
+  "google_string": "(\"Newave Pharmaceutical Inc\" OR \"Newave\" OR \"Newave Pharma\" OR \"NewavePharmaceuticalInc\" OR \"Newave Pharmaceutical\" OR \"NewavePharmaceutical\") AND (\"NCT04771572\")",
+  "priority": "low"
+ },
+ {
+  "asset": "LP-118",
+  "company": "Newave Pharmaceutical Inc; Newave; Newave Pharma; NewavePharmaceuticalInc; Newave Pharmaceutical; NewavePharmaceutical",
+  "google_string": "(\"LP-118\" OR \"LP118\" OR \"LP 118\") AND (\"Newave Pharmaceutical Inc\" OR \"Newave\" OR \"Newave Pharma\" OR \"NewavePharmaceuticalInc\" OR \"Newave Pharmaceutical\" OR \"NewavePharmaceutical\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05829226 | PureTech",
+  "company": "PureTech; PureTech Health; PureTech Health plc; PRTC",
+  "google_string": "(\"PureTech\" OR \"PureTech Health\" OR \"PureTech Health plc\" OR \"PRTC\") AND (\"NCT05829226\")",
+  "priority": "low"
+ },
+ {
+  "asset": "LYT-200",
+  "company": "PureTech; PureTech Health; PureTech Health plc; PRTC",
+  "google_string": "(\"LYT-200\" OR \"LYT 200\" OR \"LYT200\") AND (\"PureTech\" OR \"PureTech Health\" OR \"PureTech Health plc\" OR \"PRTC\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05455294 | AbbVie",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\") AND (\"NCT05455294\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Navitoclax",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV",
+  "google_string": "(\"Navitoclax\" OR \"ABT-263\" OR \"ABT263\" OR \"ABT 263\") AND (\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06541444 | Base Therapeutics",
+  "company": "Base Therapeutics; Base Therapeutics, Inc.; BaseTherapeutics",
+  "google_string": "(\"Base Therapeutics\" OR \"Base Therapeutics, Inc.\" OR \"BaseTherapeutics\") AND (\"NCT06541444\" OR \"NCT06541405\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NK520",
+  "company": "Base Therapeutics; Base Therapeutics, Inc.; BaseTherapeutics",
+  "google_string": "(\"NK520\" OR \"NK-520\" OR \"NK520\" OR \"NK 520\") AND (\"Base Therapeutics\" OR \"Base Therapeutics, Inc.\" OR \"BaseTherapeutics\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04658004 | Yake Biotechnology",
+  "company": "Yake Biotechnology; Yake Bio; Yake Biotechnology Co., Ltd.; YakeBiotechnology",
+  "google_string": "(\"Yake Biotechnology\" OR \"Yake Bio\" OR \"Yake Biotechnology Co., Ltd.\" OR \"YakeBiotechnology\") AND (\"NCT04658004\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NKG2D CAR T-cells",
+  "company": "Yake Biotechnology; Yake Bio; Yake Biotechnology Co., Ltd.; YakeBiotechnology",
+  "google_string": "(\"NKG2D CAR T-cells\" OR \"NKG2D-001\" OR \"NKG2D001\" OR \"NKG2D 001\") AND (\"Yake Biotechnology\" OR \"Yake Bio\" OR \"Yake Biotechnology Co., Ltd.\" OR \"YakeBiotechnology\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06049667 | Nanjing Chia-tai Tianqing Pharmaceutical",
+  "company": "Nanjing Chia-tai Tianqing Pharmaceutical; Chia Tai Tianqing; Nanjing Chia Tai Tianqing; Chia Tai Tianqing Pharmaceutical Group; Nanjing Chia tai Tianqing Pharmaceutical; Nanjing Chiatai Tianqing Pharmaceutical; NanjingChiataiTianqingPharmaceutical",
+  "google_string": "(\"Nanjing Chia-tai Tianqing Pharmaceutical\" OR \"Chia Tai Tianqing\" OR \"Nanjing Chia Tai Tianqing\" OR \"Chia Tai Tianqing Pharmaceutical Group\" OR \"Nanjing Chia tai Tianqing Pharmaceutical\" OR \"Nanjing Chiatai Tianqing Pharmaceutical\" OR \"NanjingChiataiTianqingPharmaceutical\") AND (\"NCT06049667\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NTQ2494",
+  "company": "Nanjing Chia-tai Tianqing Pharmaceutical; Chia Tai Tianqing; Nanjing Chia Tai Tianqing; Chia Tai Tianqing Pharmaceutical Group; Nanjing Chia tai Tianqing Pharmaceutical; Nanjing Chiatai Tianqing Pharmaceutical; NanjingChiataiTianqingPharmaceutical",
+  "google_string": "(\"NTQ2494\" OR \"NTQ-2494\" OR \"NTQ2494\" OR \"NTQ 2494\") AND (\"Nanjing Chia-tai Tianqing Pharmaceutical\" OR \"Chia Tai Tianqing\" OR \"Nanjing Chia Tai Tianqing\" OR \"Chia Tai Tianqing Pharmaceutical Group\" OR \"Nanjing Chia tai Tianqing Pharmaceutical\" OR \"Nanjing Chiatai Tianqing Pharmaceutical\" OR \"NanjingChiataiTianqingPharmaceutical\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04659616 | Incyte",
+  "company": "Incyte; Incyte Corporation; Incyte Corp.; INCY",
+  "google_string": "(\"Incyte\" OR \"Incyte Corporation\" OR \"Incyte Corp.\" OR \"INCY\") AND (\"NCT04659616\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Pemigatinib",
+  "company": "Incyte; Incyte Corporation; Incyte Corp.; INCY",
+  "google_string": "(\"Pemigatinib\" OR \"INC054828\" OR \"INC-054828\" OR \"INC 054828\") AND (\"Incyte\" OR \"Incyte Corporation\" OR \"Incyte Corp.\" OR \"INCY\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04227847 | Pfizer",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\") AND (\"NCT04227847\")",
+  "priority": "low"
+ },
+ {
+  "asset": "SEA-CD70",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"SEA-CD70\" OR \"SEA CD70\" OR \"PF-08046040\" OR \"PF08046040\" OR \"PF 08046040\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT04588922 | SellaS Life Sciences",
+  "company": "SellaS Life Sciences; SELLAS; SELLAS Life Sciences Group, Inc.; SELLAS Life Sciences Group; SellaSLifeSciences; SLS",
+  "google_string": "(\"SellaS Life Sciences\" OR \"SELLAS\" OR \"SELLAS Life Sciences Group, Inc.\" OR \"SELLAS Life Sciences Group\" OR \"SellaSLifeSciences\" OR \"SLS\") AND (\"NCT04588922\")",
+  "priority": "low"
+ },
+ {
+  "asset": "SLS009",
+  "company": "SellaS Life Sciences; SELLAS; SELLAS Life Sciences Group, Inc.; SELLAS Life Sciences Group; SellaSLifeSciences; SLS",
+  "google_string": "(\"SLS009\" OR \"SLS-0009\" OR \"SLS 0009\" OR \"Tambiciclib\") AND (\"SellaS Life Sciences\" OR \"SELLAS\" OR \"SELLAS Life Sciences Group, Inc.\" OR \"SELLAS Life Sciences Group\" OR \"SellaSLifeSciences\" OR \"SLS\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06499025 | BGI",
+  "company": "BGI; BGI Genomics",
+  "google_string": "(\"BGI\" OR \"BGI Genomics\") AND (\"NCT06499025\")",
+  "priority": "low"
+ },
+ {
+  "asset": "Targeted AML1-ETO neoantigen cytotoxic T cells",
+  "company": "BGI; BGI Genomics",
+  "google_string": "(\"Targeted AML1-ETO neoantigen cytotoxic T cells\" OR \"BGI-007\" OR \"BGI007\" OR \"BGI 007\") AND (\"BGI\" OR \"BGI Genomics\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06206174 | TargetRx",
+  "company": "TargetRx; Target Rx",
+  "google_string": "(\"TargetRx\" OR \"Target Rx\") AND (\"NCT06206174\")",
+  "priority": "low"
+ },
+ {
+  "asset": "TGRX-814",
+  "company": "TargetRx; Target Rx",
+  "google_string": "(\"TGRX-814\" OR \"TGRX 814\" OR \"TGRX814\") AND (\"TargetRx\" OR \"Target Rx\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05426798 | Chia Tai Tianqing Pharmaceutical",
+  "company": "Chia Tai Tianqing Pharmaceutical; Chia Tai Tianqing; Nanjing Chia Tai Tianqing; Chia Tai Tianqing Pharmaceutical Group; ChiaTaiTianqingPharmaceutical; CTTQ",
+  "google_string": "(\"Chia Tai Tianqing Pharmaceutical\" OR \"Chia Tai Tianqing\" OR \"Nanjing Chia Tai Tianqing\" OR \"Chia Tai Tianqing Pharmaceutical Group\" OR \"ChiaTaiTianqingPharmaceutical\" OR \"CTTQ\") AND (\"NCT05426798\")",
+  "priority": "low"
+ },
+ {
+  "asset": "TQB2618",
+  "company": "Chia Tai Tianqing Pharmaceutical; Chia Tai Tianqing; Nanjing Chia Tai Tianqing; Chia Tai Tianqing Pharmaceutical Group; ChiaTaiTianqingPharmaceutical; CTTQ",
+  "google_string": "(\"TQB2618\" OR \"TQB-2618\" OR \"TQB 2618\") AND (\"Chia Tai Tianqing Pharmaceutical\" OR \"Chia Tai Tianqing\" OR \"Nanjing Chia Tai Tianqing\" OR \"Chia Tai Tianqing Pharmaceutical Group\" OR \"ChiaTaiTianqingPharmaceutical\" OR \"CTTQ\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT05192512 | Chia Tai Tianqing Pharmaceutical",
+  "company": "Chia Tai Tianqing Pharmaceutical; Chia Tai Tianqing; Nanjing Chia Tai Tianqing; Chia Tai Tianqing Pharmaceutical Group; ChiaTaiTianqingPharmaceutical; CTTQ",
+  "google_string": "(\"Chia Tai Tianqing Pharmaceutical\" OR \"Chia Tai Tianqing\" OR \"Nanjing Chia Tai Tianqing\" OR \"Chia Tai Tianqing Pharmaceutical Group\" OR \"ChiaTaiTianqingPharmaceutical\" OR \"CTTQ\") AND (\"NCT05192512\" OR \"NCT06008405\")",
+  "priority": "low"
+ },
+ {
+  "asset": "TQB2928",
+  "company": "Chia Tai Tianqing Pharmaceutical; Chia Tai Tianqing; Nanjing Chia Tai Tianqing; Chia Tai Tianqing Pharmaceutical Group; ChiaTaiTianqingPharmaceutical; CTTQ",
+  "google_string": "(\"TQB2928\" OR \"TQ-B2928\" OR \"TQ B2928\") AND (\"Chia Tai Tianqing Pharmaceutical\" OR \"Chia Tai Tianqing\" OR \"Nanjing Chia Tai Tianqing\" OR \"Chia Tai Tianqing Pharmaceutical Group\" OR \"ChiaTaiTianqingPharmaceutical\" OR \"CTTQ\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT07014449 | Hangzhou Weben Pharma",
+  "company": "Hangzhou Weben Pharma; Weben; Hangzhou Weben Pharmaceutical; HangzhouWebenPharma",
+  "google_string": "(\"Hangzhou Weben Pharma\" OR \"Weben\" OR \"Hangzhou Weben Pharmaceutical\" OR \"HangzhouWebenPharma\") AND (\"NCT07014449\")",
+  "priority": "low"
+ },
+ {
+  "asset": "WBC100",
+  "company": "Hangzhou Weben Pharma; Weben; Hangzhou Weben Pharmaceutical; HangzhouWebenPharma",
+  "google_string": "(\"WBC100\" OR \"WBC-100\" OR \"WBC 100\") AND (\"Hangzhou Weben Pharma\" OR \"Weben\" OR \"Hangzhou Weben Pharmaceutical\" OR \"HangzhouWebenPharma\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06820268 | NovaOnco Therapeutics",
+  "company": "NovaOnco Therapeutics; NovaOnco; Nova Onco; NovaOncoTherapeutics",
+  "google_string": "(\"NovaOnco Therapeutics\" OR \"NovaOnco\" OR \"Nova Onco\" OR \"NovaOncoTherapeutics\") AND (\"NCT06820268\")",
+  "priority": "low"
+ },
+ {
+  "asset": "XS-04",
+  "company": "NovaOnco Therapeutics; NovaOnco; Nova Onco; NovaOncoTherapeutics",
+  "google_string": "(\"XS-04\" OR \"XS 04\" OR \"XS04\") AND (\"NovaOnco Therapeutics\" OR \"NovaOnco\" OR \"Nova Onco\" OR \"NovaOncoTherapeutics\")",
+  "priority": "low"
+ },
+ {
+  "asset": "NCT06552416 | Marker Therapeutics",
+  "company": "Marker Therapeutics; Marker; Marker Therapeutics, Inc.; MarkerTherapeutics; MRKR",
+  "google_string": "(\"Marker Therapeutics\" OR \"Marker\" OR \"Marker Therapeutics, Inc.\" OR \"MarkerTherapeutics\" OR \"MRKR\") AND (\"NCT06552416\" OR \"NCT04511130\" OR \"RAPID trial\" OR \"RAPID study\" OR \"Marker Therapeutics RAPID\" OR \"ARTEMIS trial\" OR \"ARTEMIS study\" OR \"Marker Therapeutics ARTEMIS\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Zedenoleucel",
+  "company": "Marker Therapeutics; Marker; Marker Therapeutics, Inc.; MarkerTherapeutics; MRKR",
+  "google_string": "(\"Zedenoleucel\" OR \"MT-401-OTS\" OR \"MT 401 OTS\" OR \"MT401OTS\") AND (\"Marker Therapeutics\" OR \"Marker\" OR \"Marker Therapeutics, Inc.\" OR \"MarkerTherapeutics\" OR \"MRKR\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05448599 | Mabwell (Shanghai) Bioscience",
+  "company": "Mabwell (Shanghai) Bioscience; Mabwell; Mabwell Bioscience (Shanghai) Co., Ltd.; MabwellShanghaiBioscience; Mabwell Shanghai Bioscience",
+  "google_string": "(\"Mabwell (Shanghai) Bioscience\" OR \"Mabwell\" OR \"Mabwell Bioscience (Shanghai) Co., Ltd.\" OR \"MabwellShanghaiBioscience\" OR \"Mabwell Shanghai Bioscience\") AND (\"NCT05448599\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "6MW3211",
+  "company": "Mabwell (Shanghai) Bioscience; Mabwell; Mabwell Bioscience (Shanghai) Co., Ltd.; MabwellShanghaiBioscience; Mabwell Shanghai Bioscience",
+  "google_string": "(\"6MW3211\" OR \"6MW-3211\" OR \"6MW3211\" OR \"6MW 3211\") AND (\"Mabwell (Shanghai) Bioscience\" OR \"Mabwell\" OR \"Mabwell Bioscience (Shanghai) Co., Ltd.\" OR \"MabwellShanghaiBioscience\" OR \"Mabwell Shanghai Bioscience\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05211570 | AB Science",
+  "company": "AB Science; AB Science S.A.; ABScience; Science; AB",
+  "google_string": "(\"AB Science\" OR \"AB Science S.A.\" OR \"ABScience\" OR \"Science\" OR \"AB\") AND (\"NCT05211570\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AB8939",
+  "company": "AB Science; AB Science S.A.; ABScience; Science; AB",
+  "google_string": "(\"AB8939\" OR \"AB-8939\" OR \"AB8939\" OR \"AB 8939\") AND (\"AB Science\" OR \"AB Science S.A.\" OR \"ABScience\" OR \"Science\" OR \"AB\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05601726 | Advanced BioDesign",
+  "company": "Advanced BioDesign; Advanced BioDesign SAS; AdvancedBioDesign",
+  "google_string": "(\"Advanced BioDesign\" OR \"Advanced BioDesign SAS\" OR \"AdvancedBioDesign\") AND (\"NCT05601726\" OR \"ODYSSEY trial\" OR \"ODYSSEY study\" OR \"Advanced BioDesign ODYSSEY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "ABD-3001",
+  "company": "Advanced BioDesign; Advanced BioDesign SAS; AdvancedBioDesign",
+  "google_string": "(\"ABD-3001\" OR \"ABD-3001\" OR \"ABD3001\" OR \"ABD 3001\") AND (\"Advanced BioDesign\" OR \"Advanced BioDesign SAS\" OR \"AdvancedBioDesign\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04980885 | Akeso",
+  "company": "Akeso; Akeso, Inc.; Akeso Biopharma",
+  "google_string": "(\"Akeso\" OR \"Akeso, Inc.\" OR \"Akeso Biopharma\") AND (\"NCT04980885\" OR \"NCT06387420\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AK117",
+  "company": "Akeso; Akeso, Inc.; Akeso Biopharma",
+  "google_string": "(\"AK117\" OR \"Ligufalimab\" OR \"AK-117\" OR \"AK 117\") AND (\"Akeso\" OR \"Akeso, Inc.\" OR \"Akeso Biopharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04358393 | Ascentage Pharma",
+  "company": "Ascentage Pharma; Ascentage; Ascentage Pharma Group International; Ascentage Pharma Group; 6855 HK; AscentagePharma; 6855.HK; 6855HK",
+  "google_string": "(\"Ascentage Pharma\" OR \"Ascentage\" OR \"Ascentage Pharma Group International\" OR \"Ascentage Pharma Group\" OR \"6855 HK\" OR \"AscentagePharma\" OR \"6855.HK\" OR \"6855HK\") AND (\"NCT04358393\" OR \"NCT04275518\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Alrizomadlin",
+  "company": "Ascentage Pharma; Ascentage; Ascentage Pharma Group International; Ascentage Pharma Group; 6855 HK; AscentagePharma; 6855.HK; 6855HK",
+  "google_string": "(\"Alrizomadlin\" OR \"APG-115\" OR \"APG115\" OR \"APG 115\") AND (\"Ascentage Pharma\" OR \"Ascentage\" OR \"Ascentage Pharma Group International\" OR \"Ascentage Pharma Group\" OR \"6855 HK\" OR \"AscentagePharma\" OR \"6855.HK\" OR \"6855HK\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05445765 | iCell Gene Therapeutics",
+  "company": "iCell Gene Therapeutics; iCell; iCell Gene; iCellGeneTherapeutics; iCar Bio Therapeutics; iCar; iCar Bio; iCarBioTherapeutics",
+  "google_string": "(\"iCell Gene Therapeutics\" OR \"iCell\" OR \"iCell Gene\" OR \"iCellGeneTherapeutics\" OR \"iCar Bio Therapeutics\" OR \"iCar\" OR \"iCar Bio\" OR \"iCarBioTherapeutics\") AND (\"NCT05445765\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Anti-CD33 CAR-T cells",
+  "company": "iCell Gene Therapeutics; iCell; iCell Gene; iCellGeneTherapeutics; iCar Bio Therapeutics; iCar; iCar Bio; iCarBioTherapeutics",
+  "google_string": "(\"Anti-CD33 CAR-T cells\" OR \"CD33-CAR-T\" OR \"CD33CART\" OR \"CD33 CAR-T\") AND (\"iCell Gene Therapeutics\" OR \"iCell\" OR \"iCell Gene\" OR \"iCellGeneTherapeutics\" OR \"iCar Bio Therapeutics\" OR \"iCar\" OR \"iCar Bio\" OR \"iCarBioTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04803929 | Carbiogene Therapeutics Co.",
+  "company": "Carbiogene Therapeutics Co.; Carbiogene; Carbiogene Therapeutics Co; CarbiogeneTherapeuticsCo; Carbiogene Therapeutics; CarbiogeneTherapeutics",
+  "google_string": "(\"Carbiogene Therapeutics Co.\" OR \"Carbiogene\" OR \"Carbiogene Therapeutics Co\" OR \"CarbiogeneTherapeuticsCo\" OR \"Carbiogene Therapeutics\" OR \"CarbiogeneTherapeutics\") AND (\"NCT04803929\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Anti-ILT3 CAR-T",
+  "company": "Carbiogene Therapeutics Co.; Carbiogene; Carbiogene Therapeutics Co; CarbiogeneTherapeuticsCo; Carbiogene Therapeutics; CarbiogeneTherapeutics",
+  "google_string": "(\"Anti-ILT3 CAR-T\" OR \"ILT3-CAR-T\" OR \"ILT3CART\" OR \"ILT3 CAR-T\") AND (\"Carbiogene Therapeutics Co.\" OR \"Carbiogene\" OR \"Carbiogene Therapeutics Co\" OR \"CarbiogeneTherapeuticsCo\" OR \"Carbiogene Therapeutics\" OR \"CarbiogeneTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06372717 | Apollo Therapeutics",
+  "company": "Apollo Therapeutics; Apollo; ApolloTherapeutics",
+  "google_string": "(\"Apollo Therapeutics\" OR \"Apollo\" OR \"ApolloTherapeutics\") AND (\"NCT06372717\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "APL-4098",
+  "company": "Apollo Therapeutics; Apollo; ApolloTherapeutics",
+  "google_string": "(\"APL-4098\" OR \"APL4098\" OR \"APL 4098\") AND (\"Apollo Therapeutics\" OR \"Apollo\" OR \"ApolloTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06680752 | ARCE Therapeutics",
+  "company": "ARCE Therapeutics; ARCE; ARCETherapeutics",
+  "google_string": "(\"ARCE Therapeutics\" OR \"ARCE\" OR \"ARCETherapeutics\") AND (\"NCT06680752\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "ARD103",
+  "company": "ARCE Therapeutics; ARCE; ARCETherapeutics",
+  "google_string": "(\"ARD103\" OR \"ARD103\" OR \"ARD 103\") AND (\"ARCE Therapeutics\" OR \"ARCE\" OR \"ARCETherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05607199 | Aurigene Discovery Technologies Limited",
+  "company": "Aurigene Discovery Technologies Limited; Aurigene; Aurigene Discovery Technologies; AurigeneDiscoveryTechnologiesLimited; AurigeneDiscoveryTechnologies",
+  "google_string": "(\"Aurigene Discovery Technologies Limited\" OR \"Aurigene\" OR \"Aurigene Discovery Technologies\" OR \"AurigeneDiscoveryTechnologiesLimited\" OR \"AurigeneDiscoveryTechnologies\") AND (\"NCT05607199\" OR \"BHARAT-1 trial\" OR \"BHARAT-1 study\" OR \"Aurigene BHARAT-1\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AUR103",
+  "company": "Aurigene Discovery Technologies Limited; Aurigene; Aurigene Discovery Technologies; AurigeneDiscoveryTechnologiesLimited; AurigeneDiscoveryTechnologies",
+  "google_string": "(\"AUR103\" OR \"AUR-103\" OR \"AUR 103\") AND (\"Aurigene Discovery Technologies Limited\" OR \"Aurigene\" OR \"Aurigene Discovery Technologies\" OR \"AurigeneDiscoveryTechnologiesLimited\" OR \"AurigeneDiscoveryTechnologies\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06846606 | Auron Therapeutics",
+  "company": "Auron Therapeutics; Auron; AuronTherapeutics",
+  "google_string": "(\"Auron Therapeutics\" OR \"Auron\" OR \"AuronTherapeutics\") AND (\"NCT06846606\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AUTX-703",
+  "company": "Auron Therapeutics; Auron; AuronTherapeutics",
+  "google_string": "(\"AUTX-703\" OR \"AUTX703\" OR \"AUTX 703\") AND (\"Auron Therapeutics\" OR \"Auron\" OR \"AuronTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04230265 | AvenCell Europe GmbH",
+  "company": "AvenCell Europe GmbH; AvenCell Therapeutics; AvenCell Europe; AvenCellEuropeGmbH; AvenCellEurope",
+  "google_string": "(\"AvenCell Europe GmbH\" OR \"AvenCell Therapeutics\" OR \"AvenCell Europe\" OR \"AvenCellEuropeGmbH\" OR \"AvenCellEurope\") AND (\"NCT04230265\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "AVC-101",
+  "company": "AvenCell Europe GmbH; AvenCell Therapeutics; AvenCell Europe; AvenCellEuropeGmbH; AvenCellEurope",
+  "google_string": "(\"AVC-101\" OR \"UniCAR02-T-CD123\" OR \"AVC101\" OR \"AVC 101\") AND (\"AvenCell Europe GmbH\" OR \"AvenCell Therapeutics\" OR \"AvenCell Europe\" OR \"AvenCellEuropeGmbH\" OR \"AvenCellEurope\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "ACTRN12624000180516 | Eilean Therapeutics",
+  "company": "Eilean Therapeutics; Eilean; EileanTherapeutics",
+  "google_string": "(\"Eilean Therapeutics\" OR \"Eilean\" OR \"EileanTherapeutics\") AND (\"ACTRN12624000180516\" OR \"NCT06780124\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Balamenib",
+  "company": "Eilean Therapeutics; Eilean; EileanTherapeutics",
+  "google_string": "(\"Balamenib\" OR \"ZE63-0302\" OR \"ZE630302\" OR \"ZE 63-0302\") AND (\"Eilean Therapeutics\" OR \"Eilean\" OR \"EileanTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06501196 | BlossomHill Therapeutics",
+  "company": "BlossomHill Therapeutics; BlossomHill; Blossom Hill; BlossomHillTherapeutics",
+  "google_string": "(\"BlossomHill Therapeutics\" OR \"BlossomHill\" OR \"Blossom Hill\" OR \"BlossomHillTherapeutics\") AND (\"NCT06501196\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "BH-30236",
+  "company": "BlossomHill Therapeutics; BlossomHill; Blossom Hill; BlossomHillTherapeutics",
+  "google_string": "(\"BH-30236\" OR \"BH30236\" OR \"BH 30236\") AND (\"BlossomHill Therapeutics\" OR \"BlossomHill\" OR \"Blossom Hill\" OR \"BlossomHillTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04989335 | Race Oncology",
+  "company": "Race Oncology; Race; Race Oncology Ltd.; RaceOncology; RAC",
+  "google_string": "(\"Race Oncology\" OR \"Race\" OR \"Race Oncology Ltd.\" OR \"RaceOncology\" OR \"RAC\") AND (\"NCT04989335\" OR \"NCT03820908\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Bisantrene",
+  "company": "Race Oncology; Race; Race Oncology Ltd.; RaceOncology; RAC",
+  "google_string": "(\"Bisantrene\" OR \"CL-216942\" OR \"CL216942\" OR \"CL 216942\" OR \"RC110\" OR \"RC 110\" OR \"RC-110\") AND (\"Race Oncology\" OR \"Race\" OR \"Race Oncology Ltd.\" OR \"RaceOncology\" OR \"RAC\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06419634 | BMS",
+  "company": "BMS; Bristol Myers Squibb; Bristol-Myers Squibb; BristolMyersSquibb; Bristol Myers; BristolMyers Squibb; BMY",
+  "google_string": "(\"BMS\" OR \"Bristol Myers Squibb\" OR \"Bristol-Myers Squibb\" OR \"BristolMyersSquibb\" OR \"Bristol Myers\" OR \"BristolMyers Squibb\" OR \"BMY\") AND (\"NCT06419634\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "BMS-986497",
+  "company": "BMS; Bristol Myers Squibb; Bristol-Myers Squibb; BristolMyersSquibb; Bristol Myers; BristolMyers Squibb; BMY",
+  "google_string": "(\"BMS-986497\" OR \"ORM-6151\" OR \"ORM6151\" OR \"ORM 6151\") AND (\"BMS\" OR \"Bristol Myers Squibb\" OR \"Bristol-Myers Squibb\" OR \"BristolMyersSquibb\" OR \"Bristol Myers\" OR \"BristolMyers Squibb\" OR \"BMY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06052813 | BioNova Pharmaceuticals",
+  "company": "BioNova Pharmaceuticals; BioNova; BioNovaPharmaceuticals; Chen Suning; ChenSuning",
+  "google_string": "(\"BioNova Pharmaceuticals\" OR \"BioNova\" OR \"BioNovaPharmaceuticals\" OR \"Chen Suning\" OR \"ChenSuning\") AND (\"NCT06052813\" OR \"NCT06746519\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "BN104",
+  "company": "BioNova Pharmaceuticals; BioNova; BioNovaPharmaceuticals; Chen Suning; ChenSuning",
+  "google_string": "(\"BN104\" OR \"BN-104\" OR \"BN 104\") AND (\"BioNova Pharmaceuticals\" OR \"BioNova\" OR \"BioNovaPharmaceuticals\" OR \"Chen Suning\" OR \"ChenSuning\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04743115 | Shanghai Bensen Pharmaceutical",
+  "company": "Shanghai Bensen Pharmaceutical; ShanghaiBensenPharmaceutical",
+  "google_string": "(\"Shanghai Bensen Pharmaceutical\" OR \"ShanghaiBensenPharmaceutical\") AND (\"NCT04743115\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "BS HH 002.SA",
+  "company": "Shanghai Bensen Pharmaceutical; ShanghaiBensenPharmaceutical",
+  "google_string": "(\"BS HH 002.SA\" OR \"BS-HH-002-SA\" OR \"BSHH002SA\") AND (\"Shanghai Bensen Pharmaceutical\" OR \"ShanghaiBensenPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04243785 | BioTheryX",
+  "company": "BioTheryX",
+  "google_string": "(\"BioTheryX\") AND (\"NCT04243785\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "BTX-A51",
+  "company": "BioTheryX",
+  "google_string": "(\"BTX-A51\" OR \"BTXA51\" OR \"BTX A51\") AND (\"BioTheryX\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06359002 | Byondis B.V.",
+  "company": "Byondis B.V.; Byondis; Byondis BV; ByondisBV; Byondis B V",
+  "google_string": "(\"Byondis B.V.\" OR \"Byondis\" OR \"Byondis BV\" OR \"ByondisBV\" OR \"Byondis B V\") AND (\"NCT06359002\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "BYON4413",
+  "company": "Byondis B.V.; Byondis; Byondis BV; ByondisBV; Byondis B V",
+  "google_string": "(\"BYON4413\" OR \"BYON-4413\" OR \"BYON 4413\") AND (\"Byondis B.V.\" OR \"Byondis\" OR \"Byondis BV\" OR \"ByondisBV\" OR \"Byondis B V\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04402541 | Cleave Therapeutics",
+  "company": "Cleave Therapeutics; Cleave; CleaveTherapeutics",
+  "google_string": "(\"Cleave Therapeutics\" OR \"Cleave\" OR \"CleaveTherapeutics\") AND (\"NCT04402541\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CB-5339",
+  "company": "Cleave Therapeutics; Cleave; CleaveTherapeutics",
+  "google_string": "(\"CB-5339\" OR \"CB5339\" OR \"CB 5339\") AND (\"Cleave Therapeutics\" OR \"Cleave\" OR \"CleaveTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04265963 | Chongqing Precision Biotech",
+  "company": "Chongqing Precision Biotech; Precision Biotech; Chongqing Precision; ChongqingPrecisionBiotech",
+  "google_string": "(\"Chongqing Precision Biotech\" OR \"Precision Biotech\" OR \"Chongqing Precision\" OR \"ChongqingPrecisionBiotech\") AND (\"NCT04265963\" OR \"NCT04272125\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CD123 CAR-T cells",
+  "company": "Chongqing Precision Biotech; Precision Biotech; Chongqing Precision; ChongqingPrecisionBiotech",
+  "google_string": "(\"CD123 CAR-T cells\" OR \"CD123-CAR-T\" OR \"CD123CART\" OR \"CD123 CAR-T\") AND (\"Chongqing Precision Biotech\" OR \"Precision Biotech\" OR \"Chongqing Precision\" OR \"ChongqingPrecisionBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT02159495 | Mustang Bio",
+  "company": "Mustang Bio; Mustang; Mustang Bio, Inc.; MustangBio",
+  "google_string": "(\"Mustang Bio\" OR \"Mustang\" OR \"Mustang Bio, Inc.\" OR \"MustangBio\") AND (\"NCT02159495\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CD123 CART/CD28/CD3",
+  "company": "Mustang Bio; Mustang; Mustang Bio, Inc.; MustangBio",
+  "google_string": "(\"CD123 CART/CD28/CD3\" OR \"CD123-CD28-CD3z\" OR \"CD123CD28CD3z\" OR \"CD123 CD28 CD3z\") AND (\"Mustang Bio\" OR \"Mustang\" OR \"Mustang Bio, Inc.\" OR \"MustangBio\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06006403 | Chongqing Precision Biotech",
+  "company": "Chongqing Precision Biotech; Precision Biotech; Chongqing Precision; ChongqingPrecisionBiotech",
+  "google_string": "(\"Chongqing Precision Biotech\" OR \"Precision Biotech\" OR \"Chongqing Precision\" OR \"ChongqingPrecisionBiotech\") AND (\"NCT06006403\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CD123/CD33 CART cells",
+  "company": "Chongqing Precision Biotech; Precision Biotech; Chongqing Precision; ChongqingPrecisionBiotech",
+  "google_string": "(\"CD123/CD33 CART cells\" OR \"CD123-CD33-CART\" OR \"CD123CD33CART\" OR \"CD123 CD33 CART\") AND (\"Chongqing Precision Biotech\" OR \"Precision Biotech\" OR \"Chongqing Precision\" OR \"ChongqingPrecisionBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06420063 | Essen Biotech",
+  "company": "Essen Biotech; Essen; EssenBiotech",
+  "google_string": "(\"Essen Biotech\" OR \"Essen\" OR \"EssenBiotech\") AND (\"NCT06420063\" OR \"BAH244 trial\" OR \"BAH244 study\" OR \"Essen BAH244\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CD123/CD33 CART cells — Essen Biotech",
+  "company": "Essen Biotech; Essen; EssenBiotech",
+  "google_string": "(\"CD123/CD33 CART cells\" OR \"CD123-CD33-CART\" OR \"CD123CD33CART\" OR \"CD123 CD33 CART\") AND (\"Essen Biotech\" OR \"Essen\" OR \"EssenBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05987696 | Hangzhou Qihan Biotech",
+  "company": "Hangzhou Qihan Biotech; Qihan; HangzhouQihanBiotech",
+  "google_string": "(\"Hangzhou Qihan Biotech\" OR \"Qihan\" OR \"HangzhouQihanBiotech\") AND (\"NCT05987696\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CD33/CLL1 dual CAR-NK",
+  "company": "Hangzhou Qihan Biotech; Qihan; HangzhouQihanBiotech",
+  "google_string": "(\"CD33/CLL1 dual CAR-NK\" OR \"CD33-CLL1-CAR-NK\" OR \"CD33CLL1CARNK\" OR \"CD33 CLL1 CAR-NK\") AND (\"Hangzhou Qihan Biotech\" OR \"Qihan\" OR \"HangzhouQihanBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06834282 | CERo Therapeutics",
+  "company": "CERo Therapeutics; CERo; CERoTherapeutics",
+  "google_string": "(\"CERo Therapeutics\" OR \"CERo\" OR \"CERoTherapeutics\") AND (\"NCT06834282\" OR \"CertainT-1 trial\" OR \"CertainT-1 study\" OR \"CERo Therapeutics CertainT-1\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CER-1236",
+  "company": "CERo Therapeutics; CERo; CERoTherapeutics",
+  "google_string": "(\"CER-1236\" OR \"CER1236\" OR \"CER 1236\") AND (\"CERo Therapeutics\" OR \"CERo\" OR \"CERoTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07347171 | Cullgen",
+  "company": "Cullgen; Cullgen Inc.",
+  "google_string": "(\"Cullgen\" OR \"Cullgen Inc.\") AND (\"NCT07347171\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CG009301",
+  "company": "Cullgen; Cullgen Inc.",
+  "google_string": "(\"CG009301\" OR \"CG-009301\" OR \"CG 009301\") AND (\"Cullgen\" OR \"Cullgen Inc.\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06110208 | Gracell Biotechnology Shanghai",
+  "company": "Gracell Biotechnology Shanghai; Gracell; Gracell Biotechnologies; GracellBiotechnologyShanghai",
+  "google_string": "(\"Gracell Biotechnology Shanghai\" OR \"Gracell\" OR \"Gracell Biotechnologies\" OR \"GracellBiotechnologyShanghai\") AND (\"NCT06110208\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CLL1 and CD38 dual CAR-T",
+  "company": "Gracell Biotechnology Shanghai; Gracell; Gracell Biotechnologies; GracellBiotechnologyShanghai",
+  "google_string": "(\"CLL1 and CD38 dual CAR-T\" OR \"CLL1-CD38-CAR-T\" OR \"CLL1CD38CART\" OR \"CLL1 CD38 CAR-T\") AND (\"Gracell Biotechnology Shanghai\" OR \"Gracell\" OR \"Gracell Biotechnologies\" OR \"GracellBiotechnologyShanghai\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06027853 | Hangzhou Qihangene Biotech",
+  "company": "Hangzhou Qihangene Biotech; Qihangene; HangzhouQihangeneBiotech",
+  "google_string": "(\"Hangzhou Qihangene Biotech\" OR \"Qihangene\" OR \"HangzhouQihangeneBiotech\") AND (\"NCT06027853\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CLL1 CAR-NK cell injection",
+  "company": "Hangzhou Qihangene Biotech; Qihangene; HangzhouQihangeneBiotech",
+  "google_string": "(\"CLL1 CAR-NK cell injection\" OR \"CLL1-CAR-NK\" OR \"CLL1CARNK\" OR \"CLL1 CAR-NK\") AND (\"Hangzhou Qihangene Biotech\" OR \"Qihangene\" OR \"HangzhouQihangeneBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05143996 | Cullinan Therapeutics",
+  "company": "Cullinan Therapeutics; Cullinan; Cullinan Oncology; CullinanTherapeutics; CGEM",
+  "google_string": "(\"Cullinan Therapeutics\" OR \"Cullinan\" OR \"Cullinan Oncology\" OR \"CullinanTherapeutics\" OR \"CGEM\") AND (\"NCT05143996\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CLN-049",
+  "company": "Cullinan Therapeutics; Cullinan; Cullinan Oncology; CullinanTherapeutics; CGEM",
+  "google_string": "(\"CLN-049\" OR \"CLN049\" OR \"CLN 049\") AND (\"Cullinan Therapeutics\" OR \"Cullinan\" OR \"Cullinan Oncology\" OR \"CullinanTherapeutics\" OR \"CGEM\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06492304 | CRISPR Therapeutics",
+  "company": "CRISPR Therapeutics; CRISPR; CRISPR Therapeutics AG; CRISPRTherapeutics",
+  "google_string": "(\"CRISPR Therapeutics\" OR \"CRISPR\" OR \"CRISPR Therapeutics AG\" OR \"CRISPRTherapeutics\") AND (\"NCT06492304\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CTX131",
+  "company": "CRISPR Therapeutics; CRISPR; CRISPR Therapeutics AG; CRISPRTherapeutics",
+  "google_string": "(\"CTX131\" OR \"CTX-131\" OR \"CTX 131\") AND (\"CRISPR Therapeutics\" OR \"CRISPR\" OR \"CRISPR Therapeutics AG\" OR \"CRISPRTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04023526 | OncoVerity",
+  "company": "OncoVerity; Onco Verity",
+  "google_string": "(\"OncoVerity\" OR \"Onco Verity\") AND (\"NCT04023526\" OR \"NCT04241549\" OR \"NCT04150887\" OR \"NCT06384261\" OR \"CULMINATE trial\" OR \"CULMINATE study\" OR \"OncoVerity CULMINATE\" OR \"ELEVATE trial\" OR \"ELEVATE study\" OR \"OncoVerity ELEVATE\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Cusatuzumab",
+  "company": "OncoVerity; Onco Verity",
+  "google_string": "(\"Cusatuzumab\" OR \"CULM20236\" OR \"CULM-20236\" OR \"CULM 20236\") AND (\"OncoVerity\" OR \"Onco Verity\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03884829 | Cyclacel Pharmaceuticals",
+  "company": "Cyclacel Pharmaceuticals; Cyclacel; Cyclacel Pharmaceuticals, Inc.; CyclacelPharmaceuticals",
+  "google_string": "(\"Cyclacel Pharmaceuticals\" OR \"Cyclacel\" OR \"Cyclacel Pharmaceuticals, Inc.\" OR \"CyclacelPharmaceuticals\") AND (\"NCT03884829\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "CYC140",
+  "company": "Cyclacel Pharmaceuticals; Cyclacel; Cyclacel Pharmaceuticals, Inc.; CyclacelPharmaceuticals",
+  "google_string": "(\"CYC140\" OR \"CYC-140\" OR \"CYC140\") AND (\"Cyclacel Pharmaceuticals\" OR \"Cyclacel\" OR \"Cyclacel Pharmaceuticals, Inc.\" OR \"CyclacelPharmaceuticals\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06969430 | Debiopharm International SA",
+  "company": "Debiopharm International SA; Debiopharm; DebiopharmInternationalSA; Debiopharm International; DebiopharmInternational",
+  "google_string": "(\"Debiopharm International SA\" OR \"Debiopharm\" OR \"DebiopharmInternationalSA\" OR \"Debiopharm International\" OR \"DebiopharmInternational\") AND (\"NCT06969430\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Debio-1562M",
+  "company": "Debiopharm International SA; Debiopharm; DebiopharmInternationalSA; Debiopharm International; DebiopharmInternational",
+  "google_string": "(\"Debio-1562M\" OR \"Debio1562M\" OR \"Debio-1562M\") AND (\"Debiopharm International SA\" OR \"Debiopharm\" OR \"DebiopharmInternationalSA\" OR \"Debiopharm International\" OR \"DebiopharmInternational\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT02392572 | Oncoceutics",
+  "company": "Oncoceutics; Oncoceutics, Inc.",
+  "google_string": "(\"Oncoceutics\" OR \"Oncoceutics, Inc.\") AND (\"NCT02392572\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Dordaviprone",
+  "company": "Oncoceutics; Oncoceutics, Inc.",
+  "google_string": "(\"Dordaviprone\" OR \"ONC-201\" OR \"ONC201\" OR \"ONC 201\") AND (\"Oncoceutics\" OR \"Oncoceutics, Inc.\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06533761 | Stelexis BioSciences",
+  "company": "Stelexis BioSciences; Stelexis; StelexisBioSciences",
+  "google_string": "(\"Stelexis BioSciences\" OR \"Stelexis\" OR \"StelexisBioSciences\") AND (\"NCT06533761\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Eganelisib",
+  "company": "Stelexis BioSciences; Stelexis; StelexisBioSciences",
+  "google_string": "(\"Eganelisib\" OR \"STLX-EGA-001\" OR \"STLX EGA 001\" OR \"STLXEGA001\") AND (\"Stelexis BioSciences\" OR \"Stelexis\" OR \"StelexisBioSciences\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT02649790 | Karyopharm Therapeutics",
+  "company": "Karyopharm Therapeutics; Karyopharm; Karyopharm Therapeutics Inc.; KaryopharmTherapeutics; KPTI",
+  "google_string": "(\"Karyopharm Therapeutics\" OR \"Karyopharm\" OR \"Karyopharm Therapeutics Inc.\" OR \"KaryopharmTherapeutics\" OR \"KPTI\") AND (\"NCT02649790\" OR \"NCT06399640\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Eltanexor",
+  "company": "Karyopharm Therapeutics; Karyopharm; Karyopharm Therapeutics Inc.; KaryopharmTherapeutics; KPTI",
+  "google_string": "(\"Eltanexor\" OR \"KPT-8602\" OR \"KPT8602\" OR \"KPT 8602\") AND (\"Karyopharm Therapeutics\" OR \"Karyopharm\" OR \"Karyopharm Therapeutics Inc.\" OR \"KaryopharmTherapeutics\" OR \"KPTI\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05396859 | Roche",
+  "company": "Roche; Roche Holding AG; F. Hoffmann-La Roche; Hoffmann-La Roche; Genentech; ROP",
+  "google_string": "(\"Roche\" OR \"Roche Holding AG\" OR \"F. Hoffmann-La Roche\" OR \"Hoffmann-La Roche\" OR \"Genentech\" OR \"ROP\") AND (\"NCT05396859\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Rozlytrek",
+  "company": "Roche; Roche Holding AG; F. Hoffmann-La Roche; Hoffmann-La Roche; Genentech; ROP",
+  "google_string": "(\"Rozlytrek\" OR \"ROZLYTREK\" OR \"Entrectinib\" OR \"RXDX-101\" OR \"RXDX101\" OR \"RXDX 101\") AND (\"Roche\" OR \"Roche Holding AG\" OR \"F. Hoffmann-La Roche\" OR \"Hoffmann-La Roche\" OR \"Genentech\" OR \"ROP\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06858618 | Fosun Pharma",
+  "company": "Fosun Pharma; Shanghai Fosun Pharmaceutical; FosunPharma",
+  "google_string": "(\"Fosun Pharma\" OR \"Shanghai Fosun Pharmaceutical\" OR \"FosunPharma\") AND (\"NCT06858618\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "FCN-338",
+  "company": "Fosun Pharma; Shanghai Fosun Pharmaceutical; FosunPharma",
+  "google_string": "(\"FCN-338\" OR \"FCN338\" OR \"FCN 338\") AND (\"Fosun Pharma\" OR \"Shanghai Fosun Pharmaceutical\" OR \"FosunPharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07384715 | Genmab",
+  "company": "Genmab; Genmab A/S",
+  "google_string": "(\"Genmab\" OR \"Genmab A/S\") AND (\"NCT07384715\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "GEN3018",
+  "company": "Genmab; Genmab A/S",
+  "google_string": "(\"GEN3018\" OR \"GEN-3018\" OR \"GEN 3018\") AND (\"Genmab\" OR \"Genmab A/S\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07084584 | Galecto Biotech AB",
+  "company": "Galecto Biotech AB; Galecto; Galecto Biotech; GalectoBiotechAB; GalectoBiotech",
+  "google_string": "(\"Galecto Biotech AB\" OR \"Galecto\" OR \"Galecto Biotech\" OR \"GalectoBiotechAB\" OR \"GalectoBiotech\") AND (\"NCT07084584\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "GB3226",
+  "company": "Galecto Biotech AB; Galecto; Galecto Biotech; GalectoBiotechAB; GalectoBiotech",
+  "google_string": "(\"GB3226\" OR \"GB-3226\" OR \"GB 3226\") AND (\"Galecto Biotech AB\" OR \"Galecto\" OR \"Galecto Biotech\" OR \"GalectoBiotechAB\" OR \"GalectoBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06146257 | GluBio Therapeutics",
+  "company": "GluBio Therapeutics; GluBio; GluBioTherapeutics",
+  "google_string": "(\"GluBio Therapeutics\" OR \"GluBio\" OR \"GluBioTherapeutics\") AND (\"NCT06146257\" OR \"NCT04609826\" OR \"NCT06378437\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "GLB-001",
+  "company": "GluBio Therapeutics; GluBio; GluBioTherapeutics",
+  "google_string": "(\"GLB-001\" OR \"GLB001\" OR \"GLB 001\") AND (\"GluBio Therapeutics\" OR \"GluBio\" OR \"GluBioTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05104775 | Sichuan Baili Pharmaceutical Co.",
+  "company": "Sichuan Baili Pharmaceutical Co.; Sichuan Baili Pharmaceutical Co., Ltd.; Baili; SystImmune; Sichuan Baili Pharmaceutical Co; SichuanBailiPharmaceuticalCo; Sichuan Baili Pharmaceutical; SichuanBailiPharmaceutical",
+  "google_string": "(\"Sichuan Baili Pharmaceutical Co.\" OR \"Sichuan Baili Pharmaceutical Co., Ltd.\" OR \"Baili\" OR \"SystImmune\" OR \"Sichuan Baili Pharmaceutical Co\" OR \"SichuanBailiPharmaceuticalCo\" OR \"Sichuan Baili Pharmaceutical\" OR \"SichuanBailiPharmaceutical\") AND (\"NCT05104775\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "GNC-035",
+  "company": "Sichuan Baili Pharmaceutical Co.; Sichuan Baili Pharmaceutical Co., Ltd.; Baili; SystImmune; Sichuan Baili Pharmaceutical Co; SichuanBailiPharmaceuticalCo; Sichuan Baili Pharmaceutical; SichuanBailiPharmaceutical",
+  "google_string": "(\"GNC-035\" OR \"GNC-035\" OR \"GNC035\" OR \"GNC 035\") AND (\"Sichuan Baili Pharmaceutical Co.\" OR \"Sichuan Baili Pharmaceutical Co., Ltd.\" OR \"Baili\" OR \"SystImmune\" OR \"Sichuan Baili Pharmaceutical Co\" OR \"SichuanBailiPharmaceuticalCo\" OR \"Sichuan Baili Pharmaceutical\" OR \"SichuanBailiPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06285890 | HiberCell",
+  "company": "HiberCell; HiberCell, Inc.",
+  "google_string": "(\"HiberCell\" OR \"HiberCell, Inc.\") AND (\"NCT06285890\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "HC-7366",
+  "company": "HiberCell; HiberCell, Inc.",
+  "google_string": "(\"HC-7366\" OR \"HC7366\" OR \"HC 7366\") AND (\"HiberCell\" OR \"HiberCell, Inc.\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06786533 | Hemogenyx Pharma",
+  "company": "Hemogenyx Pharma; Hemogenyx; Hemogenyx Pharmaceuticals plc; HemogenyxPharma",
+  "google_string": "(\"Hemogenyx Pharma\" OR \"Hemogenyx\" OR \"Hemogenyx Pharmaceuticals plc\" OR \"HemogenyxPharma\") AND (\"NCT06786533\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "HG-CT-1",
+  "company": "Hemogenyx Pharma; Hemogenyx; Hemogenyx Pharmaceuticals plc; HemogenyxPharma",
+  "google_string": "(\"HG-CT-1\" OR \"HGCT1\" OR \"HG CT 1\") AND (\"Hemogenyx Pharma\" OR \"Hemogenyx\" OR \"Hemogenyx Pharmaceuticals plc\" OR \"HemogenyxPharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05241106 | Tarapeutics Science",
+  "company": "Tarapeutics Science; Tarapeutics; TarapeuticsScience",
+  "google_string": "(\"Tarapeutics Science\" OR \"Tarapeutics\" OR \"TarapeuticsScience\") AND (\"NCT05241106\" OR \"NCT05241093\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "HYML-122",
+  "company": "Tarapeutics Science; Tarapeutics; TarapeuticsScience",
+  "google_string": "(\"HYML-122\" OR \"HYML 122\" OR \"HYML122\") AND (\"Tarapeutics Science\" OR \"Tarapeutics\" OR \"TarapeuticsScience\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05546580 | Oryzon Genomics",
+  "company": "Oryzon Genomics; Oryzon; Oryzon Genomics S.A.; OryzonGenomics; ORY",
+  "google_string": "(\"Oryzon Genomics\" OR \"Oryzon\" OR \"Oryzon Genomics S.A.\" OR \"OryzonGenomics\" OR \"ORY\") AND (\"NCT05546580\" OR \"NCT06357182\" OR \"FRIDA trial\" OR \"FRIDA study\" OR \"Oryzon FRIDA\" OR \"ALICE-2 trial\" OR \"ALICE-2 study\" OR \"Oryzon ALICE-2\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Iadademstat",
+  "company": "Oryzon Genomics; Oryzon; Oryzon Genomics S.A.; OryzonGenomics; ORY",
+  "google_string": "(\"Iadademstat\" OR \"ORY-1001\" OR \"ORY1001\" OR \"ORY 1001\") AND (\"Oryzon Genomics\" OR \"Oryzon\" OR \"Oryzon Genomics S.A.\" OR \"OryzonGenomics\" OR \"ORY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06234904 | Imbioray (Hangzhou) Biomedicine Co.",
+  "company": "Imbioray (Hangzhou) Biomedicine Co.; Imbioray; Imbioray (Hangzhou) Biomedicine Co; ImbiorayHangzhouBiomedicineCo; Imbioray Hangzhou Biomedicine; ImbiorayHangzhouBiomedicine",
+  "google_string": "(\"Imbioray (Hangzhou) Biomedicine Co.\" OR \"Imbioray\" OR \"Imbioray (Hangzhou) Biomedicine Co\" OR \"ImbiorayHangzhouBiomedicineCo\" OR \"Imbioray Hangzhou Biomedicine\" OR \"ImbiorayHangzhouBiomedicine\") AND (\"NCT06234904\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "IBR733 Cell Injection",
+  "company": "Imbioray (Hangzhou) Biomedicine Co.; Imbioray; Imbioray (Hangzhou) Biomedicine Co; ImbiorayHangzhouBiomedicineCo; Imbioray Hangzhou Biomedicine; ImbiorayHangzhouBiomedicine",
+  "google_string": "(\"IBR733 Cell Injection\" OR \"IBR-733\" OR \"IBR 733\") AND (\"Imbioray (Hangzhou) Biomedicine Co.\" OR \"Imbioray\" OR \"Imbioray (Hangzhou) Biomedicine Co\" OR \"ImbiorayHangzhouBiomedicineCo\" OR \"Imbioray Hangzhou Biomedicine\" OR \"ImbiorayHangzhouBiomedicine\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05153330 | Biomea Fusion",
+  "company": "Biomea Fusion; Biomea; Biomea Fusion, Inc.; BiomeaFusion",
+  "google_string": "(\"Biomea Fusion\" OR \"Biomea\" OR \"Biomea Fusion, Inc.\" OR \"BiomeaFusion\") AND (\"NCT05153330\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Icovamenib",
+  "company": "Biomea Fusion; Biomea; Biomea Fusion, Inc.; BiomeaFusion",
+  "google_string": "(\"Icovamenib\" OR \"BMF-219\" OR \"BMF219\" OR \"BMF 219\") AND (\"Biomea Fusion\" OR \"Biomea\" OR \"Biomea Fusion, Inc.\" OR \"BiomeaFusion\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04243499 | ImCheck Therapeutics",
+  "company": "ImCheck Therapeutics; ImCheck; ImCheckTherapeutics",
+  "google_string": "(\"ImCheck Therapeutics\" OR \"ImCheck\" OR \"ImCheckTherapeutics\") AND (\"NCT04243499\" OR \"EVICTION trial\" OR \"EVICTION study\" OR \"ImCheck EVICTION\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "ICT01",
+  "company": "ImCheck Therapeutics; ImCheck; ImCheckTherapeutics",
+  "google_string": "(\"ICT01\" OR \"ICT-01\" OR \"ICT 01\") AND (\"ImCheck Therapeutics\" OR \"ImCheck\" OR \"ImCheckTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04599543 | Yake Biotechnology",
+  "company": "Yake Biotechnology; Yake Bio; Yake Biotechnology Co., Ltd.; YakeBiotechnology",
+  "google_string": "(\"Yake Biotechnology\" OR \"Yake Bio\" OR \"Yake Biotechnology Co., Ltd.\" OR \"YakeBiotechnology\") AND (\"NCT04599543\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "IL3 CAR T-cells",
+  "company": "Yake Biotechnology; Yake Bio; Yake Biotechnology Co., Ltd.; YakeBiotechnology",
+  "google_string": "(\"IL3 CAR T-cells\" OR \"IL-3\" OR \"IL 3\") AND (\"Yake Biotechnology\" OR \"Yake Bio\" OR \"Yake Biotechnology Co., Ltd.\" OR \"YakeBiotechnology\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05583552 | GCP-Service International West GmbH",
+  "company": "GCP-Service International West GmbH; GCP-Service International; GCP Service International; GCP Service International West GmbH; GCPService International West GmbH; GCPServiceInternationalWestGmbH; GCP Service International West; GCPServiceInternationalWest",
+  "google_string": "(\"GCP-Service International West GmbH\" OR \"GCP-Service International\" OR \"GCP Service International\" OR \"GCP Service International West GmbH\" OR \"GCPService International West GmbH\" OR \"GCPServiceInternationalWestGmbH\" OR \"GCP Service International West\" OR \"GCPServiceInternationalWest\") AND (\"NCT05583552\" OR \"Impress\" OR \"NCT06247787\" OR \"NCT07320235\" OR \"IMAGINE\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Imetelstat",
+  "company": "GCP-Service International West GmbH; GCP-Service International; GCP Service International; GCP Service International West GmbH; GCPService International West GmbH; GCPServiceInternationalWestGmbH; GCP Service International West; GCPServiceInternationalWest",
+  "google_string": "(\"Imetelstat\" OR \"GRN163L\" OR \"GRN-163L\" OR \"GRN 163L\") AND (\"GCP-Service International West GmbH\" OR \"GCP-Service International\" OR \"GCP Service International\" OR \"GCP Service International West GmbH\" OR \"GCPService International West GmbH\" OR \"GCPServiceInternationalWestGmbH\" OR \"GCP Service International West\" OR \"GCPServiceInternationalWest\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03957915 | INATHERYS",
+  "company": "INATHERYS",
+  "google_string": "(\"INATHERYS\") AND (\"NCT03957915\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "INA-03",
+  "company": "INATHERYS",
+  "google_string": "(\"INA-03\" OR \"INA03\" OR \"INA 03\") AND (\"INATHERYS\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05933070 | INmune Bio",
+  "company": "INmune Bio; INmune; INmune Bio, Inc.; INmuneBio; INMB",
+  "google_string": "(\"INmune Bio\" OR \"INmune\" OR \"INmune Bio, Inc.\" OR \"INmuneBio\" OR \"INMB\") AND (\"NCT05933070\" OR \"LAUREL trial\" OR \"LAUREL study\" OR \"INmune Bio LAUREL\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "INKmune",
+  "company": "INmune Bio; INmune; INmune Bio, Inc.; INmuneBio; INMB",
+  "google_string": "(\"INKmune\" OR \"INK-mune\" OR \"INKmune\" OR \"INK mune\") AND (\"INmune Bio\" OR \"INmune\" OR \"INmune Bio, Inc.\" OR \"INmuneBio\" OR \"INMB\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04372433 | Immune-Onc Therapeutics",
+  "company": "Immune-Onc Therapeutics; Immune-Onc; Immune Onc Therapeutics; ImmuneOnc Therapeutics; ImmuneOncTherapeutics",
+  "google_string": "(\"Immune-Onc Therapeutics\" OR \"Immune-Onc\" OR \"Immune Onc Therapeutics\" OR \"ImmuneOnc Therapeutics\" OR \"ImmuneOncTherapeutics\") AND (\"NCT04372433\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "IO-202",
+  "company": "Immune-Onc Therapeutics; Immune-Onc; Immune Onc Therapeutics; ImmuneOnc Therapeutics; ImmuneOncTherapeutics",
+  "google_string": "(\"IO-202\" OR \"IO202\" OR \"IO 202\") AND (\"Immune-Onc Therapeutics\" OR \"Immune-Onc\" OR \"Immune Onc Therapeutics\" OR \"ImmuneOnc Therapeutics\" OR \"ImmuneOncTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07157514 | Actinium Pharmaceuticals",
+  "company": "Actinium Pharmaceuticals; Actinium; Actinium Pharmaceuticals, Inc.; ActiniumPharmaceuticals; ATNM",
+  "google_string": "(\"Actinium Pharmaceuticals\" OR \"Actinium\" OR \"Actinium Pharmaceuticals, Inc.\" OR \"ActiniumPharmaceuticals\" OR \"ATNM\") AND (\"NCT07157514\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Iomab-B",
+  "company": "Actinium Pharmaceuticals; Actinium; Actinium Pharmaceuticals, Inc.; ActiniumPharmaceuticals; ATNM",
+  "google_string": "(\"Iomab-B\" OR \"IOMAB-B\" OR \"131I-Apamistamab\" OR \"131I-Apamistamab\" OR \"131IApamistamab\" OR \"131I Apamistamab\") AND (\"Actinium Pharmaceuticals\" OR \"Actinium\" OR \"Actinium Pharmaceuticals, Inc.\" OR \"ActiniumPharmaceuticals\" OR \"ATNM\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06618001 | Johnson & Johnson",
+  "company": "Johnson & Johnson; Johnson and Johnson; JohnsonandJohnson; J&J; Janssen; Janssen Pharmaceuticals; Janssen Biotech; JohnsonJohnson; JNJ",
+  "google_string": "(\"Johnson & Johnson\" OR \"Johnson and Johnson\" OR \"JohnsonandJohnson\" OR \"J&J\" OR \"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"JohnsonJohnson\" OR \"JNJ\") AND (\"NCT06618001\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "JNJ-89853413",
+  "company": "Johnson & Johnson; Johnson and Johnson; JohnsonandJohnson; J&J; Janssen; Janssen Pharmaceuticals; Janssen Biotech; JohnsonJohnson; JNJ",
+  "google_string": "(\"JNJ-89853413\" OR \"JNJ 89853413\" OR \"JNJ89853413\") AND (\"Johnson & Johnson\" OR \"Johnson and Johnson\" OR \"JohnsonandJohnson\" OR \"J&J\" OR \"Janssen\" OR \"Janssen Pharmaceuticals\" OR \"Janssen Biotech\" OR \"JohnsonJohnson\" OR \"JNJ\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05756322 | Lin BioScience",
+  "company": "Lin BioScience; LinBioScience",
+  "google_string": "(\"Lin BioScience\" OR \"LinBioScience\") AND (\"NCT05756322\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "LBS-007",
+  "company": "Lin BioScience; LinBioScience",
+  "google_string": "(\"LBS-007\" OR \"LBS007\" OR \"LBS 007\") AND (\"Lin BioScience\" OR \"LinBioScience\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03867682 | Actinium Pharmaceuticals",
+  "company": "Actinium Pharmaceuticals; Actinium; Actinium Pharmaceuticals, Inc.; ActiniumPharmaceuticals; ATNM",
+  "google_string": "(\"Actinium Pharmaceuticals\" OR \"Actinium\" OR \"Actinium Pharmaceuticals, Inc.\" OR \"ActiniumPharmaceuticals\" OR \"ATNM\") AND (\"NCT03867682\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Lintuzumab-Ac225",
+  "company": "Actinium Pharmaceuticals; Actinium; Actinium Pharmaceuticals, Inc.; ActiniumPharmaceuticals; ATNM",
+  "google_string": "(\"Lintuzumab-Ac225\" OR \"Actimab-A\" OR \"ActimabA\" OR \"Actimab A\") AND (\"Actinium Pharmaceuticals\" OR \"Actinium\" OR \"Actinium Pharmaceuticals, Inc.\" OR \"ActiniumPharmaceuticals\" OR \"ATNM\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06788756 | Moleculin Biotech",
+  "company": "Moleculin Biotech; Moleculin; Moleculin Biotech, Inc.; MoleculinBiotech; MBRX",
+  "google_string": "(\"Moleculin Biotech\" OR \"Moleculin\" OR \"Moleculin Biotech, Inc.\" OR \"MoleculinBiotech\" OR \"MBRX\") AND (\"NCT06788756\" OR \"NCT05319587\" OR \"NCT03315039\" OR \"NCT03388749\" OR \"MIRACLE\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Liposomal Annamycin",
+  "company": "Moleculin Biotech; Moleculin; Moleculin Biotech, Inc.; MoleculinBiotech; MBRX",
+  "google_string": "(\"Liposomal Annamycin\" OR \"L-ANN\" OR \"ANNARC\" OR \"MB-108\" OR \"MB108\" OR \"MB 108\") AND (\"Moleculin Biotech\" OR \"Moleculin\" OR \"Moleculin Biotech, Inc.\" OR \"MoleculinBiotech\" OR \"MBRX\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06366789 | Eilean Therapeutics",
+  "company": "Eilean Therapeutics; Eilean; EileanTherapeutics",
+  "google_string": "(\"Eilean Therapeutics\" OR \"Eilean\" OR \"EileanTherapeutics\") AND (\"NCT06366789\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Lomonitinib",
+  "company": "Eilean Therapeutics; Eilean; EileanTherapeutics",
+  "google_string": "(\"Lomonitinib\" OR \"ZE-460134\" OR \"ZE460134\" OR \"ZE 460134\") AND (\"Eilean Therapeutics\" OR \"Eilean\" OR \"EileanTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07303660 | Lomond Therapeutics Holdings",
+  "company": "Lomond Therapeutics Holdings; Lomond; LomondTherapeuticsHoldings",
+  "google_string": "(\"Lomond Therapeutics Holdings\" OR \"Lomond\" OR \"LomondTherapeuticsHoldings\") AND (\"NCT07303660\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Lonitoclax",
+  "company": "Lomond Therapeutics Holdings; Lomond; LomondTherapeuticsHoldings",
+  "google_string": "(\"Lonitoclax\" OR \"ZE50-0134\" OR \"ZE500134\" OR \"ZE 50-0134\") AND (\"Lomond Therapeutics Holdings\" OR \"Lomond\" OR \"LomondTherapeuticsHoldings\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04139434 | Newave Pharmaceutical Inc",
+  "company": "Newave Pharmaceutical Inc; Newave; Newave Pharma; NewavePharmaceuticalInc; Newave Pharmaceutical; NewavePharmaceutical; Guangzhou Lupeng Pharmaceutical Company; Lupeng; Guangzhou Lupeng Pharmaceutical; GuangzhouLupengPharmaceuticalCompany; GuangzhouLupengPharmaceutical",
+  "google_string": "(\"Newave Pharmaceutical Inc\" OR \"Newave\" OR \"Newave Pharma\" OR \"NewavePharmaceuticalInc\" OR \"Newave Pharmaceutical\" OR \"NewavePharmaceutical\" OR \"Guangzhou Lupeng Pharmaceutical Company\" OR \"Lupeng\" OR \"Guangzhou Lupeng Pharmaceutical\" OR \"GuangzhouLupengPharmaceuticalCompany\" OR \"GuangzhouLupengPharmaceutical\") AND (\"NCT04139434\" OR \"NCT05641259\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "LP-108",
+  "company": "Newave Pharmaceutical Inc; Newave; Newave Pharma; NewavePharmaceuticalInc; Newave Pharmaceutical; NewavePharmaceutical; Guangzhou Lupeng Pharmaceutical Company; Lupeng; Guangzhou Lupeng Pharmaceutical; GuangzhouLupengPharmaceuticalCompany; GuangzhouLupengPharmaceutical",
+  "google_string": "(\"LP-108\" OR \"LP108\" OR \"LP 108\") AND (\"Newave Pharmaceutical Inc\" OR \"Newave\" OR \"Newave Pharma\" OR \"NewavePharmaceuticalInc\" OR \"Newave Pharmaceutical\" OR \"NewavePharmaceutical\" OR \"Guangzhou Lupeng Pharmaceutical Company\" OR \"Lupeng\" OR \"Guangzhou Lupeng Pharmaceutical\" OR \"GuangzhouLupengPharmaceuticalCompany\" OR \"GuangzhouLupengPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06424340 | Miltenyi Biomedicine",
+  "company": "Miltenyi Biomedicine; Miltenyi; Miltenyi Biotec; MiltenyiBiomedicine",
+  "google_string": "(\"Miltenyi Biomedicine\" OR \"Miltenyi\" OR \"Miltenyi Biotec\" OR \"MiltenyiBiomedicine\") AND (\"NCT06424340\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "MB-dNPM1-TCR.1",
+  "company": "Miltenyi Biomedicine; Miltenyi; Miltenyi Biotec; MiltenyiBiomedicine",
+  "google_string": "(\"MB-dNPM1-TCR.1\" OR \"MB dNPM1 TCR.1\") AND (\"Miltenyi Biomedicine\" OR \"Miltenyi\" OR \"Miltenyi Biotec\" OR \"MiltenyiBiomedicine\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03647800 | Aptevo Therapeutics",
+  "company": "Aptevo Therapeutics; Aptevo; Aptevo Therapeutics Inc.; AptevoTherapeutics",
+  "google_string": "(\"Aptevo Therapeutics\" OR \"Aptevo\" OR \"Aptevo Therapeutics Inc.\" OR \"AptevoTherapeutics\") AND (\"NCT03647800\" OR \"NCT06634394\" OR \"RAINIER trial\" OR \"RAINIER study\" OR \"Aptevo RAINIER\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Mipletamig",
+  "company": "Aptevo Therapeutics; Aptevo; Aptevo Therapeutics Inc.; AptevoTherapeutics",
+  "google_string": "(\"Mipletamig\" OR \"APVO-436\" OR \"APVO436\" OR \"APVO 436\") AND (\"Aptevo Therapeutics\" OR \"Aptevo\" OR \"Aptevo Therapeutics Inc.\" OR \"AptevoTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06434662 | CSPC Pharmaceutical",
+  "company": "CSPC Pharmaceutical; CSPC; CSPC Pharmaceutical Group; CSPC Pharmaceutical Group Limited; CSPCPharmaceutical",
+  "google_string": "(\"CSPC Pharmaceutical\" OR \"CSPC\" OR \"CSPC Pharmaceutical Group\" OR \"CSPC Pharmaceutical Group Limited\" OR \"CSPCPharmaceutical\") AND (\"NCT06434662\" OR \"NCT03839446\" OR \"NCT05522192\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Mitoxantrone Hydrochloride Liposome",
+  "company": "CSPC Pharmaceutical; CSPC; CSPC Pharmaceutical Group; CSPC Pharmaceutical Group Limited; CSPCPharmaceutical",
+  "google_string": "(\"Mitoxantrone Hydrochloride Liposome\" OR \"PLM-60\" OR \"PLM60\" OR \"PLM 60\") AND (\"CSPC Pharmaceutical\" OR \"CSPC\" OR \"CSPC Pharmaceutical Group\" OR \"CSPC Pharmaceutical Group Limited\" OR \"CSPCPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05673057 | Molecular Partners",
+  "company": "Molecular Partners; Molecular Partners AG; MolecularPartners; MOLN",
+  "google_string": "(\"Molecular Partners\" OR \"Molecular Partners AG\" OR \"MolecularPartners\" OR \"MOLN\") AND (\"NCT05673057\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "MP0533",
+  "company": "Molecular Partners; Molecular Partners AG; MolecularPartners; MOLN",
+  "google_string": "(\"MP0533\" OR \"MP-0533\" OR \"MP 0533\") AND (\"Molecular Partners\" OR \"Molecular Partners AG\" OR \"MolecularPartners\" OR \"MOLN\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04946890 | Betta Pharmaceuticals",
+  "company": "Betta Pharmaceuticals; Betta; Betta Pharmaceuticals Co., Ltd.; BettaPharmaceuticals; Meryx, Inc; Meryx; Meryx Inc; MeryxInc",
+  "google_string": "(\"Betta Pharmaceuticals\" OR \"Betta\" OR \"Betta Pharmaceuticals Co., Ltd.\" OR \"BettaPharmaceuticals\" OR \"Meryx, Inc\" OR \"Meryx\" OR \"Meryx Inc\" OR \"MeryxInc\") AND (\"NCT04946890\" OR \"NCT04872478\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "MRX-2843",
+  "company": "Betta Pharmaceuticals; Betta; Betta Pharmaceuticals Co., Ltd.; BettaPharmaceuticals; Meryx, Inc; Meryx; Meryx Inc; MeryxInc",
+  "google_string": "(\"MRX-2843\" OR \"MRX-2843\" OR \"MRX2843\" OR \"MRX 2843\") AND (\"Betta Pharmaceuticals\" OR \"Betta\" OR \"Betta Pharmaceuticals Co., Ltd.\" OR \"BettaPharmaceuticals\" OR \"Meryx, Inc\" OR \"Meryx\" OR \"Meryx Inc\" OR \"MeryxInc\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06548230 | Cantargia",
+  "company": "Cantargia; Cantargia AB",
+  "google_string": "(\"Cantargia\" OR \"Cantargia AB\") AND (\"NCT06548230\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Nadunolimab",
+  "company": "Cantargia; Cantargia AB",
+  "google_string": "(\"Nadunolimab\" OR \"CAN04\" OR \"CAN 04\" OR \"CAN-04\") AND (\"Cantargia\" OR \"Cantargia AB\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04623944 | Nkarta",
+  "company": "Nkarta; Nkarta, Inc.; NKTX",
+  "google_string": "(\"Nkarta\" OR \"Nkarta, Inc.\" OR \"NKTX\") AND (\"NCT04623944\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NKX-101",
+  "company": "Nkarta; Nkarta, Inc.; NKTX",
+  "google_string": "(\"NKX-101\" OR \"NKX101\" OR \"NKX 101\") AND (\"Nkarta\" OR \"Nkarta, Inc.\" OR \"NKTX\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03922100 | Nerviano Medical Sciences",
+  "company": "Nerviano Medical Sciences; Nerviano; NervianoMedicalSciences",
+  "google_string": "(\"Nerviano Medical Sciences\" OR \"Nerviano\" OR \"NervianoMedicalSciences\") AND (\"NCT03922100\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NMS-03592088",
+  "company": "Nerviano Medical Sciences; Nerviano; NervianoMedicalSciences",
+  "google_string": "(\"NMS-03592088\" OR \"NMS03592088\" OR \"NMS 03592088\") AND (\"Nerviano Medical Sciences\" OR \"Nerviano\" OR \"NervianoMedicalSciences\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06549790 | Nerviano Medical Sciences",
+  "company": "Nerviano Medical Sciences; Nerviano; NervianoMedicalSciences",
+  "google_string": "(\"Nerviano Medical Sciences\" OR \"Nerviano\" OR \"NervianoMedicalSciences\") AND (\"NCT06549790\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NMS-03597812",
+  "company": "Nerviano Medical Sciences; Nerviano; NervianoMedicalSciences",
+  "google_string": "(\"NMS-03597812\" OR \"NMS03597812\" OR \"NMS 03597812\") AND (\"Nerviano Medical Sciences\" OR \"Nerviano\" OR \"NervianoMedicalSciences\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06150040 | NETRIS Pharma",
+  "company": "NETRIS Pharma; NETRIS; NETRISPharma",
+  "google_string": "(\"NETRIS Pharma\" OR \"NETRIS\" OR \"NETRISPharma\") AND (\"NCT06150040\" OR \"AML-NET trial\" OR \"AML-NET study\" OR \"NETRIS AML-NET\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NP137",
+  "company": "NETRIS Pharma; NETRIS; NETRISPharma",
+  "google_string": "(\"NP137\" OR \"NP-137\" OR \"NP 137\") AND (\"NETRIS Pharma\" OR \"NETRIS\" OR \"NETRISPharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04730258 | Treadwell Therapeutics, Inc",
+  "company": "Treadwell Therapeutics, Inc; Treadwell; Treadwell Therapeutics Inc; TreadwellTherapeuticsInc; Treadwell Therapeutics; TreadwellTherapeutics",
+  "google_string": "(\"Treadwell Therapeutics, Inc\" OR \"Treadwell\" OR \"Treadwell Therapeutics Inc\" OR \"TreadwellTherapeuticsInc\" OR \"Treadwell Therapeutics\" OR \"TreadwellTherapeutics\") AND (\"NCT04730258\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Ocifisertib",
+  "company": "Treadwell Therapeutics, Inc; Treadwell; Treadwell Therapeutics Inc; TreadwellTherapeuticsInc; Treadwell Therapeutics; TreadwellTherapeutics",
+  "google_string": "(\"Ocifisertib\" OR \"CFI-400945\" OR \"CFI400945\" OR \"CFI 400945\") AND (\"Treadwell Therapeutics, Inc\" OR \"Treadwell\" OR \"Treadwell Therapeutics Inc\" OR \"TreadwellTherapeuticsInc\" OR \"Treadwell Therapeutics\" OR \"TreadwellTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03790072 | TC Biopharm",
+  "company": "TC Biopharm; TC Biopharm (Holdings) plc; TCBiopharm",
+  "google_string": "(\"TC Biopharm\" OR \"TC Biopharm (Holdings) plc\" OR \"TCBiopharm\") AND (\"NCT03790072\" OR \"NCT05358808\" OR \"NCT06463327\" OR \"ACHIEVE trial\" OR \"ACHIEVE study\" OR \"TC Biopharm ACHIEVE\" OR \"ACHIEVE2 trial\" OR \"ACHIEVE2 study\" OR \"TC Biopharm ACHIEVE2\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "OmnImmune",
+  "company": "TC Biopharm; TC Biopharm (Holdings) plc; TCBiopharm",
+  "google_string": "(\"OmnImmune\" OR \"TCB-008\" OR \"TCB008\" OR \"TCB 008\") AND (\"TC Biopharm\" OR \"TC Biopharm (Holdings) plc\" OR \"TCBiopharm\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03063944 | Otsuka Holdings",
+  "company": "Otsuka Holdings; Otsuka; Otsuka Holdings Co., Ltd.; Otsuka Pharmaceutical Co., Ltd.; OtsukaHoldings",
+  "google_string": "(\"Otsuka Holdings\" OR \"Otsuka\" OR \"Otsuka Holdings Co., Ltd.\" OR \"Otsuka Pharmaceutical Co., Ltd.\" OR \"OtsukaHoldings\") AND (\"NCT03063944\" OR \"NCT03197714\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "OPB-111077",
+  "company": "Otsuka Holdings; Otsuka; Otsuka Holdings Co., Ltd.; Otsuka Pharmaceutical Co., Ltd.; OtsukaHoldings",
+  "google_string": "(\"OPB-111077\" OR \"OPB111077\" OR \"OPB 111077\") AND (\"Otsuka Holdings\" OR \"Otsuka\" OR \"Otsuka Holdings Co., Ltd.\" OR \"Otsuka Pharmaceutical Co., Ltd.\" OR \"OtsukaHoldings\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03769532 | Merck & Co.",
+  "company": "Merck & Co.; Merck & Co., Inc.; Merck Sharp & Dohme; MSD; Merck & Co; Merck and Co.; MerckCo; Merck and; Merckand; MRK",
+  "google_string": "(\"Merck & Co.\" OR \"Merck & Co., Inc.\" OR \"Merck Sharp & Dohme\" OR \"MSD\" OR \"Merck & Co\" OR \"Merck and Co.\" OR \"MerckCo\" OR \"Merck and\" OR \"Merckand\" OR \"MRK\") AND (\"NCT03769532\" OR \"NCT02768792\" OR \"NCT02708641\" OR \"PEMAZA trial\" OR \"PEMAZA study\" OR \"Merck PEMAZA\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Pembrolizumab",
+  "company": "Merck & Co.; Merck & Co., Inc.; Merck Sharp & Dohme; MSD; Merck & Co; Merck and Co.; MerckCo; Merck and; Merckand; MRK",
+  "google_string": "(\"Pembrolizumab\" OR \"MK-3475\" OR \"MK3475\" OR \"MK 3475\") AND (\"Merck & Co.\" OR \"Merck & Co., Inc.\" OR \"Merck Sharp & Dohme\" OR \"MSD\" OR \"Merck & Co\" OR \"Merck and Co.\" OR \"MerckCo\" OR \"Merck and\" OR \"Merckand\" OR \"MRK\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05659732 | PharmaEngine",
+  "company": "PharmaEngine; PharmaEngine, Inc.",
+  "google_string": "(\"PharmaEngine\" OR \"PharmaEngine, Inc.\") AND (\"NCT05659732\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "PEP07",
+  "company": "PharmaEngine; PharmaEngine, Inc.",
+  "google_string": "(\"PEP07\" OR \"PEP-07\" OR \"PEP07\" OR \"PEP 07\") AND (\"PharmaEngine\" OR \"PharmaEngine, Inc.\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03934372 | Incyte",
+  "company": "Incyte; Incyte Corporation; Incyte Corp.; INCY",
+  "google_string": "(\"Incyte\" OR \"Incyte Corporation\" OR \"Incyte Corp.\" OR \"INCY\") AND (\"NCT03934372\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Ponatinib",
+  "company": "Incyte; Incyte Corporation; Incyte Corp.; INCY",
+  "google_string": "(\"Ponatinib\" OR \"AP-24534\" OR \"AP24534\" OR \"AP 24534\") AND (\"Incyte\" OR \"Incyte Corporation\" OR \"Incyte Corp.\" OR \"INCY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03927261 | Precigen",
+  "company": "Precigen; Precigen, Inc.; PGEN",
+  "google_string": "(\"Precigen\" OR \"Precigen, Inc.\" OR \"PGEN\") AND (\"NCT03927261\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "PRGN-3006 T Cells",
+  "company": "Precigen; Precigen, Inc.; PGEN",
+  "google_string": "(\"PRGN-3006 T Cells\" OR \"PRGN-3006\" OR \"PRGN3006\" OR \"PRGN 3006\") AND (\"Precigen\" OR \"Precigen, Inc.\" OR \"PGEN\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05665530 | Prelude Therapeutics",
+  "company": "Prelude Therapeutics; Prelude; Prelude Therapeutics, Inc.; PreludeTherapeutics; BeiGene; BeOne Medicines; ONC",
+  "google_string": "(\"Prelude Therapeutics\" OR \"Prelude\" OR \"Prelude Therapeutics, Inc.\" OR \"PreludeTherapeutics\" OR \"BeiGene\" OR \"BeOne Medicines\" OR \"ONC\") AND (\"NCT05665530\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "PRT2527",
+  "company": "Prelude Therapeutics; Prelude; Prelude Therapeutics, Inc.; PreludeTherapeutics; BeiGene; BeOne Medicines; ONC",
+  "google_string": "(\"PRT2527\" OR \"PRT-2527\" OR \"PRT 2527\") AND (\"Prelude Therapeutics\" OR \"Prelude\" OR \"Prelude Therapeutics, Inc.\" OR \"PreludeTherapeutics\" OR \"BeiGene\" OR \"BeOne Medicines\" OR \"ONC\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06532058 | Changzhou Qianhong Bio-pharma",
+  "company": "Changzhou Qianhong Bio-pharma; Qianhong; Changzhou Qianhong Biopharma; Changzhou Qianhong Bio pharma; ChangzhouQianhongBiopharma",
+  "google_string": "(\"Changzhou Qianhong Bio-pharma\" OR \"Qianhong\" OR \"Changzhou Qianhong Biopharma\" OR \"Changzhou Qianhong Bio pharma\" OR \"ChangzhouQianhongBiopharma\") AND (\"NCT06532058\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "QHRD-107",
+  "company": "Changzhou Qianhong Bio-pharma; Qianhong; Changzhou Qianhong Biopharma; Changzhou Qianhong Bio pharma; ChangzhouQianhongBiopharma",
+  "google_string": "(\"QHRD-107\" OR \"QHRD107\" OR \"QHRD 107\") AND (\"Changzhou Qianhong Bio-pharma\" OR \"Qianhong\" OR \"Changzhou Qianhong Biopharma\" OR \"Changzhou Qianhong Bio pharma\" OR \"ChangzhouQianhongBiopharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT07573111 | Laguna Biotherapeutics",
+  "company": "Laguna Biotherapeutics; Laguna; LagunaBiotherapeutics",
+  "google_string": "(\"Laguna Biotherapeutics\" OR \"Laguna\" OR \"LagunaBiotherapeutics\") AND (\"NCT07573111\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "QUAIL-100",
+  "company": "Laguna Biotherapeutics; Laguna; LagunaBiotherapeutics",
+  "google_string": "(\"QUAIL-100\" OR \"QUAIL100\" OR \"QUAIL 100\") AND (\"Laguna Biotherapeutics\" OR \"Laguna\" OR \"LagunaBiotherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05703204 | Qilu Pharmaceutical Co.",
+  "company": "Qilu Pharmaceutical Co.; Qilu; Qilu Pharmaceutical; Qilu Pharmaceutical Co; QiluPharmaceuticalCo; QiluPharmaceutical",
+  "google_string": "(\"Qilu Pharmaceutical Co.\" OR \"Qilu\" OR \"Qilu Pharmaceutical\" OR \"Qilu Pharmaceutical Co\" OR \"QiluPharmaceuticalCo\" OR \"QiluPharmaceutical\") AND (\"NCT05703204\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "QLF-32101",
+  "company": "Qilu Pharmaceutical Co.; Qilu; Qilu Pharmaceutical; Qilu Pharmaceutical Co; QiluPharmaceuticalCo; QiluPharmaceutical",
+  "google_string": "(\"QLF-32101\" OR \"QLF32101\" OR \"QLF 32101\") AND (\"Qilu Pharmaceutical Co.\" OR \"Qilu\" OR \"Qilu Pharmaceutical\" OR \"Qilu Pharmaceutical Co\" OR \"QiluPharmaceuticalCo\" OR \"QiluPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03926624 | Delta-Fly Pharma",
+  "company": "Delta-Fly Pharma; Delta Fly; Delta-Fly Pharma, Inc.; Delta Fly Pharma; DeltaFly Pharma; DeltaFlyPharma",
+  "google_string": "(\"Delta-Fly Pharma\" OR \"Delta Fly\" OR \"Delta-Fly Pharma, Inc.\" OR \"Delta Fly Pharma\" OR \"DeltaFly Pharma\" OR \"DeltaFlyPharma\") AND (\"NCT03926624\" OR \"NCT06382168\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Radgocitabine",
+  "company": "Delta-Fly Pharma; Delta Fly; Delta-Fly Pharma, Inc.; Delta Fly Pharma; DeltaFly Pharma; DeltaFlyPharma",
+  "google_string": "(\"Radgocitabine\" OR \"DFP-10917\" OR \"DFP10917\" OR \"DFP 10917\") AND (\"Delta-Fly Pharma\" OR \"Delta Fly\" OR \"Delta-Fly Pharma, Inc.\" OR \"Delta Fly Pharma\" OR \"DeltaFly Pharma\" OR \"DeltaFlyPharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05895994 | Nanjing Bioheng Biotech",
+  "company": "Nanjing Bioheng Biotech; Bioheng; Nanjing Bioheng; NanjingBiohengBiotech",
+  "google_string": "(\"Nanjing Bioheng Biotech\" OR \"Bioheng\" OR \"Nanjing Bioheng\" OR \"NanjingBiohengBiotech\") AND (\"NCT05895994\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "RD13-02 cell infusion",
+  "company": "Nanjing Bioheng Biotech; Bioheng; Nanjing Bioheng; NanjingBiohengBiotech",
+  "google_string": "(\"RD13-02 cell infusion\" OR \"RD13 02\" OR \"RD-13-02\") AND (\"Nanjing Bioheng Biotech\" OR \"Bioheng\" OR \"Nanjing Bioheng\" OR \"NanjingBiohengBiotech\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05732103 | Chordia Therapeutics",
+  "company": "Chordia Therapeutics; Chordia; ChordiaTherapeutics; Theradex",
+  "google_string": "(\"Chordia Therapeutics\" OR \"Chordia\" OR \"ChordiaTherapeutics\" OR \"Theradex\") AND (\"NCT05732103\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Rogocekib",
+  "company": "Chordia Therapeutics; Chordia; ChordiaTherapeutics; Theradex",
+  "google_string": "(\"Rogocekib\" OR \"CTX-712\" OR \"CTX712\" OR \"CTX 712\") AND (\"Chordia Therapeutics\" OR \"Chordia\" OR \"ChordiaTherapeutics\" OR \"Theradex\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04716114 | CSPC Pharmaceutical",
+  "company": "CSPC Pharmaceutical; CSPC; CSPC Pharmaceutical Group; CSPC Pharmaceutical Group Limited; CSPCPharmaceutical",
+  "google_string": "(\"CSPC Pharmaceutical\" OR \"CSPC\" OR \"CSPC Pharmaceutical Group\" OR \"CSPC Pharmaceutical Group Limited\" OR \"CSPCPharmaceutical\") AND (\"NCT04716114\" OR \"NCT05445154\" OR \"NCT02859948\" OR \"LIVE trial\" OR \"ALIVE study\" OR \"CSPC ALIVE\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Ruserontinib",
+  "company": "CSPC Pharmaceutical; CSPC; CSPC Pharmaceutical Group; CSPC Pharmaceutical Group Limited; CSPCPharmaceutical",
+  "google_string": "(\"Ruserontinib\" OR \"SKLB-1028\" OR \"SKLB1028\" OR \"SKLB 1028\") AND (\"CSPC Pharmaceutical\" OR \"CSPC\" OR \"CSPC Pharmaceutical Group\" OR \"CSPC Pharmaceutical Group Limited\" OR \"CSPCPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03874052 | AbbVie",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV; Incyte; Incyte Corporation; Incyte Corp.; INCY",
+  "google_string": "(\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\" OR \"Incyte\" OR \"Incyte Corporation\" OR \"Incyte Corp.\" OR \"INCY\") AND (\"NCT03874052\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Ruxolitinib",
+  "company": "AbbVie; AbbVie Inc.; AbbVie Incorporated; ABBV; Incyte; Incyte Corporation; Incyte Corp.; INCY",
+  "google_string": "(\"Ruxolitinib\" OR \"INCB 018424\" OR \"INCB-018424\" OR \"INCB018424\") AND (\"AbbVie\" OR \"AbbVie Inc.\" OR \"AbbVie Incorporated\" OR \"ABBV\" OR \"Incyte\" OR \"Incyte Corporation\" OR \"Incyte Corp.\" OR \"INCY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05105152 | 2Seventy bio",
+  "company": "2Seventy bio; 2seventy; 2Seventybio",
+  "google_string": "(\"2Seventy bio\" OR \"2seventy\" OR \"2Seventybio\") AND (\"NCT05105152\" OR \"PLAT-08 trial\" OR \"PLAT-08 study\" OR \"2seventy bio PLAT-08\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "SC-DARIC33",
+  "company": "2Seventy bio; 2seventy; 2Seventybio",
+  "google_string": "(\"SC-DARIC33\" OR \"SC DARIC33\" OR \"SC DARIC 33\") AND (\"2Seventy bio\" OR \"2seventy\" OR \"2Seventybio\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03008187 | Menarini Group",
+  "company": "Menarini Group; A. Menarini; MenariniGroup",
+  "google_string": "(\"Menarini Group\" OR \"A. Menarini\" OR \"MenariniGroup\") AND (\"NCT03008187\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "SEL24",
+  "company": "Menarini Group; A. Menarini; MenariniGroup",
+  "google_string": "(\"SEL24\" OR \"SEL 24\" OR \"SEL-24\" OR \"MEN1703\" OR \"MEN-1703\" OR \"MEN 1703\") AND (\"Menarini Group\" OR \"A. Menarini\" OR \"MenariniGroup\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06325748 | Senti Biosciences",
+  "company": "Senti Biosciences; Senti; Senti Bio; Senti Biosciences, Inc.; SentiBiosciences; SNTI",
+  "google_string": "(\"Senti Biosciences\" OR \"Senti\" OR \"Senti Bio\" OR \"Senti Biosciences, Inc.\" OR \"SentiBiosciences\" OR \"SNTI\") AND (\"NCT06325748\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "SENTI-202",
+  "company": "Senti Biosciences; Senti; Senti Bio; Senti Biosciences, Inc.; SentiBiosciences; SNTI",
+  "google_string": "(\"SENTI-202\" OR \"SENTI 202\" OR \"SENTI202\") AND (\"Senti Biosciences\" OR \"Senti\" OR \"Senti Bio\" OR \"Senti Biosciences, Inc.\" OR \"SentiBiosciences\" OR \"SNTI\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04443751 | Jiangsu HengRui Medicine",
+  "company": "Jiangsu HengRui Medicine; Jiangsu Hengrui; Hengrui Medicine; JiangsuHengRuiMedicine",
+  "google_string": "(\"Jiangsu HengRui Medicine\" OR \"Jiangsu Hengrui\" OR \"Hengrui Medicine\" OR \"JiangsuHengRuiMedicine\") AND (\"NCT04443751\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "SHR-1702",
+  "company": "Jiangsu HengRui Medicine; Jiangsu Hengrui; Hengrui Medicine; JiangsuHengRuiMedicine",
+  "google_string": "(\"SHR-1702\" OR \"SHR 1702\" OR \"SHR1702\") AND (\"Jiangsu HengRui Medicine\" OR \"Jiangsu Hengrui\" OR \"Hengrui Medicine\" OR \"JiangsuHengRuiMedicine\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04771130 | BeiGene",
+  "company": "BeiGene; BeOne Medicines",
+  "google_string": "(\"BeiGene\" OR \"BeOne Medicines\") AND (\"NCT04771130\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Sonrotoclax",
+  "company": "BeiGene; BeOne Medicines",
+  "google_string": "(\"Sonrotoclax\" OR \"BGB-11417\" OR \"BGB 11417\") AND (\"BeiGene\" OR \"BeOne Medicines\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05947344 | Zhejiang ACEA Pharmaceutical Co.",
+  "company": "Zhejiang ACEA Pharmaceutical Co.; ACEA; Zhejiang ACEA Pharmaceuticals; Zhejiang ACEA Pharmaceutical Co; ZhejiangACEAPharmaceuticalCo; Zhejiang ACEA Pharmaceutical; ZhejiangACEAPharmaceutical",
+  "google_string": "(\"Zhejiang ACEA Pharmaceutical Co.\" OR \"ACEA\" OR \"Zhejiang ACEA Pharmaceuticals\" OR \"Zhejiang ACEA Pharmaceutical Co\" OR \"ZhejiangACEAPharmaceuticalCo\" OR \"Zhejiang ACEA Pharmaceutical\" OR \"ZhejiangACEAPharmaceutical\") AND (\"NCT05947344\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "STI-8591",
+  "company": "Zhejiang ACEA Pharmaceutical Co.; ACEA; Zhejiang ACEA Pharmaceuticals; Zhejiang ACEA Pharmaceutical Co; ZhejiangACEAPharmaceuticalCo; Zhejiang ACEA Pharmaceutical; ZhejiangACEAPharmaceutical",
+  "google_string": "(\"STI-8591\" OR \"STI8591\" OR \"STI 8591\") AND (\"Zhejiang ACEA Pharmaceutical Co.\" OR \"ACEA\" OR \"Zhejiang ACEA Pharmaceuticals\" OR \"Zhejiang ACEA Pharmaceutical Co\" OR \"ZhejiangACEAPharmaceuticalCo\" OR \"Zhejiang ACEA Pharmaceutical\" OR \"ZhejiangACEAPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05055791 | CSPC Pharmaceutical",
+  "company": "CSPC Pharmaceutical; CSPC; CSPC Pharmaceutical Group; CSPC Pharmaceutical Group Limited; CSPCPharmaceutical",
+  "google_string": "(\"CSPC Pharmaceutical\" OR \"CSPC\" OR \"CSPC Pharmaceutical Group\" OR \"CSPC Pharmaceutical Group Limited\" OR \"CSPCPharmaceutical\") AND (\"NCT05055791\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "SYHX1903",
+  "company": "CSPC Pharmaceutical; CSPC; CSPC Pharmaceutical Group; CSPC Pharmaceutical Group Limited; CSPCPharmaceutical",
+  "google_string": "(\"SYHX1903\" OR \"SYHX-1903\" OR \"SYHX 1903\") AND (\"CSPC Pharmaceutical\" OR \"CSPC\" OR \"CSPC Pharmaceutical Group\" OR \"CSPC Pharmaceutical Group Limited\" OR \"CSPCPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05432401 | PersonGen BioTherapeutics",
+  "company": "PersonGen BioTherapeutics; PersonGen; PersonGen BioTherapeutics (Suzhou) Co., Ltd.; PersonGenBioTherapeutics",
+  "google_string": "(\"PersonGen BioTherapeutics\" OR \"PersonGen\" OR \"PersonGen BioTherapeutics (Suzhou) Co., Ltd.\" OR \"PersonGenBioTherapeutics\") AND (\"NCT05432401\" OR \"NCT05445011\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "TAA05 cell injection",
+  "company": "PersonGen BioTherapeutics; PersonGen; PersonGen BioTherapeutics (Suzhou) Co., Ltd.; PersonGenBioTherapeutics",
+  "google_string": "(\"TAA05 cell injection\" OR \"TAA05\" OR \"TAA-05\" OR \"TAA 05\") AND (\"PersonGen BioTherapeutics\" OR \"PersonGen\" OR \"PersonGen BioTherapeutics (Suzhou) Co., Ltd.\" OR \"PersonGenBioTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06456463 | Stemline Therapeutics",
+  "company": "Stemline Therapeutics; Stemline; Stemline Therapeutics, Inc.; Menarini; StemlineTherapeutics",
+  "google_string": "(\"Stemline Therapeutics\" OR \"Stemline\" OR \"Stemline Therapeutics, Inc.\" OR \"Menarini\" OR \"StemlineTherapeutics\") AND (\"NCT06456463\" OR \"NCT05442216\" OR \"NCT07148180\" OR \"NCT03113643\" OR \"NCT07172204\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Tagraxofusp",
+  "company": "Stemline Therapeutics; Stemline; Stemline Therapeutics, Inc.; Menarini; StemlineTherapeutics",
+  "google_string": "(\"Tagraxofusp\" OR \"SL-401\" OR \"SL 401\" OR \"SL401\") AND (\"Stemline Therapeutics\" OR \"Stemline\" OR \"Stemline Therapeutics, Inc.\" OR \"Menarini\" OR \"StemlineTherapeutics\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03974217 | Pfizer",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\") AND (\"NCT03974217\" OR \"NCT04207190\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "TALZENNA",
+  "company": "Pfizer; Pfizer Inc.; Pfizer Pharmaceuticals; PFE",
+  "google_string": "(\"TALZENNA\" OR \"Talazoparib\" OR \"BMN 673\" OR \"BMN-673\" OR \"BMN673\" OR \"PF-06944076\" OR \"PF06944076\" OR \"PF 06944076\") AND (\"Pfizer\" OR \"Pfizer Inc.\" OR \"Pfizer Pharmaceuticals\" OR \"PFE\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT04081259 | Eli Lilly and Company",
+  "company": "Eli Lilly and Company; Eli Lilly; Eli Lilly & Co.; Eli Lilly and Co.; Lilly; Eli Lilly & Company; EliLillyandCompany; Eli Lilly and; EliLillyand; LLY",
+  "google_string": "(\"Eli Lilly and Company\" OR \"Eli Lilly\" OR \"Eli Lilly & Co.\" OR \"Eli Lilly and Co.\" OR \"Lilly\" OR \"Eli Lilly & Company\" OR \"EliLillyandCompany\" OR \"Eli Lilly and\" OR \"EliLillyand\" OR \"LLY\") AND (\"NCT04081259\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Temuterkib",
+  "company": "Eli Lilly and Company; Eli Lilly; Eli Lilly & Co.; Eli Lilly and Co.; Lilly; Eli Lilly & Company; EliLillyandCompany; Eli Lilly and; EliLillyand; LLY",
+  "google_string": "(\"Temuterkib\" OR \"LY3214996\" OR \"LY-3214996\" OR \"LY 3214996\") AND (\"Eli Lilly and Company\" OR \"Eli Lilly\" OR \"Eli Lilly & Co.\" OR \"Eli Lilly and Co.\" OR \"Lilly\" OR \"Eli Lilly & Company\" OR \"EliLillyandCompany\" OR \"Eli Lilly and\" OR \"EliLillyand\" OR \"LLY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT03850574 | Aptose Biosciences",
+  "company": "Aptose Biosciences; Aptose; Aptose Biosciences Inc.; AptoseBiosciences; APTO",
+  "google_string": "(\"Aptose Biosciences\" OR \"Aptose\" OR \"Aptose Biosciences Inc.\" OR \"AptoseBiosciences\" OR \"APTO\") AND (\"NCT03850574\" OR \"TUSCANY trial\" OR \"TUSCANY study\" OR \"Aptose TUSCANY\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Tuspetinib",
+  "company": "Aptose Biosciences; Aptose; Aptose Biosciences Inc.; AptoseBiosciences; APTO",
+  "google_string": "(\"Tuspetinib\" OR \"HM43239\" OR \"HM-43239\" OR \"HM 43239\") AND (\"Aptose Biosciences\" OR \"Aptose\" OR \"Aptose Biosciences Inc.\" OR \"AptoseBiosciences\" OR \"APTO\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06034275 | Vincerx Pharma",
+  "company": "Vincerx Pharma; Vincerx; VincerxPharma",
+  "google_string": "(\"Vincerx Pharma\" OR \"Vincerx\" OR \"VincerxPharma\") AND (\"NCT06034275\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "VIP943",
+  "company": "Vincerx Pharma; Vincerx; VincerxPharma",
+  "google_string": "(\"VIP943\" OR \"VIP-943\" OR \"VIP 943\") AND (\"Vincerx Pharma\" OR \"Vincerx\" OR \"VincerxPharma\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT05876832 | Shijiazhuang Yiling Pharmaceutical",
+  "company": "Shijiazhuang Yiling Pharmaceutical; Yiling; Shijiazhuang Yiling Pharmaceutical Co., Ltd.; ShijiazhuangYilingPharmaceutical",
+  "google_string": "(\"Shijiazhuang Yiling Pharmaceutical\" OR \"Yiling\" OR \"Shijiazhuang Yiling Pharmaceutical Co., Ltd.\" OR \"ShijiazhuangYilingPharmaceutical\") AND (\"NCT05876832\" OR \"NCT04471064\" OR \"ALIVE trial\" OR \"ALIVE study\" OR \"Shijiazhuang Yiling ALIVE\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "XY0206",
+  "company": "Shijiazhuang Yiling Pharmaceutical; Yiling; Shijiazhuang Yiling Pharmaceutical Co., Ltd.; ShijiazhuangYilingPharmaceutical",
+  "google_string": "(\"XY0206\" OR \"XY-0206\" OR \"XY 0206\") AND (\"Shijiazhuang Yiling Pharmaceutical\" OR \"Yiling\" OR \"Shijiazhuang Yiling Pharmaceutical Co., Ltd.\" OR \"ShijiazhuangYilingPharmaceutical\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "NCT06613217 | Pacylex Pharma",
+  "company": "Pacylex Pharma; Pacylex; Pacylex Pharmaceuticals; PacylexPharma",
+  "google_string": "(\"Pacylex Pharma\" OR \"Pacylex\" OR \"Pacylex Pharmaceuticals\" OR \"PacylexPharma\") AND (\"NCT06613217\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Zelenirstat",
+  "company": "Pacylex Pharma; Pacylex; Pacylex Pharmaceuticals; PacylexPharma",
+  "google_string": "(\"Zelenirstat\" OR \"PCLX-001\" OR \"PCLX 001\" OR \"PCLX001\") AND (\"Pacylex Pharma\" OR \"Pacylex\" OR \"Pacylex Pharmaceuticals\" OR \"PacylexPharma\")",
+  "priority": "medium"
+ }
+]

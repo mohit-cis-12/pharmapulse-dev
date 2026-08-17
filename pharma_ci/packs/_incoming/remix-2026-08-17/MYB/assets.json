@@ -1,0 +1,80 @@
+[
+ {
+  "asset": "NCT06118086 | Adenoid cystic carcinoma | Remix Therapeutics",
+  "company": "Remix Therapeutics; Remix; Remix Therapeutics, Inc.; RemixTherapeutics; RMTX",
+  "google_string": "(\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Remix Therapeutics\" OR \"Remix\" OR \"Remix Therapeutics, Inc.\" OR \"RemixTherapeutics\" OR \"RMTX\") AND (\"NCT06118086\" OR \"ARIA trial\" OR \"ARIA study\" OR \"Remix ARIA\")",
+  "priority": "high"
+ },
+ {
+  "asset": "REM-422",
+  "company": "Remix Therapeutics; Remix; Remix Therapeutics, Inc.; RemixTherapeutics; RMTX",
+  "google_string": "(\"REM-422\" OR \"REM422\" OR \"REM 422\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Remix Therapeutics\" OR \"Remix\" OR \"Remix Therapeutics, Inc.\" OR \"RemixTherapeutics\" OR \"RMTX\")",
+  "priority": "high"
+ },
+ {
+  "asset": "NCT06462183 | Adenoid cystic carcinoma | Rgenta Therapeutics",
+  "company": "Rgenta Therapeutics; Rgenta; RgentaTherapeutics",
+  "google_string": "(\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Rgenta Therapeutics\" OR \"Rgenta\" OR \"RgentaTherapeutics\") AND (\"NCT06462183\")",
+  "priority": "high"
+ },
+ {
+  "asset": "RGT-61159",
+  "company": "Rgenta Therapeutics; Rgenta; RgentaTherapeutics",
+  "google_string": "(\"RGT-61159\" OR \"RGT61159\" OR \"RGT 61159\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Rgenta Therapeutics\" OR \"Rgenta\" OR \"RgentaTherapeutics\")",
+  "priority": "high"
+ },
+ {
+  "asset": "ATM-5292",
+  "company": "Atomic AI; Atomic; AtomicAI",
+  "google_string": "(\"ATM-5292\" OR \"ATM5292\" OR \"ATM 5292\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Atomic AI\" OR \"Atomic\" OR \"AtomicAI\")",
+  "priority": "high"
+ },
+ {
+  "asset": "Coban",
+  "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität; Institute of Biochemistry, University of Münster; University of Muenster; Westfälische Wilhelms-Universität; WWU; Institute for Biochemistry Westfälische-Wilhelms-Universität; Institute for Biochemistry, Westfälische Wilhelms Universität; Institute for Biochemistry, WestfälischeWilhelmsUniversität; InstituteforBiochemistryWestfälischeWilhelmsUniversität; Institute for Biochemistry Westfälische Wilhelms Universität",
+  "google_string": "(\"Coban\" OR \"Monensin\" OR \"A-3823A\" OR \"A3823A\" OR \"A 3823A\" OR \"Monensin Monosodium Salt\" OR \"Monensin-A-Sodium Complex\" OR \"Rumensin\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Institute for Biochemistry, Westfälische-Wilhelms-Universität\" OR \"Institute of Biochemistry, University of Münster\" OR \"University of Muenster\" OR \"Westfälische Wilhelms-Universität\" OR \"WWU\" OR \"Institute for Biochemistry Westfälische-Wilhelms-Universität\" OR \"Institute for Biochemistry, Westfälische Wilhelms Universität\" OR \"Institute for Biochemistry, WestfälischeWilhelmsUniversität\" OR \"InstituteforBiochemistryWestfälischeWilhelmsUniversität\" OR \"Institute for Biochemistry Westfälische Wilhelms Universität\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Salinomycin",
+  "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität; Institute of Biochemistry, University of Münster; University of Muenster; Westfälische Wilhelms-Universität; WWU; Institute for Biochemistry Westfälische-Wilhelms-Universität; Institute for Biochemistry, Westfälische Wilhelms Universität; Institute for Biochemistry, WestfälischeWilhelmsUniversität; InstituteforBiochemistryWestfälischeWilhelmsUniversität; Institute for Biochemistry Westfälische Wilhelms Universität",
+  "google_string": "(\"Salinomycin\" OR \"SALINOMYCIN SODIUM\" OR \"NSC-751548\" OR \"NSC751548\" OR \"NSC 751548\" OR \"SACOX\" OR \"SALINOMYCIN SODIUM SALT\" OR \"SALINOMYCIN MONOSODIUM SALT\" OR \"SALINOPHARM-PREMIX\" OR \"SODIUM SALINOMYCIN\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Institute for Biochemistry, Westfälische-Wilhelms-Universität\" OR \"Institute of Biochemistry, University of Münster\" OR \"University of Muenster\" OR \"Westfälische Wilhelms-Universität\" OR \"WWU\" OR \"Institute for Biochemistry Westfälische-Wilhelms-Universität\" OR \"Institute for Biochemistry, Westfälische Wilhelms Universität\" OR \"Institute for Biochemistry, WestfälischeWilhelmsUniversität\" OR \"InstituteforBiochemistryWestfälischeWilhelmsUniversität\" OR \"Institute for Biochemistry Westfälische Wilhelms Universität\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Nigericin",
+  "company": "Institute for Biochemistry, Westfälische-Wilhelms-Universität; Institute of Biochemistry, University of Münster; University of Muenster; Westfälische Wilhelms-Universität; WWU; Institute for Biochemistry Westfälische-Wilhelms-Universität; Institute for Biochemistry, Westfälische Wilhelms Universität; Institute for Biochemistry, WestfälischeWilhelmsUniversität; InstituteforBiochemistryWestfälischeWilhelmsUniversität; Institute for Biochemistry Westfälische Wilhelms Universität",
+  "google_string": "(\"Nigericin\" OR \"Nigericin sodium salt\" OR \"Nigericin monosodium salt\" OR \"Nigericin sodium salt\" OR \"Sodium nigericin\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Institute for Biochemistry, Westfälische-Wilhelms-Universität\" OR \"Institute of Biochemistry, University of Münster\" OR \"University of Muenster\" OR \"Westfälische Wilhelms-Universität\" OR \"WWU\" OR \"Institute for Biochemistry Westfälische-Wilhelms-Universität\" OR \"Institute for Biochemistry, Westfälische Wilhelms Universität\" OR \"Institute for Biochemistry, WestfälischeWilhelmsUniversität\" OR \"InstituteforBiochemistryWestfälischeWilhelmsUniversität\" OR \"Institute for Biochemistry Westfälische Wilhelms Universität\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Mebendazole",
+  "company": "UCL Great Ormond Street Institute of Child Health, London, UK; UCL GOS ICH; University College London; Great Ormond Street Institute of Child Health; UCL Great Ormond Street Institute of Child Health London UK; UCLGreatOrmondStreetInstituteofChildHealthLondonUK",
+  "google_string": "(\"Mebendazole\" OR \"INGN 601\" OR \"INGN601\" OR \"INGN-601\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"UCL Great Ormond Street Institute of Child Health, London, UK\" OR \"UCL GOS ICH\" OR \"University College London\" OR \"Great Ormond Street Institute of Child Health\" OR \"UCL Great Ormond Street Institute of Child Health London UK\" OR \"UCLGreatOrmondStreetInstituteofChildHealthLondonUK\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "MYBMIM",
+  "company": "Molecular Pharmacology Program, Sloan Kettering Institute; Sloan Kettering; Memorial Sloan Kettering Cancer Center; MSK; Molecular Pharmacology Program Sloan Kettering Institute; MolecularPharmacologyProgramSloanKetteringInstitute",
+  "google_string": "(\"MYBMIM\" OR \"MYB-MIM\" OR \"MYB-MIM protein\" OR \"MYB MIM protein\" OR \"MYBMIM inhibitor\" OR \"MYB-MIM inhibitor\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Molecular Pharmacology Program, Sloan Kettering Institute\" OR \"Sloan Kettering\" OR \"Memorial Sloan Kettering Cancer Center\" OR \"MSK\" OR \"Molecular Pharmacology Program Sloan Kettering Institute\" OR \"MolecularPharmacologyProgramSloanKetteringInstitute\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Celastrol",
+  "company": "University of Münster; University of Muenster; Westfälische Wilhelms-Universität; WWU; UniversityofMünster",
+  "google_string": "(\"Celastrol\" OR \"Tripterin\" OR \"NSC 70931\" OR \"NSC-70931\" OR \"NSC70931\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"University of Münster\" OR \"University of Muenster\" OR \"Westfälische Wilhelms-Universität\" OR \"WWU\" OR \"UniversityofMünster\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Naphthol AS-E Phosphate",
+  "company": "University of Münster; University of Muenster; Westfälische Wilhelms-Universität; WWU; UniversityofMünster",
+  "google_string": "(\"Naphthol AS-E Phosphate\" OR \"KG-501\" OR \"KG501\" OR \"KG 501\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"University of Münster\" OR \"University of Muenster\" OR \"Westfälische Wilhelms-Universität\" OR \"WWU\" OR \"UniversityofMünster\")",
+  "priority": "medium"
+ },
+ {
+  "asset": "Plumbagin",
+  "company": "Westfälische Wilhelms-Universität; University of Muenster; University of Münster; WWU; Westfälische Wilhelms Universität; Westfälische WilhelmsUniversität; WestfälischeWilhelmsUniversität",
+  "google_string": "(\"Plumbagin\" OR \"NSC 236613\" OR \"NSC-236613\" OR \"NSC236613\" OR \"NSC 688284\" OR \"NSC-688284\" OR \"NSC688284\" OR \"5-Hydroxy-2-methyl-1,4-naphthoquinone\" OR \"5 Hydroxy 2 methyl 1,4 naphthoquinone\") AND (\"Adenoid cystic carcinoma\" OR \"ACC\") AND (\"Westfälische Wilhelms-Universität\" OR \"University of Muenster\" OR \"University of Münster\" OR \"WWU\" OR \"Westfälische Wilhelms Universität\" OR \"Westfälische WilhelmsUniversität\" OR \"WestfälischeWilhelmsUniversität\")",
+  "priority": "medium"
+ }
+]
