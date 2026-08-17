@@ -67,6 +67,16 @@ def classify(url: str) -> tuple[ScrapingMethod, SourceType, int]:
     host = (urlparse(u).hostname or "")
     method = (ScrapingMethod.rss if any(h in u for h in _FEED_HINTS)
               else ScrapingMethod.scrapy)
+    # clinicaltrials.gov is the exception, and it MUST come after the feed test above.
+    # `listing_spider` sends any clinicaltrials.gov URL to the CT.gov API via
+    # `is_clinicaltrials_url` -> `fetch_recent_trials`, which reads the very query the OPML
+    # carries (`?term=` maps to `query.term`) and returns structured studies. Routing it to the
+    # RSS spider instead "works" and produces nothing usable: the feed yields
+    # `clinicaltrials.gov/study/NCT…` links, and those pages are a JavaScript SPA whose HTML
+    # holds ~24 words, so extraction fails and no article is ever created. Measured on staging
+    # 2026-08-17: 10 raw documents, every one `extraction_status=failed` at http 200, 0 articles.
+    if "clinicaltrials.gov" in host:
+        method = ScrapingMethod.scrapy
     if "clinicaltrials.gov" in host or "euclinicaltrials.eu" in host:
         stype = SourceType.clinical
     elif "news.google.com" in host or "google.com" in host:

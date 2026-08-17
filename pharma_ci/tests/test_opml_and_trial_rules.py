@@ -60,8 +60,15 @@ def main() -> int:
           "as scrapy the listing spider would parse XML as a web page")
     check("...and typed as news", t is SourceType.news)
     m, t, rec = classify("https://clinicaltrials.gov/api/rss?term=KRAS")
-    check("the CT.gov RSS query is RSS + clinical",
-          m is ScrapingMethod.rss and t is SourceType.clinical)
+    # Found on staging, not by reading code: routed to the RSS spider this feed yields
+    # `clinicaltrials.gov/study/NCT…` links, and those pages are a JavaScript SPA whose HTML holds
+    # ~24 words — 10 raw documents, every one extraction_status=failed at http 200, 0 articles.
+    # listing_spider sends ANY clinicaltrials.gov URL to the CT.gov API instead, which reads the
+    # same `?term=` the OPML carries and returns structured studies.
+    check("a CT.gov feed goes to the API path, NOT the RSS spider",
+          m is ScrapingMethod.scrapy,
+          "the study pages are a JS SPA; scraping them yields ~24 words and no article")
+    check("...and is typed clinical", t is SourceType.clinical)
     check("a trial registry gets the wider look-back", rec == 168,
           f"{rec}h — registries publish in bursts, a 72h window misses a quiet week")
     m, t, _ = classify("https://euclinicaltrials.eu/ctis-public-api/rss/updates.rss?x=1")
