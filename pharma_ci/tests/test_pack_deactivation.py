@@ -184,6 +184,29 @@ def main() -> int:
     check("a blast-radius guard exists", "max_share" in dm and "_DEFAULT_MAX_SHARE = 0.20" in dm,
           "the staged Remix packs carry 3 of 9 artefacts; absent must not mean empty")
     check("the guard can only be passed deliberately", "--force" in dm)
+    # Found by the staging end-to-end run, not by any unit test: the guard returned BEFORE the
+    # digest was printed, so an over-guard run never revealed the digest that --force also
+    # requires — unapprovable by construction.
+    # Scoped to the FUNCTION BODY, never the whole file: the module docstring legitimately
+    # contains the phrase "over the candidate slugs", and the comment recording this fix quotes
+    # the old `if not args.approve`. A file-wide substring check fails on its own prose.
+    fn = next(n for n in ast.walk(ast.parse(dm))
+              if isinstance(n, ast.FunctionDef) and n.name == "do_deactivate")
+    body = ast.get_source_segment(dm, fn) or ""
+    check("the digest is printed BEFORE the guard can refuse",
+          body.index("approval digest:") < body.index("[REFUSED] that is over"),
+          "otherwise --force can never be combined with the --approve it also demands")
+    # Same run: `--approve ""` was read as "no approval given", so the command exited 0 having
+    # written nothing — indistinguishable from success.
+    approve_tests = [n for n in ast.walk(fn)
+                     if isinstance(n, ast.Attribute) and n.attr == "approve"]
+    negated = [n for n in ast.walk(fn)
+               if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not)
+               and isinstance(n.operand, ast.Attribute) and n.operand.attr == "approve"]
+    check("an EMPTY --approve is a refusal, not a dry run",
+          any(isinstance(n, ast.Compare) and isinstance(n.ops[0], ast.Is)
+              for n in ast.walk(fn)) and not negated and approve_tests,
+          "falsiness made a malformed approval exit 0 having done nothing")
     check("trial-acronym rules are excluded",
           "trial-acro-%" in dm,
           "that stage deletes and rebuilds every run, so a flag there cannot survive")

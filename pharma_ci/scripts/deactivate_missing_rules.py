@@ -159,21 +159,30 @@ def do_deactivate(args) -> int:
             print("  --adopt'ed by this pack — an unowned row is never a candidate.)\n")
             return 0
 
+        # The digest is printed BEFORE the blast-radius check on purpose. Refusing first meant an
+        # over-guard run never revealed its digest, so --force could not be combined with the
+        # --approve it also requires: the run was unapprovable by construction.
         share = len(retire) / max(1, found["active_total"])
         print(f"\n  blast radius: {share:.1%} of active rules")
+        print(f"  approval digest: {digest}")
+
         if share > args.max_share and not args.force:
-            print(f"  [REFUSED] that is over the {args.max_share:.0%} guard.")
+            print(f"\n  [REFUSED] that is over the {args.max_share:.0%} guard.")
             print("            A pack that is merely MISSING an artefact must never be read as")
-            print("            declaring it empty. Re-run with --force only if this is intended.\n")
+            print("            declaring it empty. If this really is intended:")
+            print(f"            --force --approve {digest} --approved-by <name>\n")
             return 2
 
-        print(f"\n  approval digest: {digest}")
-        if not args.approve:
+        # `is None`, not falsiness: `--approve ""` is a MALFORMED approval, and treating it as
+        # "no approval given" exited 0 having written nothing, which reads exactly like success.
+        if args.approve is None:
             print(f"\n  Re-run with --approve {digest} --approved-by <name> to write.\n")
             return 0
         if args.approve != digest:
-            print(f"  [REFUSED] --approve does not match. The candidate set changed since the")
-            print(f"            dry run you are approving — review it again.\n")
+            print(f"\n  [REFUSED] --approve does not match the candidate set "
+                  f"({args.approve[:16] or '(empty)'}… != {digest[:16]}…).")
+            print("            The set changed since the dry run you are approving, or the digest")
+            print("            was not copied — review it again.\n")
             return 2
         if not args.approved_by:
             print("  [REFUSED] --approved-by is required: the ledger records WHO approved this.\n")
