@@ -106,6 +106,37 @@ def export_feed(db, feed: str, out: Path) -> dict:
                                          encoding="utf-8")
         written["assets.json"] = len(assets)
 
+    # ---- trial acronyms --------------------------------------------------------------------
+    # These rules are EXCLUDED from assets.json because `set_trial_acronyms` owns them — but
+    # excluding them without exporting them here meant a rebuild silently dropped every one:
+    # 26 on AML, 8 on BC_HRP, 3 on KRAS. `--diff` caught it (pack-only 0, live-only 37, all
+    # trial-acro-*), which is exactly what the acceptance test is for.
+    #
+    # The loader chunks many acronyms into one rule and reads only `acronym` and `aliases`, so
+    # the terms are flattened back out one per row. The other columns of a hand-authored
+    # workbook (asset, company, setting, phase) are curation context the rule does not carry and
+    # cannot be recovered from it — they are left blank rather than invented.
+    acro = _rows(db, "SELECT terms FROM keyword_rules WHERE feed_key = :k "
+                     "AND coalesce(slug,'') LIKE 'trial-acro-%' ORDER BY position", k=feed)
+    terms_out: list[str] = []
+    seen_t: set[str] = set()
+    for (t,) in acro:
+        if not isinstance(t, dict):
+            continue
+        for v in (t.get("trial_acronym") or []):
+            v = str(v).strip()
+            if v and v.lower() not in seen_t:
+                seen_t.add(v.lower())
+                terms_out.append(v)
+    if terms_out:
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(["acronym", "aliases", "asset", "company", "setting", "phase", "confidence"])
+        for t in terms_out:
+            w.writerow([t, "", "", "", "", "", ""])
+        (out / "trial_acronyms.csv").write_text(buf.getvalue(), encoding="utf-8")
+        written["trial_acronyms.csv"] = len(terms_out)
+
     # ---- sources ---------------------------------------------------------------------------
     src = _rows(db, "SELECT s.url, s.name, cast(s.source_type as text), s.trust_score "
                     "FROM sources s JOIN source_feeds sf ON sf.source_id = s.id "

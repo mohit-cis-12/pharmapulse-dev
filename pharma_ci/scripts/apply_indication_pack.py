@@ -203,11 +203,36 @@ def diff_against_live(pack: Path, manifest: dict) -> dict:
                 # measuring something nobody will ever apply.
                 pack_slugs.add((a.get("slug") or "").strip()
                                or _slugify(a.get("asset") or asset_terms[0]))
+            # Compare LIKE FOR LIKE. `trial-acro-*` rules belong to trial_acronyms.csv and are
+            # deliberately absent from assets.json, so counting them here reported 37 phantom
+            # differences across AML/BC_HRP/KRAS and hid whether the asset roster itself matched.
             live = {s for (s,) in db.execute(text(
-                "SELECT slug FROM keyword_rules WHERE feed_key=:k AND slug IS NOT NULL"),
+                "SELECT slug FROM keyword_rules WHERE feed_key=:k AND slug IS NOT NULL "
+                "AND slug NOT LIKE 'trial-acro-%'"),
                 {"k": feed})}
             section("keyword_rules (by slug)", pack_slugs, live,
                     f"{dropped} pack row(s) the loader would drop for having no usable asset term")
+
+        # trial acronyms — their own artefact, so their own section
+        f = pack / "trial_acronyms.csv"
+        if f.is_file():
+            import csv as _csv
+            import io as _io
+            pack_terms: set[str] = set()
+            for row in _csv.DictReader(_io.StringIO(f.read_text(encoding="utf-8"))):
+                for raw in f"{row.get('acronym','')};{row.get('aliases','')}".split(";"):
+                    t = raw.strip()
+                    if len(t) >= 4:
+                        pack_terms.add(t.lower())
+            live_terms: set[str] = set()
+            for (t,) in db.execute(text(
+                    "SELECT terms FROM keyword_rules WHERE feed_key=:k "
+                    "AND coalesce(slug,'') LIKE 'trial-acro-%'"), {"k": feed}):
+                if isinstance(t, dict):
+                    live_terms |= {str(v).strip().lower()
+                                   for v in (t.get("trial_acronym") or []) if str(v).strip()}
+            section("trial_acronyms (by term)", pack_terms, live_terms,
+                    "the loader chunks many terms into one rule, so terms are compared, not rows")
 
         # classification vocabulary — an array column on therapy_areas, not a table
         f = pack / "keyword_terms.txt"
