@@ -113,8 +113,22 @@ def main() -> int:
             print(f"  [ fix  ] [{(r['feeds'] or '-')[:12]}] {r['old'][:58]}")
             print(f"           -> {r['new'][:58]}")
             if args.apply:
-                db.execute(text("UPDATE sources SET url = :new WHERE id = :i"),
-                           {"new": r["new"], "i": str(hit[0])})
+                # A repointed source gets a CLEAN SLATE. Its failure count was earned against a
+                # DIFFERENT url and says nothing about the new one — but `_recovery_backoff_hours`
+                # reads it, so without this reset 38 of 49 freshly-corrected sources would have
+                # waited 24h+ (worst case a full WEEK) before first trying the url we just fixed.
+                # That would defer the entire curation effort by days for no reason.
+                #
+                # `paused` is never reactivated: that status is an operator saying stop, and a
+                # url correction is not permission to override them.
+                db.execute(text("""
+                    UPDATE sources
+                       SET url = :new,
+                           consecutive_failures = 0,
+                           status = CASE WHEN status IN ('failed','degraded')
+                                         THEN 'active' ELSE status END
+                     WHERE id = :i
+                """), {"new": r["new"], "i": str(hit[0])})
             changed += 1
         if args.apply and changed:
             db.commit()
